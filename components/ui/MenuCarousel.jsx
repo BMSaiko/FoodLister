@@ -39,16 +39,16 @@ export default function MenuCarousel({ images = [], className = '' }) {
     setStartIndex(0);
   }, [images]);
 
-  // Auto-play functionality
-  useEffect(() => {
-    if (!images || images.length <= visibleCount || !isAutoPlaying) return;
+  // Auto-play functionality - DISABLED for menu carousel (simple animation like restaurant carousel)
+  // useEffect(() => {
+  //   if (!images || images.length <= visibleCount || !isAutoPlaying) return;
 
-    const interval = setInterval(() => {
-      nextSet();
-    }, 6000); // Change every 6 seconds for better UX
+  //   const interval = setInterval(() => {
+  //     nextSet();
+  //   }, 6000); // Change every 6 seconds for better UX
 
-    return () => clearInterval(interval);
-  }, [startIndex, images.length, visibleCount, isAutoPlaying]);
+  //   return () => clearInterval(interval);
+  // }, [startIndex, images.length, visibleCount, isAutoPlaying]);
 
   if (!images || images.length === 0) {
     return (
@@ -153,24 +153,38 @@ export default function MenuCarousel({ images = [], className = '' }) {
 
   return (
     <div className={`relative ${className}`}>
-      {/* Auto-play Toggle - Desktop only */}
-      {images.length > visibleCount && (
-        <div className="hidden sm:flex justify-end mb-4">
-          <button
-            onClick={toggleAutoPlay}
-            className="flex items-center justify-center w-10 h-10 bg-white hover:bg-amber-50 border border-amber-200 text-amber-600 hover:text-amber-700 rounded-xl transition-all duration-200 shadow-sm hover:shadow-md"
-            aria-label={isAutoPlaying ? "Pausar slideshow" : "Iniciar slideshow"}
-          >
-            {isAutoPlaying ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
-          </button>
-        </div>
-      )}
+      {/* Auto-play Toggle - REMOVED for menu carousel since autoplay is disabled */}
 
       {/* Images Grid - Mobile Optimized */}
-      <div className={`grid gap-3 sm:gap-4 lg:gap-6 ${
+      <div className={`relative grid gap-3 sm:gap-4 lg:gap-6 ${
         visibleCount === 1 ? 'grid-cols-1' :
         visibleCount === 2 ? 'grid-cols-2' : 'grid-cols-3'
       }`}>
+        {/* Navigation Buttons - Overlaid on carousel */}
+        {images.length > visibleCount && (
+          <>
+            {/* Previous Button - Left of carousel */}
+            <button
+              onClick={prevSet}
+              disabled={isTransitioning}
+              className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 z-10 flex items-center justify-center w-14 h-14 sm:w-12 sm:h-12 bg-white hover:bg-amber-500 active:bg-amber-600 border-2 border-amber-200 hover:border-amber-500 active:border-amber-600 text-amber-600 hover:text-white active:text-white rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:shadow-md touch-manipulation"
+              aria-label="Imagens anteriores"
+            >
+              <ChevronLeft className="h-7 w-7 sm:h-6 sm:w-6" />
+            </button>
+
+            {/* Next Button - Right of carousel */}
+            <button
+              onClick={nextSet}
+              disabled={isTransitioning}
+              className="absolute right-0 top-1/2 -translate-y-1/2 translate-x-1/2 z-10 flex items-center justify-center w-14 h-14 sm:w-12 sm:h-12 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 border-2 border-amber-500 text-white rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:shadow-md touch-manipulation"
+              aria-label="Próximas imagens"
+            >
+              <ChevronRight className="h-7 w-7 sm:h-6 sm:w-6" />
+            </button>
+          </>
+        )}
+
         {visibleImages.map((item, index) => (
           <div
             key={`${startIndex}-${index}`}
@@ -255,20 +269,9 @@ export default function MenuCarousel({ images = [], className = '' }) {
         ))}
       </div>
 
-      {/* Navigation Controls */}
+      {/* Progress Dots - Below carousel */}
       {images.length > visibleCount && (
-        <div className="flex items-center justify-center space-x-3 sm:space-x-4 mt-6 sm:mt-8">
-          {/* Previous Button - Mobile Friendly */}
-          <button
-            onClick={prevSet}
-            disabled={isTransitioning}
-            className="flex items-center justify-center w-14 h-14 sm:w-12 sm:h-12 bg-white hover:bg-amber-500 active:bg-amber-600 border-2 border-amber-200 hover:border-amber-500 active:border-amber-600 text-amber-600 hover:text-white active:text-white rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:shadow-md touch-manipulation"
-            aria-label="Imagens anteriores"
-          >
-            <ChevronLeft className="h-7 w-7 sm:h-6 sm:w-6" />
-          </button>
-
-          {/* Progress Dots - Desktop only */}
+        <div className="flex items-center justify-center mt-6 sm:mt-8">
           <div className="hidden sm:flex space-x-2 px-4 py-2 bg-white/90 backdrop-blur-sm rounded-full shadow-md">
             {Array.from({ length: Math.ceil(images.length / Math.max(visibleCount, 1)) }, (_, index) => (
               <button
@@ -283,16 +286,6 @@ export default function MenuCarousel({ images = [], className = '' }) {
               />
             ))}
           </div>
-
-          {/* Next Button - Mobile Friendly */}
-          <button
-            onClick={nextSet}
-            disabled={isTransitioning}
-            className="flex items-center justify-center w-14 h-14 sm:w-12 sm:h-12 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 border-2 border-amber-500 text-white rounded-full transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg hover:shadow-xl active:shadow-md touch-manipulation"
-            aria-label="Próximas imagens"
-          >
-            <ChevronRight className="h-7 w-7 sm:h-6 sm:w-6" />
-          </button>
         </div>
       )}
 
