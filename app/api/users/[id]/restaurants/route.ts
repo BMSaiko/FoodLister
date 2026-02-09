@@ -1,10 +1,243 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerClient } from '@/libs/supabase/server';
+import { getServerClient, getPublicServerClient } from '@/libs/supabase/server';
+
+// Helper function to handle public requests (unauthenticated)
+async function handlePublicRequest(request: NextRequest, supabase: any, params: { id: string }) {
+  try {
+    const { id: userId } = params;
+
+    // Parse query parameters
+    const url = new URL(request.url);
+    const page = parseInt(url.searchParams.get('page') || '1');
+    const limit = parseInt(url.searchParams.get('limit') || '12');
+    const cursor = url.searchParams.get('cursor'); // For cursor-based pagination
+    const loadAll = url.searchParams.get('loadAll') === 'true'; // Load all restaurants at once
+
+    // Check if the ID is a user_id_code (format FL000001) or a UUID
+    const isUserCode = /^[A-Z]{2}\d{6}$/.test(userId);
+
+    // Get the user profile to check if it's public
+    let profileQuery = supabase
+      .from('profiles')
+      .select('user_id, public_profile');
+
+    if (isUserCode) {
+      profileQuery = profileQuery.eq('user_id_code', userId);
+    } else {
+      profileQuery = profileQuery.eq('user_id', userId);
+    }
+
+    const { data: profileData, error: profileError } = await profileQuery.single();
+
+    if (profileError || !profileData) {
+      return NextResponse.json(
+        { error: 'User not found' },
+        { status: 404 }
+      );
+    }
+
+    // For public requests, only allow access to public profiles
+    if (!profileData.public_profile) {
+      return NextResponse.json(
+        { error: 'Profile is private' },
+        { status: 404 }
+      );
+    }
+
+    const targetUserId = profileData.user_id;
+
+    // Use optimized database function for best performance
+    let result;
+    let total = 0;
+    let hasMore = false;
+    let nextPage = null;
+    let nextCursor = null;
+
+    if (loadAll) {
+      // Load all restaurants at once using the optimized view
+      const { data, error } = await supabase
+        .from('restaurant_data_view')
+        .select(`
+          id,
+          name,
+          description,
+          image_url,
+          price_per_person,
+          rating,
+          location,
+          source_url,
+          creator,
+          menu_url,
+          visited,
+          phone_numbers,
+          creator_id,
+          creator_name,
+          created_at,
+          images,
+          display_image_index,
+          menu_links,
+          menu_images,
+          latitude,
+          longitude,
+          cuisine_types,
+          dietary_options,
+          features
+        `)
+        .eq('creator_id', targetUserId)
+        .order('created_at', { ascending: false });
+
+      if (error) {
+        console.error('Error fetching all user restaurants:', error);
+        return NextResponse.json(
+          { error: 'Failed to fetch user restaurants' },
+          { status: 500 }
+        );
+      }
+
+      result = data || [];
+      total = result.length;
+      hasMore = false;
+      nextPage = null;
+      nextCursor = null;
+    } else if (cursor) {
+      // Cursor-based pagination using the optimized function
+      const { data, error } = await supabase
+        .rpc('get_user_restaurants_paginated', {
+          p_user_id: targetUserId,
+          p_limit: limit,
+          p_cursor: cursor
+        });
+
+      if (error) {
+        console.error('Error fetching user restaurants with cursor:', error);
+        return NextResponse.json(
+          { error: 'Failed to fetch user restaurants' },
+          { status: 500 }
+        );
+      }
+
+      result = data;
+      if (result && result.length > 0) {
+        const firstRow = result[0];
+        total = firstRow.total_count || 0;
+        nextCursor = firstRow.next_cursor || null;
+        hasMore = nextCursor !== null;
+        nextPage = hasMore ? page + 1 : null;
+      }
+    } else {
+      // Standard pagination using the optimized function
+      const { data, error } = await supabase
+        .rpc('get_user_restaurants_paginated', {
+          p_user_id: targetUserId,
+          p_limit: limit,
+          p_cursor: null
+        });
+
+      if (error) {
+        console.error('Error fetching user restaurants:', error);
+        return NextResponse.json(
+          { error: 'Failed to fetch user restaurants' },
+          { status: 500 }
+        );
+      }
+
+      result = data;
+      if (result && result.length > 0) {
+        const firstRow = result[0];
+        total = firstRow.total_count || 0;
+        nextCursor = firstRow.next_cursor || null;
+        hasMore = nextCursor !== null;
+        nextPage = hasMore ? page + 1 : null;
+      }
+    }
+
+    if (!result || result.length === 0) {
+      return NextResponse.json({
+        data: [],
+        total: 0,
+        page,
+        limit,
+        hasMore: false,
+        nextPage: null,
+        nextCursor: null,
+        timestamp: new Date().toISOString()
+      }, {
+        headers: {
+          'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+        }
+      });
+    }
+
+    // Transform the result to match the expected API response format
+    const restaurants = result.map((row: any) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      imageUrl: row.image_url,
+      priceLevel: row.price_per_person,
+      rating: row.rating,
+      location: row.location,
+      sourceUrl: row.source_url,
+      creator: row.creator,
+      menuUrl: row.menu_url,
+      visited: row.visited,
+      phoneNumbers: row.phone_numbers,
+      creatorId: row.creator_id,
+      creatorName: row.creator_name,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      images: row.images,
+      displayImageIndex: row.display_image_index,
+      menuLinks: row.menu_links,
+      menuImages: row.menu_images,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      cuisineTypes: row.cuisine_types || [],
+      dietaryOptions: row.dietary_options || [],
+      features: row.features || []
+    }));
+
+    return NextResponse.json({
+      data: restaurants,
+      total: total,
+      page,
+      limit,
+      hasMore,
+      nextPage,
+      nextCursor,
+      timestamp: new Date().toISOString()
+    }, {
+      headers: {
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+      }
+    });
+
+  } catch (error) {
+    console.error('Error in public user restaurants GET:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
 
 export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
+    
+    // If no supabase client (unauthenticated), create a public client
+    if (!supabase) {
+      const publicSupabase = await getPublicServerClient();
+      if (!publicSupabase) {
+        return NextResponse.json(
+          { error: 'Unable to connect to database' },
+          { status: 500 }
+        );
+      }
+      // Use public client for read-only access to public profiles
+      return await handlePublicRequest(request, publicSupabase, await params);
+    }
     
     // Get the authenticated user (optional for public profiles)
     let user = null;
@@ -24,7 +257,8 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     const url = new URL(request.url);
     const page = parseInt(url.searchParams.get('page') || '1');
     const limit = parseInt(url.searchParams.get('limit') || '12');
-    const offset = (page - 1) * limit;
+    const cursor = url.searchParams.get('cursor'); // For cursor-based pagination
+    const loadAll = url.searchParams.get('loadAll') === 'true'; // Load all restaurants at once
 
     // Check if the ID is a user_id_code (format FL000001) or a UUID
     const isUserCode = /^[A-Z]{2}\d{6}$/.test(userId);
@@ -50,7 +284,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 
     // Check if the current user is viewing their own profile
-    const isOwnProfile = profileData.user_id === user.id;
+    const isOwnProfile = profileData.user_id === user?.id;
 
     // Simple access control:
     // - Users can always view their own profiles
@@ -65,69 +299,170 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     const targetUserId = profileData.user_id;
 
-    // Get user restaurants with pagination
-    const { data: restaurantsData, error: restaurantsError } = await supabase
-      .from('restaurants')
-      .select(`
-        *,
-        cuisine_types (
-          name
-        ),
-        restaurant_dietary_options_junction (
-          restaurant_dietary_options (
-            name
-          )
-        ),
-        restaurant_restaurant_features (
-          restaurant_features (
-            name
-          )
-        )
-      `)
-      .eq('creator_id', targetUserId)
-      .order('created_at', { ascending: false })
-      .range(offset, offset + limit - 1);
+    // Use optimized database function for best performance
+    let result;
+    let total = 0;
+    let hasMore = false;
+    let nextPage = null;
+    let nextCursor = null;
 
-    // Get total count
-    const { count } = await supabase
-      .from('restaurants')
-      .select('id', { count: 'exact', head: true })
-      .eq('creator_id', targetUserId);
+    if (loadAll) {
+      // Load all restaurants at once using the optimized view
+      const { data, error } = await supabase
+        .from('restaurant_data_view')
+        .select(`
+          id,
+          name,
+          description,
+          image_url,
+          price_per_person,
+          rating,
+          location,
+          source_url,
+          creator,
+          menu_url,
+          visited,
+          phone_numbers,
+          creator_id,
+          creator_name,
+          created_at,
+          images,
+          display_image_index,
+          menu_links,
+          menu_images,
+          latitude,
+          longitude,
+          cuisine_types,
+          dietary_options,
+          features
+        `)
+        .eq('creator_id', targetUserId)
+        .order('created_at', { ascending: false });
 
-    if (restaurantsError) {
-      console.error('Error fetching user restaurants:', restaurantsError);
-      return NextResponse.json(
-        { error: 'Failed to fetch user restaurants' },
-        { status: 500 }
-      );
+      if (error) {
+        console.error('Error fetching all user restaurants:', error);
+        return NextResponse.json(
+          { error: 'Failed to fetch user restaurants' },
+          { status: 500 }
+        );
+      }
+
+      result = data || [];
+      total = result.length;
+      hasMore = false;
+      nextPage = null;
+      nextCursor = null;
+    } else if (cursor) {
+      // Cursor-based pagination using the optimized function
+      const { data, error } = await supabase
+        .rpc('get_user_restaurants_paginated', {
+          p_user_id: targetUserId,
+          p_limit: limit,
+          p_cursor: cursor
+        });
+
+      if (error) {
+        console.error('Error fetching user restaurants with cursor:', error);
+        return NextResponse.json(
+          { error: 'Failed to fetch user restaurants' },
+          { status: 500 }
+        );
+      }
+
+      result = data;
+      if (result && result.length > 0) {
+        const firstRow = result[0];
+        total = firstRow.total_count || 0;
+        nextCursor = firstRow.next_cursor || null;
+        hasMore = nextCursor !== null;
+        nextPage = hasMore ? page + 1 : null;
+      }
+    } else {
+      // Standard pagination using the optimized function
+      const { data, error } = await supabase
+        .rpc('get_user_restaurants_paginated', {
+          p_user_id: targetUserId,
+          p_limit: limit,
+          p_cursor: null
+        });
+
+      if (error) {
+        console.error('Error fetching user restaurants:', error);
+        return NextResponse.json(
+          { error: 'Failed to fetch user restaurants' },
+          { status: 500 }
+        );
+      }
+
+      result = data;
+      if (result && result.length > 0) {
+        const firstRow = result[0];
+        total = firstRow.total_count || 0;
+        nextCursor = firstRow.next_cursor || null;
+        hasMore = nextCursor !== null;
+        nextPage = hasMore ? page + 1 : null;
+      }
     }
 
-    // Transform the restaurants data
-    const restaurants = restaurantsData?.map((restaurant: any) => ({
-      id: restaurant.id,
-      name: restaurant.name,
-      description: restaurant.description,
-      imageUrl: restaurant.image_url,
-      location: restaurant.location,
-      priceLevel: restaurant.price_level,
-      rating: restaurant.rating,
-      openingHours: restaurant.opening_hours,
-      website: restaurant.website,
-      phone: restaurant.phone,
-      menu: restaurant.menu,
-      createdAt: restaurant.created_at,
-      updatedAt: restaurant.updated_at,
-      cuisineTypes: restaurant.cuisine_types?.map((ct: any) => ct.name) || [],
-      dietaryOptions: restaurant.restaurant_dietary_options_junction?.map((junction: any) => junction.restaurant_dietary_options?.name).filter(Boolean) || [],
-      features: restaurant.restaurant_restaurant_features?.map((junction: any) => junction.restaurant_features?.name).filter(Boolean) || []
-    })) || [];
+    if (!result || result.length === 0) {
+      return NextResponse.json({
+        data: [],
+        total: 0,
+        page,
+        limit,
+        hasMore: false,
+        nextPage: null,
+        nextCursor: null,
+        timestamp: new Date().toISOString()
+      }, {
+        headers: {
+          'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+        }
+      });
+    }
+
+    // Transform the result to match the expected API response format
+    const restaurants = result.map((row: any) => ({
+      id: row.id,
+      name: row.name,
+      description: row.description,
+      imageUrl: row.image_url,
+      priceLevel: row.price_per_person,
+      rating: row.rating,
+      location: row.location,
+      sourceUrl: row.source_url,
+      creator: row.creator,
+      menuUrl: row.menu_url,
+      visited: row.visited,
+      phoneNumbers: row.phone_numbers,
+      creatorId: row.creator_id,
+      creatorName: row.creator_name,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+      images: row.images,
+      displayImageIndex: row.display_image_index,
+      menuLinks: row.menu_links,
+      menuImages: row.menu_images,
+      latitude: row.latitude,
+      longitude: row.longitude,
+      cuisineTypes: row.cuisine_types || [],
+      dietaryOptions: row.dietary_options || [],
+      features: row.features || []
+    }));
 
     return NextResponse.json({
       data: restaurants,
-      total: count || 0,
+      total: total,
       page,
       limit,
-      hasMore: count ? count > (offset + limit) : false
+      hasMore,
+      nextPage,
+      nextCursor,
+      timestamp: new Date().toISOString()
+    }, {
+      headers: {
+        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+      }
     });
 
   } catch (error) {
