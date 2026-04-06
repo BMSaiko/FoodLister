@@ -1,4 +1,5 @@
 # Testing Agent - FoodList
+<!-- TRIGGER: Lê quando escreves testes Jest, testes de componentes, testes de API, ou mocks do Supabase -->
 
 ## Especialidade
 Jest, React Testing Library, Mocks, Test Coverage, API Testing
