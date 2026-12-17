@@ -1,0 +1,4 @@
+{
+  "docs": { "nivel": "padrao" },
+  "test": { "cmd": "npm test" }
+}

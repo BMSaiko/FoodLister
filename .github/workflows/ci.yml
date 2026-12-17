@@ -1,3 +1,4 @@
+# gates: lint, typecheck, test, build (npm run check)
 name: CI/CD
 
 on:
