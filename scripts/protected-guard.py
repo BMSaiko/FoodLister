@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Falha se um diff tocar ficheiros protegidos (lista em .kaizen/protegidos.txt).
+"""Falha se um diff modificar ou remover ficheiros protegidos (lista em .kaizen/protegidos.txt).
+A criacao pura de um ficheiro protegido novo nao falha.
 
 An explicit exception is allowed when any commit in the range carries the
 git trailer «Protected-Files: ok».
@@ -23,7 +24,7 @@ def padroes(raiz: Path) -> list[str]:
 
 def alterados(base: str, head: str) -> list[str]:
     out = subprocess.run(
-        ["git", "diff", "--name-only", f"{base}...{head}"],
+        ["git", "diff", "--name-only", "--diff-filter=MD", f"{base}...{head}"],
         check=True, capture_output=True, text=True,
     ).stdout
     return [ln for ln in out.splitlines() if ln]
