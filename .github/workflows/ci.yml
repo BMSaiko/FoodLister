@@ -20,6 +20,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - run: python3 -m pip install --quiet pytest
+      - run: python3 -m pytest scripts/test_protected_guard.py -q
       - run: python3 scripts/protected-guard.py origin/${{ github.base_ref }} HEAD
 
   release-version:
