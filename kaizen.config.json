@@ -1,0 +1,5 @@
+{
+  "docs": { "nivel": "padrao" },
+  "test": { "cmd": "npm test" },
+  "gate": { "docs": true, "full": ["npm run check", "npm run build"] }
+}
