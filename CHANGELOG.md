@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-21
+
+### Fixed
+
+- security hardening for database grants and unauthenticated routes (#418)
+- protected-guard falha so em modificacao/remocao; criacao de ficheiro protegido novo passa
+
 ## [0.4.0] - 2026-11-28
 
 ### Added
