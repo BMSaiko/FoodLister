@@ -21,6 +21,11 @@ class MockFile {
 global.File = MockFile as any;
 
 // Mock next/server
+const mockRequireUser = jest.fn(async (): Promise<any> => ({ ok: true }));
+jest.mock('@/libs/supabase/server', () => ({
+  requireUser: () => mockRequireUser(),
+}));
+
 jest.mock('next/server', () => {
   class MockNextRequest {
     public method: string;
@@ -92,6 +97,15 @@ describe('Upload API', () => {
 
   afterAll(() => {
     process.env = originalEnv;
+  });
+
+  it('returns 401 for anonymous uploads', async () => {
+    mockRequireUser.mockResolvedValueOnce({ ok: false, response: { status: 401 } });
+    const { POST } = await import('@/app/api/upload/route');
+    const { NextRequest } = require('next/server');
+    const req = new NextRequest('http://localhost/api/upload', { method: 'POST' });
+    const res = await POST(req);
+    expect(res.status).toBe(401);
   });
 
   it('returns 400 for multipart upload with no file', async () => {

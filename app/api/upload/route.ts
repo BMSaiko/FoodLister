@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/libs/rate-limit';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { requireUser } from '@/libs/supabase/server';
 
 /**
  * API endpoint for image upload to Cloudinary
@@ -8,6 +9,9 @@ import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
  */
 async function POSTHandler(request: NextRequest) {
   try {
+    const auth = await requireUser(request, new NextResponse());
+    if (!auth.ok) return auth.response;
+
     // ponytail T51: cooldown on a heavy, paid (Cloudinary) endpoint. Shared guard at
     // the route covers every upload caller. Reuses checkRateLimit like reviews/meals.
     const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
