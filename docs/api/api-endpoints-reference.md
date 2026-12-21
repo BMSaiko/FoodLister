@@ -566,7 +566,6 @@ Authorization: Bearer <jwt-token>
 | DELETE | `/api/notifications` | Yes | Delete notification |
 | GET | `/api/notifications/preferences` | Yes | Get preferences |
 | PUT | `/api/notifications/preferences` | Yes | Update preferences |
-| POST | `/api/notifications/email` | Yes | Trigger email notification |
 | GET | `/api/notifications/push/vapid-key` | No | Get VAPID public key |
 | POST | `/api/notifications/push/subscribe` | Yes | Save push subscription |
 
