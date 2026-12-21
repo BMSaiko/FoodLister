@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
 import { cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately } from '@/libs/stripe';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
@@ -37,12 +38,18 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: 'Subscription not found', code: errorType }, { status: 404 });
     }
 
+    const admin = createAdminClient() as any;
+    if (!admin) {
+      const errorType = 'INTERNAL_ERROR' as ApiErrorType;
+      return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
+    }
+
     if (subscription.stripe_subscription_id) {
       await cancelSubscriptionAtPeriodEnd(subscription.stripe_subscription_id);
     }
 
     // Update local record
-    const { data: updated, error: updateError } = await supabase
+    const { data: updated, error: updateError } = await admin
       .from('user_subscriptions')
       .update({
         cancel_at_period_end: true,
@@ -98,12 +105,18 @@ async function DELETEHandler(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ error: 'Subscription not found', code: errorType }, { status: 404 });
     }
 
+    const admin = createAdminClient() as any;
+    if (!admin) {
+      const errorType = 'INTERNAL_ERROR' as ApiErrorType;
+      return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
+    }
+
     if (subscription.stripe_subscription_id) {
       await cancelSubscriptionImmediately(subscription.stripe_subscription_id);
     }
 
     // Update local record
-    const { error: updateError } = await supabase
+    const { error: updateError } = await admin
       .from('user_subscriptions')
       .update({
         status: 'canceled',
@@ -118,7 +131,7 @@ async function DELETEHandler(request: NextRequest, { params }: { params: Promise
     }
 
     // Downgrade user to free tier
-    await supabase
+    await admin
       .from('profiles')
       .update({
         subscription_tier: 'free',
