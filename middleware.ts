@@ -4,6 +4,16 @@ import { createServerClient } from '@supabase/ssr';
 // Routes that require admin access
 const ADMIN_ROUTES = ['/admin'];
 
+const PRODUCTION_ORIGIN = 'https://food-lister.vercel.app';
+
+function allowedOrigins() {
+  try {
+    return [PRODUCTION_ORIGIN, new URL(process.env.NEXT_PUBLIC_APP_URL ?? '').origin];
+  } catch {
+    return [PRODUCTION_ORIGIN];
+  }
+}
+
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
@@ -61,7 +71,11 @@ export async function middleware(request: NextRequest) {
 
   // Add CORS headers for API routes
   if (pathname.startsWith('/api/')) {
-    response.headers.set('Access-Control-Allow-Origin', '*');
+    response.headers.append('Vary', 'Origin');
+    const origin = request.headers.get('origin');
+    if (origin && allowedOrigins().includes(origin)) {
+      response.headers.set('Access-Control-Allow-Origin', origin);
+    }
     response.headers.set('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
     response.headers.set('Access-Control-Allow-Headers', 'Content-Type, Authorization');
     response.headers.set('Access-Control-Max-Age', '86400');
