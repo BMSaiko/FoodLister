@@ -12,7 +12,8 @@ jest.mock('@supabase/ssr', () => ({ createServerClient: (...a: unknown[]) => (cr
 
 import { middleware, config } from '../../middleware';
 
-const req = (path: string, method = 'GET') => new NextRequest(`http://localhost${path}`, { method });
+const req = (path: string, method = 'GET', origin?: string) =>
+  new NextRequest(`http://localhost${path}`, { method, headers: origin ? { origin } : {} });
 
 beforeEach(() => {
   jest.clearAllMocks();
@@ -46,10 +47,29 @@ describe('middleware', () => {
     expect(res.status).toBe(200);
   });
 
-  it('/api não toca no Supabase e põe CORS', async () => {
-    const res = await middleware(req('/api/restaurants'));
+  it('/api does not touch Supabase', async () => {
+    await middleware(req('/api/restaurants'));
     expect(createServerClient).not.toHaveBeenCalled();
-    expect(res.headers.get('access-control-allow-origin')).toBe('*');
+  });
+
+  it.each(['https://food-lister.vercel.app', 'https://preview.example.com'])('/api allows %s', async (origin) => {
+    process.env.NEXT_PUBLIC_APP_URL = 'https://preview.example.com/';
+    const res = await middleware(req('/api/restaurants', 'GET', origin));
+    expect(res.headers.get('access-control-allow-origin')).toBe(origin);
+    expect(res.headers.get('vary')).toContain('Origin');
+  });
+
+  it.each(['https://evil.com', 'null', undefined])('/api sends no allow-origin for %s', async (origin) => {
+    delete process.env.NEXT_PUBLIC_APP_URL;
+    const res = await middleware(req('/api/restaurants', 'OPTIONS', origin));
+    expect(res.status).toBe(204);
+    expect(res.headers.get('access-control-allow-origin')).toBeNull();
+  });
+
+  it('/api tolerates a malformed app URL', async () => {
+    process.env.NEXT_PUBLIC_APP_URL = 'not a url';
+    const res = await middleware(req('/api/restaurants', 'GET', 'https://food-lister.vercel.app'));
+    expect(res.headers.get('access-control-allow-origin')).toBe('https://food-lister.vercel.app');
   });
 
   it('preflight OPTIONS em /api → 204', async () => {
