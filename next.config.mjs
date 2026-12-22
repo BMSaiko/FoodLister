@@ -2,14 +2,23 @@ import bundleAnalyzer from '@next/bundle-analyzer';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
-// ponytail: Report-Only until no violations logged for 72h. Then flip header name.
+const isProduction = process.env.NODE_ENV === 'production';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseOrigins = supabaseUrl
+  ? [new URL(supabaseUrl).origin, new URL(supabaseUrl).origin.replace(/^http/, 'ws')]
+  : [];
+
 const cspPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://kgzeoyubgchhvfmtyqsk.supabase.co wss://kgzeoyubgchhvfmtyqsk.supabase.co",
+  [
+    "connect-src 'self' https://kgzeoyubgchhvfmtyqsk.supabase.co wss://kgzeoyubgchhvfmtyqsk.supabase.co",
+    'https://nominatim.openstreetmap.org',
+    ...supabaseOrigins,
+  ].join(' '),
   "media-src 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
@@ -62,7 +71,7 @@ const nextConfig = {
         source: '/(.*)',
         headers: [
           {
-            key: 'Content-Security-Policy-Report-Only',
+            key: isProduction ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only',
             value: cspPolicy,
           },
         ],
