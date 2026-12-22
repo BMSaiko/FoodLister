@@ -30,8 +30,7 @@ async function POSTHandler(request: NextRequest) {
     }
 
     // Rate limiting
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
-    const { allowed, remaining } = checkRateLimit(`participants-${ip}`, 20, 60_000);
+    const { allowed, remaining } = checkRateLimit(`participants-${user.id}`, 20, 60_000);
     if (!allowed) {
       return NextResponse.json(
         { error: 'Too many requests', code: 'RATE_LIMITED' },
@@ -405,8 +404,7 @@ async function DELETEHandler(request: NextRequest) {
     }
 
     // Rate limiting
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
-    const { allowed, remaining } = checkRateLimit(`participants-delete-${ip}`, 10, 60_000);
+    const { allowed, remaining } = checkRateLimit(`participants-delete-${user.id}`, 10, 60_000);
     if (!allowed) {
       return NextResponse.json(
         { error: 'Too many requests', code: 'RATE_LIMITED' },
