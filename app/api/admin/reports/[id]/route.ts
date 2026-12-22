@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 async function PATCHHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request, new NextResponse());
@@ -21,8 +22,7 @@ async function PATCHHandler(request: NextRequest, { params }: { params: Promise<
     .eq('id', id);
 
   if (error) {
-    console.error('Admin report update error:', error.message || error);
-    return NextResponse.json({ error: error.message || 'Database error' }, { status: 500 });
+    return serverError('Admin report update error:', error);
   }
   return NextResponse.json({ success: true });
 }

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 async function GETHandler(request: NextRequest) {
   try {
@@ -10,7 +11,7 @@ async function GETHandler(request: NextRequest) {
 
     // Use admin client to bypass RLS for reading all profiles
     const admin = createAdminClient();
-    if (!admin) return NextResponse.json({ error: 'Service role key not configured. Add SUPABASE_SERVICE_ROLE_KEY to .env.local' }, { status: 500 });
+    if (!admin) return serverError('SUPABASE_SERVICE_ROLE_KEY is not configured');
 
     const { searchParams } = new URL(request.url);
     const page = Number(searchParams.get('page') || '1');
@@ -24,14 +25,12 @@ async function GETHandler(request: NextRequest) {
 
     const { data: users, count, error } = await query;
     if (error) {
-      console.error('Admin users route - query error:', error.message || JSON.stringify(error));
-      return NextResponse.json({ error: error.message || 'Database error', details: error }, { status: 500 });
+      return serverError('Admin users route - query error:', error);
     }
 
     return NextResponse.json({ data: users, total: count, page, limit });
   } catch (error: any) {
-    console.error('Admin users route - catch error:', error?.message || error?.code || error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
+    return serverError('Admin users route - catch error:', error);
   }
 }
 

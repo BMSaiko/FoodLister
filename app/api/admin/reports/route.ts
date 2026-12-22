@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 const TYPE_TABLE: Record<string, { table: string; name_field: string }> = {
   restaurant: { table: 'restaurants', name_field: 'name' },
@@ -24,8 +25,7 @@ async function GETHandler(request: NextRequest) {
     .order('created_at', { ascending: false });
 
   if (error) {
-    console.error('Admin reports list error:', error.message || error);
-    return NextResponse.json({ error: error.message || 'Database error' }, { status: 500 });
+    return serverError('Admin reports list error:', error);
   }
 
   const items = [];
