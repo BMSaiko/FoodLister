@@ -186,7 +186,6 @@ async function PUTHandler(request: NextRequest) {
       .eq('user_id', user.id)
       .single();
 
-    let profileData;
     let profileError;
 
     if (checkError && checkError.code !== 'PGRST116') {
@@ -198,7 +197,7 @@ async function PUTHandler(request: NextRequest) {
       );
     } else if (!existingProfile) {
       // Profile doesn't exist, insert it
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .insert({
           user_id: user.id,
@@ -209,15 +208,12 @@ async function PUTHandler(request: NextRequest) {
           website: body.website || null,
           location: body.location || null,
           public_profile: body.public_profile !== undefined ? body.public_profile : true
-        })
-        .select()
-        .single();
+        });
 
-      profileData = data;
       profileError = error;
     } else {
       // Profile exists, update it (preserve existing values for fields not provided)
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .update({
           display_name: body.display_name !== undefined ? body.display_name : existingProfile.display_name,
@@ -229,11 +225,8 @@ async function PUTHandler(request: NextRequest) {
           public_profile: body.public_profile !== undefined ? body.public_profile : existingProfile.public_profile,
           updated_at: new Date().toISOString()
         })
-        .eq('user_id', user.id)
-        .select()
-        .single();
+        .eq('user_id', user.id);
 
-      profileData = data;
       profileError = error;
     }
 
