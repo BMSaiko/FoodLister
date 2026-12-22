@@ -4,6 +4,8 @@ import { getServerClient, requireUser } from '@/libs/supabase/server';
 import { ensureUserProfileExists } from '@/libs/auth';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, REVIEW_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
 type ReviewRow = any;
 type ProfileRow = any;
@@ -156,6 +158,10 @@ async function PUTHandler(
     const comment = body.comment as string | undefined;
     const amount_spent = body.amount_spent as number | undefined;
     const images = Array.isArray(body.images) ? body.images.slice(0, 5) : undefined;
+
+    if (isTooLong(comment, REVIEW_COMMENT_MAX)) {
+      return textTooLongResponse(REVIEW_COMMENT_MAX);
+    }
 
     if (!rating) {
       return NextResponse.json({ error: 'Rating is required' }, { status: 400 });
