@@ -21,7 +21,7 @@ class MockFile {
 global.File = MockFile as any;
 
 // Mock next/server
-const mockRequireUser = jest.fn(async (): Promise<any> => ({ ok: true }));
+const mockRequireUser = jest.fn(async (): Promise<any> => ({ ok: true, user: { id: 'user-1' } }));
 jest.mock('@/libs/supabase/server', () => ({
   requireUser: () => mockRequireUser(),
 }));

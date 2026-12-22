@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getPublicServerClient } from '@/libs/supabase/server';
 import { cacheOrSet } from '@/libs/cache';
 import { publicCache, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -55,7 +56,7 @@ async function GETHandler() {
     }, 120);
     return NextResponse.json({ data });
   } catch (e: any) {
-    return NextResponse.json({ error: e?.message || 'internal', code: 'INTERNAL_ERROR' }, { status: 500 });
+    return serverError('Home stats error:', e, 'INTERNAL_ERROR');
   }
 }
 

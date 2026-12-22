@@ -2,14 +2,23 @@ import bundleAnalyzer from '@next/bundle-analyzer';
 
 const withBundleAnalyzer = bundleAnalyzer({ enabled: process.env.ANALYZE === 'true' });
 
-// ponytail: Report-Only until no violations logged for 72h. Then flip header name.
+const isProduction = process.env.NODE_ENV === 'production';
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+const supabaseOrigins = supabaseUrl
+  ? [new URL(supabaseUrl).origin, new URL(supabaseUrl).origin.replace(/^http/, 'ws')]
+  : [];
+
 const cspPolicy = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-eval' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isProduction ? '' : " 'unsafe-eval'"}`,
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  "connect-src 'self' https://kgzeoyubgchhvfmtyqsk.supabase.co wss://kgzeoyubgchhvfmtyqsk.supabase.co",
+  [
+    "connect-src 'self' https://kgzeoyubgchhvfmtyqsk.supabase.co wss://kgzeoyubgchhvfmtyqsk.supabase.co",
+    'https://nominatim.openstreetmap.org',
+    ...supabaseOrigins,
+  ].join(' '),
   "media-src 'self'",
   "object-src 'none'",
   "frame-ancestors 'none'",
@@ -39,6 +48,7 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  poweredByHeader: false,
   // ponytail: next lint (deprecado, removido no Next 16) crasha no bootstrap com flat config
   // eslint 9 + eslint-config-next@16 -> "Cannot convert undefined or null to object" (nao-fatal).
   // Lint corre como gate proprio: node node_modules/eslint/bin/eslint.js . (exit 0).
@@ -49,13 +59,19 @@ const nextConfig = {
     optimizePackageImports: ['@supabase/supabase-js', 'recharts', 'motion', 'react-toastify'],
   },
 
+  async redirects() {
+    return process.env.NODE_ENV === 'production'
+      ? [{ source: '/auth/debug', destination: '/', permanent: false }]
+      : [];
+  },
+
   async headers() {
     return [
       {
         source: '/(.*)',
         headers: [
           {
-            key: 'Content-Security-Policy-Report-Only',
+            key: isProduction ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only',
             value: cspPolicy,
           },
         ],

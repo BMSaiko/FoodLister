@@ -3,6 +3,7 @@ import { getServerClient } from '@/libs/supabase/server';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 export const dynamic = 'force-dynamic';
 
@@ -46,8 +47,7 @@ async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ 
     }
     return NextResponse.json({ data, message: 'Campaign updated successfully' });
   } catch (error: any) {
-    console.error('Campaign update error:', error?.message || error);
-    return NextResponse.json({ error: error.message || 'Internal server error', code: 'INTERNAL_ERROR' }, { status: 500 });
+    return serverError('Campaign update error:', error, 'INTERNAL_ERROR');
   }
 }
 
@@ -77,8 +77,7 @@ async function DELETEHandler(request: NextRequest, { params }: { params: Promise
     }
     return NextResponse.json({ message: 'Campaign deleted successfully' });
   } catch (error: any) {
-    console.error('Campaign delete error:', error?.message || error);
-    return NextResponse.json({ error: error.message || 'Internal server error', code: 'INTERNAL_ERROR' }, { status: 500 });
+    return serverError('Campaign delete error:', error, 'INTERNAL_ERROR');
   }
 }
 

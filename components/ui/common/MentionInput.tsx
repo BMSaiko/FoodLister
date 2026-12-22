@@ -21,6 +21,7 @@ interface MentionInputProps {
   onChange: (v: string) => void;
   placeholder?: string;
   rows?: number;
+  maxLength?: number;
   required?: boolean;
   disabled?: boolean;
   className?: string;
@@ -43,6 +44,7 @@ export default function MentionInput({
   onChange,
   placeholder,
   rows = 3,
+  maxLength,
   required,
   disabled,
   className = "",
@@ -85,7 +87,7 @@ export default function MentionInput({
     // replace "@tail" already typed, then append "@name "
     const prefix = at >= 0 ? before.slice(0, at) : before;
     const next = `${prefix}@${u.name} ${after}`;
-    onChange(next);
+    onChange(next.slice(0, maxLength));
     setOpen(false);
     setQuery(null);
     // restore caret after the mention
@@ -108,6 +110,7 @@ export default function MentionInput({
         onFocus={() => { if (suggestions.length && query !== null) setOpen(true); }}
         placeholder={placeholder}
         rows={rows}
+        maxLength={maxLength}
         required={required}
         disabled={disabled}
         className={className}

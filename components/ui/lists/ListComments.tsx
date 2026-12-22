@@ -10,6 +10,7 @@ import MentionInput from "@/components/ui/common/MentionInput";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { formatTimeAgo } from "@/utils/formatters";
+import { LIST_COMMENT_MAX } from '@/libs/text-limits';
 
 interface Comment {
   id: string;
@@ -193,6 +194,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                       onChange={e => setEditText(e.target.value)}
                       className="w-full resize-none rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white/85 focus:border-amber-500/40 focus:outline-none"
                       rows={2}
+                      maxLength={LIST_COMMENT_MAX}
                       disabled={saving}
                     />
                     <div className="flex items-center justify-end gap-2">
@@ -268,6 +270,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
         <form onSubmit={handleSubmit} className="mt-2 flex gap-2">
           <MentionInput
             wrapperClassName="flex-1"
+            maxLength={LIST_COMMENT_MAX}
             value={newComment}
             onChange={setNewComment}
             placeholder="Escrever comentário… @ para mencionar"
