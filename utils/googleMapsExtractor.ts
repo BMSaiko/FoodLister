@@ -177,13 +177,17 @@ export function isValidGoogleMapsUrl(url: string): boolean {
     const urlObj = new URL(url);
     const hostname = urlObj.hostname;
 
+    if (urlObj.protocol !== 'https:' && urlObj.protocol !== 'http:') {
+      return false;
+    }
+
     // Check for short Google Maps URLs (mobile shares)
     if (hostname === 'maps.app.goo.gl' || hostname === 'goo.gl') {
       return true;
     }
 
     // Check for full Google Maps URLs
-    if (hostname.includes('google.com')) {
+    if (hostname === 'google.com' || hostname.endsWith('.google.com')) {
       return urlObj.pathname.includes('/maps') ||
              urlObj.pathname.includes('/place') ||
              urlObj.pathname.includes('/dir') ||
