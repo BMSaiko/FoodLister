@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerClient } from '@/libs/supabase/server';
+import { getServerClient, requireAdmin } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
@@ -10,28 +10,15 @@ async function GETHandler(
   { params }: { params: Promise<{ id: string }> }
 ) {
   try {
-    const response = new NextResponse();
-    const supabase = await getServerClient(request, response) as any;
+    const auth = await requireAdmin(request, new NextResponse());
+    if (!auth.ok) return auth.response;
 
+    const supabase = createAdminClient();
     if (!supabase) {
-      const errorType = 'AUTHENTICATION_ERROR' as ApiErrorType;
+      const errorType = 'SERVICE_ROLE_ERROR' as ApiErrorType;
       return NextResponse.json(
-        { error: getErrorMessage(errorType), code: errorType },
-        { status: 401 }
-      );
-    }
-
-    // Verify admin access
-    const {
-      data: { user },
-      error: authError
-    } = await supabase.auth.getUser();
-
-    if (authError || !user) {
-      const errorType = 'AUTHENTICATION_ERROR' as ApiErrorType;
-      return NextResponse.json(
-        { error: getErrorMessage(errorType), code: errorType },
-        { status: 401 }
+        { error: 'Admin client not configured', code: errorType },
+        { status: 500 }
       );
     }
 
