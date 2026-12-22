@@ -16,7 +16,6 @@ This document describes the comprehensive refactoring performed on the FoodListe
 | Hook | File | Purpose |
 |------|------|---------|
 | `useSession` | `hooks/auth/useSession.ts` | Session state management only |
-| `useAuthActions` | `hooks/auth/useAuthActions.ts` | Auth actions (signIn, signUp, signOut, resetPassword) |
 | `useApiClient` | `hooks/auth/useApiClient.ts` | API client with auth token management |
 | `useAuth` | `hooks/auth/index.ts` | Combined auth hook (session + actions) |
 
@@ -156,7 +155,6 @@ foodlister/
 ├── hooks/
 │   ├── auth/
 │   │   ├── useSession.ts          # Session state
-│   │   ├── useAuthActions.ts      # Auth actions
 │   │   ├── useApiClient.ts        # API client with auth
 │   │   └── index.ts                # Combined exports
 │   ├── data/
