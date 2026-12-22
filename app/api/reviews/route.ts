@@ -78,8 +78,7 @@ async function GETHandler(request: NextRequest) {
         const errorType = 'DATABASE_ERROR' as ApiErrorType;
         return NextResponse.json({
           error: getErrorMessage(errorType),
-          code: errorType,
-          details: 'Execute supabase/migrations/003_add_reviews.sql in your Supabase SQL Editor'
+          code: errorType
         }, { status: 500 });
       }
 

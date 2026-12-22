@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 async function GETHandler(request: NextRequest) {
   try {
@@ -9,7 +10,7 @@ async function GETHandler(request: NextRequest) {
     if (!auth.ok) return auth.response;
 
     const admin = createAdminClient();
-    if (!admin) return NextResponse.json({ error: 'Service role key not configured. Add SUPABASE_SERVICE_ROLE_KEY to .env.local' }, { status: 500 });
+    if (!admin) return serverError('SUPABASE_SERVICE_ROLE_KEY is not configured');
 
     const { searchParams } = new URL(request.url);
     const page = Number(searchParams.get('page') || '1');
@@ -24,13 +25,11 @@ async function GETHandler(request: NextRequest) {
     }
     const { data: lists, count, error } = await query.order('created_at', { ascending: false }).range(from, to);
     if (error) {
-      console.error('Admin lists - query error:', error.message || error);
-      return NextResponse.json({ error: error.message || 'Database error' }, { status: 500 });
+      return serverError('Admin lists - query error:', error);
     }
     return NextResponse.json({ data: lists, total: count, page, limit });
   } catch (error: any) {
-    console.error('Admin lists - catch:', error.message || error);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
+    return serverError('Admin lists - catch:', error);
   }
 }
 

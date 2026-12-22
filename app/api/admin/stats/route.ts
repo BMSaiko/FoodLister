@@ -4,6 +4,7 @@ import { createAdminClient } from '@/libs/supabase/admin';
 import { cacheOrSet } from '@/libs/cache';
 import type {  } from '@/types/api';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 async function GETHandler(request: NextRequest) {
   try {
@@ -83,8 +84,7 @@ async function GETHandler(request: NextRequest) {
 
     return NextResponse.json({data:stats});
   } catch(error:any){
-    console.error('Admin stats error:',error?.message || error?.code || error);
-    return NextResponse.json({error:error.message||'Internal server error',code:'INTERNAL_ERROR'},{status:500});
+    return serverError('Admin stats error:', error, 'INTERNAL_ERROR');
   }
 }
 
