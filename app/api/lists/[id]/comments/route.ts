@@ -6,6 +6,8 @@ import type { ApiErrorType } from '@/types/api';
 import { createNotification } from '@/libs/notifications/service';
 import { notifyMentionedUsers } from '@/libs/mentions';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, LIST_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
 // GET - Fetch all comments for a list
 async function GETHandler(
@@ -83,6 +85,10 @@ async function POSTHandler(
     if (!comment || comment.trim().length === 0) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
       return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
+    }
+
+    if (isTooLong(comment, LIST_COMMENT_MAX)) {
+      return textTooLongResponse(LIST_COMMENT_MAX);
     }
 
     // Get user's display name
@@ -249,6 +255,10 @@ async function PUTHandler(
     if (!commentId || !newText || newText.trim().length === 0) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
       return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
+    }
+
+    if (isTooLong(newText, LIST_COMMENT_MAX)) {
+      return textTooLongResponse(LIST_COMMENT_MAX);
     }
 
     // Check if user owns the comment
