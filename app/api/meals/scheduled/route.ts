@@ -34,8 +34,7 @@ async function GETHandler(request: NextRequest) {
     }
 
     // Rate limiting
-    const ip = request.headers.get('x-forwarded-for') || 'unknown';
-    const { allowed, remaining } = checkRateLimit(`meals-scheduled-${ip}`, 30, 60_000);
+    const { allowed, remaining } = checkRateLimit(`meals-scheduled-${user.id}`, 30, 60_000);
     if (!allowed) {
       return NextResponse.json(
         { error: 'Too many requests', code: 'RATE_LIMITED' },
