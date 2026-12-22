@@ -39,6 +39,7 @@ const nextConfig = {
     ],
   },
   reactStrictMode: true,
+  poweredByHeader: false,
   // ponytail: next lint (deprecado, removido no Next 16) crasha no bootstrap com flat config
   // eslint 9 + eslint-config-next@16 -> "Cannot convert undefined or null to object" (nao-fatal).
   // Lint corre como gate proprio: node node_modules/eslint/bin/eslint.js . (exit 0).
@@ -47,6 +48,12 @@ const nextConfig = {
   },
   experimental: {
     optimizePackageImports: ['@supabase/supabase-js', 'recharts', 'motion', 'react-toastify'],
+  },
+
+  async redirects() {
+    return process.env.NODE_ENV === 'production'
+      ? [{ source: '/auth/debug', destination: '/', permanent: false }]
+      : [];
   },
 
   async headers() {
