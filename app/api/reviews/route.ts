@@ -12,6 +12,8 @@ import { parsePaginationFromRequest } from '@/libs/utils/pagination';
 import { isUuid, resolveRestaurantId } from '@/libs/slug';
 import { updateRestaurantRating } from '@/libs/restaurantRating';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, REVIEW_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
 // Database type is incomplete — use explicit query types
 type ReviewRow = any;
@@ -78,8 +80,7 @@ async function GETHandler(request: NextRequest) {
         const errorType = 'DATABASE_ERROR' as ApiErrorType;
         return NextResponse.json({
           error: getErrorMessage(errorType),
-          code: errorType,
-          details: 'Execute supabase/migrations/003_add_reviews.sql in your Supabase SQL Editor'
+          code: errorType
         }, { status: 500 });
       }
 
@@ -156,17 +157,20 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  // Rate limiting
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
-  const rateLimitResult = checkRateLimit(`reviews-post-${ip}`, 10, 60_000);
-  if (!rateLimitResult.allowed) {
-    return NextResponse.json(
-      { error: 'Too many requests', code: 'RATE_LIMITED' },
-      { status: 429, headers: { 'X-RateLimit-Remaining': String(rateLimitResult.remaining) } }
-    );
-  }
   try {
     const response = NextResponse.next();
+    const auth = await requireUser(request, response);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
+
+    const rateLimitResult = checkRateLimit(`reviews-post-${user.id}`, 10, 60_000);
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests', code: 'RATE_LIMITED' },
+        { status: 429, headers: { 'X-RateLimit-Remaining': String(rateLimitResult.remaining) } }
+      );
+    }
+
     const supabase = await getServerClient(request, response);
     const body: Record<string, unknown> = await request.json();
     const restaurant_id = body.restaurant_id as string | undefined;
@@ -174,6 +178,10 @@ async function POSTHandler(request: NextRequest) {
     const comment = body.comment as string | undefined;
     const amount_spent = body.amount_spent as number | undefined;
     const images = Array.isArray(body.images) ? body.images.slice(0, 5) : [];
+
+    if (isTooLong(comment, REVIEW_COMMENT_MAX)) {
+      return textTooLongResponse(REVIEW_COMMENT_MAX);
+    }
 
     if (!restaurant_id || !rating) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
@@ -216,11 +224,6 @@ async function POSTHandler(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    // Any authenticated user can create their own review
-    const auth = await requireUser(request, response);
-    if (!auth.ok) return auth.response;
-    const user = auth.user;
 
     const { data: existingReview, error: checkError } = await supabase
       .from('reviews')

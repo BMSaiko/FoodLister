@@ -84,8 +84,7 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
         const errorType = 'DATABASE_ERROR' as ApiErrorType;
         return NextResponse.json({
           error: getErrorMessage(errorType),
-          code: errorType,
-          details: 'Execute supabase/migrations/000_create_core_tables.sql in your Supabase SQL Editor'
+          code: errorType
         }, { status: 500 });
       }
       const errorType = 'DATABASE_ERROR' as ApiErrorType;

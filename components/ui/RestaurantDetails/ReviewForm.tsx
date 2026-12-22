@@ -8,6 +8,7 @@ import { toast } from 'react-toastify';
 import RestaurantImageManager from '@/components/ui/RestaurantManagement/RestaurantImageManager';
 import MentionInput from '@/components/ui/common/MentionInput';
 import Icon from '@/components/ui/icons/Icon';
+import { REVIEW_COMMENT_MAX } from '@/libs/text-limits';
 
 interface ReviewFormProps {
   restaurantId: string;
@@ -263,6 +264,7 @@ export default function ReviewForm({
           onChange={(v: string) => setFormData(prev => ({ ...prev, comment: v }))}
           placeholder={t('Compartilhe sua experiência (escreve @ para mencionar)')}
           rows={4}
+          maxLength={REVIEW_COMMENT_MAX}
           className="w-full px-3.5 py-2.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-white/90 placeholder:text-white/30 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
         />
         <p className="mt-1 text-xs text-white/40">{t('Descreva sua visita e mencione users com @')}</p>

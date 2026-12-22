@@ -9,6 +9,8 @@ import { useApiClient } from '../auth/useApiClient';
 import { toast } from 'react-toastify';
 import { lockScroll, unlockScroll } from '@/utils/scrollLock';
 import { useLocalStorage } from '../utilities/useLocalStorage';
+import { useAuth } from '@/contexts/AuthContext';
+import { USER_DATA_PREFIXES as CACHE_KEYS, sessionGeneration, viewerSuffix } from '@/utils/userDataStorage';
 
 // Types
 export interface UserProfile {
@@ -62,14 +64,6 @@ export interface UseUserDataOptions {
   useCursorPagination?: boolean;
 }
 
-// Cache key constants
-const CACHE_KEYS = {
-  PROFILE: 'user_profile_',
-  REVIEWS: 'user_reviews_',
-  LISTS: 'user_lists_',
-  RESTAURANTS: 'user_restaurants_'
-};
-
 // Request deduplication cache
 const pendingRequests = new Map<string, Promise<unknown>>();
 
@@ -84,7 +78,11 @@ export function useUserData(options: UseUserDataOptions) {
     useCursorPagination = true
   } = options;
 
-  const [userData, setUserData] = useState<UserData>({
+  const { user, loading: authLoading } = useAuth();
+  const viewerId = user?.id ?? null;
+  const viewer = viewerSuffix(viewerId);
+
+  const emptyData = (): UserData => ({
     profile: null,
     reviews: [],
     lists: [],
@@ -100,6 +98,13 @@ export function useUserData(options: UseUserDataOptions) {
     accessLevel: null
   });
 
+  const [userData, setUserData] = useState<UserData>(emptyData);
+  const [dataViewer, setDataViewer] = useState(viewer);
+  if (!authLoading && dataViewer !== viewer) {
+    setDataViewer(viewer);
+    setUserData({ ...emptyData(), loading: autoFetch && !!userId && !!viewerId });
+  }
+
   const { get } = useApiClient();
   const { get: getCache, setWithTTL: setCache, removeByPrefix } = useLocalStorage();
   const cursorRef = useRef<string | null>(null);
@@ -109,7 +114,10 @@ export function useUserData(options: UseUserDataOptions) {
   const fetchProfile = useCallback(async () => {
     if (!userId) return null;
 
-    const cacheKey = CACHE_KEYS.PROFILE + userId;
+    const cacheKey = CACHE_KEYS.PROFILE + userId + viewer;
+    const generation = sessionGeneration();
+    const pendingKey = `${cacheKey}#${generation}`;
+    const isStale = () => generation !== sessionGeneration();
     
     // Check cache first
     const cached = getCache<UserProfile>(cacheKey);
@@ -119,8 +127,8 @@ export function useUserData(options: UseUserDataOptions) {
     }
 
     // Check pending request
-    if (pendingRequests.has(cacheKey)) {
-      return pendingRequests.get(cacheKey);
+    if (pendingRequests.has(pendingKey)) {
+      return pendingRequests.get(pendingKey);
     }
 
     const promise = (async () => {
@@ -129,6 +137,7 @@ export function useUserData(options: UseUserDataOptions) {
         
         const response = await get(`/api/users/${userId}`);
         const data = await response.json();
+        if (isStale()) return null;
 
         if (response.ok) {
           setCache(cacheKey, data, cacheTTL);
@@ -146,23 +155,25 @@ export function useUserData(options: UseUserDataOptions) {
           return null;
         }
       } catch (error) {
+        if (isStale()) return null;
         const errorMsg = error instanceof Error ? error.message : 'Network error';
         setUserData(prev => ({ ...prev, error: errorMsg, loading: false }));
         return null;
       } finally {
-        pendingRequests.delete(cacheKey);
+        pendingRequests.delete(pendingKey);
       }
     })();
 
-    pendingRequests.set(cacheKey, promise);
+    pendingRequests.set(pendingKey, promise);
     return promise;
-  }, [userId, get, cacheTTL, getCache, setCache]);
+  }, [userId, viewer, get, cacheTTL, getCache, setCache]);
 
   // Fetch user reviews
   const fetchReviews = useCallback(async (page = 1, limit = 12) => {
     if (!userId || !enableReviews) return [];
 
-    const cacheKey = `${CACHE_KEYS.REVIEWS}${userId}_page${page}`;
+    const cacheKey = `${CACHE_KEYS.REVIEWS}${userId}_page${page}${viewer}`;
+    const generation = sessionGeneration();
     const cached = getCache<any[]>(cacheKey);
     if (cached) {
       setUserData(prev => ({ ...prev, reviews: cached }));
@@ -172,6 +183,7 @@ export function useUserData(options: UseUserDataOptions) {
     try {
       const response = await get(`/api/users/${userId}/reviews?page=${page}&limit=${limit}`);
       const data = await response.json();
+      if (generation !== sessionGeneration()) return [];
 
       if (response.ok) {
         const reviews = data.data || [];
@@ -184,13 +196,14 @@ export function useUserData(options: UseUserDataOptions) {
       console.error('Error fetching reviews:', error);
       return [];
     }
-  }, [userId, enableReviews, get, cacheTTL, getCache, setCache]);
+  }, [userId, viewer, enableReviews, get, cacheTTL, getCache, setCache]);
 
   // Fetch user lists
   const fetchLists = useCallback(async (page = 1, limit = 12) => {
     if (!userId || !enableLists) return [];
 
-    const cacheKey = `${CACHE_KEYS.LISTS}${userId}_page${page}`;
+    const cacheKey = `${CACHE_KEYS.LISTS}${userId}_page${page}${viewer}`;
+    const generation = sessionGeneration();
     const cached = getCache<any[]>(cacheKey);
     if (cached) {
       setUserData(prev => ({ ...prev, lists: cached }));
@@ -200,6 +213,7 @@ export function useUserData(options: UseUserDataOptions) {
     try {
       const response = await get(`/api/users/${userId}/lists?page=${page}&limit=${limit}`);
       const data = await response.json();
+      if (generation !== sessionGeneration()) return [];
 
       if (response.ok) {
         const lists = data.data || [];
@@ -212,13 +226,14 @@ export function useUserData(options: UseUserDataOptions) {
       console.error('Error fetching lists:', error);
       return [];
     }
-  }, [userId, enableLists, get, cacheTTL, getCache, setCache]);
+  }, [userId, viewer, enableLists, get, cacheTTL, getCache, setCache]);
 
   // Fetch user restaurants
   const fetchRestaurants = useCallback(async (page = 1, limit = 12) => {
     if (!userId || !enableRestaurants) return [];
 
-    const cacheKey = `${CACHE_KEYS.RESTAURANTS}${userId}_page${page}`;
+    const cacheKey = `${CACHE_KEYS.RESTAURANTS}${userId}_page${page}${viewer}`;
+    const generation = sessionGeneration();
     const cached = getCache<any[]>(cacheKey);
     if (cached) {
       setUserData(prev => ({ ...prev, restaurants: cached }));
@@ -233,6 +248,7 @@ export function useUserData(options: UseUserDataOptions) {
 
       const response = await get(`/api/users/${userId}/restaurants?page=${page}&limit=${limit}`);
       const data = await response.json();
+      if (generation !== sessionGeneration()) return [];
 
       if (response.ok && data.data) {
         const restaurants = data.data.filter((r: any, i: number, arr: any[]) => 
@@ -261,11 +277,12 @@ export function useUserData(options: UseUserDataOptions) {
       }));
       return [];
     }
-  }, [userId, enableRestaurants, get, cacheTTL, getCache, setCache]);
+  }, [userId, viewer, enableRestaurants, get, cacheTTL, getCache, setCache]);
 
   // Load all data
   const loadData = useCallback(async () => {
     if (!userId) return;
+    const generation = sessionGeneration();
 
     try {
       setUserData(prev => ({ ...prev, loading: true, error: null }));
@@ -277,6 +294,7 @@ export function useUserData(options: UseUserDataOptions) {
         enableRestaurants ? fetchRestaurants() : Promise.resolve()
       ]);
 
+      if (generation !== sessionGeneration()) return;
       setUserData(prev => ({ ...prev, loading: false }));
     } catch (error) {
       setUserData(prev => ({
@@ -304,6 +322,7 @@ export function useUserData(options: UseUserDataOptions) {
   const loadMoreRestaurants = useCallback(async () => {
     if (!hasMoreRef.current || userData.loadingStates.restaurants) return;
     
+    const generation = sessionGeneration();
     try {
       lockScroll();
       const allRestaurants: any[] = [];
@@ -319,7 +338,7 @@ export function useUserData(options: UseUserDataOptions) {
         const response = await get(url);
         const data = await response.json();
 
-        if (!response.ok || !data.data) break;
+        if (generation !== sessionGeneration() || !response.ok || !data.data) break;
 
         allRestaurants.push(...data.data);
         cursorRef.current = data.nextCursor || null;
@@ -340,11 +359,18 @@ export function useUserData(options: UseUserDataOptions) {
   const loadDataRef = useRef(loadData);
   loadDataRef.current = loadData;
 
+  const hadViewerRef = useRef(false);
+
   useEffect(() => {
-    if (autoFetch && userId) {
+    if (authLoading) return;
+    const signedOut = hadViewerRef.current && !viewerId;
+    hadViewerRef.current = !!viewerId;
+    if (autoFetch && userId && !signedOut) {
+      cursorRef.current = null;
+      hasMoreRef.current = true;
       loadDataRef.current();
     }
-  }, [autoFetch, userId]);
+  }, [autoFetch, userId, viewerId, authLoading]);
 
   // Cleanup on unmount
   useEffect(() => {
@@ -362,7 +388,7 @@ export function useUserData(options: UseUserDataOptions) {
   const fetchUserRestaurants = fetchRestaurants;
 
   // Check if we have cached data
-  const hasCachedData = !!getCache<UserProfile>(CACHE_KEYS.PROFILE + userId);
+  const hasCachedData = !!getCache<UserProfile>(CACHE_KEYS.PROFILE + userId + viewer);
 
   // Alias for backward compatibility
   const refreshProfile = refreshData;

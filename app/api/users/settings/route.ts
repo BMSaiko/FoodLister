@@ -33,12 +33,10 @@ async function GETHandler(request: NextRequest) {
 
     // Get profile data
     const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
+      .rpc('get_own_profile')
+      .maybeSingle();
 
-    if (profileError && profileError.code !== 'PGRST116') {
+    if (profileError) {
       console.error('Error fetching profile:', profileError);
       const errorType = 'DATABASE_ERROR' as ApiErrorType;
       return NextResponse.json(
@@ -163,7 +161,6 @@ async function PUTHandler(request: NextRequest) {
       .eq('user_id', user.id)
       .single();
 
-    let profileData;
     let profileError;
 
     if (checkError && checkError.code !== 'PGRST116') {
@@ -175,7 +172,7 @@ async function PUTHandler(request: NextRequest) {
       );
     } else if (!existingProfile) {
       // Profile doesn't exist, insert it
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .insert({
           user_id: user.id,
@@ -186,15 +183,12 @@ async function PUTHandler(request: NextRequest) {
           website: body.website || null,
           location: body.location || null,
           public_profile: body.public_profile !== undefined ? body.public_profile : true
-        })
-        .select()
-        .single();
+        });
 
-      profileData = data;
       profileError = error;
     } else {
       // Profile exists, update it
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .update({
           display_name: body.display_name !== undefined ? body.display_name : existingProfile.display_name,
@@ -206,11 +200,8 @@ async function PUTHandler(request: NextRequest) {
           public_profile: body.public_profile !== undefined ? body.public_profile : existingProfile.public_profile,
           updated_at: new Date().toISOString()
         })
-        .eq('user_id', user.id)
-        .select()
-        .single();
+        .eq('user_id', user.id);
 
-      profileData = data;
       profileError = error;
     }
 
@@ -244,6 +235,19 @@ async function PUTHandler(request: NextRequest) {
         profile_image: body.avatar_url
       }
     });
+
+    const { data: profileData, error: readError } = await supabase
+      .rpc('get_own_profile')
+      .maybeSingle();
+
+    if (readError || !profileData) {
+      console.error('Error reading updated profile:', readError);
+      const errorType = 'DATABASE_ERROR' as ApiErrorType;
+      return NextResponse.json(
+        { error: getErrorMessage(errorType), code: errorType },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({
       message: 'Profile updated successfully',

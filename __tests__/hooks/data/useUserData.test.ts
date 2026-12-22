@@ -13,6 +13,8 @@ jest.mock('@/hooks/auth/useApiClient', () => ({
 jest.mock('@/hooks/utilities/useLocalStorage', () => ({
   useLocalStorage: () => ({ get: getCache, setWithTTL, removeByPrefix }),
 }));
+const auth = { user: { id: 'viewer' }, loading: false };
+jest.mock('@/contexts/AuthContext', () => ({ useAuth: () => auth }));
 jest.mock('react-toastify', () => ({ toast: { error: jest.fn() } }));
 jest.mock('@/utils/scrollLock', () => ({ lockScroll: jest.fn(), unlockScroll: jest.fn() }));
 

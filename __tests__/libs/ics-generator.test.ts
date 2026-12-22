@@ -27,6 +27,21 @@ describe('generateIcsContent', () => {
     expect(result).toContain('SUMMARY:Test with special chars');
   });
 
+  it('does not let CR or LF open new content lines', () => {
+    const result = generateIcsContent({
+      ...baseEvent,
+      title: 'Lunch\rATTENDEE:mailto:evil@x.com',
+      description: 'a\r\nb',
+      organizer: { name: 'Jo\rX-A:1', email: 'jo@example.com\r\nX-B:2' },
+      attendees: [{ name: 'Ana', email: 'ana@example.com\rX-C:3' }],
+    });
+    const lines = result.split('\r\n');
+    expect(lines.some((line) => /[\r\n]/.test(line))).toBe(false);
+    expect(lines.some((line) => /^(ATTENDEE:|X-)/.test(line))).toBe(false);
+    expect(result).toContain('SUMMARY:Lunch\\nATTENDEE:mailto:evil@x.com');
+    expect(result).toContain('DESCRIPTION:a\\nb');
+  });
+
   it('includes organizer when provided', () => {
     const event = { ...baseEvent, organizer: { name: 'Joao', email: 'joao@example.com' } };
     const result = generateIcsContent(event);

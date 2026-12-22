@@ -10,9 +10,11 @@ interface SessionCache {
   token: string;
   expiresAt: number;
   lastFetched: number;
+  generation: number;
 }
 
 import { useAuth } from '@/contexts/AuthContext';
+import { clearUserData, sessionGeneration } from '@/utils/userDataStorage';
 
 export const useApiClient = () => {
   const router = useRouter();
@@ -20,6 +22,7 @@ export const useApiClient = () => {
   const sessionCache = useRef<SessionCache | null>(null);
   const sessionPromise = useRef<Promise<string> | null>(null);
   const isRefreshing = useRef(false);
+  const promiseGeneration = useRef(0);
 
   // Clear all authentication data
   const clearAuthData = useCallback(() => {
@@ -31,8 +34,7 @@ export const useApiClient = () => {
         document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
       });
       
-      // Clear localStorage
-      localStorage.clear();
+      clearUserData();
       
       // Clear sessionStorage
       sessionStorage.clear();
@@ -58,6 +60,14 @@ export const useApiClient = () => {
   // Get session token with caching
   const getSessionToken = useCallback(async (): Promise<string> => {
     const now = Date.now();
+    const generation = sessionGeneration();
+
+    if (promiseGeneration.current !== generation) {
+      promiseGeneration.current = generation;
+      sessionCache.current = null;
+      sessionPromise.current = null;
+      isRefreshing.current = false;
+    }
     
     // Check if we have a valid cached session
     if (sessionCache.current && sessionCache.current.expiresAt > now + 60000) {
@@ -83,12 +93,16 @@ export const useApiClient = () => {
         
         // ponytail T53: token via the canonical auth store, not a manual /api/auth/session fetch
         const token = await getAccessToken();
+        if (token && generation !== sessionGeneration()) {
+          return token;
+        }
         if (token) {
           // Cache the session for 5 minutes (with 1 minute buffer)
           sessionCache.current = {
             token,
             expiresAt: now + 3600 * 1000 - 60000,
-            lastFetched: now
+            lastFetched: now,
+            generation
           };
           return token;
         }
