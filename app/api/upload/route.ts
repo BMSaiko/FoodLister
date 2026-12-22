@@ -14,8 +14,7 @@ async function POSTHandler(request: NextRequest) {
 
     // ponytail T51: cooldown on a heavy, paid (Cloudinary) endpoint. Shared guard at
     // the route covers every upload caller. Reuses checkRateLimit like reviews/meals.
-    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
-    const { allowed } = checkRateLimit(`upload-post-${ip}`, 10, 60_000);
+    const { allowed } = checkRateLimit(`upload-post-${auth.user.id}`, 10, 60_000);
     if (!allowed) {
       return NextResponse.json(
         { error: 'Too many requests', code: 'RATE_LIMITED' },
