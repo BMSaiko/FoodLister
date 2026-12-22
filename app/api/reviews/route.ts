@@ -12,6 +12,8 @@ import { parsePaginationFromRequest } from '@/libs/utils/pagination';
 import { isUuid, resolveRestaurantId } from '@/libs/slug';
 import { updateRestaurantRating } from '@/libs/restaurantRating';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, REVIEW_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
 // Database type is incomplete — use explicit query types
 type ReviewRow = any;
@@ -176,6 +178,10 @@ async function POSTHandler(request: NextRequest) {
     const comment = body.comment as string | undefined;
     const amount_spent = body.amount_spent as number | undefined;
     const images = Array.isArray(body.images) ? body.images.slice(0, 5) : [];
+
+    if (isTooLong(comment, REVIEW_COMMENT_MAX)) {
+      return textTooLongResponse(REVIEW_COMMENT_MAX);
+    }
 
     if (!restaurant_id || !rating) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;

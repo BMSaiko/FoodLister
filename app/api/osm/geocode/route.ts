@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { OSMService } from '@/utils/googleMapsExtractor';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { checkRateLimit } from '@/libs/rate-limit';
 
 /**
  * Server-side proxy para o Nominatim (reverse + forward geocode).
@@ -14,6 +15,11 @@ async function GETHandler(request: NextRequest) {
   const lat = sp.get('lat');
   const lon = sp.get('lon');
   const q = sp.get('q');
+
+  const ip = request.headers.get('x-forwarded-for') || 'unknown';
+  if (!checkRateLimit(`osm-geocode-${ip}`, 60, 60_000).allowed) {
+    return NextResponse.json({ error: 'Too many requests', code: 'RATE_LIMITED' }, { status: 429 });
+  }
 
   try {
     // Reverse geocode: lat+lon -> address
