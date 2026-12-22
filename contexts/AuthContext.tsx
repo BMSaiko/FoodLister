@@ -5,7 +5,7 @@ import { getClient } from '@/libs/supabase/client';
 import { toast } from 'react-toastify';
 import { AuthUser, VerificationStatus } from '@/libs/types';
 import { authLogger } from '@/utils/auth';
-import { checkVerificationStatus, sendVerificationEmail, resetLoginAttempts } from '@/libs/verification';
+import { checkVerificationStatus, sendVerificationEmail } from '@/libs/verification';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -184,12 +184,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) {
         throw error;
       }
-
-      // Reset login attempts on success
-      if (data.user) {
-        await resetLoginAttempts(data.user.id);
-      }
-
       return { data, session: data.session, user: data.user, error: null };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
