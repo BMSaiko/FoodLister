@@ -48,7 +48,11 @@ function escapeIcsText(text: string): string {
     .replace(/\\/g, '\\\\')
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
-    .replace(/\n/g, '\\n');
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+
+function stripLineBreaks(value: string): string {
+  return value.replace(/[\r\n]/g, '');
 }
 
 /**
@@ -85,14 +89,14 @@ export function generateIcsContent(event: IcsEvent): string {
 
   // Add organizer
   if (event.organizer) {
-    lines.push(`ORGANIZER;CN=${escapeIcsText(event.organizer.name)}:mailto:${event.organizer.email}`);
+    lines.push(`ORGANIZER;CN=${escapeIcsText(event.organizer.name)}:mailto:${stripLineBreaks(event.organizer.email)}`);
   }
 
   // Add attendees
   if (event.attendees && event.attendees.length > 0) {
     event.attendees.forEach((attendee, index) => {
       const role = index === 0 ? 'REQ-PARTICIPANT' : 'OPT-PARTICIPANT';
-      lines.push(`ATTENDEE;ROLE=${role};RSVP=TRUE;CN=${escapeIcsText(attendee.name)}:mailto:${attendee.email}`);
+      lines.push(`ATTENDEE;ROLE=${role};RSVP=TRUE;CN=${escapeIcsText(attendee.name)}:mailto:${stripLineBreaks(attendee.email)}`);
     });
   }
 
