@@ -433,7 +433,7 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
         timestamp: new Date().toISOString()
       }, {
         headers: {
-          'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+          'Cache-Control': user ? 'private, no-store' : 'public, max-age=300, stale-while-revalidate=600'
         }
       });
     }
@@ -474,7 +474,7 @@ async function GETHandler(request: NextRequest, { params }: { params: Promise<{ 
       timestamp: new Date().toISOString()
     }, {
       headers: {
-        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+        'Cache-Control': user ? 'private, no-store' : 'public, max-age=300, stale-while-revalidate=600'
       }
     });
 
