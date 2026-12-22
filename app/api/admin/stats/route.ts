@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
 import { cacheOrSet } from '@/libs/cache';
 import type {  } from '@/types/api';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
@@ -9,6 +10,10 @@ async function GETHandler(request: NextRequest) {
     const auth = await requireAdmin(request, new NextResponse());
     if (!auth.ok) return auth.response;
     const { supabase } = auth;
+    const admin = createAdminClient();
+    if (!admin) {
+      return NextResponse.json({error:'Admin client not configured',code:'SERVICE_ROLE_ERROR'},{status:500});
+    }
 
     const stats = await cacheOrSet('admin:stats', async () => {
       const now = new Date();
@@ -30,9 +35,9 @@ async function GETHandler(request: NextRequest) {
         supabase.from('lists').select('id',{count:'exact',head:true}).eq('is_public',false),
         supabase.from('list_collaborators').select('id',{count:'exact',head:true}),
         supabase.from('list_restaurants').select('list_id',{count:'exact',head:true}),
-        supabase.from('scheduled_meals').select('id',{count:'exact',head:true}),
-        supabase.from('scheduled_meals').select('id',{count:'exact',head:true}).gte('meal_date',now.toISOString().split('T')[0]),
-        supabase.from('scheduled_meals').select('id',{count:'exact',head:true}).gte('created_at',monthStart),
+        admin.from('scheduled_meals').select('id',{count:'exact',head:true}),
+        admin.from('scheduled_meals').select('id',{count:'exact',head:true}).gte('meal_date',now.toISOString().split('T')[0]),
+        admin.from('scheduled_meals').select('id',{count:'exact',head:true}).gte('created_at',monthStart),
         supabase.from('profiles').select('created_at').order('created_at',{ascending:false}).limit(1000),
         supabase.from('restaurants').select('created_at').order('created_at',{ascending:false}).limit(1000),
         supabase.from('reviews').select('created_at').order('created_at',{ascending:false}).limit(1000),

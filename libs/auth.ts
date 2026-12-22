@@ -235,7 +235,6 @@ export async function getUserProfileData(
         location,
         bio,
         website,
-        phone_number,
         public_profile,
         created_at,
         updated_at,
@@ -251,6 +250,12 @@ export async function getUserProfileData(
     }
 
     const p = profile as any;
+    let phoneNumber = '';
+    if (accessLevel === 'OWNER') {
+      const { data: own } = await supabase.rpc('get_own_profile').maybeSingle();
+      phoneNumber = (own as { phone_number?: string | null } | null)?.phone_number || '';
+    }
+
     return {
       user_id: p.user_id,
       user_id_code: p.user_id_code,
@@ -259,7 +264,7 @@ export async function getUserProfileData(
       location: p.location,
       bio: p.bio,
       website: p.website,
-      phone_number: p.phone_number || '',
+      phone_number: phoneNumber,
       public_profile: p.public_profile,
       created_at: p.created_at,
       updated_at: p.updated_at,
