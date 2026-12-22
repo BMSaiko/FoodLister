@@ -5,6 +5,7 @@ import { getClient } from '@/libs/supabase/client';
 import { toast } from 'react-toastify';
 import { AuthUser, VerificationStatus } from '@/libs/types';
 import { authLogger } from '@/utils/auth';
+import { clearUserData, purgeForeignUserData } from '@/utils/userDataStorage';
 import { checkVerificationStatus, sendVerificationEmail } from '@/libs/verification';
 
 interface AuthContextValue {
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { user: validatedUser } } = await supabase.auth.getUser();
       const initialUser = (validatedUser as AuthUser | null) ?? null;
       setIsValidating(false);
+      purgeForeignUserData(initialUser?.id);
       setUser(initialUser);
       previousUserRef.current = initialUser;
 
@@ -76,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { subscription: sub } } = supabase.auth.onAuthStateChange(
         async (event, session) => {
           if (event === 'SIGNED_OUT') {
+            clearUserData();
             setUser(null);
             previousUserRef.current = null;
             setLoading(false);
@@ -85,6 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Calling getUser() here races the init getUser() below (both hit the
           // lib's session lock) and throws AbortError "signal is aborted".
           const newUser = (session?.user as AuthUser | null) ?? null;
+          if (previousUserRef.current?.id !== newUser?.id) {
+            clearUserData();
+          }
           setUser(newUser);
           previousUserRef.current = newUser;
           setLoading(false);
@@ -196,14 +202,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      if (typeof window !== 'undefined') {
+      try {
         sessionStorage.removeItem('loginToastShown');
-      }
+      } catch {}
       return { error: null };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast.error(errorMessage);
       return { error };
+    } finally {
+      clearUserData();
     }
   };
 
