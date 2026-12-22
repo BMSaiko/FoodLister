@@ -1,0 +1,37 @@
+export const USER_DATA_PREFIXES = {
+  PROFILE: 'user_profile_',
+  REVIEWS: 'user_reviews_',
+  LISTS: 'user_lists_',
+  RESTAURANTS: 'user_restaurants_',
+} as const;
+
+let generation = 0;
+
+export const sessionGeneration = () => generation;
+
+export const viewerSuffix = (viewerId: string | null | undefined) => `@${viewerId ?? 'anon'}`;
+
+function removeUserData(keep?: string) {
+  try {
+    const prefixes = Object.values(USER_DATA_PREFIXES);
+    const keys: string[] = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key && prefixes.some(prefix => key.startsWith(prefix)) && !(keep && key.endsWith(keep))) {
+        keys.push(key);
+      }
+    }
+    keys.forEach(key => localStorage.removeItem(key));
+  } catch (error) {
+    console.warn('Error clearing user data:', error);
+  }
+}
+
+export function clearUserData() {
+  generation += 1;
+  removeUserData();
+}
+
+export function purgeForeignUserData(viewerId: string | null | undefined) {
+  removeUserData(viewerSuffix(viewerId));
+}

@@ -7,11 +7,11 @@
 | __tests__ | wip | `__tests__/` | `__tests__/MOC.md` | - | - | - | - |
 | app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| contexts | wip | `contexts/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | docs | wip | `docs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | eslint.config | wip | `eslint.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| hooks | wip | `hooks/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | jest.config | wip | `jest.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | jest.setup | wip | `jest.setup.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | libs | wip | `libs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
@@ -23,6 +23,6 @@
 | scripts | wip | `scripts/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | tailwind.config | wip | `tailwind.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | types | wip | `types/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| utils | wip | `utils/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| utils | wip | `utils/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | vitest.config | wip | `vitest.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | vitest.shims.d | wip | `vitest.shims.d.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |

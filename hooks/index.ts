@@ -2,7 +2,6 @@
 
 // Auth hooks
 export { useAuthUser } from './auth/useAuthUser';
-export { useAuthActions } from './auth/useAuthActions';
 export { useApiClient } from './auth/useApiClient';
 export { usePublicApiClient } from './auth/usePublicApiClient';
 
