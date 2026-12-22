@@ -155,17 +155,20 @@ async function GETHandler(request: NextRequest) {
 }
 
 async function POSTHandler(request: NextRequest) {
-  // Rate limiting
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
-  const rateLimitResult = checkRateLimit(`reviews-post-${ip}`, 10, 60_000);
-  if (!rateLimitResult.allowed) {
-    return NextResponse.json(
-      { error: 'Too many requests', code: 'RATE_LIMITED' },
-      { status: 429, headers: { 'X-RateLimit-Remaining': String(rateLimitResult.remaining) } }
-    );
-  }
   try {
     const response = NextResponse.next();
+    const auth = await requireUser(request, response);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
+
+    const rateLimitResult = checkRateLimit(`reviews-post-${user.id}`, 10, 60_000);
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests', code: 'RATE_LIMITED' },
+        { status: 429, headers: { 'X-RateLimit-Remaining': String(rateLimitResult.remaining) } }
+      );
+    }
+
     const supabase = await getServerClient(request, response);
     const body: Record<string, unknown> = await request.json();
     const restaurant_id = body.restaurant_id as string | undefined;
@@ -215,11 +218,6 @@ async function POSTHandler(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    // Any authenticated user can create their own review
-    const auth = await requireUser(request, response);
-    if (!auth.ok) return auth.response;
-    const user = auth.user;
 
     const { data: existingReview, error: checkError } = await supabase
       .from('reviews')
