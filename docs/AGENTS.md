@@ -288,16 +288,14 @@ git push origin main
 
 ## Useful References
 
-- [Project MOC](knowledge/projects/foodlister/MOC.md) — Índice central do projeto
-- [Memory Bank](knowledge/projects/foodlister/memory-bank/) — Contexto ativo, padrões, progresso
-- [Docs](knowledge/projects/foodlister/code/docs/) — Documentação técnica detalhada
-- [Tasks Roadmap](knowledge/projects/foodlister/TASKS_ROADMAP.md) — Roadmap oficial
-- [Implementation Plans](knowledge/projects/foodlister/code/plans/) — DR+DP por feature
-- [Skill: foodlister](C:\Users\bruno\Documents\Second-Brain\.agents\skills\active\foodlister\SKILL.md) — Convenções e pitfalls detalhados
-- [Project Description](knowledge/projects/foodlister/project-description.md) — Visão completa
-- [Active Context](knowledge/projects/foodlister/activeContext.md) — Estado atual da sessão
-- [GitHub Secrets](knowledge/projects/foodlister/code/docs/setup/github-secrets-setup.md) — Configuração CI/CD
-- [Tech Doc](knowledge/projects/foodlister/code/docs/TECHDOC.md) — Documentação técnica indexada
+- [Documentation index](INDEX.md) — Índice da documentação
+- [Memory Bank](agent/memory-bank/) — Contexto ativo, padrões, progresso
+- [Architecture](ARCHITECTURE.md) — Arquitetura canónica
+- [Tasks Roadmap](tasks/TASKS_ROADMAP.md) — Roadmap oficial
+- [Implementation Plans](agent/plans/) — Planos por feature
+- [PRD](PRD.md) — Visão completa
+- [Active Context](agent/memory-bank/activeContext.md) — Estado atual da sessão
+- [GitHub Secrets](setup/github-secrets-setup.md) — Configuração CI/CD
 - [ADR](adr/001-architecture-overview.md) — Architecture Decision Records
 
 ## Git Workflow (Detailed)

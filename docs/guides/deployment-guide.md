@@ -1,14 +1,14 @@
-# Deployment Guide#
+# Deployment Guide
 
 This guide covers the deployment process for the FoodLister application, including different deployment platforms, environment configuration, and production optimization.
 
-## Deployment Platforms#
+## Deployment Platforms
 
-### Vercel (Recommended)#
+### Vercel (Recommended)
 
 Vercel is the recommended deployment platform for Next.js applications due to its seamless integration and performance optimizations.
 
-#### Automatic Deployment#
+#### Automatic Deployment
 
 1. **Connect Repository**#
    - Go to [vercel.com](https://vercel.com) and sign in#
@@ -38,22 +38,22 @@ Vercel is the recommended deployment platform for Next.js applications due to it
    - Vercel will build and deploy your application#
    - You'll get a production URL like `https://foodlister.vercel.app`#
 
-#### Custom Domain#
+#### Custom Domain
 
 1. Go to your project settings in Vercel#
 2. Navigate to "Domains"#
 3. Add your custom domain#
 4. Follow DNS configuration instructions#
 
-#### Preview Deployments#
+#### Preview Deployments
 
 - Every push to feature branches creates a preview deployment#
 - Preview deployments have URLs like `https://feature-branch.foodlister.vercel.app`#
 - Useful for testing changes before merging#
 
-### Netlify#
+### Netlify
 
-#### Setup#
+#### Setup
 
 1. **Connect Repository**#
    - Go to [netlify.com](https://netlify.com) and sign in#
@@ -73,9 +73,9 @@ Vercel is the recommended deployment platform for Next.js applications due to it
    - Netlify will build and deploy automatically#
    - Provides preview deployments for branches#
 
-### Railway#
+### Railway
 
-#### Setup#
+#### Setup
 
 1. **Connect Repository**#
    - Go to [railway.app](https://railway.app) and sign in#
@@ -89,9 +89,9 @@ Vercel is the recommended deployment platform for Next.js applications due to it
    - Railway can provide PostgreSQL database#
    - Or use external Supabase instance#
 
-### Self-Hosted (Docker)#
+### Self-Hosted (Docker)
 
-#### Docker Setup#
+#### Docker Setup
 
 1. **Create Dockerfile**#
    ```dockerfile
@@ -167,11 +167,11 @@ Vercel is the recommended deployment platform for Next.js applications due to it
    docker-compose up -d
    ```
 
-## Environment Configuration#
+## Environment Configuration
 
-### Environment Variables#
+### Environment Variables
 
-#### Required Variables#
+#### Required Variables
 
 ```env
 # Supabase (Required)
@@ -188,32 +188,32 @@ CLOUDINARY_API_KEY=your_cloudinary_api_key
 CLOUDINARY_API_SECRET=your_cloudinary_api_secret
 ```
 
-#### Generating Secure Secrets#
+#### Generating Secure Secrets
 
 ```bash
 # Generate NEXTAUTH_SECRET
 openssl rand -base64 32
 ```
 
-#### Environment-Specific Configuration#
+#### Environment-Specific Configuration
 
-##### Development#
+##### Development
 ```env
 NODE_ENV=development
 NEXT_PUBLIC_SUPABASE_URL=https://dev-project.supabase.co
 NEXTAUTH_URL=http://localhost:3000
 ```
 
-##### Production#
+##### Production
 ```env
 NODE_ENV=production
 NEXT_PUBLIC_SUPABASE_URL=https://prod-project.supabase.co
 NEXTAUTH_URL=https://your-domain.com
 ```
 
-## Database Setup#
+## Database Setup
 
-### Supabase Production Configuration#
+### Supabase Production Configuration
 
 1. **Create Production Project**#
    - Go to [supabase.com](https://supabase.com)#
@@ -400,15 +400,15 @@ NEXTAUTH_URL=https://your-domain.com
    ('WiFi', 'Free WiFi available', '📶');
    ```
 
-### Database Migrations#
+### Database Migrations
 
 Run all migration files in `supabase/migrations/` directory in order through the Supabase SQL Editor.
 
-## Performance Optimization#
+## Performance Optimization
 
-### Build Optimization#
+### Build Optimization
 
-#### Next.js Configuration#
+#### Next.js Configuration
 
 ```javascript
 // next.config.mjs
@@ -460,19 +460,19 @@ const nextConfig = {
 export default nextConfig;
 ```
 
-### CDN and Caching#
+### CDN and Caching
 
-#### Static Asset Optimization#
+#### Static Asset Optimization
 - Next.js automatically optimizes static assets#
 - Images are automatically converted to WebP/AVIF#
 - CSS and JS are minified and compressed#
 
-#### Cache Headers#
+#### Cache Headers
 - **Static assets**: Cache for 1 year (immutable)#
 - **API routes**: Cache for 5 minutes (public)#
 - **HTML pages**: Cache for 0 seconds (dynamic)#
 
-### Bundle Analysis#
+### Bundle Analysis
 
 ```bash
 # Analyze bundle size
@@ -482,16 +482,16 @@ npm install --save-dev @next/bundle-analyzer
 "analyze": "ANALYZE=true npm run build"
 ```
 
-## Monitoring and Analytics#
+## Monitoring and Analytics
 
-### Application Monitoring#
+### Application Monitoring
 
-#### Vercel Analytics#
+#### Vercel Analytics
 - Automatically enabled on Vercel deployments#
 - Provides real user monitoring#
 - Performance metrics and Core Web Vitals#
 
-#### Error Tracking#
+#### Error Tracking
 
 ```javascript
 // utils/monitoring.ts
@@ -505,14 +505,14 @@ export function logError(error: Error, context?: Record<string, unknown>) {
 }
 ```
 
-#### Database Monitoring#
+#### Database Monitoring
 - Supabase provides built-in monitoring#
 - Query performance insights#
 - Real-time metrics#
 
-### Health Checks#
+### Health Checks
 
-#### API Health Check#
+#### API Health Check
 
 ```javascript
 // app/api/health/route.ts
@@ -542,9 +542,9 @@ export async function GET() {
 }
 ```
 
-## Security#
+## Security
 
-### Production Security Checklist#
+### Production Security Checklist
 
 - [ ] HTTPS enabled (automatic on Vercel/Netlify)#
 - [ ] Environment variables properly configured#
@@ -556,35 +556,35 @@ export async function GET() {
 - [ ] Secure headers set#
 - [ ] Rate limiting configured#
 
-### SSL/TLS Configuration#
+### SSL/TLS Configuration
 
 Most platforms handle SSL automatically:#
 - **Vercel**: Automatic SSL certificates#
 - **Netlify**: Automatic HTTPS#
 - **Railway**: SSL certificates included#
 
-### Backup Strategy#
+### Backup Strategy
 
-#### Database Backups#
+#### Database Backups
 - Supabase provides automatic backups#
 - Point-in-time recovery available#
 - Export data regularly for additional safety#
 
-#### Application Backups#
+#### Application Backups
 - Code is backed up in Git#
 - Static assets cached by CDN#
 - Consider regular database snapshots#
 
-## Rollback Strategy#
+## Rollback Strategy
 
-### Quick Rollback (Vercel)#
+### Quick Rollback (Vercel)
 
 ```bash
 # Rollback to previous deployment
 vercel rollback
 ```
 
-### Database Rollbacks#
+### Database Rollbacks
 
 ```sql
 -- Create restore point before major changes
@@ -599,30 +599,30 @@ ON CONFLICT (id) DO UPDATE SET
   description = EXCLUDED.description;
 ```
 
-## Scaling#
+## Scaling
 
-### Horizontal Scaling#
+### Horizontal Scaling
 
 - Vercel automatically scales based on traffic#
 - Supabase handles database scaling#
 - CDN distributes static assets globally#
 
-### Database Scaling#
+### Database Scaling
 - Supabase provides automatic scaling#
 - Consider read replicas for high-traffic applications#
 - Optimize queries and add proper indexes#
 
-### Performance Monitoring#
+### Performance Monitoring
 - Monitor Core Web Vitals#
 - Track API response times#
 - Monitor database query performance#
 - Set up alerts for performance degradation#
 
-## Troubleshooting#
+## Troubleshooting
 
-### Common Deployment Issues#
+### Common Deployment Issues
 
-#### Build Failures#
+#### Build Failures
 
 ```bash
 # Check build logs
@@ -634,7 +634,7 @@ npm install
 npm run build
 ```
 
-#### Environment Variable Issues#
+#### Environment Variable Issues
 
 ```bash
 # Verify environment variables are set
@@ -642,7 +642,7 @@ echo $NEXT_PUBLIC_SUPABASE_URL
 echo $NEXT_PUBLIC_SUPABASE_ANON_KEY
 ```
 
-#### Database Connection Issues#
+#### Database Connection Issues
 
 ```bash
 # Test database connection
@@ -650,15 +650,15 @@ curl -X GET 'https://your-project.supabase.co/rest/v1/restaurants' \
   -H 'apikey: your-anon-key'
 ```
 
-### Performance Issues#
+### Performance Issues
 
-#### Slow Page Loads#
+#### Slow Page Loads
 - Check for large bundle sizes#
 - Optimize images#
 - Implement proper caching#
 - Use Next.js performance monitoring#
 
-#### Database Slow Queries#
+#### Database Slow Queries
 - Add missing indexes#
 - Optimize query structure#
 - Implement query result caching#
