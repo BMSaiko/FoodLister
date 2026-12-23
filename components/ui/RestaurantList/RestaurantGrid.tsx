@@ -1,10 +1,11 @@
 "use client";
 
-import { startTransition, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import RestaurantCard from "@/components/ui/RestaurantCard";
 import { RestaurantWithDetails } from "@/libs/types";
 import { EmptyState } from "@/components/ui/common/EmptyState";
 import Skeleton from "@/components/ui/Skeleton";
+import { useOffScreenCards } from "@/hooks/ui/useOffScreenCards";
 
 interface RestaurantGridProps {
   restaurants: RestaurantWithDetails[];
@@ -27,18 +28,12 @@ interface ChunkMemory {
   viewport: number;
 }
 
-interface CardMemory {
-  height: number;
-  onScreen: boolean;
-}
-
 interface HiddenChunk {
   key: string;
   height: number;
 }
 
 const chunkMemory = new Map<string, ChunkMemory>();
-const cardMemory = new Map<string, CardMemory[]>();
 
 const chunkKey = (restaurants: RestaurantWithDetails[]) => restaurants.map(({ id }) => id).join();
 
@@ -52,17 +47,8 @@ function rememberChunk(key: string, memory: ChunkMemory) {
   chunkMemory.delete(key);
   chunkMemory.set(key, memory);
   if (chunkMemory.size > MAX_REMEMBERED_CHUNKS) {
-    const oldest = chunkMemory.keys().next().value as string;
-    chunkMemory.delete(oldest);
-    cardMemory.delete(oldest);
+    chunkMemory.delete(chunkMemory.keys().next().value as string);
   }
-}
-
-function recallOffScreenHeights(key: string): (number | undefined)[] | null {
-  if (!recallChunk(key)?.visible) return null;
-  const cards = cardMemory.get(key);
-  if (!cards?.some((card) => card?.onScreen)) return null;
-  return cards.map((card) => (card && !card.onScreen ? card.height : undefined));
 }
 
 /**
@@ -76,14 +62,8 @@ function GridChunk({ restaurants }: { restaurants: RestaurantWithDetails[] }) {
     const memory = recallChunk(key);
     return memory && !memory.visible ? { key, height: memory.height } : null;
   });
-  const [deferredHeights, setDeferredHeights] = useState(() => recallOffScreenHeights(key));
   const isHidden = hidden?.key === key;
-
-  useEffect(() => {
-    if (!deferredHeights) return;
-    const frame = requestAnimationFrame(() => startTransition(() => setDeferredHeights(null)));
-    return () => cancelAnimationFrame(frame);
-  }, [deferredHeights]);
+  const deferredHeights = useOffScreenCards(ref, key, !isHidden);
 
   useEffect(() => {
     const el = ref.current;
@@ -103,21 +83,6 @@ function GridChunk({ restaurants }: { restaurants: RestaurantWithDetails[] }) {
     observer.observe(el);
     return () => observer.disconnect();
   }, [key]);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || isHidden || typeof IntersectionObserver === "undefined") return;
-    const slots = [...el.children];
-    const observer = new IntersectionObserver((entries) => {
-      const cards = [...(cardMemory.get(key) ?? [])];
-      entries.forEach(({ target, isIntersecting, boundingClientRect: { height } }) => {
-        if (height > 0) cards[slots.indexOf(target)] = { height, onScreen: isIntersecting };
-      });
-      cardMemory.set(key, cards);
-    });
-    slots.forEach((slot) => observer.observe(slot));
-    return () => observer.disconnect();
-  }, [key, isHidden]);
 
   if (isHidden) {
     return <div ref={ref} aria-hidden="true" style={{ height: hidden.height }} />;

@@ -1,5 +1,5 @@
 import React from 'react';
-import { fireEvent, render as renderPage, screen } from '@testing-library/react';
+import { act, fireEvent, render as renderPage, screen } from '@testing-library/react';
 import type { QueryClient } from '@tanstack/react-query';
 import ListsPage from '@/app/lists/page';
 import { createTestClient, withClient } from '../helpers/queryWrapper';
@@ -87,5 +87,48 @@ describe('ListsPage', () => {
     expect(screen.getAllByRole("article")).toHaveLength(1);
     expect(second.container.querySelector(".reveal")).toBeNull();
     expect(global.fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it("paints the lists that were on screen first when coming back", async () => {
+    const nativeObserver = window.IntersectionObserver;
+    const watchers: { notify: IntersectionObserverCallback; targets: Element[] }[] = [];
+    window.IntersectionObserver = class {
+      private readonly targets: Element[] = [];
+      constructor(notify: IntersectionObserverCallback) {
+        watchers.push({ notify, targets: this.targets });
+      }
+      observe(target: Element) {
+        this.targets.push(target);
+      }
+      disconnect() {}
+    } as unknown as typeof IntersectionObserver;
+    Object.assign(window, { navigation: { currentEntry: { key: "lists" } } });
+    const frames: FrameRequestCallback[] = [];
+    const request = jest.spyOn(window, "requestAnimationFrame").mockImplementation((callback) => frames.push(callback));
+
+    respond({ lists: ["1", "2", "3"].map((id) => ({ id, name: `List ${id}`, created_at: "2026-03-01" })) });
+    const first = render(<ListsPage />);
+    await screen.findAllByRole("article");
+    const grid = watchers.find(({ targets }) => targets.length === 3);
+    act(() => grid?.notify(
+      grid.targets.map((target, index) => ({ target, isIntersecting: index === 1, boundingClientRect: { height: 300 } })) as IntersectionObserverEntry[],
+      {} as IntersectionObserver,
+    ));
+    first.unmount();
+    frames.length = 0;
+
+    render(<ListsPage />);
+    const shown = screen.getAllByRole("article");
+    expect(shown.map((card) => card.textContent)).toEqual(["List 2"]);
+    const slots = [...(shown[0].parentElement?.parentElement?.children ?? [])] as HTMLElement[];
+    expect(slots.map((slot) => slot.style.height)).toEqual(["300px", "", "300px"]);
+
+    act(() => frames.forEach((frame) => frame(0)));
+    expect(screen.getAllByRole("article")).toHaveLength(3);
+    expect(slots.map((slot) => slot.style.height)).toEqual(["", "", ""]);
+
+    request.mockRestore();
+    window.IntersectionObserver = nativeObserver;
+    delete (window as { navigation?: unknown }).navigation;
   });
 });

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, Suspense } from 'react';
+import { useState, useMemo, useRef, Suspense } from 'react';
 import { useLanguage } from "@/contexts";
 import { useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
@@ -11,6 +11,7 @@ import Reveal from '@/components/ui/Reveal';
 import { Container } from '@/components/ui/Container';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { useOffScreenCards } from '@/hooks/ui/useOffScreenCards';
 import { choiceField, textField, useUrlState } from '@/hooks/navigation/useUrlState';
 
 const likesOf = (l) => {
@@ -53,6 +54,32 @@ const sideBtnCls = (on) =>
 const toolCls =
   'w-full min-h-10 px-3 rounded-[10px] bg-white/[0.04] border border-white/[0.08] text-[var(--foreground)] text-sm';
 
+const GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7';
+
+function ListGrid({ lists, restored, userId, onDelete }) {
+  const ref = useRef(null);
+  const deferredHeights = useOffScreenCards(ref, lists.map(({ id }) => id).join());
+
+  return (
+    <div ref={ref} className={GRID_CLASS}>
+      {lists.map((list, index) => {
+        const deferredHeight = deferredHeights?.[index];
+        if (deferredHeight) return <div key={list.id} style={{ height: deferredHeight }} />;
+        const card = (
+          <ListCard
+            list={list}
+            restaurantCount={countOf(list)}
+            isOwner={list.userRole === 'owner' || list.creator_id === userId}
+            onDelete={onDelete}
+          />
+        );
+        if (restored) return <div key={list.id}>{card}</div>;
+        return <Reveal key={list.id} delay={(index % 6) * 0.06}>{card}</Reveal>;
+      })}
+    </div>
+  );
+}
+
 function ListsContent() {
   const { user } = useAuthUser();
   const { t } = useLanguage();
@@ -61,7 +88,6 @@ function ListsContent() {
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search');
   const { lists, loading, error, restored, reload, removeList } = useLists(searchQuery);
-  const Entrance = restored ? React.Fragment : Reveal;
 
   // etiquetas únicas com contagem de listas
   const tagCounts = useMemo(() => {
@@ -159,7 +185,7 @@ function ListsContent() {
 
             {/* Grid */}
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7" aria-busy="true">
+              <div className={GRID_CLASS} aria-busy="true">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="grid gap-3.5 animate-pulse">
                     <div className="aspect-[16/10] rounded-2xl bg-white/[0.06]" />
@@ -183,18 +209,7 @@ function ListsContent() {
                 </button>
               </div>
             ) : filteredLists.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7">
-                {filteredLists.map((list, index) => (
-                  <Entrance key={list.id} {...(restored ? {} : { delay: (index % 6) * 0.06 })}>
-                    <ListCard
-                      list={list}
-                      restaurantCount={countOf(list)}
-                      isOwner={list.userRole === 'owner' || list.creator_id === user?.id}
-                      onDelete={removeList}
-                    />
-                  </Entrance>
-                ))}
-              </div>
+              <ListGrid lists={filteredLists} restored={restored} userId={user?.id} onDelete={removeList} />
             ) : (
               <div className="text-center py-20">
                 <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-6 empty-state-icon">

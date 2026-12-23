@@ -14,10 +14,12 @@ interface Watcher {
 }
 
 const watchers: Watcher[] = [];
+const visitEntry = (key: string) => Object.assign(window, { navigation: { currentEntry: { key } } });
 const nativeObserver = window.IntersectionObserver;
 
 beforeEach(() => {
   watchers.length = 0;
+  visitEntry('grid');
   window.IntersectionObserver = class {
     private readonly watcher: Watcher;
     constructor(callback: IntersectionObserverCallback) {
@@ -43,6 +45,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  delete (window as { navigation?: unknown }).navigation;
   window.IntersectionObserver = nativeObserver;
 });
 
@@ -119,5 +122,17 @@ describe('RestaurantGrid', () => {
     expect(shown()).toHaveLength(12);
     expect(restored[0].style.height).toBe('');
     request.mockRestore();
+  });
+
+  it('paints every card at once when the page is opened from a link', () => {
+    const items = restaurants('link', 12);
+    const first = render(<RestaurantGrid restaurants={items} />);
+    const slots = [...chunkOf(first.container).children];
+    act(() => watcherOf(slots[0]).notify(slots.map((target, index) => ({ target, isIntersecting: index === 4, height: 330 }))));
+    first.unmount();
+
+    visitEntry('elsewhere');
+    const second = render(<RestaurantGrid restaurants={items} />);
+    expect(second.container.querySelectorAll('article')).toHaveLength(12);
   });
 });
