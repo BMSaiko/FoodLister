@@ -124,7 +124,7 @@ export function useInfiniteScroll<T>(config: UseInfiniteScrollConfig<T>): UseInf
 
     const observer = new IntersectionObserver(
       (entries) => {
-        const target = entries[0];
+        const target = entries[entries.length - 1];
         if (target.isIntersecting && !isFetchingRef.current && hasMore) {
           loadMore();
         }

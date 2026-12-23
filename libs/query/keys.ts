@@ -15,7 +15,8 @@ export type ViewerResource =
   | 'profile-restaurants'
   | 'profile-meals'
   | 'follow'
-  | 'search';
+  | 'search'
+  | 'location';
 
 export type Resource = PublicResource | ViewerResource;
 

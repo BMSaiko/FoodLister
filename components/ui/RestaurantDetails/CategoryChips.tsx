@@ -19,8 +19,8 @@ export default function CategoryChips({ cuisineTypes = [], dietaryOptions = [], 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true); }, { threshold: 0.1 });
+    const obs = new IntersectionObserver((entries) => {
+        if (entries.some(({ isIntersecting }) => isIntersecting)) setIsVisible(true); }, { threshold: 0.1 });
     obs.observe(el);
     return () => obs.disconnect();
   }, [hasAny]);

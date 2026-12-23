@@ -3,7 +3,7 @@
 import React, { Suspense, useState, useEffect } from 'react';
 import Link from 'next/link';
 import { FiltersProvider } from '@/contexts';
-import { usePaginatedRestaurants } from '@/hooks/restaurants/usePaginatedRestaurants';
+import { RANDOM_SORT, usePaginatedRestaurants } from '@/hooks/restaurants/usePaginatedRestaurants';
 import { useCuisineOptions } from '@/hooks/restaurants/useCuisineOptions';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useFiltersLogic } from '@/hooks/forms/useFiltersLogic';
@@ -63,18 +63,17 @@ function RestaurantsContent() {
     router.replace(qs ? `/restaurants?${qs}` : '/restaurants', { scroll: false });
   };
   const { user } = useAuthUser();
-  const [sort, setSort] = useState({ sortBy: "random", sortDirection: "asc" });
-  const { restaurants, loading, error, hasNext, total, loadingMore, loadMore } = usePaginatedRestaurants({
+  const [sort, setSort] = useState({ sortBy: RANDOM_SORT, sortDirection: "asc" });
+  const { restaurants, loading, error, hasNext, total, loadingMore, loadMore, reshuffle } = usePaginatedRestaurants({
     searchQuery,
     filters,
     sortBy: sort.sortBy,
     sortDirection: sort.sortDirection,
   });
-  // Aleatório: fotos primeiro (partição estável, mantém a ordem aleatória dentro de cada grupo)
-  const hasPhoto = (r) => (r.images || []).some((u) => typeof u === 'string' && u.trim().startsWith('http'));
-  const displayRestaurants = sort.sortBy === 'random'
-    ? [...restaurants.filter(hasPhoto), ...restaurants.filter((r) => !hasPhoto(r))]
-    : restaurants;
+  const handleSortChange = (sortBy, sortDirection) => {
+    if (sortBy === RANDOM_SORT && sort.sortBy !== RANDOM_SORT) reshuffle();
+    setSort({ sortBy, sortDirection });
+  };
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyRadius, setNearbyRadius] = useState(10);
   const nearby = useNearbyRestaurants();
@@ -98,7 +97,7 @@ function RestaurantsContent() {
             totalRestaurants={total}
             initialFilters={initialFilters}
             onFiltersChange={handleFiltersChange}
-            onSortChange={(sortBy, sortDirection) => setSort({ sortBy, sortDirection })}
+            onSortChange={handleSortChange}
             rightSlot={
               <>
                 <NearbyBar
@@ -140,10 +139,10 @@ function RestaurantsContent() {
               </>
             )}
           </div>
-        ) : displayRestaurants.length > 0 ? (
+        ) : restaurants.length > 0 ? (
           <>
             <RestaurantGrid
-              restaurants={displayRestaurants}
+              restaurants={restaurants}
               searchQuery={searchQuery}
               hasMore={hasNext}
               loadingMore={loadingMore}
