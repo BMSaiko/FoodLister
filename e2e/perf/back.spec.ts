@@ -148,7 +148,7 @@ function traverse(page: Page, direction: 'back' | 'forward', target: Target): Pr
         let contentMs = Number.POSITIVE_INFINITY;
         let busyFrames = 0;
         let settledTop: number | null = null;
-        let settledSince = 0;
+        let settledSince = startedAt;
 
         const finish = () =>
           resolve({
