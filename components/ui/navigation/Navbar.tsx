@@ -1,17 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { usePathname } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
 import {useAuth, useFilters } from '@/contexts';
-import { usePendingPath } from '@/contexts/NavigationContext';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { openGlobalSearch } from '@/components/ui/GlobalSearch';
 import { getClient } from '@/libs/supabase/client';
 import NotificationsDropdown from './NotificationsDropdown';
 import LanguageCombobox from './LanguageCombobox';
 import NavLink from './NavLink';
+import SectionLink from './SectionLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import useNotifications from '@/hooks/data/useNotifications';
 import Icon from '@/components/ui/icons/Icon';
@@ -39,15 +38,35 @@ const DiceIc = ({ className }: { className?: string }) => <Ico name="dice" class
 const ListIc = ({ className }: { className?: string }) => <Ico name="list" className={className} />;
 const UserIc = ({ className }: { className?: string }) => <Ico name="user" className={className} />;
 
+function sectionOf(pathname: string | null): string {
+  if (pathname?.startsWith('/novidades')) return 'novidades';
+  if (pathname === '/roulette') return 'roulette';
+  if (pathname === '/' || pathname === '/feed') return '';
+  if (pathname?.includes('/lists')) return 'lists';
+  return pathname === '/map' ? 'map' : 'restaurants';
+}
+
+const PATH_MATCHES: Record<string, (pathname: string | null) => boolean> = {
+  home: (pathname) => pathname === '/',
+  restaurants: (pathname) => Boolean(pathname?.includes('/restaurants')),
+  map: (pathname) => pathname === '/map',
+  lists: (pathname) => Boolean(pathname?.includes('/lists')),
+  profile: (pathname) => Boolean(pathname?.includes('/users')),
+  roulette: (pathname) => pathname === '/roulette',
+  feed: (pathname) => pathname === '/feed',
+};
+
+const matchesNothing = () => false;
+
+const tabClass = (active: boolean) =>
+  `bottom-tab-item relative flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl ${active ? 'active' : ''}`;
+
 export default function Navbar() {
   const { t } = useLanguage();
   const { user, signOut, loading } = useAuth();
   const { release: unseenRelease } = useUnseenRelease();
   const { clearFilters: clearFiltersFromContext } = useFilters();
   const { unreadCount } = useNotifications({ polling: false });
-  const currentPath = usePathname();
-  const pendingPath = usePendingPath();
-  const pathname = pendingPath ?? currentPath;
   const { navigate } = useAppNavigation();
   const supabase = getClient();
   // No mobile menu — navbar uses bottom tab bar on mobile
@@ -58,9 +77,6 @@ export default function Navbar() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
 
-
-  // Active section
-  const activeSection = pathname?.startsWith('/novidades') ? 'novidades' : pathname === '/roulette' ? 'roulette' : pathname === '/' || pathname === '/feed' ? '' : pathname?.includes('/lists') ? 'lists' : pathname === '/map' ? 'map' : 'restaurants';
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -115,12 +131,13 @@ export default function Navbar() {
           {/* Links */}
           <nav className="hidden md:flex gap-1 ml-3" aria-label={t("Principal")}>
             {NAV_ITEMS.map((item) => (
-              <NavLink
+              <SectionLink
                 key={item.id}
                 href={item.href}
-                aria-current={activeSection === item.id ? 'page' : undefined}
-                className={`min-h-[44px] px-3 inline-flex items-center rounded-[10px] text-sm transition-colors hover:bg-white/5 ${
-                  activeSection === item.id ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+                announceCurrent
+                isActive={(pathname) => sectionOf(pathname) === item.id}
+                className={(active) => `min-h-[44px] px-3 inline-flex items-center rounded-[10px] text-sm transition-colors hover:bg-white/5 ${
+                  active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
               >
                 {t(item.label)}
@@ -129,7 +146,7 @@ export default function Navbar() {
                     {t('Novo')}
                   </span>
                 )}
-              </NavLink>
+              </SectionLink>
             ))}
           </nav>
 
@@ -147,11 +164,12 @@ export default function Navbar() {
           </button>
 
           <div className="flex items-center gap-1.5">
-            <NavLink
+            <SectionLink
               href="/novidades"
-              aria-current={activeSection === 'novidades' ? 'page' : undefined}
-              className={`relative md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
-                activeSection === 'novidades' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+              announceCurrent
+              isActive={(pathname) => sectionOf(pathname) === 'novidades'}
+              className={(active) => `relative md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
+                active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
               }`}
               aria-label={t("Novidades")}
               title={t("Novidades")}
@@ -160,7 +178,7 @@ export default function Navbar() {
               {unseenRelease && (
                 <span data-testid="badge-novo-mobile" aria-hidden="true" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--primary)]" />
               )}
-            </NavLink>
+            </SectionLink>
             <LanguageCombobox />
             {user && (
               <NavLink
@@ -173,29 +191,31 @@ export default function Navbar() {
               </NavLink>
             )}
             {user && (
-              <NavLink
+              <SectionLink
                 href="/feed"
-                aria-current={pathname === '/feed' ? 'page' : undefined}
-                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
-                  pathname === '/feed' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+                announceCurrent
+                isActive={PATH_MATCHES.feed}
+                className={(active) => `inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
+                  active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
                 aria-label={t("Feed")}
                 title={t("Feed")}
               >
                 <Icon name="atividade" className="h-5 w-5" />
-              </NavLink>
+              </SectionLink>
             )}
             {user && (
-              <NavLink
+              <SectionLink
                 href="/roulette"
-                className={`hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
-                  pathname === '/roulette' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+                isActive={PATH_MATCHES.roulette}
+                className={(active) => `hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
+                  active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
                 aria-label={t("Roleta de Restaurantes")}
                 title={t("Roleta de Restaurantes")}
               >
                 <Ico name="dice" />
-              </NavLink>
+              </SectionLink>
             )}
             {user && (
               <>
@@ -349,21 +369,12 @@ export default function Navbar() {
               ? { id: 'profile', icon: UserIc, label: 'Perfil', href: `/users/${userProfile?.user_id_code || user.id}` }
               : { id: 'signin', icon: UserIc, label: 'Entrar', href: '/auth/signin' },
           ].map((item) => {
-            const isActive =
-              (item.id === 'home' && pathname === '/') ||
-              (item.id === 'restaurants' && pathname?.includes('/restaurants')) ||
-              (item.id === 'map' && pathname === '/map') ||
-              (item.id === 'map' && pathname === '/map') ||
-              (item.id === 'lists' && pathname?.includes('/lists')) ||
-              (item.id === 'profile' && pathname?.includes('/users')) ||
-              (item.id === 'roulette' && pathname === '/roulette');
-            const baseClass = `bottom-tab-item relative flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl ${isActive ? 'active' : ''}`;
             if ('action' in item && item.action === 'search') {
               return (
                 <button
                   key={item.id}
                   onClick={() => openGlobalSearch()}
-                  className={baseClass}
+                  className={tabClass(false)}
                   aria-label={t("Pesquisar")}
                 >
                   <item.icon className="w-5 h-5" />
@@ -372,10 +383,10 @@ export default function Navbar() {
               );
             }
             return (
-              <NavLink key={item.id} href={item.href!} className={baseClass}>
+              <SectionLink key={item.id} href={item.href!} isActive={PATH_MATCHES[item.id] ?? matchesNothing} className={tabClass}>
                 <item.icon className="w-5 h-5" />
                 <span className="text-[9px] sm:text-[10px] font-medium">{t(item.label)}</span>
-              </NavLink>
+              </SectionLink>
             );
           })}
         </nav>
