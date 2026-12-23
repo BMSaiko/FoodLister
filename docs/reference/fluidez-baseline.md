@@ -84,6 +84,29 @@ Conteúdo: de `history.back()` à primeira frame com o cartão de origem. Avanç
 
 Antes de `979bc81`, `/lists/[id]` não era mensurável: um ciclo infinito de renders em `RestaurantFilters` impedia a navegação para o restaurante de concluir.
 
+## Voltar atrás: depois
+
+- **Data:** 2026-12-23
+- **Commit da app:** `49a8a2e`
+- **Condições:** as mesmas do «antes», 10 amostras por ecrã, nenhuma descartada; pressão de CPU por amostra de 0 % a 3 %
+- **Mudança no método:** antes de cada amostra, fora do tempo medido, o teste recolhe a memória deixada pelos `page.goto` anteriores (`collectGarbage`). Sem isso, `/restaurants` subia de 51 para 101 ms ao longo de 10 amostras. Em 12 voltas seguidas no mesmo documento os nós ficaram estáveis, por isso não é uma fuga da app. O «antes» não tinha esta recolha
+
+| Ecrã | Conteúdo p50 (ms) | Conteúdo p95 (ms) | Avançar p95 (ms) | Desvio (px) | Pedidos ao voltar (máx.) | Ordem ou cartões visíveis diferentes |
+|---|---|---|---|---|---|---|
+| `/restaurants` | 51 | 55 | 41 | 0 | 0 | 0 de 10 |
+| `/lists` | 41 | 45 | 50 | 0 | 0 | 0 de 10 |
+| `/lists/[id]` | 56 | 60 | 38 | 0 | 0 | 0 de 10 |
+| `/feed` | 32 | 34 | 36 | 0 | 0 | 0 de 10 |
+| `/meals` | 39 | 54 | 30 | 0 | 0 | 0 de 10 |
+| `/users/[id]`, restaurantes | 43 | 48 | 37 | 0 | 0 | 0 de 10 |
+
+| Passo do percurso | INP (ms), máximo de 3 execuções, orçamento 200 |
+|---|---|
+| Abrir detalhe | 80 |
+| Abrir filtros | 56 |
+| Filtrar | 64 |
+| Abrir segundo detalhe | 48 |
+
 ## Reutilizar
 
 `e2e/perf/interaction.ts` exporta `mockBackend`, `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
