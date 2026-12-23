@@ -18,6 +18,7 @@
 | middleware | wip | `middleware.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | next.config | wip | `next.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | playwright.config | wip | `playwright.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| playwright.perf.config | wip | `playwright.perf.config.ts` | `e2e/perf/navigation.spec.ts`, `e2e/perf/press.spec.ts`, `e2e/perf/session.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22 |
 | postcss.config | wip | `postcss.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | public | wip | `public/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | scripts | wip | `scripts/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
