@@ -1,18 +1,18 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthUser } from 'hooks/auth/useAuthUser';
 import { useListForm } from "hooks/forms/useListForm";
 import ListForm from "components/lists/ListForm";
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { toast } from "react-toastify";
 import ToviLoader from "@/components/loading/ToviLoader";
 
 export default function CreateList() {
   const router = useRouter();
+  const { navigate } = useAppNavigation();
   const { user, loading: authLoading } = useAuthUser();
-  
-  const [showCelebration, setShowCelebration] = useState(false);
 
   const {
     formData,
@@ -26,13 +26,7 @@ export default function CreateList() {
     saveList,
     getAvailableRestaurants
   } = useListForm({
-    onSuccess: (listId) => {
-      setShowCelebration(true);
-      // Redirect after celebration
-      setTimeout(() => {
-        router.push(`/lists/${listId}`);
-      }, 2500);
-    }
+    onSuccess: (listId) => navigate(`/lists/${listId}`, { replace: true })
   });
 
   useEffect(() => {
