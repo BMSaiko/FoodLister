@@ -4,6 +4,7 @@ import React, { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRouter } from "next/navigation";
+import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import { useSettings } from "@/hooks/data/useSettings";
 import { toast } from "react-toastify";
 import Link from "next/link";
@@ -52,6 +53,9 @@ export default function ProfileSettingsPage() {
   const { user, loading: authLoading } = useAuthUser();
   const router = useRouter();
   const { profile, loading: profileLoading, error, saveProfile, uploadImage, refreshProfile } = useSettings();
+  const { navigateBack } = useSmartBackNavigation({
+    fallbackRoute: profile?.userIdCode ? `/users/${profile.userIdCode}` : '/restaurants',
+  });
 
   const [currentStep, setCurrentStep] = useState(1);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
@@ -480,7 +484,7 @@ export default function ProfileSettingsPage() {
               <div role="group" aria-label={t("Ações do formulário")} className="pointer-events-auto inline-flex items-center gap-1.5 p-1.5 rounded-full bg-[#151515]/90 backdrop-blur-xl border border-white/[0.12] shadow-2xl shadow-black/50">
                 <button
                   type="button"
-                  onClick={() => router.back()}
+                  onClick={navigateBack}
                   className="px-4 text-sm font-medium text-white/60 hover:text-white/90 hover:bg-white/[0.06] rounded-full transition-colors min-h-[44px]"
                 >
                   {t("Cancelar")}

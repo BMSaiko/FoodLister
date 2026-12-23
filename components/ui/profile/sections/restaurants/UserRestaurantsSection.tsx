@@ -9,7 +9,7 @@ import RestaurantSkeletonLoader from './RestaurantSkeletonLoader';
 import { useScrollLock } from '@/utils/scrollLock';
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
-import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 
 interface UserRestaurantsSectionProps {
   userId: string;
@@ -33,6 +33,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   useScrollLock(loadingAll);
 
   const { del: deleteRequest } = useApiClient();
+  const afterWrite = useAfterWrite();
   const { share } = useShare();
   const { navigate } = useAppNavigation();
 
@@ -54,9 +55,9 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
       const data = await response.json();
 
       if (response.ok) {
-        markRestaurantsChanged();
         toast.success('Restaurante eliminado com sucesso!');
         await remove(restaurantId);
+        void afterWrite('restaurant');
       } else {
         toast.error(data.error || 'Erro ao eliminar o restaurante');
       }

@@ -13,6 +13,7 @@ jest.mock('@/hooks/auth/usePublicApiClient', () => ({
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => mockViewer }));
 
 let mockViewer: string | undefined;
+let stored: ReturnType<typeof review>[];
 let client: QueryClient;
 const renderHook = <T,>(hook: () => T) => render(hook, { wrapper: withClient(client) });
 
@@ -23,10 +24,11 @@ const review = (id: string) => ({ id, user_id: 'u1', user: {}, rating: 5 });
 beforeEach(() => {
   jest.clearAllMocks();
   mockViewer = 'u1';
+  stored = [review('a')];
   client = createTestClient();
   global.fetch = get as unknown as typeof fetch;
   get.mockImplementation(async (url: string) => {
-    if (url.startsWith('/api/reviews')) return json({ reviews: [review('a')] });
+    if (url.startsWith('/api/reviews')) return json({ reviews: stored });
     return json({ restaurant });
   });
 });
@@ -71,10 +73,12 @@ describe('useRestaurantDetail', () => {
     const { result } = renderHook(() => useRestaurantDetail('r1'));
     await waitFor(() => expect(result.current.status).toBe('ready'));
 
+    stored = [review('b'), review('a')];
     await act(async () => { await result.current.onReviewSubmitted(review('b') as any); });
     await waitFor(() => expect(result.current.reviewCount).toBe(2));
     expect(post).toHaveBeenCalledWith('/api/restaurants/r1/rating', {});
 
+    stored = [{ ...review('b'), rating: 3 }, review('a')];
     await act(async () => { await result.current.onReviewSubmitted({ ...review('b'), rating: 3 } as any); });
     await waitFor(() => expect(result.current.reviewCount).toBe(2));
     await waitFor(() => expect(result.current.reviews.find(r => r.id === 'b')?.rating).toBe(3));
@@ -92,6 +96,7 @@ describe('useRestaurantDetail', () => {
     expect(result.current.reviewCount).toBe(1);
 
     del.mockResolvedValueOnce(json({}));
+    stored = [];
     await act(async () => { ok = await result.current.deleteReview('a'); });
     expect(ok).toBe(true);
     await waitFor(() => expect(result.current.reviewCount).toBe(0));
@@ -106,6 +111,8 @@ describe('useRestaurantDetail', () => {
     await act(async () => { ok = await result.current.deleteRestaurant(); });
     expect(ok).toBe(true);
     expect(del).toHaveBeenCalledWith('/api/restaurants/r1');
+    expect(get).toHaveBeenCalledTimes(2);
+    expect(client.getQueryState(['viewer', 'u1', 'restaurant', 'r1'])?.isInvalidated).toBe(true);
   });
 
   it('shows a restaurant already seen at once and without a request', async () => {

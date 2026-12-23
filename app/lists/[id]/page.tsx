@@ -24,6 +24,7 @@ import LikeButton from "@/components/ui/lists/LikeButton";
 import { useUrlState } from "@/hooks/navigation/useUrlState";
 import { filterRestaurants, restaurantFilterFields } from "@/hooks/restaurants/restaurantFilterState";
 import { toListRestaurant, useListDetail, type ListRestaurant } from "@/hooks/lists/useListDetail";
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useNearbyWithin } from "@/hooks/restaurants/useNearbyView";
 import Icon from '@/components/ui/icons/Icon';
 
@@ -44,6 +45,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [deleting, setDeleting] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const { share } = useShare();
+  const afterWrite = useAfterWrite();
 
   const handleShareList = async () => {
     if (!list) return;
@@ -76,7 +78,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     try {
       const res = await fetch(`/api/lists/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${list.name} (Copia)` }), credentials: "include" });
       const data = await res.json();
-      if (res.ok) { toast.success("Lista duplicada!"); router.push(`/lists/${data.list.id}`); }
+      if (res.ok) { void afterWrite("list", { leavingPage: true }); toast.success("Lista duplicada!"); router.push(`/lists/${data.list.id}`); }
       else toast.error(data.error || "Erro ao duplicar");
     } catch { toast.error("Erro ao duplicar"); }
     finally { setDuplicating(false); }
@@ -88,7 +90,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     try {
       const res = await fetch(`/api/lists/${id}`, { method: "DELETE", credentials: "include" });
       const data = await res.json().catch(() => ({}));
-      if (res.ok) { toast.success("Lista eliminada!"); router.push("/lists"); }
+      if (res.ok) { void afterWrite("list", { leavingPage: true }); toast.success("Lista eliminada!"); router.push("/lists"); }
       else toast.error(data.error || `Erro ao eliminar (${res.status})`);
     } catch (e) { console.error("Delete error:", e); toast.error("Erro ao eliminar"); }
     finally { setDeleting(false); }

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
 import { fetchJson } from '@/libs/query/fetcher';
+import { invalidateAfter } from '@/libs/query/invalidate';
 import { queryKeys } from '@/libs/query/keys';
 import { useProfileViewer } from '@/hooks/users/useProfileViewer';
 
@@ -133,8 +134,8 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
   }, [failure]);
 
   const refreshMeals = useCallback(
-    () => client.invalidateQueries({ queryKey: queryKeys.viewer(viewer, 'profile-meals') }),
-    [client, viewer],
+    () => invalidateAfter(client, 'meal'),
+    [client],
   );
 
   const updateMeal = useCallback((mealId: string, change: (meal: ScheduledMeal) => ScheduledMeal) => {
@@ -148,6 +149,7 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
         })),
       },
     );
+    void invalidateAfter(client, 'meal');
   }, [client, viewer]);
 
   // Schedule a new meal

@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import { fetchJson, HttpError } from '@/libs/query/fetcher';
+import { invalidateAfter } from '@/libs/query/invalidate';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 
 export interface ListRestaurant {
@@ -65,7 +66,7 @@ export function useListDetail(id: string) {
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
 
-  const { data, error, refetch } = useQuery<ListDetail>({
+  const { data, error } = useQuery<ListDetail>({
     queryKey: queryKeys.viewer(viewer, 'list', id),
     enabled: Boolean(id) && viewerId !== undefined,
     queryFn: async ({ signal }) => {
@@ -82,8 +83,8 @@ export function useListDetail(id: string) {
       ...current,
       restaurants: current.restaurants.filter(restaurant => restaurant.id !== restaurantId),
     });
-    await refetch();
-  }, [client, viewer, id, refetch]);
+    await invalidateAfter(client, 'list');
+  }, [client, viewer, id]);
 
   return {
     list: data ?? null,

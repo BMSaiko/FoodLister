@@ -1,47 +1,33 @@
 import { useRouter } from 'next/navigation';
 import { useCallback } from 'react';
+import { canGoBackInApp } from '@/utils/visitedPaths';
+import useAppNavigation from './useAppNavigation';
 
 interface UseSmartBackNavigationOptions {
   fallbackRoute?: string;
   userContext?: 'authenticated' | 'anonymous';
 }
 
+const SOURCE_ROUTES: Record<string, string> = {
+  search: '/users/search',
+  lists: '/lists',
+  restaurants: '/restaurants',
+};
+
 export const useSmartBackNavigation = (options: UseSmartBackNavigationOptions = {}) => {
   const router = useRouter();
+  const { navigate } = useAppNavigation();
   const { fallbackRoute = '/restaurants', userContext = 'anonymous' } = options;
 
   const navigateBack = useCallback(() => {
-    // Check if we have a referrer and it's not the same page
-    const referrer = document.referrer;
-    const currentPath = window.location.pathname;
-    
-    // If there's a referrer and it's different from current page, use browser back
-    if (referrer && !referrer.includes(currentPath)) {
+    if (canGoBackInApp()) {
       router.back();
       return;
     }
-
-    // If no referrer or same page, determine fallback based on user context
-    let destination = fallbackRoute;
-
-    // For authenticated users, provide more options
-    if (userContext === 'authenticated') {
-      // Check if we came from user search or lists
-      const urlParams = new URLSearchParams(window.location.search);
-      const source = urlParams.get('source');
-      
-      if (source === 'search') {
-        destination = '/users/search';
-      } else if (source === 'lists') {
-        destination = '/lists';
-      } else if (source === 'restaurants') {
-        destination = '/restaurants';
-      }
-    }
-
-    // Navigate to the determined destination
-    router.push(destination);
-  }, [router, fallbackRoute, userContext]);
+    const source = new URLSearchParams(window.location.search).get('source') ?? '';
+    const sourceRoute = userContext === 'authenticated' ? SOURCE_ROUTES[source] : undefined;
+    navigate(sourceRoute ?? fallbackRoute, { replace: true });
+  }, [router, navigate, fallbackRoute, userContext]);
 
   return { navigateBack };
 };

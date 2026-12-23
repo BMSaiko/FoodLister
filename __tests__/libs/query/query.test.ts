@@ -91,6 +91,58 @@ describe('invalidateAfter', () => {
     client.clear();
   });
 
+  const everyKey = [
+    ...(['restaurants', 'restaurants-nearby', 'restaurants-map', 'cuisines', 'hero', 'home-stats'] as const).map(name => queryKeys.public(name)),
+    ...([
+      'restaurant', 'lists', 'list', 'feed', 'meals', 'meal', 'profile', 'profile-restaurants', 'profile-meals', 'follow', 'search', 'location',
+    ] as const).map(name => queryKeys.viewer('A', name)),
+  ];
+
+  it.each([
+    ['restaurant', ['restaurants', 'restaurants-nearby', 'restaurants-map', 'cuisines', 'hero', 'home-stats', 'restaurant', 'lists', 'list', 'feed', 'meals', 'meal', 'profile', 'profile-restaurants', 'search']],
+    ['review', ['restaurants', 'restaurants-nearby', 'restaurants-map', 'hero', 'home-stats', 'restaurant', 'list', 'feed', 'profile', 'profile-restaurants']],
+    ['list', ['home-stats', 'restaurant', 'lists', 'list', 'feed', 'profile', 'search']],
+    ['meal', ['feed', 'meals', 'meal', 'profile-meals']],
+    ['profile', ['restaurant', 'lists', 'list', 'feed', 'meals', 'meal', 'profile', 'search']],
+    ['follow', ['feed', 'profile', 'follow']],
+  ] as [WriteEvent, string[]][])('a %s write reaches exactly the screens that show it', async (event, expected) => {
+    const client = createQueryClient();
+    everyKey.forEach(key => client.setQueryData(key, {}));
+    await invalidateAfter(client, event);
+    const stale = everyKey.filter(key => client.getQueryState(key)?.isInvalidated).map(resourceOf);
+    expect(stale.sort()).toEqual([...expected].sort());
+    client.clear();
+  });
+
+  it('refetches what is on screen, unless the page is being left', async () => {
+    const client = createQueryClient();
+    const queryKey = queryKeys.viewer('A', 'list', '1');
+    const queryFn = jest.fn(async () => ({}));
+    client.setQueryData(queryKey, {});
+    const stop = new QueryObserver(client, { queryKey, queryFn }).subscribe(() => {});
+    await invalidateAfter(client, 'list', { leavingPage: true });
+    expect(queryFn).not.toHaveBeenCalled();
+    expect(client.getQueryState(queryKey)?.isInvalidated).toBe(true);
+    await invalidateAfter(client, 'list');
+    expect(queryFn).toHaveBeenCalledTimes(1);
+    stop();
+    client.clear();
+  });
+
+  it('drops the extra profile pages, which nothing reloads by itself', async () => {
+    const client = createQueryClient();
+    const lists = queryKeys.viewer('A', 'profile-lists', 'A');
+    const reviews = queryKeys.viewer('A', 'profile-reviews', 'A');
+    client.setQueryData(lists, { pages: [1, 2] });
+    client.setQueryData(reviews, { pages: [1, 2] });
+    await invalidateAfter(client, 'list');
+    expect(client.getQueryData(lists)).toBeUndefined();
+    expect(client.getQueryData(reviews)).toBeDefined();
+    await invalidateAfter(client, 'review');
+    expect(client.getQueryData(reviews)).toBeUndefined();
+    client.clear();
+  });
+
   it('makes the next request skip copies kept by the browser', async () => {
     fetchMock.mockResolvedValue(respond(200));
     const client = createQueryClient();

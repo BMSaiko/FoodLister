@@ -5,6 +5,7 @@ import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRouter, useParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
+import { useAfterWrite } from "@/hooks/data/useAfterWrite";
 import { useFollow } from "@/hooks/users/useFollow";
 import { useMealsCount } from "@/hooks/users/useMealsCount";
 import { useProfileRestaurants } from "@/hooks/users/useProfileRestaurants";
@@ -36,19 +37,15 @@ const UserProfilePage = () => {
   const [{ tab: activeTab }, setView] = useUrlState(viewSchema);
   const [copySuccess, setCopySuccess] = useState(false);
   const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
+  const afterWrite = useAfterWrite();
   const totalMeals = useMealsCount();
 
-  const { profile, loading, error, refetch: refetchProfile } = useUserProfile(userId);
-  const { refetch: refetchRestaurants } = useProfileRestaurants(userId);
+  const { profile, loading, error } = useUserProfile(userId);
+  useProfileRestaurants(userId);
 
   usePageTitle(profile?.name ? `${profile.name} - FoodLister` : t("FoodLister - Perfil"));
 
   const handleTabChange = (tab: string) => setView({ tab: tab as (typeof TABS)[number] });
-
-  const refreshProfile = async () => {
-    await Promise.all([refetchProfile(), refetchRestaurants()]);
-    toast.success(t("Dados atualizados!"), { position: "top-center", autoClose: 3000 });
-  };
 
   const handleCopyProfileLink = () => {
     const url = `${window.location.origin}/users/${profile?.userIdCode || userId}`;
@@ -84,7 +81,7 @@ const UserProfilePage = () => {
       const data = await res.json();
       if (res.ok) {
         toast.success(!profile.publicProfile ? t("Perfil agora é público!") : t("Perfil agora é privado!"));
-        await refreshProfile();
+        await afterWrite("profile");
       } else { throw new Error(data.error || "Erro"); }
     } catch { toast.error(t("Erro ao atualizar privacidade")); }
     finally { setIsUpdatingPrivacy(false); }

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { fetchJson } from '@/libs/query/fetcher';
+import { invalidateAfter } from '@/libs/query/invalidate';
 import { queryKeys } from '@/libs/query/keys';
 import { useProfileViewer } from './useProfileViewer';
 
@@ -38,6 +39,7 @@ export function useFollow(profileId: string | undefined, canFollow: boolean) {
       if (!response.ok) throw new Error(body.error || 'Erro');
       const after = { following: Boolean(body.following), followers: body.followers || 0 };
       client.setQueryData<FollowState>(queryKey, after);
+      void invalidateAfter(client, 'follow');
       return after;
     } catch (failure) {
       client.setQueryData<FollowState>(queryKey, before);

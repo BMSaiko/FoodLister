@@ -2,6 +2,7 @@
 
 import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
+import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import Link from 'next/link';
 import { useMeal } from '@/hooks/data/useMeal';
@@ -26,6 +27,7 @@ export default function MealDetailsPage() {
   const { t } = useLanguage();
   const params = useParams();
   const router = useRouter();
+  const { navigateBack } = useSmartBackNavigation({ fallbackRoute: '/meals' });
   const mealId = params.id as string;
 
   const { meal, loading, onAnswered, onEdited, onRemoved } = useMeal(mealId);
@@ -277,7 +279,7 @@ export default function MealDetailsPage() {
     <div className="min-h-page bg-[var(--background)]">
       <main className={`container mx-auto max-w-5xl px-4 py-8 ${canRespond ? 'pb-32 lg:pb-8' : ''}`}>
         <button
-          onClick={() => router.back()}
+          onClick={navigateBack}
           className="mb-4 flex min-h-[44px] items-center text-white/50 transition-colors hover:text-amber-500"
         >
           <Icon name="seta-esq" className="mr-2 h-4 w-4" />

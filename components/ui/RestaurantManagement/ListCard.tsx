@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import type { List } from '@/libs/types';
 import ListCardCover from '@/components/ui/lists/ListCardCover';
 import Icon from '@/components/ui/icons/Icon';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { formatNumericDate } from '@/utils/formatters';
 
 interface ListCardProps {
@@ -20,6 +21,7 @@ const actBtn =
   'w-11 h-11 rounded-full bg-black/70 border border-white/35 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/90 transition-colors';
 
 const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: ListCardProps) => {
+  const afterWrite = useAfterWrite();
   const [isDeleting, setIsDeleting] = useState(false);
   const [liked, setLiked] = useState(false);
 
@@ -41,6 +43,7 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
       const response = await fetch(`/api/lists/${list.id}`, { method: 'DELETE' });
       if (!response.ok) throw new Error('Failed to delete');
       toast.success('Lista eliminada!');
+      void afterWrite('list');
       onDelete?.(list.id);
     } catch {
       toast.error('Erro ao eliminar lista');
@@ -57,6 +60,7 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
       const data = await res.json();
       setLiked(!!data.liked);
       setLikeCount(data.count ?? 0);
+      void afterWrite('list');
     } catch {
       toast.error('Erro ao gostar da lista');
     }

@@ -3,9 +3,11 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 
 export default function AdminListsPage() {
   usePageTitle("Admin · Listas - FoodLister");
+  const afterWrite = useAfterWrite();
   const [lists, setLists] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -39,7 +41,7 @@ export default function AdminListsPage() {
   const handleDelete = async (l: any) => {
     if (!confirm(`Eliminar lista "${l.name}"? Esta ação não pode ser revertida.`)) return;
     const res = await fetch(`/api/lists/${l.id}`, { method: 'DELETE', credentials: 'include' });
-    if (res.ok) { fetchLists(page, search); } else { alert('Não foi possível eliminar a lista.'); }
+    if (res.ok) { void afterWrite('list'); fetchLists(page, search); } else { alert('Não foi possível eliminar a lista.'); }
   };
 
   const totalPages = Math.ceil(total / limit);

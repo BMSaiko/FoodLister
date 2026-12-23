@@ -3,10 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePublicApiClient } from '@/hooks/auth/usePublicApiClient';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import { fetchJson, HttpError } from '@/libs/query/fetcher';
+import { invalidateAfter } from '@/libs/query/invalidate';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import { Review } from '@/libs/types';
 import { logError } from '@/utils/logger';
-import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 
 export interface RestaurantDetail {
   id: string;
@@ -105,13 +105,8 @@ export function useRestaurantDetail(id: string) {
     } catch (failure) {
       logError('Error updating restaurant rating', failure);
     }
-    try {
-      const restaurant = await fetchRestaurant(id);
-      await update(current => ({ ...current, restaurant }));
-    } catch (failure) {
-      logError('Error fetching updated restaurant data', failure);
-    }
-  }, [id, post, update]);
+    await invalidateAfter(client, 'review');
+  }, [client, id, post, update]);
 
   const onReviewSubmitted = useCallback(async (review: Review) => {
     await update(current => ({ ...current, reviews: withReview(current.reviews, review) }));
@@ -134,13 +129,13 @@ export function useRestaurantDetail(id: string) {
   const deleteRestaurant = useCallback(async () => {
     try {
       const response = await del(`/api/restaurants/${id}`);
-      if (response.ok) markRestaurantsChanged();
+      if (response.ok) void invalidateAfter(client, 'restaurant', { leavingPage: true });
       return response.ok;
     } catch (failure) {
       logError('Error deleting restaurant', failure);
       return false;
     }
-  }, [id, del]);
+  }, [client, id, del]);
 
   const restaurant = data?.restaurant ?? null;
   const reviews = data?.reviews ?? (NO_ITEMS as Review[]);

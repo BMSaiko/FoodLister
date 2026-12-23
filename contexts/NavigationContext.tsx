@@ -5,6 +5,7 @@ import React, {
   startTransition,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useOptimistic,
   useRef,
@@ -12,7 +13,9 @@ import React, {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { usePathname } from 'next/navigation';
 import usePressedPath from '@/hooks/navigation/usePressedPath';
+import { recordVisit } from '@/utils/visitedPaths';
 
 const PendingPathContext = createContext<string | null>(null);
 const PendingPathRefContext = createContext<RefObject<string | null>>({ current: null });
@@ -30,6 +33,11 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
   const [pendingPath, setPendingPath] = useOptimistic<string | null>(null);
   const pendingPathRef = useRef<string | null>(null);
   const { pressedPath, press, release } = usePressedPath();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    if (pathname) recordVisit(pathname);
+  }, [pathname]);
 
   useLayoutEffect(() => {
     pendingPathRef.current = pendingPath;
