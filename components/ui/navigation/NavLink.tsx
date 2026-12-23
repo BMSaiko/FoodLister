@@ -3,7 +3,7 @@
 import React, { type ComponentProps } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { usePendingPath } from '@/contexts/NavigationContext';
+import { usePendingPathRef } from '@/contexts/NavigationContext';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
 type NavLinkProps = Omit<ComponentProps<typeof Link>, 'href' | 'onNavigate'> & { href: string };
@@ -15,7 +15,7 @@ function scrollToTop() {
 
 export default function NavLink({ href, ...props }: NavLinkProps) {
   const pathname = usePathname();
-  const pendingPath = usePendingPath();
+  const pendingPathRef = usePendingPathRef();
   const { navigate } = useAppNavigation();
 
   return (
@@ -25,6 +25,7 @@ export default function NavLink({ href, ...props }: NavLinkProps) {
       onNavigate={(event) => {
         if (pathname !== href) return;
         event.preventDefault();
+        const pendingPath = pendingPathRef.current;
         if (pendingPath && pendingPath !== pathname) navigate(`${pathname}${window.location.search}`);
         else scrollToTop();
       }}
