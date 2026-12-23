@@ -3,6 +3,7 @@ import { RESTAURANT_PAGES, pagedBackend, type Backend } from './backend';
 import {
   FIXTURE_USER,
   INP_BUDGET_MS,
+  collectGarbage,
   collectInp,
   percentile,
   resetInp,
@@ -238,6 +239,7 @@ for (const origin of ORIGINS) {
       await page.waitForLoadState('networkidle');
       const title = await page.locator('h1').first().textContent();
 
+      await collectGarbage(page);
       backend.setDelay(DELAY_MS);
       const seen = backend.requests.length;
       const { value: back, pressure } = await withCpuPressure(() =>

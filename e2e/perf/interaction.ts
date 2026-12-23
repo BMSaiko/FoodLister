@@ -80,6 +80,12 @@ export async function throttleCpu(page: Page, rate: number = CPU_SLOWDOWN): Prom
   await session.send('Emulation.setCPUThrottlingRate', { rate });
 }
 
+export async function collectGarbage(page: Page): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('HeapProfiler.collectGarbage');
+  await session.detach();
+}
+
 export async function restingPoint(page: Page, selector: string): Promise<{ x: number; y: number }> {
   await page.locator(selector).waitFor({ state: 'visible' });
   return page.evaluate(
