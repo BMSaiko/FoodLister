@@ -85,17 +85,26 @@ export async function measureFeedback(
   await page.evaluate((selector) => {
     const target = window as unknown as { feedbackSample?: Promise<number> };
     target.feedbackSample = new Promise<number>((resolve) => {
+      let presentedAt = 0;
+      const observer = new PerformanceObserver((list) => {
+        for (const entry of list.getEntries()) {
+          if (entry.name === 'click') presentedAt = entry.startTime + entry.duration;
+        }
+      });
+      observer.observe({ type: 'event', durationThreshold: 16 } as PerformanceObserverInit);
       window.addEventListener(
         'pointerdown',
         (event) => {
+          const finish = (nextFrameAt: number) =>
+            setTimeout(() => {
+              observer.disconnect();
+              resolve(Math.max(nextFrameAt, presentedAt) - event.timeStamp);
+            }, 100);
           const check = () => {
-            if (document.querySelector(selector)) {
-              requestAnimationFrame(() => setTimeout(() => resolve(performance.now() - event.timeStamp), 0));
-              return;
-            }
-            requestAnimationFrame(check);
+            if (document.querySelector(selector)) requestAnimationFrame(() => finish(performance.now()));
+            else requestAnimationFrame(check);
           };
-          check();
+          requestAnimationFrame(check);
         },
         { capture: true, once: true },
       );
