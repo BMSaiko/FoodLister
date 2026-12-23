@@ -1,15 +1,17 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
 import {useAuth, useFilters } from '@/contexts';
+import { useNavigation } from '@/contexts/NavigationContext';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { openGlobalSearch } from '@/components/ui/GlobalSearch';
 import { getClient } from '@/libs/supabase/client';
 import NotificationsDropdown from './NotificationsDropdown';
 import LanguageCombobox from './LanguageCombobox';
+import NavLink from './NavLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import useNotifications from '@/hooks/data/useNotifications';
 import Icon from '@/components/ui/icons/Icon';
@@ -43,8 +45,10 @@ export default function Navbar() {
   const { release: unseenRelease } = useUnseenRelease();
   const { clearFilters: clearFiltersFromContext } = useFilters();
   const { unreadCount } = useNotifications({ polling: false });
-  const pathname = usePathname();
-  const router = useRouter();
+  const currentPath = usePathname();
+  const { pendingPath } = useNavigation();
+  const pathname = pendingPath ?? currentPath;
+  const { navigate } = useAppNavigation();
   const supabase = getClient();
   // No mobile menu — navbar uses bottom tab bar on mobile
   
@@ -70,14 +74,15 @@ export default function Navbar() {
   }, []);
 
   // Fetch user profile
+  const userId = user?.id;
   useEffect(() => {
     const fetchProfile = async () => {
-      if (user && !loading) {
+      if (userId && !loading) {
         try {
           const { data } = await supabase
             .from('profiles')
             .select('display_name, avatar_url, user_id_code, is_admin')
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .single();
           setUserProfile(data);
         } catch {
@@ -88,13 +93,13 @@ export default function Navbar() {
       }
     };
     fetchProfile();
-  }, [user, loading, supabase]);
+  }, [userId, loading, supabase]);
 
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     clearFiltersFromContext();
     await signOut();
-    router.push('/');
+    navigate('/');
   };
 
   return (
@@ -103,18 +108,16 @@ export default function Navbar() {
       <header className="sticky top-0 z-[800] bg-[rgba(5,5,5,0.8)] backdrop-blur-[14px] border-b border-white/[0.08]">
         <div className="mx-auto flex items-center gap-1.5 md:gap-5 min-h-[60px] w-[min(1120px,calc(100%-32px))]">
           {/* Logo */}
-          <Link href="/" prefetch={false} className="flex-shrink-0 inline-flex items-center min-h-[44px]" aria-label={t("FoodLister, início")}>
+          <NavLink href="/" className="flex-shrink-0 inline-flex items-center min-h-[44px]" aria-label={t("FoodLister, início")}>
             <img src="/brand/lockup-dark.svg" alt="FoodLister" className="block h-7 w-auto max-w-none" />
-          </Link>
+          </NavLink>
 
           {/* Links */}
           <nav className="hidden md:flex gap-1 ml-3" aria-label={t("Principal")}>
             {NAV_ITEMS.map((item) => (
-              <Link
+              <NavLink
                 key={item.id}
                 href={item.href}
-                prefetch={false}
-                onClick={() => { if (pathname === item.href) window.location.reload(); }}
                 aria-current={activeSection === item.id ? 'page' : undefined}
                 className={`min-h-[44px] px-3 inline-flex items-center rounded-[10px] text-sm transition-colors hover:bg-white/5 ${
                   activeSection === item.id ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
@@ -126,7 +129,7 @@ export default function Navbar() {
                     {t('Novo')}
                   </span>
                 )}
-              </Link>
+              </NavLink>
             ))}
           </nav>
 
@@ -144,10 +147,8 @@ export default function Navbar() {
           </button>
 
           <div className="flex items-center gap-1.5">
-            <Link
+            <NavLink
               href="/novidades"
-              prefetch={false}
-              onClick={() => { if (pathname === '/novidades') window.location.reload(); }}
               aria-current={activeSection === 'novidades' ? 'page' : undefined}
               className={`relative md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
                 activeSection === 'novidades' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
@@ -159,24 +160,21 @@ export default function Navbar() {
               {unseenRelease && (
                 <span data-testid="badge-novo-mobile" aria-hidden="true" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--primary)]" />
               )}
-            </Link>
+            </NavLink>
             <LanguageCombobox />
             {user && (
-              <Link
+              <NavLink
                 href="/restaurants/create"
-                prefetch={false}
                 className="hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors"
                 aria-label={t("Criar restaurante")}
                 title={t("Criar restaurante")}
               >
                 <Ico name="plus" />
-              </Link>
+              </NavLink>
             )}
             {user && (
-              <Link
+              <NavLink
                 href="/feed"
-                prefetch={false}
-                onClick={() => { if (pathname === '/feed') window.location.reload(); }}
                 aria-current={pathname === '/feed' ? 'page' : undefined}
                 className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
                   pathname === '/feed' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
@@ -185,13 +183,11 @@ export default function Navbar() {
                 title={t("Feed")}
               >
                 <Icon name="atividade" className="h-5 w-5" />
-              </Link>
+              </NavLink>
             )}
             {user && (
-              <Link
+              <NavLink
                 href="/roulette"
-                prefetch={false}
-                onClick={() => { if (pathname === '/roulette') window.location.reload(); }}
                 className={`hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
                   pathname === '/roulette' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
@@ -199,7 +195,7 @@ export default function Navbar() {
                 title={t("Roleta de Restaurantes")}
               >
                 <Ico name="dice" />
-              </Link>
+              </NavLink>
             )}
             {user && (
               <>
@@ -254,58 +250,59 @@ export default function Navbar() {
 
                       {/* Menu Items */}
                       <div className="py-1">
-                        <Link
+                        <NavLink
                           href={`/users/${userProfile?.user_id_code || user.id}`}
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="perfil" className="w-4 h-4" /> Meu Perfil
-                        </Link>
-                        <Link
+                        </NavLink>
+                        <NavLink
                           href="/users/settings"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="definicoes" className="w-4 h-4" /> Configurações
-                        </Link>
+                        </NavLink>
                         {userProfile?.is_admin && (
-                          <Link
+                          <NavLink
                             href="/admin"
+                            prefetch={false}
                             onClick={() => setUserMenuOpen(false)}
                             className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                           >
                             <Icon name="escudo" className="w-4 h-4" /> Admin
-                          </Link>
+                          </NavLink>
                         )}
-                        <Link
+                        <NavLink
                           href="/meals"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="calendario" className="w-4 h-4" /> Refeições
-                        </Link>
-                        <Link
+                        </NavLink>
+                        <NavLink
                           href="/novidades"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="faiscas" className="w-4 h-4" /> Novidades
-                        </Link>
-                        <Link
+                        </NavLink>
+                        <NavLink
                           href="/pricing"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="faiscas" className="w-4 h-4" /> Premium
-                        </Link>
+                        </NavLink>
                         {userProfile?.is_admin && (
-                          <Link
+                          <NavLink
                             href="/marketing"
                             onClick={() => setUserMenuOpen(false)}
                             className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                           >
                             <Icon name="marketing" className="w-4 h-4" /> Marketing
-                          </Link>
+                          </NavLink>
                         )}
                         <div className="border-t border-white/[0.06] my-1" />
                         <button
@@ -320,12 +317,12 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <Link
+              <NavLink
                 href="/auth/signin"
                 className="px-4 min-h-[44px] inline-flex items-center rounded-xl border border-white/[0.08] text-sm font-semibold text-[var(--foreground)] hover:bg-white/5 transition-colors"
               >
                 Entrar
-              </Link>
+              </NavLink>
             )}
 
             {/* Mobile: minimal padding, no menu button */}
@@ -333,7 +330,6 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Mobile: Bottom Tab Bar */}
       {/* Mobile: Bottom Tab Bar */}
       <motion.div
         initial={{ y: 100 }}
@@ -376,16 +372,10 @@ export default function Navbar() {
               );
             }
             return (
-              <Link
-              key={item.id}
-              href={item.href!}
-              prefetch={false}
-              onClick={() => { if (pathname === item.href) window.location.reload(); }}
-              className={baseClass}
-            >
+              <NavLink key={item.id} href={item.href!} className={baseClass}>
                 <item.icon className="w-5 h-5" />
                 <span className="text-[9px] sm:text-[10px] font-medium">{t(item.label)}</span>
-              </Link>
+              </NavLink>
             );
           })}
         </nav>
