@@ -8,6 +8,7 @@ import {
   mockBackend,
   percentile,
   resetInp,
+  restingPoint,
   throttleCpu,
   watchInp,
   withCpuPressure,
@@ -24,8 +25,8 @@ const TABS = [
 
 const tab = (page: Page, href: string) => page.locator(`.bottom-tab-bar a[href="${href}"]`);
 async function tapTab(page: Page, href: string) {
-  await tab(page, href).tap({ trial: true });
-  await tab(page, href).tap({ force: true });
+  const point = await restingPoint(page, `.bottom-tab-bar a[href="${href}"]`);
+  await page.touchscreen.tap(point.x, point.y);
 }
 
 const marked = (href: string) => `.bottom-tab-bar a[href="${href}"].active`;

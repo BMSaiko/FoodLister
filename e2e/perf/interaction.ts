@@ -79,6 +79,31 @@ export async function throttleCpu(page: Page, rate: number = CPU_SLOWDOWN): Prom
   await session.send('Emulation.setCPUThrottlingRate', { rate });
 }
 
+export async function restingPoint(page: Page, selector: string): Promise<{ x: number; y: number }> {
+  await page.locator(selector).waitFor({ state: 'visible' });
+  return page.evaluate(
+    (target) =>
+      new Promise<{ x: number; y: number }>((resolve) => {
+        let previous = '';
+        let stableFrames = 0;
+        const check = () => {
+          const box = document.querySelector(target)?.getBoundingClientRect();
+          if (box) {
+            const point = { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+            const position = `${point.x},${point.y}`;
+            const reachable = document.elementFromPoint(point.x, point.y)?.closest(target);
+            stableFrames = reachable && position === previous ? stableFrames + 1 : 0;
+            previous = position;
+            if (stableFrames >= 2) return resolve(point);
+          }
+          requestAnimationFrame(check);
+        };
+        check();
+      }),
+    selector,
+  );
+}
+
 export async function measureFeedback(
   page: Page,
   action: () => Promise<void>,
