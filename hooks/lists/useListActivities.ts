@@ -1,4 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import { useViewerId } from '@/hooks/auth/useViewerId';
+import { fetchJson } from '@/libs/query/fetcher';
+import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import type { ListActivityWithUser } from '@/libs/types';
 
 interface UseListActivitiesReturn {
@@ -8,70 +12,51 @@ interface UseListActivitiesReturn {
   error: string | null;
   hasMore: boolean;
   loadMore: () => void;
-  refetch: () => Promise<void>;
+  refetch: () => Promise<unknown>;
+}
+
+interface ActivitiesPage {
+  activities?: ListActivityWithUser[];
+  total?: number;
 }
 
 const PAGE_SIZE = 20;
 
 export function useListActivities(listId: string): UseListActivitiesReturn {
-  const [activities, setActivities] = useState<ListActivityWithUser[]>([]);
-  const [total, setTotal] = useState(0);
-  const [offset, setOffset] = useState(0);
-  const [isLoading, setIsLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
 
-  const fetchActivities = useCallback(async (currentOffset: number, append: boolean = false) => {
-    try {
-      setIsLoading(true);
-      setError(null);
+  const { data, error, isFetchingNextPage, fetchNextPage, refetch } = useInfiniteQuery({
+    queryKey: queryKeys.viewer(viewer, 'list', listId, 'activities'),
+    enabled: Boolean(listId) && viewerId !== undefined,
+    initialPageParam: 0,
+    queryFn: ({ signal, pageParam }) => fetchJson<ActivitiesPage>(
+      `/api/lists/${listId}/activities?limit=${PAGE_SIZE}&offset=${pageParam}`,
+      { signal },
+    ),
+    getNextPageParam: (last, _pages, offset) => (
+      offset + PAGE_SIZE < (last.total ?? 0) ? offset + PAGE_SIZE : undefined
+    ),
+  });
 
-      const response = await fetch(
-        `/api/lists/${listId}/activities?limit=${PAGE_SIZE}&offset=${currentOffset}`
-      );
-
-      if (!response.ok) {
-        throw new Error('Failed to fetch activities');
-      }
-
-      const data = await response.json();
-
-      if (append) {
-        setActivities((prev) => [...prev, ...(data.activities || [])]);
-      } else {
-        setActivities(data.activities || []);
-      }
-      setTotal(data.total || 0);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unknown error');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [listId]);
-
-  useEffect(() => {
-    setOffset(0);
-    fetchActivities(0, false);
-  }, [fetchActivities]);
+  const activities = useMemo(() => {
+    const byId = new Map<string, ListActivityWithUser>();
+    data?.pages.forEach(page => page.activities?.forEach(activity => byId.set(activity.id, activity)));
+    return [...byId.values()];
+  }, [data]);
+  const total = data?.pages.at(-1)?.total ?? 0;
 
   const loadMore = useCallback(() => {
-    const newOffset = offset + PAGE_SIZE;
-    setOffset(newOffset);
-    fetchActivities(newOffset, true);
-  }, [offset, fetchActivities]);
-
-  const refetch = useCallback(async () => {
-    setOffset(0);
-    await fetchActivities(0, false);
-  }, [fetchActivities]);
+    void fetchNextPage();
+  }, [fetchNextPage]);
 
   return {
     activities,
     total,
-    isLoading,
-    error,
+    isLoading: isFetchingNextPage || (!data && !error),
+    error: error && !data ? error.message : null,
     hasMore: activities.length < total,
     loadMore,
     refetch,
   };
 }
-

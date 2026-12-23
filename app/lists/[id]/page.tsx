@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
@@ -23,63 +23,19 @@ import NearbyBar from "@/components/ui/Nearby/NearbyBar";
 import LikeButton from "@/components/ui/lists/LikeButton";
 import { useUrlState } from "@/hooks/navigation/useUrlState";
 import { filterRestaurants, restaurantFilterFields } from "@/hooks/restaurants/restaurantFilterState";
+import { toListRestaurant, useListDetail, type ListRestaurant } from "@/hooks/lists/useListDetail";
 import { useNearbyWithin } from "@/hooks/restaurants/useNearbyView";
 import Icon from '@/components/ui/icons/Icon';
 
-interface Restaurant {
-  id: string;
-  name: string;
-  description?: string;
-  price_per_person?: number;
-  rating?: number;
-  location?: string;
-  source_url?: string;
-  creator?: string;
-  menu_url?: string;
-  menu_links?: string[];
-  menu_images?: string[];
-  phone_numbers?: string[];
-  created_at: string;
-  updated_at: string;
-  creator_id?: string;
-  creator_name?: string;
-  cuisine_types: any[];
-  review_count?: number;
-  features: any[];
-  dietary_options: any[];
-  latitude?: number | null;
-  longitude?: number | null;
-  visited: boolean;
-}
-
-interface List {
-  id: string;
-  name: string;
-  description?: string;
-  creator_id?: string;
-  creator_name?: string;
-  creator_user_code?: string | null;
-  creator_display_name?: string | null;
-  creator?: string;
-  created_at: string;
-  updated_at: string;
-  is_public?: boolean;
-  filters?: any;
-  tags?: string[];
-  userRole?: string;
-  restaurants: Restaurant[];
-}
-
 export default function ListDetails() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const highlightCommentId = searchParams?.get('comment') || undefined;
   const router = useRouter();
-  const [list, setList] = useState<List | null>(null);
+  const { list, restaurants: listed, userRole, loading, dropRestaurant } = useListDetail(id);
 usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
-  const [userRole, setUserRole] = useState<string>('none');
-  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [applied, setApplied] = useState<{ listId: string; restaurants: ListRestaurant[] } | null>(null);
+  const restaurants = applied?.listId === id ? applied.restaurants : listed;
   const [showRoulette, setShowRoulette] = useState(false);
   const [filters, setFilters] = useUrlState(restaurantFilterFields);
   const filteredRestaurants = useMemo(() => filterRestaurants(restaurants, filters), [restaurants, filters]);
@@ -88,42 +44,6 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [deleting, setDeleting] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const { share } = useShare();
-
-  useEffect(() => {
-    async function fetchListDetails() {
-      if (!id) return;
-      setLoading(true);
-      try {
-        const response = await fetch(`/api/lists/${id}`, { credentials: "include", cache: "no-store" });
-        if (!response.ok) {
-          const errorText = await response.text().catch(() => "Unknown error");
-          throw new Error(`Failed: ${response.status} - ${errorText}`);
-        }
-        const responseData = await response.json();
-        if (!responseData || typeof responseData !== "object" || !("list" in responseData)) {
-          throw new Error("Invalid response structure");
-        }
-        const { list: listData } = responseData;
-        const transformedRestaurants = (listData.restaurants || []).map((r: any) => ({
-          ...r,
-          features: r.restaurant_features?.map((rf: any) => rf.features) || [],
-          dietary_options: r.restaurant_dietary_options?.map((rdo: any) => rdo.dietary_options) || [],
-          cuisine_types: r.restaurant_cuisine_types?.map((rct: any) => rct.cuisine_types) || [],
-          visited: r.visited ?? false,
-        }));
-        setList(listData);
-        setRestaurants(transformedRestaurants);
-        setUserRole(listData.userRole || 'none');
-      } catch (error) {
-        console.error("Error fetching list:", error);
-        setList(null);
-        setRestaurants([]);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchListDetails();
-  }, [id]);
 
   const handleShareList = async () => {
     if (!list) return;
@@ -140,22 +60,8 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
       });
       if (res.ok) {
         toast.success('Restaurante removido!');
-        // Refresh list data
-        const response = await fetch(`/api/lists/${id}`, { credentials: 'include', cache: 'no-store' });
-        if (response.ok) {
-          const data = await response.json();
-          if (data?.list) {
-            setList(data.list);
-            const transformedRestaurants = (data.list.restaurants || []).map((r: any) => ({
-              ...r,
-              features: r.restaurant_features?.map((rf: any) => rf.features) || [],
-              dietary_options: r.restaurant_dietary_options?.map((rdo: any) => rdo.dietary_options) || [],
-              cuisine_types: r.restaurant_cuisine_types?.map((rct: any) => rct.cuisine_types) || [],
-              visited: r.visited ?? false,
-            }));
-            setRestaurants(transformedRestaurants);
-          }
-        }
+        setApplied(null);
+        await dropRestaurant(restaurantId);
       } else {
         toast.error('Erro ao remover restaurante');
       }
@@ -211,7 +117,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
       if ((filters.cuisineTypes?.length > 0 && (cuisinesRes.data?.length ?? 0) === 0) ||
           (filters.features?.length > 0 && (featuresRes.data?.length ?? 0) === 0) ||
           (filters.dietaryOptions?.length > 0 && (dietaryRes.data?.length ?? 0) === 0)) {
-        setRestaurants([]); setApplyingFilters(false); return;
+        setApplied({ listId: id, restaurants: [] }); return;
       }
 
       let query = supabase.from("restaurants").select("*");
@@ -221,13 +127,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
       query = query.gte("price_per_person", filters.priceRange?.[0] ?? 0).lte("price_per_person", filters.priceRange?.[1] ?? 100).gte("rating", filters.minRating ?? 0);
       const { data, error } = await query;
       if (!error && data) {
-        setRestaurants(data.map((r: any) => ({
-          ...r,
-          features: r.restaurant_features?.map((rf: any) => rf.features) || [],
-          dietary_options: r.restaurant_dietary_options?.map((rdo: any) => rdo.dietary_options) || [],
-          cuisine_types: r.restaurant_cuisine_types?.map((rct: any) => rct.cuisine_types) || [],
-          visited: r.visited ?? false,
-        })));
+        setApplied({ listId: id, restaurants: data.map(toListRestaurant) });
       }
     } catch (err) { console.error("Filter error:", err); }
     finally { setApplyingFilters(false); }
@@ -313,7 +213,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
                 onApplyFilters={applyFilters}
                 likeSlot={
                   <>
-                    <LikeButton listId={id as string} />
+                    <LikeButton listId={id} />
                     <ReportButton targetType="list" targetId={list.id} label="" />
                   </>
                 }
@@ -362,18 +262,18 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
               {userRole === 'owner' && (
                 <div className="mb-4">
-                  <ListCollaborators listId={id as string} isOwner={true} />
+                  <ListCollaborators listId={id} isOwner={true} />
                   </div>
               )}
 
               {list.is_public && (
                 <div id="comentarios" className="mb-4 scroll-mt-20">
-                  <ListComments listId={id as string} isOwner={userRole === 'owner'} highlightCommentId={highlightCommentId} />
+                  <ListComments listId={id} isOwner={userRole === 'owner'} highlightCommentId={highlightCommentId} />
                 </div>
               )}
 
               <div id="atividade" className="mb-8 scroll-mt-20">
-                <ListActivityFeed listId={id as string} />
+                <ListActivityFeed listId={id} />
               </div>
             </main>
           </div>

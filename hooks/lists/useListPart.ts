@@ -1,0 +1,25 @@
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useViewerId } from '@/hooks/auth/useViewerId';
+import { fetchJson } from '@/libs/query/fetcher';
+import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
+
+export function useListPart<T>(listId: string, part: 'comments' | 'collaborators' | 'like') {
+  const client = useQueryClient();
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
+
+  const { data, error, refetch } = useQuery<T>({
+    queryKey: queryKeys.viewer(viewer, 'list', listId, part),
+    enabled: Boolean(listId) && viewerId !== undefined,
+    queryFn: ({ signal }) => fetchJson<T>(`/api/lists/${listId}/${part}`, { signal }),
+  });
+
+  const update = useCallback(async (change: (current: T | undefined) => T) => {
+    const queryKey = queryKeys.viewer(viewer, 'list', listId, part);
+    await client.cancelQueries({ queryKey, exact: true });
+    client.setQueryData<T>(queryKey, change);
+  }, [client, viewer, listId, part]);
+
+  return { data, loading: !data && !error, update, reload: refetch };
+}
