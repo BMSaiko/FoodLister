@@ -123,7 +123,7 @@ export default [// Ignore build output and other generated files
         message: navigationMessage,
       },
       {
-        selector: `AssignmentExpression${locationObject("left")}`,
+        selector: "AssignmentExpression:matches([left.type='Identifier'][left.name='location'], [left.type='MemberExpression'][left.property.name='location'][left.object.name=/^(window|document|globalThis|self)$/])",
         message: navigationMessage,
       },
     ],
