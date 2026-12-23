@@ -1,4 +1,4 @@
-import { createEvent, fireEvent, render, screen } from '@testing-library/react';
+import { act, createEvent, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { AppRouterContext, type AppRouterInstance } from 'next/dist/shared/lib/app-router-context.shared-runtime';
 import NavLink from '@/components/ui/navigation/NavLink';
 
@@ -8,10 +8,11 @@ jest.mock('next/dist/client/components/app-router-instance', () => ({
   dispatchNavigateAction: (...args: unknown[]) => mockDispatch(...args),
 }));
 
+const mockPush = jest.fn();
 let mockPath = '/restaurants';
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPath,
-  useRouter: () => ({ push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ push: mockPush, replace: jest.fn() }),
 }));
 
 let reducedMotion = false;
@@ -35,6 +36,7 @@ describe('NavLink', () => {
     reducedMotion = false;
     scrollTo.mockClear();
     mockDispatch.mockClear();
+    mockPush.mockClear();
     window.scrollTo = scrollTo;
     window.matchMedia = jest.fn(() => ({ matches: reducedMotion })) as unknown as typeof window.matchMedia;
     window.history.replaceState(null, '', '/restaurants?city=Porto');
@@ -53,11 +55,23 @@ describe('NavLink', () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'instant' });
   });
 
-  it('navigates from a subpage instead of scrolling', () => {
+  it('navigates from a subpage once the tap has painted', async () => {
     mockPath = '/restaurants/1';
     click();
-    expect(mockDispatch).toHaveBeenCalledTimes(1);
+    expect(mockPush).not.toHaveBeenCalled();
+    await waitFor(() => expect(mockPush).toHaveBeenCalledWith('/restaurants'));
+    expect(mockPush).toHaveBeenCalledTimes(1);
+    expect(mockDispatch).not.toHaveBeenCalled();
     expect(scrollTo).not.toHaveBeenCalled();
+  });
+
+  it('still navigates when the page paints no frames', async () => {
+    mockPath = '/restaurants/1';
+    const frames = jest.spyOn(window, 'requestAnimationFrame').mockReturnValue(0);
+    click();
+    await waitFor(() => expect(mockPush).toHaveBeenCalledTimes(1));
+    frames.mockRestore();
+    await act(async () => undefined);
   });
 
   it.each([{ ctrlKey: true }, { metaKey: true }])('leaves modified clicks to the browser: %o', (init) => {

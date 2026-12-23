@@ -16,15 +16,15 @@ function scrollToTop() {
 export default function NavLink({ href, ...props }: NavLinkProps) {
   const pathname = usePathname();
   const pendingPathRef = usePendingPathRef();
-  const { navigate } = useAppNavigation();
+  const { navigate, navigateAfterPaint } = useAppNavigation();
 
   return (
     <Link
       {...props}
       href={href}
       onNavigate={(event) => {
-        if (pathname !== href) return;
         event.preventDefault();
+        if (pathname !== href) return navigateAfterPaint(href);
         const pendingPath = pendingPathRef.current;
         if (pendingPath && pendingPath !== pathname) navigate(`${pathname}${window.location.search}`);
         else scrollToTop();
