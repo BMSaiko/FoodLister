@@ -48,8 +48,11 @@ it('cuisines are requested once', async () => {
 
 describe('nearby', () => {
   const locate = jest.fn();
+  let radius = 10;
+  const useNearby = () => useNearbyRestaurants({ active: true, radius });
   beforeEach(() => {
     locate.mockReset();
+    radius = 10;
     Object.defineProperty(navigator, 'geolocation', { configurable: true, value: { getCurrentPosition: locate } });
     fetchMock.mockImplementation(async (url: string) =>
       json({ restaurants: [{ id: `within-${param(url, 'radius')}` }], meta: { count: 1 } }));
@@ -57,28 +60,29 @@ describe('nearby', () => {
 
   it('asks for the position only on request and remembers it for the same viewer', async () => {
     locate.mockImplementation((done) => done({ coords: { latitude: 41, longitude: -8 } }));
-    const first = mount(useNearbyRestaurants);
+    const first = mount(useNearby);
     expect(locate).not.toHaveBeenCalled();
     act(() => first.result.current.requestLocation());
     await waitFor(() => expect(first.result.current.restaurants[0]?.id).toBe('within-10'));
-    act(() => first.result.current.searchNearby({ radius: 5 }));
+    radius = 5;
+    first.rerender();
     expect(first.result.current.loading).toBe(true);
     expect(first.result.current.restaurants[0].id).toBe('within-10');
     await waitFor(() => expect(first.result.current.restaurants[0].id).toBe('within-5'));
     first.unmount();
-    expect(mount(useNearbyRestaurants).result.current.userLocation).toEqual({ lat: 41, lng: -8 });
+    expect(mount(useNearby).result.current.userLocation).toEqual({ lat: 41, lng: -8 });
     viewer = 'user-b';
-    expect(mount(useNearbyRestaurants).result.current.userLocation).toBeNull();
+    expect(mount(useNearby).result.current.userLocation).toBeNull();
   });
 
-  it('reports a refused permission and a search without a position', () => {
+  it('reports a refused permission and never searches without a position', () => {
     locate.mockImplementation((_done, fail) => fail({ code: 1 }));
-    const { result } = mount(useNearbyRestaurants);
+    const { result } = mount(useNearby);
+    expect(result.current.needsLocation).toBe(true);
     act(() => result.current.requestLocation());
-    expect(result.current.locationError).toContain('denied');
+    expect(result.current.needsLocation).toBe(false);
+    expect(result.current.locationError).toContain('recusada');
     expect(result.current.loading).toBe(false);
-    act(() => result.current.searchNearby({ radius: 5 }));
-    expect(result.current.error).toContain('No location');
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

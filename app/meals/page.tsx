@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useCallback, useMemo } from "react";
+import React, { Suspense, useState, useEffect, useCallback, useMemo } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
@@ -8,6 +8,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/contexts";
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from '@/components/ui/icons/Icon';
+import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
 import {
   normalizeMeal,
   filterByRole,
@@ -16,6 +17,8 @@ import {
   type AgendaMeal,
   type RoleFilter,
 } from "@/libs/meals/agenda";
+
+const viewSchema = { role: choiceField<RoleFilter>("role", ["all", "organized", "participating"], "all") };
 
 const TYPE_LABEL: Record<string, string> = { almoco: "Almoço", jantar: "Jantar", lanche: "Lanche" };
 
@@ -111,14 +114,14 @@ function MealRow({ meal, today, past }: { meal: AgendaMeal; today: string; past:
   );
 }
 
-export default function MealsPage() {
+function MealsContent() {
   const { t } = useLanguage();
   usePageTitle(t("Refeições - FoodLister"));
   const { user, loading: authLoading } = useAuthUser();
   const [meals, setMeals] = useState<AgendaMeal[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const [role, setRole] = useState<RoleFilter>("all");
+  const [{ role }, setView] = useUrlState(viewSchema);
   const [today, setToday] = useState<string>("");
 
   const fetchMeals = useCallback(async () => {
@@ -205,7 +208,7 @@ export default function MealsPage() {
                   key={f.key}
                   type="button"
                   aria-pressed={role === f.key}
-                  onClick={() => setRole(f.key)}
+                  onClick={() => setView({ role: f.key })}
                   className={`min-h-11 px-4 rounded-full text-sm transition-colors ${role === f.key ? "bg-[var(--primary)] text-black font-semibold" : "text-white/60 hover:text-white"}`}
                 >
                   {f.label}
@@ -216,7 +219,7 @@ export default function MealsPage() {
             {groups.length === 0 ? (
               <div className="flex flex-col items-center gap-3 py-12 text-center">
                 <p className="text-white/50 text-sm">{t("Nenhuma refeição nesta vista.")}</p>
-                <button type="button" onClick={() => setRole("all")} className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">
+                <button type="button" onClick={() => setView({ role: "all" })} className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">
                   {t("Ver todas")}
                 </button>
               </div>
@@ -240,5 +243,13 @@ export default function MealsPage() {
         )}
       </div>
     </div>
+  );
+}
+
+export default function MealsPage() {
+  return (
+    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+      <MealsContent />
+    </Suspense>
   );
 }

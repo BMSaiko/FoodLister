@@ -1,9 +1,9 @@
 import React from 'react';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import ListsPage from '@/app/lists/page';
 
 jest.mock('next/navigation', () => ({
-  useSearchParams: () => new URLSearchParams(),
+  useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text }) }));
 jest.mock('@/hooks/auth/useAuthUser', () => ({ useAuthUser: () => ({ user: null }) }));
@@ -21,6 +21,8 @@ const respond = (body: unknown, ok = true) => {
 };
 
 describe('ListsPage', () => {
+  beforeEach(() => window.history.replaceState(null, '', '/lists'));
+
   it('shows the newest lists first', async () => {
     respond({
       lists: [
@@ -40,5 +42,28 @@ describe('ListsPage', () => {
     const { container } = render(<ListsPage />);
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(container.querySelector('[aria-busy="true"]')).toBeNull();
+  });
+
+  it("restores the tag and the order from the address", async () => {
+    window.history.replaceState(null, "", "/lists?tag=porto&sort=name");
+    respond({
+      lists: [
+        { id: "1", name: "Zeta", created_at: "2026-03-01", tags: ["porto"] },
+        { id: "2", name: "Alfa", created_at: "2026-01-01", tags: ["porto"] },
+        { id: "3", name: "Beta", created_at: "2026-02-01", tags: ["braga"] },
+      ],
+    });
+    render(<ListsPage />);
+    const names = (cards: HTMLElement[]) => cards.map((card) => card.textContent);
+    expect(names(await screen.findAllByRole("article"))).toEqual(["Alfa", "Zeta"]);
+    fireEvent.click(screen.getAllByRole("button", { name: /#porto/ })[0]);
+    expect(window.location.search).toBe("?sort=name");
+  });
+
+  it("ignores a tag that no list has", async () => {
+    window.history.replaceState(null, "", "/lists?tag=gone");
+    respond({ lists: [{ id: "1", name: "Only", created_at: "2026-03-01", tags: ["porto"] }] });
+    render(<ListsPage />);
+    expect(await screen.findAllByRole("article")).toHaveLength(1);
   });
 });

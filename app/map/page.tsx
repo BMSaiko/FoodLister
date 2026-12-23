@@ -3,13 +3,15 @@
 import "leaflet/dist/leaflet.css";
 
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { Suspense, useState, useMemo, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
 import { useAllRestaurants } from "@/hooks/data/useAllRestaurants";
 import type { RestaurantWithDetails } from "@/libs/types";
 import Ico from "@/components/ui/icons/Ico";
 import NearbyBar from "@/components/ui/Nearby/NearbyBar";
-import { useNearbyRestaurants } from "@/hooks/restaurants/useNearbyRestaurants";
+import DraftInput from "@/components/ui/Filters/DraftInput";
+import { textField, useUrlState } from "@/hooks/navigation/useUrlState";
+import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviLoader from "@/components/loading/ToviLoader";
@@ -30,22 +32,23 @@ const retryBtn = `min-h-[44px] px-4 rounded-full bg-amber-500/15 border border-a
 
 type Sheet = 0 | 1 | 2; // fechada / meia / cheia
 
-export default function MapPage() {
+const searchSchema = { search: textField("search") };
+
+function MapContent() {
   usePageTitle("Mapa - FoodLister");
   const { restaurants, loading, error, refetch } = useAllRestaurants(null);
   const [sheet, setSheet] = useState<Sheet>(1);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [{ search: searchQuery }, setSearch] = useUrlState(searchSchema);
+  const [searchVersion, setSearchVersion] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [nearbyActive, setNearbyActive] = useState(false);
-  const [nearbyRadius, setNearbyRadius] = useState(10);
-  const nearby = useNearbyRestaurants();
+  const nearby = useNearbyView();
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // ponytail: map recentres when nearby lookup returns a user location
   const nearbyCenter: [number, number] | null =
-    nearbyActive && nearby.userLocation ? [nearby.userLocation.lat, nearby.userLocation.lng] : null;
+    nearby.active && nearby.userLocation ? [nearby.userLocation.lat, nearby.userLocation.lng] : null;
   // ponytail: zoom scales with radius so all pins fit (2km->15, 5->14, 10->13, 25->12)
-  const nearbyZoom = nearbyActive ? Math.max(11, 16 - Math.log2(nearbyRadius)) : 10;
+  const nearbyZoom = nearby.active ? Math.max(11, 16 - Math.log2(nearby.radius)) : 10;
 
   const restaurantsWithCoords = useMemo(
     () => restaurants.filter((r) => r.latitude != null && r.longitude != null),
@@ -69,7 +72,7 @@ export default function MapPage() {
   }, [restaurantsWithCoords, searchLower]);
 
   // ponytail: when nearby is active, map shows only results within radius
-  const mapRestaurants = nearbyActive && nearby.restaurants?.length
+  const mapRestaurants = nearby.active && nearby.restaurants?.length
     ? nearby.restaurants
     : filteredRestaurants;
 
@@ -102,7 +105,7 @@ export default function MapPage() {
   };
 
   const sheetHeight = ["h-14", "h-[42%]", "h-[78%]"][sheet];
-  const nearbyStatus = nearbyActive && (nearby.loading || nearby.error);
+  const nearbyStatus = nearby.active && (nearby.loading || nearby.error);
 
   return (
     <main className="min-h-page bg-[var(--background)]">
@@ -133,19 +136,20 @@ export default function MapPage() {
         {/* Pesquisa, Perto de mim e «sem localização» flutuantes */}
         <div className="absolute top-2 left-2 right-14 lg:left-[26rem] lg:right-16 z-[1001] flex flex-col gap-2 pointer-events-none [&>*]:pointer-events-auto">
           <div className="relative max-w-md">
-            <input
+            <DraftInput
+              key={searchVersion}
               ref={searchRef}
               type="text"
               aria-label="Pesquisar restaurante"
               placeholder="Pesquisar restaurante... ( / )"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onCommit={(search) => setSearch({ search })}
               className={`w-full min-h-[44px] pl-10 pr-10 rounded-full bg-[#0d0d0d]/95 backdrop-blur border border-white/[0.08] text-sm text-white/90 placeholder:text-white/40 ${focusRing}`}
             />
             <Ico name="search" className="absolute pointer-events-none left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
             {searchQuery && (
               <button
-                onClick={() => setSearchQuery("")}
+                onClick={() => { setSearchVersion((version) => version + 1); setSearch({ search: "" }); }}
                 aria-label="Limpar pesquisa"
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center text-white/50 hover:text-white/90"
               >
@@ -154,10 +158,10 @@ export default function MapPage() {
             )}
           </div>
           <NearbyBar
-            active={nearbyActive}
-            onToggle={() => { if (!nearbyActive) nearby.requestLocation(); setNearbyActive(v => !v); }}
-            radius={nearbyRadius}
-            onRadius={(r) => { setNearbyRadius(r); nearby.searchNearby({ radius: r }); }}
+            active={nearby.active}
+            onToggle={nearby.toggle}
+            radius={nearby.radius}
+            onRadius={nearby.changeRadius}
             loading={nearby.loading}
             error={nearby.error}
             locationError={nearby.locationError}
@@ -253,5 +257,13 @@ export default function MapPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function MapPage() {
+  return (
+    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+      <MapContent />
+    </Suspense>
   );
 }

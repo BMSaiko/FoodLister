@@ -21,6 +21,9 @@ import ListActivityFeed from "@/components/ui/lists/ListActivityFeed";
 import RestaurantFilters from "@/components/ui/Filters/RestaurantFilters";
 import NearbyBar from "@/components/ui/Nearby/NearbyBar";
 import LikeButton from "@/components/ui/lists/LikeButton";
+import { useUrlState } from "@/hooks/navigation/useUrlState";
+import { filterRestaurants, restaurantFilterFields } from "@/hooks/restaurants/restaurantFilterState";
+import { useNearbyWithin } from "@/hooks/restaurants/useNearbyView";
 import Icon from '@/components/ui/icons/Icon';
 
 interface Restaurant {
@@ -78,13 +81,9 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
   const [loading, setLoading] = useState(true);
   const [showRoulette, setShowRoulette] = useState(false);
-  const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
-  const [nearbyActive, setNearbyActive] = useState(false);
-  const [nearbyRadius, setNearbyRadius] = useState(10);
-  const [nearbyRestaurants, setNearbyRestaurants] = useState<Restaurant[]>([]);
-  const [nearbyLoading, setNearbyLoading] = useState(false);
-  const [nearbyError, setNearbyError] = useState<string | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const [filters, setFilters] = useUrlState(restaurantFilterFields);
+  const filteredRestaurants = useMemo(() => filterRestaurants(restaurants, filters), [restaurants, filters]);
+  const nearby = useNearbyWithin(restaurants);
   const [applyingFilters, setApplyingFilters] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
@@ -125,11 +124,6 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     }
     fetchListDetails();
   }, [id]);
-
-  useEffect(() => {
-    setFilteredRestaurants(restaurants);
-    setNearbyActive(false); // a fresh load resets the nearby view
-  }, [restaurants]);
 
   const handleShareList = async () => {
     if (!list) return;
@@ -239,54 +233,6 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     finally { setApplyingFilters(false); }
   };
 
-  // --- "Perto de mim" (client-side over the loaded list) ---
-  function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
-    const R = 6371;
-    const dLat = ((bLat - aLat) * Math.PI) / 180;
-    const dLng = ((bLng - aLng) * Math.PI) / 180;
-    const s = Math.sin(dLat / 2) ** 2 + Math.cos((aLat * Math.PI) / 180) * Math.cos((bLat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
-  }
-
-  const requestNearby = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationError('Geolocalização não suportada neste navegador.');
-      return;
-    }
-    setNearbyLoading(true);
-    setNearbyError(null);
-    setLocationError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setNearbyLoading(false);
-        const withDist = restaurants
-          .filter((r) => r.latitude != null && r.longitude != null)
-          .map((r) => ({ ...r, __dist: haversineKm(latitude, longitude, r.latitude!, r.longitude!) }))
-          .filter((r) => r.__dist <= nearbyRadius)
-          .sort((a, b) => a.__dist - b.__dist)
-          .map(({ __dist, ...r }) => r);
-        setNearbyRestaurants(withDist);
-        setNearbyError(withDist.length === 0 ? `Nenhum restaurante com coordenadas a menos de ${nearbyRadius} km.` : null);
-      },
-      () => {
-        setNearbyLoading(false);
-        setLocationError('Nao foi possível obter a posicao. Verifica as permissoes.');
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-    );
-  };
-
-  const toggleNearby = () => {
-    if (!nearbyActive) requestNearby();
-    setNearbyActive((v) => !v);
-  };
-
-  const changeNearbyRadius = (r: number) => {
-    setNearbyRadius(r);
-    if (nearbyActive) requestNearby();
-  };
-
   // Compute stats for meta bar
   const metaStats = useMemo(() => {
     if (!restaurants.length) return { avgRating: undefined as number | undefined, avgPrice: undefined as number | undefined, uniqueLocations: 0 };
@@ -378,20 +324,21 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
               <RestaurantFilters
                 variant="mock"
                 restaurants={restaurants}
-                onFiltered={(filtered) => setFilteredRestaurants(filtered as Restaurant[])}
+                filters={filters}
+                onFiltersChange={setFilters}
                 rightSlot={
                   <>
                     <NearbyBar
-                      active={nearbyActive}
-                      onToggle={toggleNearby}
-                      radius={nearbyRadius}
-                      onRadius={changeNearbyRadius}
-                      loading={nearbyLoading}
-                      error={nearbyError}
-                      locationError={locationError}
+                      active={nearby.active}
+                      onToggle={nearby.toggle}
+                      radius={nearby.radius}
+                      onRadius={nearby.changeRadius}
+                      loading={nearby.loading}
+                      error={nearby.error}
+                      locationError={nearby.locationError}
                     />
-                    {nearbyActive && nearbyRestaurants.length > 0 && (
-                      <span className="text-xs text-white/40">{nearbyRestaurants.length} a {nearbyRadius} km</span>
+                    {nearby.matches && nearby.matches.length > 0 && (
+                      <span className="text-xs text-white/40">{nearby.matches.length} a {nearby.radius} km</span>
                     )}
                   </>
                 }
@@ -399,7 +346,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
               <div className="mb-8">
                 <ListRestaurantView
-                  restaurants={nearbyActive ? nearbyRestaurants : filteredRestaurants}
+                  restaurants={nearby.matches ?? filteredRestaurants}
                   totalCount={restaurants.length}
                   canRemove={userRole === 'owner' || userRole === 'editor'}
                   onRemove={handleRemoveRestaurant}

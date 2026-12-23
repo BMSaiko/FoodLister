@@ -10,6 +10,7 @@ import Reveal from '@/components/ui/Reveal';
 import { Container } from '@/components/ui/Container';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { choiceField, textField, useUrlState } from '@/hooks/navigation/useUrlState';
 
 const likesOf = (l) => {
   const lc = l.like_count;
@@ -29,6 +30,11 @@ const SORTS = {
   likes: { label: 'Mais gostadas', fn: (a, b) => likesOf(b) - likesOf(a) },
   size: { label: 'Mais restaurantes', fn: (a, b) => countOf(b) - countOf(a) },
   name: { label: 'Nome A–Z', fn: (a, b) => a.name.localeCompare(b.name, 'pt') },
+};
+
+const viewSchema = {
+  tag: textField('tag'),
+  sort: choiceField('sort', Object.keys(SORTS), 'recent'),
 };
 
 const chipCls = (on) =>
@@ -52,8 +58,7 @@ function ListsContent() {
   const [error, setError] = useState(false);
   const { user } = useAuthUser();
   const { t } = useLanguage();
-  const [activeTag, setActiveTag] = useState(null);
-  const [sortKey, setSortKey] = useState('recent');
+  const [{ tag: requestedTag, sort: sortKey }, setView] = useUrlState(viewSchema);
   const [tagQuery, setTagQuery] = useState('');
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search');
@@ -88,6 +93,7 @@ function ListsContent() {
     lists.forEach((l) => (l.tags || []).forEach((tag) => { counts[tag] = (counts[tag] || 0) + 1; }));
     return counts;
   }, [lists]);
+  const activeTag = tagCounts[requestedTag] > 0 ? requestedTag : '';
   const allTags = Object.keys(tagCounts);
   const visibleTags = allTags.filter((tag) => tag.toLowerCase().includes(tagQuery.toLowerCase()));
 
@@ -97,7 +103,7 @@ function ListsContent() {
   }, [lists, activeTag, sortKey]);
 
   const sortSelect = (
-    <select value={sortKey} onChange={(e) => setSortKey(e.target.value)} aria-label="Ordenar listas" className={toolCls}>
+    <select value={sortKey} onChange={(e) => setView({ sort: e.target.value })} aria-label="Ordenar listas" className={toolCls}>
       {Object.entries(SORTS).map(([k, s]) => (
         <option key={k} value={k} className="bg-[#111]">{s.label}</option>
       ))}
@@ -123,11 +129,11 @@ function ListsContent() {
                 />
               </div>
               <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--foreground-muted)]">Etiquetas</h3>
-              <button type="button" aria-pressed={!activeTag} onClick={() => setActiveTag(null)} className={sideBtnCls(!activeTag)}>
+              <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={sideBtnCls(!activeTag)}>
                 Todas <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
               </button>
               {visibleTags.map((tag) => (
-                <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)} className={sideBtnCls(activeTag === tag)}>
+                <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setView({ tag: activeTag === tag ? '' : tag })} className={sideBtnCls(activeTag === tag)}>
                   #{tag} <small className="font-mono text-[11px] opacity-70">{tagCounts[tag]}</small>
                 </button>
               ))}
@@ -161,11 +167,11 @@ function ListsContent() {
               <div className="min-[900px]:hidden mb-5 grid gap-3">
                 <div className="overflow-x-auto tag-filter-scroll pb-2 -mx-4 px-4" role="group" aria-label="Filtrar por etiqueta">
                   <div className="flex gap-2 min-w-max">
-                    <button type="button" aria-pressed={!activeTag} onClick={() => setActiveTag(null)} className={chipCls(!activeTag)}>
+                    <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={chipCls(!activeTag)}>
                       Todas <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
                     </button>
                     {allTags.map((tag) => (
-                      <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)} className={chipCls(activeTag === tag)}>
+                      <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setView({ tag: activeTag === tag ? '' : tag })} className={chipCls(activeTag === tag)}>
                         #{tag} <small className="font-mono text-[11px] opacity-70">{tagCounts[tag]}</small>
                       </button>
                     ))}

@@ -1,36 +1,65 @@
 import { useState } from 'react';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { act, render, screen, fireEvent } from '@testing-library/react';
 import RestaurantFilters from '@/components/ui/Filters/RestaurantFilters';
+import { DEFAULT_RESTAURANT_FILTERS as base } from '@/hooks/restaurants/restaurantFilterState';
 
-const base = { visitedOnly: false, cuisines: [], priceMin: null, priceMax: null, ratingMin: null, location: '' };
+const onFilters = jest.fn();
+
+function Controlled({ initial = base, cuisines = [] as string[] }) {
+  const [filters, setFilters] = useState(initial);
+  onFilters(filters);
+  return (
+    <>
+      <RestaurantFilters variant="mock" cuisineOptions={cuisines} filters={filters} onFiltersChange={setFilters} />
+      <button onClick={() => setFilters(base)}>reset</button>
+    </>
+  );
+}
+
+beforeEach(() => onFilters.mockClear());
+afterEach(() => jest.useRealTimers());
 
 describe('RestaurantFilters', () => {
-  it('modo servidor: usa cuisineOptions e só emite o estado (sem onFiltered)', () => {
-    const onFiltersChange = jest.fn();
-    render(
-      <RestaurantFilters variant="mock" cuisineOptions={['Italiana', 'Japonesa']} onFiltersChange={onFiltersChange} />
-    );
-    expect(screen.getByRole('button', { name: 'Italiana' })).toBeTruthy();
-    expect(screen.getByRole('button', { name: 'Japonesa' })).toBeTruthy();
-
+  it('uses cuisineOptions and hands the new state to the parent', () => {
+    render(<Controlled cuisines={['Italiana', 'Japonesa']} />);
     fireEvent.click(screen.getByRole('button', { name: 'Japonesa' }));
-    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...base, cuisines: ['Japonesa'] });
+    expect(onFilters).toHaveBeenLastCalledWith({ ...base, cuisines: ['Japonesa'] });
+    expect(screen.getByRole('button', { name: 'Japonesa' }).getAttribute('aria-pressed')).toBe('true');
   });
 
-  it('não chama onFiltersChange no arranque (deep-link já está no URL)', () => {
+  it('does not write on mount', () => {
     const onFiltersChange = jest.fn();
-    render(<RestaurantFilters variant="mock" cuisineOptions={['Italiana']} initialFilters={{ ...base, ratingMin: 4 }} onFiltersChange={onFiltersChange} />);
+    render(<RestaurantFilters variant="mock" cuisineOptions={[]} filters={{ ...base, ratingMin: 4 }} onFiltersChange={onFiltersChange} />);
     expect(onFiltersChange).not.toHaveBeenCalled();
   });
 
-  it('rating e localização emitem o filtro novo', () => {
-    const onFiltersChange = jest.fn();
-    render(<RestaurantFilters variant="mock" cuisineOptions={[]} onFiltersChange={onFiltersChange} />);
+  it('keeps every letter while typing and commits once after the pause', () => {
+    jest.useFakeTimers();
+    render(<Controlled />);
     fireEvent.click(screen.getByRole('button', { name: /Filtros/ }));
-    fireEvent.click(screen.getByLabelText('4 estrelas ou mais'));
-    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...base, ratingMin: 4 });
-    fireEvent.change(screen.getByPlaceholderText('Cidade, país...'), { target: { value: 'Porto' } });
-    expect(onFiltersChange).toHaveBeenLastCalledWith({ ...base, ratingMin: 4, location: 'Porto' });
+    const input = screen.getByPlaceholderText('Cidade, país...') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: 'Por' } });
+    act(() => { jest.advanceTimersByTime(300); });
+    expect(onFilters).toHaveBeenLastCalledWith({ ...base, location: 'Por' });
+    fireEvent.change(input, { target: { value: 'Port' } });
+    fireEvent.change(input, { target: { value: 'Porto' } });
+    expect(input.value).toBe('Porto');
+    expect(onFilters).toHaveBeenLastCalledWith({ ...base, location: 'Por' });
+    act(() => { jest.advanceTimersByTime(300); });
+    expect(input.value).toBe('Porto');
+    expect(onFilters).toHaveBeenLastCalledWith({ ...base, location: 'Porto' });
+  });
+
+  it('commits on blur and follows an outside reset', () => {
+    render(<Controlled />);
+    fireEvent.click(screen.getByRole('button', { name: /Filtros/ }));
+    const input = screen.getByPlaceholderText('Min') as HTMLInputElement;
+    fireEvent.change(input, { target: { value: '1.0' } });
+    fireEvent.blur(input);
+    expect(onFilters).toHaveBeenLastCalledWith({ ...base, priceMin: 1 });
+    expect(input.value).toBe('1.0');
+    fireEvent.click(screen.getByText('reset'));
+    expect(input.value).toBe('');
   });
 
   it('onActiveChange reflete filtros ativos', () => {

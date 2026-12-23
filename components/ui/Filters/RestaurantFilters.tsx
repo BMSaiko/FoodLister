@@ -2,6 +2,14 @@
 
 import React, { useState, useMemo } from "react";
 import Icon from '@/components/ui/icons/Icon';
+import DraftInput from '@/components/ui/Filters/DraftInput';
+import {
+  DEFAULT_RESTAURANT_FILTERS,
+  cuisineName,
+  filterRestaurants,
+  type RestaurantFilterState,
+  type RestaurantSort,
+} from '@/hooks/restaurants/restaurantFilterState';
 
 interface Restaurant {
   id: string;
@@ -11,15 +19,6 @@ interface Restaurant {
   location?: string;
   visited: boolean;
   cuisine_types: any[];
-}
-
-interface Filters {
-  cuisines: string[];
-  priceMin: number | null;
-  priceMax: number | null;
-  ratingMin: number | null;
-  visitedOnly: boolean;
-  location: string;
 }
 
 interface RestaurantFiltersProps {
@@ -33,32 +32,27 @@ interface RestaurantFiltersProps {
   onActiveChange?: (active: boolean) => void;
   /** extra controls rendered on the same row, right of the filters toggle */
   rightSlot?: React.ReactNode;
-  /** T49: initial filter state from URL (deep-link) */
-  initialFilters?: Filters;
-  /** T49: fired when filters change, so the page writes them to the URL */
-  onFiltersChange?: (filters: Filters) => void;
+  filters?: RestaurantFilterState;
+  onFiltersChange?: React.Dispatch<React.SetStateAction<RestaurantFilterState>>;
   /** real DB count of restaurants (not the loaded page) */
   totalRestaurants?: number;
-  /** T50: sorting (server-side) */
-  onSortChange?: (sortBy: string, sortDirection: string) => void;
+  sort?: RestaurantSort;
+  onSortChange?: (sort: RestaurantSort) => void;
   /** "mock": estilo limpo do mockup de /lists/[id] */
   variant?: "default" | "mock";
 }
 
 const EMPTY_RESTAURANTS: Restaurant[] = [];
 
-const DEFAULT_FILTERS: Filters = {
-  cuisines: [],
-  priceMin: null,
-  priceMax: null,
-  ratingMin: null,
-  visitedOnly: false,
-  location: "",
-};
+const priceValue = (text: string) => (text ? Number(text) : null);
+const priceText = (text: string) => String(priceValue(text) ?? "");
 
-export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onFiltered, cuisineOptions, onActiveChange, rightSlot, initialFilters, onFiltersChange, onSortChange, totalRestaurants, variant = "default" }: RestaurantFiltersProps) {
+export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onFiltered, cuisineOptions, onActiveChange, rightSlot, filters: controlledFilters, onFiltersChange, sort, onSortChange, totalRestaurants, variant = "default" }: RestaurantFiltersProps) {
   const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState<Filters>(initialFilters || DEFAULT_FILTERS);
+  const [ownFilters, setOwnFilters] = useState(DEFAULT_RESTAURANT_FILTERS);
+  const [draftVersion, setDraftVersion] = useState(0);
+  const filters = controlledFilters ?? ownFilters;
+  const setFilters = controlledFilters && onFiltersChange ? onFiltersChange : setOwnFilters;
 
   // Extract unique cuisines
   const availableCuisines = useMemo<Array<[string, number | undefined]>>(() => {
@@ -66,7 +60,7 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
     const map = new Map<string, number>();
     restaurants.forEach(r => {
       (r.cuisine_types || []).forEach((c: any) => {
-        const name = c.cuisine_type?.name || c.name || "Outro";
+        const name = cuisineName(c) || "Outro";
         map.set(name, (map.get(name) || 0) + 1);
       });
     });
@@ -74,24 +68,10 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
   }, [restaurants, cuisineOptions]);
 
   const filtersOnClient = Boolean(onFiltered);
-  const filtered = useMemo(() => {
-    if (!filtersOnClient) return restaurants;
-    return restaurants.filter(r => {
-      if (filters.cuisines.length > 0) {
-        const rCuisines = (r.cuisine_types || []).map((c: any) => c.cuisine_type?.name || c.name);
-        if (!filters.cuisines.some(c => rCuisines.includes(c))) return false;
-      }
-      if (filters.priceMin != null && (r.price_per_person ?? 0) < filters.priceMin) return false;
-      if (filters.priceMax != null && (r.price_per_person ?? Infinity) > filters.priceMax) return false;
-      if (filters.ratingMin != null && (r.rating ?? 0) < filters.ratingMin) return false;
-      if (filters.location && filters.location.trim()) {
-        const loc = filters.location.trim().toLowerCase();
-        const rLoc = (r.location || "").toLowerCase();
-        if (!rLoc.includes(loc)) return false;
-      }
-      return true;
-    });
-  }, [restaurants, filters, filtersOnClient]);
+  const filtered = useMemo(
+    () => (filtersOnClient ? filterRestaurants(restaurants, filters) : restaurants),
+    [restaurants, filters, filtersOnClient],
+  );
 
   const onFilteredRef = React.useRef(onFiltered);
   React.useEffect(() => { onFilteredRef.current = onFiltered; });
@@ -113,22 +93,14 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
     onActiveChange?.(activeCount > 0);
   }, [activeCount, onActiveChange]);
 
-  // ponytail (T49): every filter change is mirrored to the URL by the page.
-  // Depend only on `filters` (stable ref, only setFilters changes it): the parent
-  // recreates onFiltersChange every render, so depending on it re-ran this effect
-  // after every render -> router.replace -> parent re-render -> infinite loop (T71).
-  const onFiltersChangeRef = React.useRef(onFiltersChange);
-  React.useEffect(() => { onFiltersChangeRef.current = onFiltersChange; });
-  const firstFiltersRender = React.useRef(true);
-  React.useEffect(() => {
-    if (firstFiltersRender.current) {
-      firstFiltersRender.current = false;
-      return; // URL already reflects the initial filters (deep-link); don't rewrite on mount
-    }
-    onFiltersChangeRef.current?.(filters);
-  }, [filters]);
-
-  const clearFilters = () => setFilters(DEFAULT_FILTERS);
+  const clearFilters = () => {
+    setDraftVersion(version => version + 1);
+    setFilters(DEFAULT_RESTAURANT_FILTERS);
+  };
+  const clearLocation = () => {
+    setDraftVersion(version => version + 1);
+    setFilters(f => ({ ...f, location: "" }));
+  };
 
   if (variant === "mock") {
     const field = "mt-1.5 w-full min-h-[40px] rounded-[10px] border border-white/[0.08] bg-transparent px-2.5 text-sm text-white/90 placeholder:text-white/30 focus:outline-none focus:border-amber-500/50";
@@ -170,8 +142,8 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
           <div className="mb-3 grid gap-3 rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-3.5 [grid-template-columns:repeat(auto-fit,minmax(170px,1fr))]">
             <label className={label}>Preço
               <span className="flex gap-1.5">
-                <input type="number" placeholder="Min" value={filters.priceMin ?? ""} onChange={e => setFilters(f => ({ ...f, priceMin: e.target.value ? Number(e.target.value) : null }))} className={field} />
-                <input type="number" placeholder="Max" value={filters.priceMax ?? ""} onChange={e => setFilters(f => ({ ...f, priceMax: e.target.value ? Number(e.target.value) : null }))} className={field} />
+                <DraftInput key={`priceMin-${draftVersion}`} type="number" placeholder="Min" value={String(filters.priceMin ?? "")} normalize={priceText} onCommit={text => setFilters(f => ({ ...f, priceMin: priceValue(text) }))} className={field} />
+                <DraftInput key={`priceMax-${draftVersion}`} type="number" placeholder="Max" value={String(filters.priceMax ?? "")} normalize={priceText} onCommit={text => setFilters(f => ({ ...f, priceMax: priceValue(text) }))} className={field} />
               </span>
             </label>
             <div className={label}>Rating mínimo
@@ -190,7 +162,7 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
               </div>
             </div>
             <label className={label}>Localização
-              <input type="text" placeholder="Cidade, país..." value={filters.location} onChange={e => setFilters(f => ({ ...f, location: e.target.value }))} className={field} />
+              <DraftInput key={`location-${draftVersion}`} type="text" placeholder="Cidade, país..." value={filters.location} onCommit={location => setFilters(f => ({ ...f, location }))} className={field} />
             </label>
           </div>
         )}
@@ -230,11 +202,8 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
           )}
           {onSortChange && (
             <select
-              onChange={(e) => {
-                const [sb, sd] = e.target.value.split(':');
-                onSortChange(sb, sd || 'asc');
-              }}
-              defaultValue="random:asc"
+              onChange={(e) => onSortChange(e.target.value as RestaurantSort)}
+              value={sort ?? "random:asc"}
               aria-label="Ordenar"
               className="px-2.5 py-1.5 rounded-full text-xs bg-white/[0.04] ring-1 ring-white/[0.1] text-white/70 [&>option]:bg-[#0a0a0a] [&>option]:text-white focus:outline-none"
             >
@@ -294,22 +263,24 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
             <div className="flex items-center gap-2">
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.06]">
                 <Icon name="preco" className="h-3.5 w-3.5 text-white/25" />
-                <input
+                <DraftInput key={`priceMin-${draftVersion}`}
                   type="number"
                   placeholder="Min"
-                  value={filters.priceMin ?? ""}
-                  onChange={e => setFilters(f => ({ ...f, priceMin: e.target.value ? Number(e.target.value) : null }))}
+                  value={String(filters.priceMin ?? "")}
+                  normalize={priceText}
+                  onCommit={text => setFilters(f => ({ ...f, priceMin: priceValue(text) }))}
                   className="w-14 bg-transparent text-sm text-white/80 placeholder:text-white/20 focus:outline-none"
                 />
               </div>
               <span className="text-white/15">—</span>
               <div className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.06]">
                 <Icon name="preco" className="h-3.5 w-3.5 text-white/25" />
-                <input
+                <DraftInput key={`priceMax-${draftVersion}`}
                   type="number"
                   placeholder="Max"
-                  value={filters.priceMax ?? ""}
-                  onChange={e => setFilters(f => ({ ...f, priceMax: e.target.value ? Number(e.target.value) : null }))}
+                  value={String(filters.priceMax ?? "")}
+                  normalize={priceText}
+                  onCommit={text => setFilters(f => ({ ...f, priceMax: priceValue(text) }))}
                   className="w-14 bg-transparent text-sm text-white/80 placeholder:text-white/20 focus:outline-none"
                 />
               </div>
@@ -349,16 +320,16 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
             </div>
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-white/[0.04] border border-white/[0.06]">
               <Icon name="pin" className="h-3.5 w-3.5 text-white/25" />
-              <input
+              <DraftInput key={`location-${draftVersion}`}
                 type="text"
                 placeholder="Cidade, pais..."
                 value={filters.location}
-                onChange={e => setFilters(f => ({ ...f, location: e.target.value }))}
+                onCommit={location => setFilters(f => ({ ...f, location }))}
                 className="flex-1 bg-transparent text-sm text-white/80 placeholder:text-white/20 focus:outline-none"
               />
               {filters.location && (
                 <button
-                  onClick={() => setFilters(f => ({ ...f, location: "" }))}
+                  onClick={clearLocation}
                   className="text-white/20 hover:text-white/50 transition-colors"
                 >
                   <Icon name="fechar" className="h-3 w-3" />
