@@ -124,10 +124,10 @@ export default function Navbar() {
     <>
       {/* Desktop: barra fixa ao topo (design da home) */}
       <header className="sticky top-0 z-[800] bg-[rgba(5,5,5,0.8)] backdrop-blur-[14px] border-b border-white/[0.08]">
-        <div className="mx-auto flex items-center gap-1.5 md:gap-5 min-h-[60px] w-[min(1120px,calc(100%-32px))]">
+        <div className="mx-auto flex items-center gap-1.5 max-[400px]:gap-0 md:gap-5 min-h-[60px] w-[min(1120px,calc(100%-32px))]">
           {/* Logo */}
           <NavLink href="/" className="flex-shrink-0 inline-flex items-center min-h-[44px]" aria-label={t("FoodLister, início")}>
-            <img src="/brand/lockup-dark.svg" alt="FoodLister" className="block h-7 w-auto max-w-none" />
+            <img src="/brand/lockup-dark.svg" alt="FoodLister" className="block h-7 max-[374px]:h-6 w-auto max-w-none" />
           </NavLink>
 
           {/* Links */}
@@ -165,7 +165,7 @@ export default function Navbar() {
             <kbd className="font-sans text-[11px] border border-white/[0.08] rounded-md px-1.5 py-px">Ctrl K</kbd>
           </button>
 
-          <div className="flex items-center gap-1.5">
+          <div className="flex items-center gap-1.5 max-[400px]:gap-0">
             <SectionLink
               href="/novidades"
               announceCurrent
