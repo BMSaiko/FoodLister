@@ -12,10 +12,13 @@ import React, {
   type ReactNode,
   type RefObject,
 } from 'react';
+import usePressedPath from '@/hooks/navigation/usePressedPath';
 
 const PendingPathContext = createContext<string | null>(null);
 const PendingPathRefContext = createContext<RefObject<string | null>>({ current: null });
 const MarkPendingContext = createContext<(href: string) => void>(() => undefined);
+const PressedPathContext = createContext<string | null>(null);
+const PressPathContext = createContext<(path: string) => void>(() => undefined);
 
 function clickedLink(event: MouseEvent): HTMLAnchorElement | null {
   if (!event.defaultPrevented || !(event.target instanceof Element)) return null;
@@ -26,6 +29,7 @@ function clickedLink(event: MouseEvent): HTMLAnchorElement | null {
 export function NavigationProvider({ children }: { children: ReactNode }) {
   const [pendingPath, setPendingPath] = useOptimistic<string | null>(null);
   const pendingPathRef = useRef<string | null>(null);
+  const { pressedPath, press, release } = usePressedPath();
 
   useLayoutEffect(() => {
     pendingPathRef.current = pendingPath;
@@ -38,20 +42,25 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 
   const trackLinkNavigation = useCallback(
     (event: MouseEvent) => {
+      release();
       const link = clickedLink(event);
       if (!link || link.origin !== window.location.origin || link.pathname === window.location.pathname) return;
       startTransition(() => markPending(link.href));
     },
-    [markPending],
+    [markPending, release],
   );
 
   return (
     <MarkPendingContext.Provider value={markPending}>
       <PendingPathRefContext.Provider value={pendingPathRef}>
         <PendingPathContext.Provider value={pendingPath}>
-          <div className="contents" onClick={trackLinkNavigation}>
-            {children}
-          </div>
+          <PressPathContext.Provider value={press}>
+            <PressedPathContext.Provider value={pressedPath}>
+              <div className="contents" onClick={trackLinkNavigation}>
+                {children}
+              </div>
+            </PressedPathContext.Provider>
+          </PressPathContext.Provider>
         </PendingPathContext.Provider>
       </PendingPathRefContext.Provider>
     </MarkPendingContext.Provider>
@@ -61,3 +70,5 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
 export const usePendingPath = () => useContext(PendingPathContext);
 export const usePendingPathRef = () => useContext(PendingPathRefContext);
 export const useMarkPending = () => useContext(MarkPendingContext);
+export const usePressedTab = () => useContext(PressedPathContext);
+export const usePressTab = () => useContext(PressPathContext);

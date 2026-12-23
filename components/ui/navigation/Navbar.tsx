@@ -383,7 +383,7 @@ export default function Navbar() {
               );
             }
             return (
-              <SectionLink key={item.id} href={item.href!} isActive={PATH_MATCHES[item.id] ?? matchesNothing} className={tabClass}>
+              <SectionLink key={item.id} href={item.href!} isActive={PATH_MATCHES[item.id] ?? matchesNothing} className={tabClass} markOnPress>
                 <item.icon className="w-5 h-5" />
                 <span className="text-[9px] sm:text-[10px] font-medium">{t(item.label)}</span>
               </SectionLink>
