@@ -20,7 +20,7 @@ const PageLoader: React.FC<PageLoaderProps> = ({
   if (variant === "bar") {
     return (
       <div
-        className={`fixed top-0 left-0 right-0 z-[200] h-[2px] bg-transparent ${className}`}
+        className={`fixed top-0 left-0 right-0 z-[801] h-[2px] bg-transparent ${className}`}
         role="progressbar"
         aria-label="A carregar página"
         aria-valuemin={0}
