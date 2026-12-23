@@ -27,6 +27,14 @@ describe('RestaurantFilters', () => {
     expect(screen.getByRole('button', { name: 'Japonesa' }).getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('counts a location restored from the URL and lets it be cleared with the panel closed', () => {
+    render(<Controlled initial={{ ...base, location: 'Porto' }} />);
+    expect(screen.getByRole('button', { name: 'Filtros (1)' }).getAttribute('aria-expanded')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Limpar' }));
+    expect(onFilters).toHaveBeenLastCalledWith(base);
+    expect(screen.queryByRole('button', { name: 'Limpar' })).toBeNull();
+  });
+
   it('does not write on mount', () => {
     const onFiltersChange = jest.fn();
     render(<RestaurantFilters variant="mock" cuisineOptions={[]} filters={{ ...base, ratingMin: 4 }} onFiltersChange={onFiltersChange} />);

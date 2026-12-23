@@ -84,7 +84,7 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
     if (filters.cuisines.length > 0) c++;
     if (filters.priceMin != null || filters.priceMax != null) c++;
     if (filters.ratingMin != null) c++;
-  
+    if (filters.location.trim()) c++;
     return c;
   }, [filters]);
 
