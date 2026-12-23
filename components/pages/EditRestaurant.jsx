@@ -26,7 +26,7 @@ function AuthGuard({ children }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--background-secondary)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--background-secondary)] flex items-center justify-center">
         <ToviLoader size="sm" />
       </div>
     );

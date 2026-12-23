@@ -7,7 +7,6 @@ import { useRouter } from "next/navigation";
 import { useSettings } from "@/hooks/data/useSettings";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import Navbar from "@/components/ui/navigation/Navbar";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import FormSection from "@/components/ui/common/FormSection";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -131,7 +130,7 @@ export default function ProfileSettingsPage() {
   // Só no carregamento inicial: guardar/carregar imagem não pode desmontar o formulário
   if (authLoading || (profileLoading && !profile)) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center">
         <div className="text-center">
           <ToviLoader size="md" rotateMessages />
         </div>
@@ -143,7 +142,7 @@ export default function ProfileSettingsPage() {
 
   if (error) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-bold text-white/80 mt-4">{t("Erro ao carregar perfil")}</h1>
@@ -158,7 +157,7 @@ export default function ProfileSettingsPage() {
 
   if (!profile) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-bold text-white/80 mt-4">{t("Perfil não encontrado")}</h1>
@@ -171,8 +170,7 @@ export default function ProfileSettingsPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] pb-24 md:pb-8">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)] pb-24 md:pb-8">
 
       <div className="container mx-auto px-4 py-6 pb-48 md:pb-28 max-w-4xl">
         {/* Header */}

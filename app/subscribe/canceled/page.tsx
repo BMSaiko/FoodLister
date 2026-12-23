@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
@@ -9,8 +8,7 @@ import Icon from '@/components/ui/icons/Icon';
 export default function SubscribeCanceledPage() {
   usePageTitle("Subscrição cancelada - FoodLister");
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
       <Container variant="narrow" className="py-16">
         <div className="card p-8 text-center max-w-md mx-auto">
           <div className="w-16 h-16 bg-[var(--error-light)] rounded-full flex items-center justify-center mx-auto mb-6">

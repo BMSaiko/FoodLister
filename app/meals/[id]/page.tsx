@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import Link from 'next/link';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { toast } from 'react-toastify';
@@ -271,8 +270,7 @@ export default function MealDetailsPage() {
   if (loading) {
     return (
       <ErrorBoundary pageName="MealDetails">
-        <div className="min-h-[100dvh] bg-[var(--background)]">
-          <Navbar />
+        <div className="min-h-page bg-[var(--background)]">
           <div className="container mx-auto px-4 py-8">
             <div className="flex items-center justify-center py-20">
               <ToviLoader size="sm" />
@@ -287,8 +285,7 @@ export default function MealDetailsPage() {
   if (!meal) {
     return (
       <ErrorBoundary pageName="MealDetails">
-        <div className="min-h-[100dvh] bg-[var(--background)]">
-          <Navbar />
+        <div className="min-h-page bg-[var(--background)]">
           <div className="container mx-auto px-4 py-8">
             <div className="text-center py-20">
               <Icon name="restaurantes" className="h-16 w-16 text-gray-300 mx-auto mb-4" />
@@ -360,8 +357,7 @@ export default function MealDetailsPage() {
 
   return (
     <ErrorBoundary pageName="MealDetails">
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
       <main className={`container mx-auto max-w-5xl px-4 py-8 ${canRespond ? 'pb-32 lg:pb-8' : ''}`}>
         <button
           onClick={() => router.back()}

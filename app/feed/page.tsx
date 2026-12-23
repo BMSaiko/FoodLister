@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
-import Navbar from "@/components/ui/navigation/Navbar";
 import SmartImage from "@/components/ui/common/SmartImage";
 import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -150,8 +149,7 @@ export default function FeedPage() {
   const fatal = !!error && items.length === 0;
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-      <Navbar />
+    <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
       <div className="mx-auto max-w-3xl px-4 py-8">
         <div className="mb-6 flex items-center gap-2.5">
           <Icon name="atividade" className="h-6 w-6 text-[var(--primary)]" />

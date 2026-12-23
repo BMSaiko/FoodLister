@@ -7,7 +7,6 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useUserData } from "@/hooks/data/useUserData";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/contexts";
-import Navbar from "@/components/ui/navigation/Navbar";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import UserProfileHeader from "@/components/ui/profile/UserProfileHeader";
 import ReportButton from "@/components/ui/common/ReportButton";
@@ -179,7 +178,7 @@ const UserProfilePage = () => {
   // Error
   if (error || !profile) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400/60 mx-auto" />
           <h1 className="text-xl font-bold text-white/70 mt-4">{error || t("Perfil não encontrado")}</h1>
@@ -200,8 +199,7 @@ const UserProfilePage = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
 
       <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Header */}

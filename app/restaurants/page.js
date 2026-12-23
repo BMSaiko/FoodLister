@@ -1,7 +1,6 @@
 'use client';
 
 import React, { Suspense, useState, useEffect } from 'react';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { m as motion } from 'motion/react';
 import Link from 'next/link';
 import { FiltersProvider } from '@/contexts';
@@ -87,7 +86,7 @@ function RestaurantsContent() {
   }, [searchQuery]);
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--background)]">
+    <main className="min-h-page bg-[var(--background)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         <h1 className="sr-only">Restaurantes</h1>
         {/* Hero Card */}
@@ -186,8 +185,7 @@ function RestaurantsContent() {
 export default function RestaurantsPage() {
   return (
     <FiltersProvider>
-      <Navbar />
-      <Suspense fallback={<div className="min-h-[100dvh] bg-[var(--background)]" />}>
+      <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
         <RestaurantsContent />
       </Suspense>
     </FiltersProvider>
