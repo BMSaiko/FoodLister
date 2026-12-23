@@ -1,13 +1,13 @@
 'use client';
 
 import React, { type ReactNode } from 'react';
-import { AnimatePresence, LazyMotion, domAnimation } from 'motion/react';
+import { LazyMotion, domAnimation } from 'motion/react';
 import { NavigationProvider, usePendingPath } from '@/contexts/NavigationContext';
 import PageLoader from './PageLoader';
 
 function NavigationProgress() {
   const pendingPath = usePendingPath();
-  return <AnimatePresence>{pendingPath && <PageLoader key="navigation" variant="bar" />}</AnimatePresence>;
+  return pendingPath ? <PageLoader variant="bar" /> : null;
 }
 
 export default function LoadingProvider({ children }: { children: ReactNode }) {

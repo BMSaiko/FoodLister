@@ -278,15 +278,20 @@ code, pre {
 
 @keyframes fab-enter { from { transform: scale(0); } }
 @keyframes reveal { from { opacity: 0; transform: translateY(24px); } }
+@keyframes tab-bar-enter { from { transform: translateY(100px); } }
+@keyframes progress-fill { from { transform: scaleX(0); } }
 
 .fab-enter {
   animation: fab-enter 1.1s linear(0, 0.133, 0.438, 0.784, 1.071, 1.247, 1.305, 1.268, 1.176, 1.07, 0.982, 0.926, 0.907, 0.917, 0.945, 0.977, 1.005, 1.022, 1.028, 1.025, 1.017, 1.007, 0.999, 0.993, 0.991, 0.992, 0.995, 0.998, 1) backwards;
 }
 .reveal:not([data-revealed]) { opacity: 0; }
 .reveal[data-revealed] { animation: reveal 0.5s cubic-bezier(0.16, 1, 0.3, 1) backwards; }
+.tab-bar-enter:not([data-entered]) { transform: translateY(100px); }
+.tab-bar-enter[data-entered] { animation: tab-bar-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards; }
+.progress-fill { animation: progress-fill 1.5s cubic-bezier(0.32, 0.72, 0, 1); }
 
 @media (prefers-reduced-motion: reduce) {
-  .fab-enter, .reveal[data-revealed] { animation: none; }
+  .fab-enter, .reveal[data-revealed], .tab-bar-enter[data-entered] { animation: none; }
 }
 
 html { scroll-behavior: smooth; }
