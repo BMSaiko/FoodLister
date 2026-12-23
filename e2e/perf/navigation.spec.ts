@@ -9,6 +9,7 @@ import {
   percentile,
   resetInp,
   restingPoint,
+  tapWithFinger,
   throttleCpu,
   watchInp,
   withCpuPressure,
@@ -26,7 +27,7 @@ const TABS = [
 const tab = (page: Page, href: string) => page.locator(`.bottom-tab-bar a[href="${href}"]`);
 async function tapTab(page: Page, href: string) {
   const point = await restingPoint(page, `.bottom-tab-bar a[href="${href}"]`);
-  await page.touchscreen.tap(point.x, point.y);
+  await tapWithFinger(page, point);
 }
 
 const marked = (href: string) => `.bottom-tab-bar a[href="${href}"].active`;
@@ -92,7 +93,7 @@ test('the measurement detects a slow handler', async ({ page }) => {
   await open(page, '/');
   await page.evaluate(() => {
     window.addEventListener(
-      'click',
+      'pointerdown',
       () => {
         const until = performance.now() + 300;
         while (performance.now() < until);
