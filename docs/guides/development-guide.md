@@ -1,14 +1,14 @@
-# Development Guide#
+# Development Guide
 
 This guide provides detailed instructions for developers working on the FoodLister application, including setup, development workflows, coding standards, and best practices.
 
-## Getting Started#
+## Getting Started
 
-### Prerequisites#
+### Prerequisites
 
 Before starting development, ensure you have the following installed:
 
-- **Node.js**: Version 18.0 or higher
+- **Node.js**: Version 22 (the version used in CI)
 - **npm**: Version 8.0 or higher
 - **Git**: Version control system
 - **Supabase Account**: For database and authentication
@@ -18,7 +18,7 @@ Before starting development, ensure you have the following installed:
   - ESLint
   - TypeScript Importer
 
-### Environment Setup#
+### Environment Setup
 
 1. **Clone the repository**
    ```bash
@@ -33,7 +33,7 @@ Before starting development, ensure you have the following installed:
 
 3. **Set up environment variables**
 
-   Create a `.env.local` file in the root directory (see `.env.local.example` for template):
+   Create a `.env.local` file in the root directory:
    ```env
    # Supabase Configuration
    NEXT_PUBLIC_SUPABASE_URL=your_supabase_project_url
@@ -55,9 +55,9 @@ Before starting development, ensure you have the following installed:
    - Copy your project URL and anon key to the environment variables
    - Run the SQL migrations in your Supabase SQL editor (see `docs/database/database-schema-reference.md`)
 
-## Development Workflow#
+## Development Workflow
 
-### Starting the Development Server#
+### Starting the Development Server
 
 ```bash
 npm run dev
@@ -65,7 +65,7 @@ npm run dev
 
 The application will be available at `http://localhost:3000`.
 
-### Available Scripts#
+### Available Scripts
 
 - `npm run dev` - Start development server with Turbopack
 - `npm run build` - Build for production
@@ -74,16 +74,16 @@ The application will be available at `http://localhost:3000`.
 - `npm test` - Run Jest tests (unit/integration, `__tests__/`). Vitest (`npx vitest`) = stories do Storybook; Playwright (`npx playwright test`) = `e2e/`. No Windows, se `jest` "is not recognized", o PATH excede 8191 caracteres: deduplicá-lo.
 - `npm run test:watch` - Run tests in watch mode
 
-### Development with Turbopack#
+### Development with Turbopack
 
 The project uses Next.js Turbopack for fast development builds. Key benefits:
 - **Faster builds**: Significantly faster than Webpack
 - **Hot reloading**: Instant updates on file changes
 - **Better DX**: Improved developer experience
 
-## Project Structure#
+## Project Structure
 
-### Directory Organization#
+### Directory Organization
 
 ```
 foodlister/
@@ -157,7 +157,7 @@ foodlister/
 └── docs/                         # Documentation
 ```
 
-### Component Organization#
+### Component Organization
 
 #### Page Components (`app/`)
 - Use **Server Components** by default for better performance
@@ -177,11 +177,11 @@ foodlister/
 - Handle side effects and data fetching
 - Use barrel exports (`index.ts`) for clean imports
 
-## Coding Standards#
+## Coding Standards
 
-### TypeScript Guidelines#
+### TypeScript Guidelines
 
-#### Type Definitions#
+#### Type Definitions
 ```typescript
 // Good: Explicit interface definitions
 interface Restaurant {
@@ -197,7 +197,7 @@ function processData(data: any) {
 }
 ```
 
-#### Generic Types#
+#### Generic Types
 ```typescript
 // Use generics for reusable components
 interface SelectProps<T> {
@@ -207,9 +207,9 @@ interface SelectProps<T> {
 }
 ```
 
-### React Best Practices#
+### React Best Practices
 
-#### Component Structure#
+#### Component Structure
 ```jsx
 // Good: Clear component structure
 function RestaurantCard({ restaurant }) {
@@ -228,7 +228,7 @@ function RestaurantCard({ restaurant }) {
 }
 ```
 
-#### State Management#
+#### State Management
 ```jsx
 // Good: Local state for component-specific data
 function SearchComponent() {
@@ -249,9 +249,9 @@ function App() {
 }
 ```
 
-### Styling Guidelines#
+### Styling Guidelines
 
-#### Tailwind CSS with CSS Variables#
+#### Tailwind CSS with CSS Variables
 ```jsx
 // Good: Semantic class names and responsive design
 <div className="bg-white rounded-lg shadow-md p-4 md:p-6 hover:shadow-lg transition-shadow">
@@ -266,7 +266,7 @@ function App() {
 </div>
 ```
 
-#### CSS Custom Properties (Design System)#
+#### CSS Custom Properties (Design System)
 ```css
 /* globals.css */
 :root {
@@ -277,9 +277,9 @@ function App() {
 }
 ```
 
-### Database Operations#
+### Database Operations
 
-#### Supabase Client Usage#
+#### Supabase Client Usage
 ```javascript
 // Good: Proper error handling
 const { data, error } = await supabase
@@ -295,7 +295,7 @@ if (error) {
 return data;
 ```
 
-#### Query Optimization#
+#### Query Optimization
 ```javascript
 // Good: Selective field selection
 const { data } = await supabase
@@ -309,9 +309,9 @@ const { data } = await supabase
   .select('*');
 ```
 
-## Testing Guidelines#
+## Testing Guidelines
 
-### Unit Testing#
+### Unit Testing
 
 ```javascript
 // Example test with Jest/React Testing Library
@@ -328,7 +328,7 @@ describe('RestaurantCard', () => {
 });
 ```
 
-### Integration Testing#
+### Integration Testing
 
 ```javascript
 // Test component with Supabase mock
@@ -353,7 +353,7 @@ describe('RestaurantList', () => {
 });
 ```
 
-### Test Structure#
+### Test Structure
 
 ```
 __tests__/
@@ -371,9 +371,9 @@ __tests__/
     └── useAuth.test.js
 ```
 
-## Git Workflow#
+## Git Workflow
 
-### Branch Naming#
+### Branch Naming
 ```bash
 # Feature branches
 git checkout -b feature/restaurant-filters
@@ -385,7 +385,7 @@ git checkout -b fix/restaurant-card-layout
 git checkout -b docs/api-documentation
 ```
 
-### Commit Messages#
+### Commit Messages
 
 Use [Conventional Commits](https://www.conventionalcommits.org/):
 
@@ -403,7 +403,7 @@ git commit -m "fix stuff"
 git commit -m "update"
 ```
 
-### Pull Request Process#
+### Pull Request Process
 
 1. Create a feature branch from `main`
 2. Make your changes
@@ -416,9 +416,9 @@ git commit -m "update"
 6. Code review and approval
 7. Merge to `main`
 
-## Performance Optimization#
+## Performance Optimization
 
-### Component Optimization#
+### Component Optimization
 ```jsx
 // Use React.memo for expensive components
 const RestaurantCard = React.memo(function RestaurantCard({ restaurant }) {
@@ -435,7 +435,7 @@ const filteredRestaurants = useMemo(() => {
 }, [restaurants, searchQuery]);
 ```
 
-### Image Optimization#
+### Image Optimization
 ```jsx
 // Use Next.js Image component
 import Image from 'next/image';
@@ -449,7 +449,7 @@ import Image from 'next/image';
 />
 ```
 
-### Bundle Analysis#
+### Bundle Analysis
 ```bash
 # Analyze bundle size
 npm install --save-dev @next/bundle-analyzer
@@ -458,15 +458,15 @@ npm install --save-dev @next/bundle-analyzer
 "analyze": "ANALYZE=true npm run build"
 ```
 
-## Debugging#
+## Debugging
 
-### Browser DevTools#
+### Browser DevTools
 
 - Use React DevTools for component inspection
 - Network tab for API call debugging
 - Console for error logging
 
-### Supabase Debugging#
+### Supabase Debugging
 ```javascript
 // Enable query logging
 const supabase = createClient(url, key, {
@@ -479,9 +479,9 @@ const supabase = createClient(url, key, {
 });
 ```
 
-### Common Issues#
+### Common Issues
 
-#### Database Connection Issues#
+#### Database Connection Issues
 ```bash
 # Check environment variables
 echo $NEXT_PUBLIC_SUPABASE_URL
@@ -492,7 +492,7 @@ curl -X GET 'https://your-project.supabase.co/rest/v1/restaurants' \
   -H 'apikey: your-anon-key'
 ```
 
-#### Build Issues#
+#### Build Issues
 ```bash
 # Clear Next.js cache
 rm -rf .next
@@ -502,9 +502,9 @@ npm run build
 npx tsc --noEmit
 ```
 
-## Deployment#
+## Deployment
 
-### Local Testing#
+### Local Testing
 ```bash
 # Build for production
 npm run build
@@ -513,7 +513,7 @@ npm run build
 npm run start
 ```
 
-### Environment Variables#
+### Environment Variables
 
 Ensure all production environment variables are set in your deployment platform:
 
@@ -528,16 +528,16 @@ Required variables:
 - `CLOUDINARY_API_KEY`
 - `CLOUDINARY_API_SECRET`
 
-### Database Migrations#
+### Database Migrations
 
 ```sql
 -- Run these in Supabase SQL editor for production
 -- (See docs/database/database-schema-reference.md for full migration scripts)
 ```
 
-## Security Checklist#
+## Security Checklist
 
-### Before Deployment#
+### Before Deployment
 
 - [ ] Remove console.log statements
 - [ ] Validate environment variables
@@ -547,7 +547,7 @@ Required variables:
 - [ ] Test input validation
 - [ ] Verify HTTPS everywhere
 
-### Code Security#
+### Code Security
 ```javascript
 // Good: Sanitize user input
 const sanitizedName = DOMPurify.sanitize(userInput);
@@ -557,11 +557,11 @@ const sanitizedName = DOMPurify.sanitize(userInput);
 const query = `SELECT * FROM restaurants WHERE name = '${userInput}'`;
 ```
 
-## Menu System Components#
+## Menu System Components
 
 The FoodLister application includes advanced menu management components that allow restaurants to have multiple external links and uploaded images.
 
-### MenuCarousel Component#
+### MenuCarousel Component
 
 **Location**: `components/ui/MenuCarousel.tsx`
 
@@ -589,7 +589,7 @@ function RestaurantPage({ restaurant }) {
 }
 ```
 
-### MenuManager Component#
+### MenuManager Component
 
 **Location**: `components/ui/MenuManager.tsx`
 
@@ -602,7 +602,7 @@ function RestaurantPage({ restaurant }) {
 - **Validation**: URL validation and duplicate checking
 - **Progress indicators**: Visual feedback on limits reached
 
-### ImageUploader Component#
+### ImageUploader Component
 
 **Location**: `components/ui/ImageUploader.tsx`
 
@@ -615,11 +615,11 @@ function RestaurantPage({ restaurant }) {
 - **Error handling**: Individual error handling per image
 - **Responsive design**: Optimized for mobile and desktop
 
-## User Profile Components#
+## User Profile Components
 
 The application includes a comprehensive user profile system that allows users to view and manage their reviews, restaurants, and lists, as well as view other users' profiles.
 
-### Profile Component Architecture#
+### Profile Component Architecture
 
 ```
 components/ui/profile/
@@ -651,9 +651,9 @@ components/ui/profile/
         └── UserListsSection.tsx   # Lists grid with pagination
 ```
 
-### Design Patterns#
+### Design Patterns
 
-#### Card Component Structure#
+#### Card Component Structure
 
 All profile cards follow a consistent structure:
 1. **Header**: Image/visual element with rating badge and action buttons
@@ -661,26 +661,26 @@ All profile cards follow a consistent structure:
 3. **Footer**: Metadata badges (rating, price, date, location, tags)
 4. **Actions**: Edit, delete, share buttons (positioned over header image)
 
-#### Responsive Grid Layout#
+#### Responsive Grid Layout
 ```tsx
 // Standard grid pattern used across all sections
 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
 ```
 
-#### Touch-Optimized Components#
+#### Touch-Optimized Components
 
 - Minimum touch target: 44px (TouchButton min size)
 - Touch feedback with active states
 - Swipe gestures for mobile (future enhancement)
 
-### State Management#
+### State Management
 
 Profile sections use a combination of:
 - **Local state**: For UI state (editing, loading more)
 - **useSecureApiClient hook**: For authenticated API calls
 - **useUserCache hook**: For cache invalidation after mutations
 
-### API Endpoints#
+### API Endpoints
 
 | Endpoint | Method | Description |
 |----------|--------|-------------|
@@ -691,7 +691,7 @@ Profile sections use a combination of:
 | `/api/users/[id]/restaurants` | GET | Fetch user's restaurants with pagination |
 | `/api/users/[id]/lists` | GET | Fetch user's lists with pagination |
 
-### Accessibility#
+### Accessibility
 
 - Keyboard navigation (Enter, Space for card interaction)
 - ARIA labels on all interactive elements
@@ -699,9 +699,9 @@ Profile sections use a combination of:
 - `prefers-reduced-motion` support for animations
 - Screen reader friendly badge descriptions
 
-## Monitoring & Analytics#
+## Monitoring & Analytics
 
-### Monitoring Utilities#
+### Monitoring Utilities
 
 - **apiMonitor.ts**: API call monitoring and logging
 - **dbMonitor.ts**: Database query performance monitoring
@@ -709,15 +709,15 @@ Profile sections use a combination of:
 - **analytics.ts**: User behavior analytics
 - **logger.ts**: General logging utilities
 
-### Error Tracking#
+### Error Tracking
 
 - **Client-side**: Console logging and error boundaries
 - **Server-side**: Supabase logs and error reporting
 - **AuthLogger**: Session event logging (session start/refresh/expire)
 
-## Contributing#
+## Contributing
 
-### Code Review Guidelines#
+### Code Review Guidelines
 
 - Review for code quality and adherence to standards
 - Test functionality thoroughly
@@ -725,7 +725,7 @@ Profile sections use a combination of:
 - Verify responsive design
 - Ensure accessibility compliance
 
-### Documentation Updates#
+### Documentation Updates
 
 - Update README.md for new features
 - Add JSDoc comments for new functions
