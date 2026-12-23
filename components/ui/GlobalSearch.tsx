@@ -2,7 +2,8 @@
 
 import type { IconName } from '@/components/ui/icons/names';
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname } from "next/navigation";
+import useAppNavigation from "@/hooks/navigation/useAppNavigation";
 import { getClient } from "@/libs/supabase/client";
 import { trackEvent, Events } from "@/utils/analytics";
 import Modal from "@/components/ui/Modal";
@@ -38,7 +39,7 @@ export default function GlobalSearch() {
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+  const { navigate } = useAppNavigation();
   const pathname = usePathname();
 
   // Close modal on route change
@@ -144,9 +145,9 @@ export default function GlobalSearch() {
     trackEvent(Events.SEARCH_PERFORMED, { query, type: result.type });
     setQuery("");
     setActiveIndex(-1);
-    if (result.type === "restaurant") router.push(`/restaurants/${result.slug || result.id}`);
-    else if (result.type === "list") router.push(`/lists/${result.slug || result.id}`);
-    else if (result.type === "user") router.push(`/users/${result.userIdCode || result.id}`);
+    if (result.type === "restaurant") navigate(`/restaurants/${result.slug || result.id}`);
+    else if (result.type === "list") navigate(`/lists/${result.slug || result.id}`);
+    else if (result.type === "user") navigate(`/users/${result.userIdCode || result.id}`);
   };
 
   if (!isOpen) return null;

@@ -1,4 +1,5 @@
 import React from 'react';
+import { ICON_BODIES } from './bodies';
 import type { IconName } from './names';
 
 export interface IconProps extends Omit<React.SVGProps<SVGSVGElement>, 'name' | 'ref'> {
@@ -12,7 +13,14 @@ export default function Icon({ name, size = 20, title, className, ...rest }: Ico
   return (
     <svg width={size} height={size} viewBox="0 0 64 64" className={className} focusable="false" {...a11y} {...rest}>
       {title && <title>{title}</title>}
-      <use href={`/icons/sprite.svg#${name}`} />
+      <g
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        dangerouslySetInnerHTML={{ __html: ICON_BODIES[name] }}
+      />
     </svg>
   );
 }

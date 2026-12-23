@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { TooltipFast } from "@/components/ui/Tooltip";
 import Ico from '@/components/ui/icons/Ico';
 import useNotifications from '@/hooks/data/useNotifications';
@@ -68,7 +69,7 @@ interface NotificationsDropdownProps {
 }
 
 export default function NotificationsDropdown({ mobile = false }: NotificationsDropdownProps) {
-  const router = useRouter();
+  const { navigate } = useAppNavigation();
   const pathname = usePathname();
   const { notifications, unreadCount, loading, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, hasMore, loadMore } = useNotifications({ polling: false });
   const [isOpen, setIsOpen] = useState(false);
@@ -120,7 +121,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
     }
     if (notification.link) {
       setIsOpen(false);
-      router.push(notification.link);
+      navigate(notification.link);
     }
   };
 

@@ -1,0 +1,25 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import UserListsSection from '@/components/ui/profile/sections/lists/UserListsSection';
+import UserRestaurantsSection from '@/components/ui/profile/sections/restaurants/UserRestaurantsSection';
+import UserReviewsSection from '@/components/ui/profile/sections/reviews/UserReviewsSection';
+
+const mockNavigate = jest.fn();
+jest.mock('@/hooks/navigation/useAppNavigation', () => ({ __esModule: true, default: () => ({ navigate: mockNavigate }) }));
+jest.mock('@/hooks/auth/useApiClient', () => ({ useApiClient: () => ({ get: jest.fn(), del: jest.fn() }) }));
+jest.mock('@/hooks/utilities/useShare', () => ({ useShare: () => ({ share: jest.fn() }) }));
+
+const base = { userId: 'u1', initialTotal: 0, isOwnProfile: true };
+
+describe('profile empty states', () => {
+  beforeEach(() => mockNavigate.mockClear());
+
+  it.each([
+    ['lists', <UserListsSection key="lists" {...base} initialLists={[]} />, 'Criar primeira lista', '/lists/create'],
+    ['restaurants', <UserRestaurantsSection key="restaurants" {...base} initialRestaurants={[]} />, 'Explorar restaurantes', '/restaurants'],
+    ['reviews', <UserReviewsSection key="reviews" {...base} initialReviews={[]} />, 'Explorar restaurantes', '/restaurants'],
+  ])('%s navigates in the client', (_name, section, label, href) => {
+    render(section);
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(label) }));
+    expect(mockNavigate).toHaveBeenCalledWith(href);
+  });
+});

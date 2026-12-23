@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/libs/supabase/client';
+import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 import { toast } from 'react-toastify';
 import { validateAndNormalizePhoneNumbers, validatePhoneNumber } from '@/utils/formatters';
 import type { Restaurant } from '@/libs/types';
@@ -255,6 +256,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
 
         // Update relations
         await updateRelations(restaurantId);
+        markRestaurantsChanged();
 
         toast.success('Restaurante atualizado com sucesso!', { position: "top-center", autoClose: 3000 });
         return { id: restaurantId } as Restaurant;
@@ -279,6 +281,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
           .single();
 
         if (error) throw error;
+        markRestaurantsChanged();
 
         // Create relations
         if (data?.id) {

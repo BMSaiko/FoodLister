@@ -1,7 +1,6 @@
 "use client";
 
 import React from "react";
-import { m as motion } from "motion/react";
 import ToviLoader from "./ToviLoader";
 
 interface PageLoaderProps {
@@ -20,18 +19,13 @@ const PageLoader: React.FC<PageLoaderProps> = ({
   if (variant === "bar") {
     return (
       <div
-        className={`fixed top-0 left-0 right-0 z-[200] h-[2px] bg-transparent ${className}`}
+        className={`fixed top-0 left-0 right-0 z-[801] h-[2px] bg-transparent ${className}`}
         role="progressbar"
         aria-label="A carregar página"
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <motion.div
-          className="h-full bg-[var(--primary)] origin-left"
-          initial={{ scaleX: 0 }}
-          animate={{ scaleX: 1 }}
-          transition={{ duration: 1.5, ease: [0.32, 0.72, 0, 1] }}
-        />
+        <div className="progress-fill h-full bg-[var(--primary)] origin-left" />
       </div>
     );
   }

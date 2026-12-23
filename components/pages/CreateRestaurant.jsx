@@ -38,7 +38,7 @@ export default function CreateRestaurant() {
   // Show loading while checking auth
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-[var(--gray-50)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--gray-50)] flex items-center justify-center">
         <ToviLoader size="sm" />
       </div>
     );

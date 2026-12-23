@@ -18,6 +18,14 @@ export function formatDate(dateString: string): string {
   });
 }
 
+export function formatNumericDate(dateString: string): string {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'Invalid Date';
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${day}/${month}/${date.getFullYear()}`;
+}
+
 export function categorizePriceLevel(price: number) {
   if (price <= 10) return { label: 'Econômico', level: 1 };
   if (price <= 20) return { label: 'Moderado', level: 2 };

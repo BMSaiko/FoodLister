@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import PricingCard from '@/components/subscription/PricingCard';
@@ -82,8 +81,7 @@ export default function PricingPage() {
   const popularPlanId = plans.find(p => p.name.toLowerCase().includes('premium'))?.id;
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
       <Container variant="wide" className="py-12">
         <PageHeader
           title="Escolhe o teu plano"

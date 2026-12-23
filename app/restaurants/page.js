@@ -1,8 +1,6 @@
 'use client';
 
 import React, { Suspense, useState, useEffect } from 'react';
-import Navbar from '@/components/ui/navigation/Navbar';
-import { m as motion } from 'motion/react';
 import Link from 'next/link';
 import { FiltersProvider } from '@/contexts';
 import { usePaginatedRestaurants } from '@/hooks/restaurants/usePaginatedRestaurants';
@@ -87,7 +85,7 @@ function RestaurantsContent() {
   }, [searchQuery]);
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--background)]">
+    <main className="min-h-page bg-[var(--background)]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         <h1 className="sr-only">Restaurantes</h1>
         {/* Hero Card */}
@@ -164,20 +162,15 @@ function RestaurantsContent() {
 
       {/* Floating Action Button */}
       {user && (
-        <motion.div
-          initial={{ scale: 0 }}
-          animate={{ scale: 1 }}
-          transition={{ delay: 1, type: 'spring', stiffness: 200 }}
-          className="fixed bottom-20 md:bottom-8 right-4 md:right-8 z-40"
-        >
+        <div className="fab-enter fixed bottom-20 md:bottom-8 right-4 md:right-8 z-40" style={{ animationDelay: '1s' }}>
           <Link
             href="/restaurants/create"
-            className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-pulse"
+            className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-glow"
             title="Criar restaurante"
           >
             <Icon name="mais" className="w-6 h-6" />
           </Link>
-        </motion.div>
+        </div>
       )}
     </main>
   );
@@ -186,8 +179,7 @@ function RestaurantsContent() {
 export default function RestaurantsPage() {
   return (
     <FiltersProvider>
-      <Navbar />
-      <Suspense fallback={<div className="min-h-[100dvh] bg-[var(--background)]" />}>
+      <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
         <RestaurantsContent />
       </Suspense>
     </FiltersProvider>

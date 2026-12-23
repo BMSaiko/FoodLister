@@ -6,7 +6,6 @@ import { m as motion, AnimatePresence } from 'motion/react';
 import { FILTER_GROUPS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
 import Link from 'next/link';
 import EmptyState from '@/components/ui/EmptyState';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import useNotifications from '@/hooks/data/useNotifications';
@@ -210,8 +209,7 @@ export default function NotificationsPage() {
 
   return (
     <ErrorBoundary pageName="Notifications">
-      <div className="min-h-[100dvh] bg-[var(--background)]">
-        <Navbar />
+      <div className="min-h-page bg-[var(--background)]">
         <Container variant="wide" className="py-6 sm:py-10">
           <PageHeader
             title="Notificações"

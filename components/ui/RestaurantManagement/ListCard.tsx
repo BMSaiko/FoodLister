@@ -6,6 +6,7 @@ import { toast } from 'react-toastify';
 import type { List } from '@/libs/types';
 import ListCardCover from '@/components/ui/lists/ListCardCover';
 import Icon from '@/components/ui/icons/Icon';
+import { formatNumericDate } from '@/utils/formatters';
 
 interface ListCardProps {
   list: List & { restaurants?: any[] };
@@ -31,11 +32,7 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
   const preview = list.preview || [];
   const href = `/lists/${list.slug || list.id}`;
   const creator = list.creator_display_name || list.creator_name || list.creator;
-  const createdDate = new Date(list.created_at).toLocaleDateString('pt-PT', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  });
+  const createdDate = formatNumericDate(list.created_at);
   const peekNames = preview.map((p) => p.name).join(' · ');
 
   const handleDelete = async () => {

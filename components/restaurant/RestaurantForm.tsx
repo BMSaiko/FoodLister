@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import Navbar from '@/components/ui/navigation/Navbar';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import GoogleMapsModal from '@/components/ui/RestaurantDetails/GoogleMapsModal';
 import GoogleMapsBatchImport from '@/components/restaurant/GoogleMapsBatchImport';
 import CuisineSelector from '@/components/ui/Filters/CuisineSelector';
@@ -50,7 +49,7 @@ const SECTION_ICONS = {
 
 export default function RestaurantForm({ restaurantId, backUrl, backLabel, enableBatchImport, onSuccess }: RestaurantFormProps) {
   const { t } = useLanguage();
-  const router = useRouter();
+  const { navigate } = useAppNavigation();
   const [googleMapsModalOpen, setGoogleMapsModalOpen] = useState(false);
   const [batchImportOpen, setBatchImportOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -84,7 +83,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
       if (onSuccess) {
         onSuccess(result);
       } else if (isEdit) {
-        router.push(backUrl);
+        navigate(backUrl);
       } else {
         setCreatedRestaurant({ id: result.id, name: result.name });
         setShowCelebration(true);
@@ -99,8 +98,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
 
   if (loading || loadingOptions) {
     return (
-      <div className="min-h-screen bg-[var(--background)]">
-        <Navbar />
+      <div className="min-h-page bg-[var(--background)]">
         <div className="container mx-auto px-4 py-8">
           <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 max-w-2xl mx-auto">
             <div className="animate-pulse space-y-4">
@@ -115,8 +113,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)]" ref={formRef}>
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]" ref={formRef}>
 
       <GoogleMapsModal
         isOpen={googleMapsModalOpen}
@@ -129,7 +126,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
         onClose={() => setBatchImportOpen(false)}
         onImportComplete={(_count) => {
           setBatchImportOpen(false);
-          router.push('/restaurants');
+          navigate('/restaurants');
         }}
       />
 
@@ -139,7 +136,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
         restaurantName={createdRestaurant?.name || ''}
         onClose={() => {
           setShowCelebration(false);
-          router.push(`/restaurants/${createdRestaurant?.id}`);
+          navigate(`/restaurants/${createdRestaurant?.id}`);
         }}
       />
 
@@ -322,7 +319,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                 totalSteps={STEPS.length}
                 onPrevious={() => goToStep(currentStep - 1)}
                 onNext={() => goToStep(currentStep + 1)}
-                onCancel={() => router.push(backUrl)}
+                onCancel={() => navigate(backUrl)}
                 saving={saving}
                 submitLabel={isEdit ? 'Guardar' : 'Criar Restaurante'}
               />

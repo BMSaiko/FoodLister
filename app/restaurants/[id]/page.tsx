@@ -13,7 +13,6 @@ import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRestaurantDetail } from "@/hooks/restaurants/useRestaurantDetail";
 import { shareRestaurant } from "@/utils/shareRestaurant";
 import { logError, logWarn } from "@/utils/logger";
-import Navbar from "@/components/ui/navigation/Navbar";
 import HeroSection from "@/components/ui/RestaurantDetails/HeroSection";
 import AddToList from "@/components/ui/RestaurantDetails/AddToList";
 import InfoBento from "@/components/ui/RestaurantDetails/InfoBento";
@@ -21,6 +20,7 @@ import RestaurantInfoPanel from "@/components/ui/RestaurantDetails/RestaurantInf
 import RestaurantLocation from "@/components/ui/RestaurantDetails/RestaurantLocation";
 import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { usePublicApiClient } from "@/hooks/auth/usePublicApiClient";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
@@ -45,6 +45,7 @@ export default function RestaurantDetails() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id || '';
   const reviewId = searchParams?.get('review');
   const { user } = useAuthUser();
+  const { navigate } = useAppNavigation();
   const { get } = usePublicApiClient();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
@@ -89,7 +90,7 @@ export default function RestaurantDetails() {
     if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
     if (await deleteRestaurant()) {
       toast.success('Restaurante eliminado com sucesso!');
-      window.location.href = '/restaurants';
+      navigate('/restaurants', { replace: true });
     } else {
       toast.error('Não foi possível eliminar o restaurante.');
     }
@@ -108,8 +109,7 @@ export default function RestaurantDetails() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-[100dvh]" style={{ backgroundColor: 'var(--background)' }}>
-        <Navbar />
+      <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse rounded-xl h-96 mb-6" style={{ backgroundColor: 'var(--card-bg)' }}></div>
           <div className="animate-pulse p-6 rounded-lg h-24 mb-6" style={{ backgroundColor: 'var(--card-bg)' }}></div>
@@ -120,8 +120,7 @@ export default function RestaurantDetails() {
 
   if (status !== 'ready' || !restaurant) {
     return (
-      <div className="min-h-[100dvh]" style={{ backgroundColor: 'var(--background)' }}>
-        <Navbar />
+      <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="container mx-auto px-4 py-8 text-center">
           <h2 className="text-2xl font-bold text-white/90">
             {status === 'error' ? 'Não foi possível carregar o restaurante' : 'Restaurante não encontrado'}
@@ -144,8 +143,7 @@ export default function RestaurantDetails() {
   );
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: 'var(--background)' }}>
-      <Navbar />
+    <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
 
       <HeroSection
         restaurant={restaurant}
@@ -154,7 +152,7 @@ export default function RestaurantDetails() {
         onShare={handleShare}
         onSchedule={() => setIsScheduleModalOpen(true)}
         onReview={user ? () => setOpenReviewForm(n => n + 1) : undefined}
-        onEdit={canManage ? () => { window.location.href = `/restaurants/${restaurant.id}/edit`; } : undefined}
+        onEdit={canManage ? () => navigate(`/restaurants/${restaurant.id}/edit`) : undefined}
         isOwner={canManage}
         onDelete={userProfile?.isAdmin ? handleDeleteRestaurant : undefined}
         canDelete={!!userProfile?.isAdmin}

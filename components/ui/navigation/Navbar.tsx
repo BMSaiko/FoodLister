@@ -1,15 +1,16 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
 import {useAuth, useFilters } from '@/contexts';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { openGlobalSearch } from '@/components/ui/GlobalSearch';
 import { getClient } from '@/libs/supabase/client';
 import NotificationsDropdown from './NotificationsDropdown';
 import LanguageCombobox from './LanguageCombobox';
+import NavLink from './NavLink';
+import SectionLink from './SectionLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import useNotifications from '@/hooks/data/useNotifications';
 import Icon from '@/components/ui/icons/Icon';
@@ -37,14 +38,38 @@ const DiceIc = ({ className }: { className?: string }) => <Ico name="dice" class
 const ListIc = ({ className }: { className?: string }) => <Ico name="list" className={className} />;
 const UserIc = ({ className }: { className?: string }) => <Ico name="user" className={className} />;
 
+function sectionOf(pathname: string | null): string {
+  if (pathname?.startsWith('/novidades')) return 'novidades';
+  if (pathname === '/roulette') return 'roulette';
+  if (pathname === '/' || pathname === '/feed') return '';
+  if (pathname?.includes('/lists')) return 'lists';
+  return pathname === '/map' ? 'map' : 'restaurants';
+}
+
+const PATH_MATCHES: Record<string, (pathname: string | null) => boolean> = {
+  home: (pathname) => pathname === '/',
+  restaurants: (pathname) => Boolean(pathname?.includes('/restaurants')),
+  map: (pathname) => pathname === '/map',
+  lists: (pathname) => Boolean(pathname?.includes('/lists')),
+  profile: (pathname) => Boolean(pathname?.includes('/users')),
+  roulette: (pathname) => pathname === '/roulette',
+  feed: (pathname) => pathname === '/feed',
+};
+
+const matchesNothing = () => false;
+
+const enterWhenHydrated = (element: HTMLDivElement | null) => element?.setAttribute('data-entered', '');
+
+const tabClass = (active: boolean) =>
+  `bottom-tab-item relative flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl ${active ? 'active' : ''}`;
+
 export default function Navbar() {
   const { t } = useLanguage();
   const { user, signOut, loading } = useAuth();
   const { release: unseenRelease } = useUnseenRelease();
   const { clearFilters: clearFiltersFromContext } = useFilters();
   const { unreadCount } = useNotifications({ polling: false });
-  const pathname = usePathname();
-  const router = useRouter();
+  const { navigate } = useAppNavigation();
   const supabase = getClient();
   // No mobile menu — navbar uses bottom tab bar on mobile
   
@@ -54,9 +79,6 @@ export default function Navbar() {
   const userMenuRef = useRef<HTMLDivElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
 
-
-  // Active section
-  const activeSection = pathname?.startsWith('/novidades') ? 'novidades' : pathname === '/roulette' ? 'roulette' : pathname === '/' || pathname === '/feed' ? '' : pathname?.includes('/lists') ? 'lists' : pathname === '/map' ? 'map' : 'restaurants';
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -70,14 +92,15 @@ export default function Navbar() {
   }, []);
 
   // Fetch user profile
+  const userId = user?.id;
   useEffect(() => {
     const fetchProfile = async () => {
-      if (user && !loading) {
+      if (userId && !loading) {
         try {
           const { data } = await supabase
             .from('profiles')
             .select('display_name, avatar_url, user_id_code, is_admin')
-            .eq('user_id', user.id)
+            .eq('user_id', userId)
             .single();
           setUserProfile(data);
         } catch {
@@ -88,36 +111,35 @@ export default function Navbar() {
       }
     };
     fetchProfile();
-  }, [user, loading, supabase]);
+  }, [userId, loading, supabase]);
 
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     clearFiltersFromContext();
     await signOut();
-    router.push('/');
+    navigate('/');
   };
 
   return (
     <>
       {/* Desktop: barra fixa ao topo (design da home) */}
       <header className="sticky top-0 z-[800] bg-[rgba(5,5,5,0.8)] backdrop-blur-[14px] border-b border-white/[0.08]">
-        <div className="mx-auto flex items-center gap-1.5 md:gap-5 min-h-[60px] w-[min(1120px,calc(100%-32px))]">
+        <div className="mx-auto flex items-center gap-1.5 max-[400px]:gap-0 md:gap-5 min-h-[60px] w-[min(1120px,calc(100%-32px))]">
           {/* Logo */}
-          <Link href="/" prefetch={false} className="flex-shrink-0 inline-flex items-center min-h-[44px]" aria-label={t("FoodLister, início")}>
-            <img src="/brand/lockup-dark.svg" alt="FoodLister" className="block h-7 w-auto max-w-none" />
-          </Link>
+          <NavLink href="/" className="flex-shrink-0 inline-flex items-center min-h-[44px]" aria-label={t("FoodLister, início")}>
+            <img src="/brand/lockup-dark.svg" alt="FoodLister" className="block h-7 max-[374px]:h-6 w-auto max-w-none" />
+          </NavLink>
 
           {/* Links */}
           <nav className="hidden md:flex gap-1 ml-3" aria-label={t("Principal")}>
             {NAV_ITEMS.map((item) => (
-              <Link
+              <SectionLink
                 key={item.id}
                 href={item.href}
-                prefetch={false}
-                onClick={() => { if (pathname === item.href) window.location.reload(); }}
-                aria-current={activeSection === item.id ? 'page' : undefined}
-                className={`min-h-[44px] px-3 inline-flex items-center rounded-[10px] text-sm transition-colors hover:bg-white/5 ${
-                  activeSection === item.id ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+                announceCurrent
+                isActive={(pathname) => sectionOf(pathname) === item.id}
+                className={(active) => `min-h-[44px] px-3 inline-flex items-center rounded-[10px] text-sm transition-colors hover:bg-white/5 ${
+                  active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
               >
                 {t(item.label)}
@@ -126,7 +148,7 @@ export default function Navbar() {
                     {t('Novo')}
                   </span>
                 )}
-              </Link>
+              </SectionLink>
             ))}
           </nav>
 
@@ -143,14 +165,13 @@ export default function Navbar() {
             <kbd className="font-sans text-[11px] border border-white/[0.08] rounded-md px-1.5 py-px">Ctrl K</kbd>
           </button>
 
-          <div className="flex items-center gap-1.5">
-            <Link
+          <div className="flex items-center gap-1.5 max-[400px]:gap-0">
+            <SectionLink
               href="/novidades"
-              prefetch={false}
-              onClick={() => { if (pathname === '/novidades') window.location.reload(); }}
-              aria-current={activeSection === 'novidades' ? 'page' : undefined}
-              className={`relative md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
-                activeSection === 'novidades' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+              announceCurrent
+              isActive={(pathname) => sectionOf(pathname) === 'novidades'}
+              className={(active) => `relative md:hidden inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
+                active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
               }`}
               aria-label={t("Novidades")}
               title={t("Novidades")}
@@ -159,47 +180,44 @@ export default function Navbar() {
               {unseenRelease && (
                 <span data-testid="badge-novo-mobile" aria-hidden="true" className="absolute right-2 top-2 h-2 w-2 rounded-full bg-[var(--primary)]" />
               )}
-            </Link>
+            </SectionLink>
             <LanguageCombobox />
             {user && (
-              <Link
+              <NavLink
                 href="/restaurants/create"
-                prefetch={false}
                 className="hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors"
                 aria-label={t("Criar restaurante")}
                 title={t("Criar restaurante")}
               >
                 <Ico name="plus" />
-              </Link>
+              </NavLink>
             )}
             {user && (
-              <Link
+              <SectionLink
                 href="/feed"
-                prefetch={false}
-                onClick={() => { if (pathname === '/feed') window.location.reload(); }}
-                aria-current={pathname === '/feed' ? 'page' : undefined}
-                className={`inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
-                  pathname === '/feed' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+                announceCurrent
+                isActive={PATH_MATCHES.feed}
+                className={(active) => `inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
+                  active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
                 aria-label={t("Feed")}
                 title={t("Feed")}
               >
                 <Icon name="atividade" className="h-5 w-5" />
-              </Link>
+              </SectionLink>
             )}
             {user && (
-              <Link
+              <SectionLink
                 href="/roulette"
-                prefetch={false}
-                onClick={() => { if (pathname === '/roulette') window.location.reload(); }}
-                className={`hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
-                  pathname === '/roulette' ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
+                isActive={PATH_MATCHES.roulette}
+                className={(active) => `hidden md:inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-[10px] hover:bg-white/5 transition-colors ${
+                  active ? 'text-[var(--primary)]' : 'text-white/55 hover:text-[var(--foreground)]'
                 }`}
                 aria-label={t("Roleta de Restaurantes")}
                 title={t("Roleta de Restaurantes")}
               >
                 <Ico name="dice" />
-              </Link>
+              </SectionLink>
             )}
             {user && (
               <>
@@ -254,58 +272,59 @@ export default function Navbar() {
 
                       {/* Menu Items */}
                       <div className="py-1">
-                        <Link
+                        <NavLink
                           href={`/users/${userProfile?.user_id_code || user.id}`}
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="perfil" className="w-4 h-4" /> Meu Perfil
-                        </Link>
-                        <Link
+                        </NavLink>
+                        <NavLink
                           href="/users/settings"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="definicoes" className="w-4 h-4" /> Configurações
-                        </Link>
+                        </NavLink>
                         {userProfile?.is_admin && (
-                          <Link
+                          <NavLink
                             href="/admin"
+                            prefetch={false}
                             onClick={() => setUserMenuOpen(false)}
                             className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                           >
                             <Icon name="escudo" className="w-4 h-4" /> Admin
-                          </Link>
+                          </NavLink>
                         )}
-                        <Link
+                        <NavLink
                           href="/meals"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="calendario" className="w-4 h-4" /> Refeições
-                        </Link>
-                        <Link
+                        </NavLink>
+                        <NavLink
                           href="/novidades"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="faiscas" className="w-4 h-4" /> Novidades
-                        </Link>
-                        <Link
+                        </NavLink>
+                        <NavLink
                           href="/pricing"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
                           <Icon name="faiscas" className="w-4 h-4" /> Premium
-                        </Link>
+                        </NavLink>
                         {userProfile?.is_admin && (
-                          <Link
+                          <NavLink
                             href="/marketing"
                             onClick={() => setUserMenuOpen(false)}
                             className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                           >
                             <Icon name="marketing" className="w-4 h-4" /> Marketing
-                          </Link>
+                          </NavLink>
                         )}
                         <div className="border-t border-white/[0.06] my-1" />
                         <button
@@ -320,12 +339,12 @@ export default function Navbar() {
                 </AnimatePresence>
               </div>
             ) : (
-              <Link
+              <NavLink
                 href="/auth/signin"
                 className="px-4 min-h-[44px] inline-flex items-center rounded-xl border border-white/[0.08] text-sm font-semibold text-[var(--foreground)] hover:bg-white/5 transition-colors"
               >
                 Entrar
-              </Link>
+              </NavLink>
             )}
 
             {/* Mobile: minimal padding, no menu button */}
@@ -334,12 +353,9 @@ export default function Navbar() {
       </header>
 
       {/* Mobile: Bottom Tab Bar */}
-      {/* Mobile: Bottom Tab Bar */}
-      <motion.div
-        initial={{ y: 100 }}
-        animate={{ y: 0 }}
-        transition={{ delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="md:hidden fixed bottom-3 left-3 right-3 z-[800] pb-[env(safe-area-inset-bottom)]"
+      <div
+        ref={enterWhenHydrated}
+        className="tab-bar-enter md:hidden fixed bottom-3 left-3 right-3 z-[800] pb-[env(safe-area-inset-bottom)]"
       >
         <nav className="bottom-tab-bar rounded-2xl bg-[var(--card-bg)]/90 backdrop-blur-2xl border border-white/[0.08] px-1 py-1.5 flex items-center justify-around">
           {[
@@ -353,21 +369,12 @@ export default function Navbar() {
               ? { id: 'profile', icon: UserIc, label: 'Perfil', href: `/users/${userProfile?.user_id_code || user.id}` }
               : { id: 'signin', icon: UserIc, label: 'Entrar', href: '/auth/signin' },
           ].map((item) => {
-            const isActive =
-              (item.id === 'home' && pathname === '/') ||
-              (item.id === 'restaurants' && pathname?.includes('/restaurants')) ||
-              (item.id === 'map' && pathname === '/map') ||
-              (item.id === 'map' && pathname === '/map') ||
-              (item.id === 'lists' && pathname?.includes('/lists')) ||
-              (item.id === 'profile' && pathname?.includes('/users')) ||
-              (item.id === 'roulette' && pathname === '/roulette');
-            const baseClass = `bottom-tab-item relative flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl ${isActive ? 'active' : ''}`;
             if ('action' in item && item.action === 'search') {
               return (
                 <button
                   key={item.id}
                   onClick={() => openGlobalSearch()}
-                  className={baseClass}
+                  className={tabClass(false)}
                   aria-label={t("Pesquisar")}
                 >
                   <item.icon className="w-5 h-5" />
@@ -376,20 +383,14 @@ export default function Navbar() {
               );
             }
             return (
-              <Link
-              key={item.id}
-              href={item.href!}
-              prefetch={false}
-              onClick={() => { if (pathname === item.href) window.location.reload(); }}
-              className={baseClass}
-            >
+              <SectionLink key={item.id} href={item.href!} isActive={PATH_MATCHES[item.id] ?? matchesNothing} className={tabClass} markOnPress>
                 <item.icon className="w-5 h-5" />
                 <span className="text-[9px] sm:text-[10px] font-medium">{t(item.label)}</span>
-              </Link>
+              </SectionLink>
             );
           })}
         </nav>
-      </motion.div>
+      </div>
 
       {/* No mobile menu — navbar is minimal on mobile */}
 

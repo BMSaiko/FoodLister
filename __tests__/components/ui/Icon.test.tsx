@@ -6,9 +6,10 @@ import Icon from '@/components/ui/icons/Icon';
 import { ICON_NAMES } from '@/components/ui/icons/names';
 
 describe('Icon', () => {
-  it('renderiza <use> com o id do sprite', () => {
+  it('draws the icon inline without requesting the sprite', () => {
     const { container } = render(<Icon name="pin" />);
-    expect(container.querySelector('use')?.getAttribute('href')).toBe('/icons/sprite.svg#pin');
+    expect(container.querySelector('use')).toBeNull();
+    expect(container.querySelector('svg > g')?.childElementCount).toBeGreaterThan(0);
   });
 
   it('usa 20px por defeito e respeita size', () => {

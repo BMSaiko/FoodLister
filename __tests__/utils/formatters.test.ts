@@ -1,5 +1,6 @@
 import {
   formatDate,
+  formatNumericDate,
   categorizePriceLevel,
   getRatingClass,
   formatPrice,
@@ -24,6 +25,33 @@ describe('formatDate', () => {
 
   it('returns "Data inválida" for whitespace-only string', () => {
     expect(formatDate('   ')).toBe('Data inválida');
+  });
+});
+
+describe('formatNumericDate', () => {
+  const samples = Array.from({ length: 12 }, (_, month) => {
+    const pad = String(month + 1).padStart(2, '0');
+    return [`2026-${pad}-05T12:00:00Z`, `2026-${pad}-28T23:45:00Z`, `2027-${pad}-01T00:15:00+00:00`];
+  }).flat();
+
+  it.each(samples)('matches the pt-PT locale output in the local time zone for %s', (sample) => {
+    const expected = new Date(sample).toLocaleDateString('pt-PT', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
+    expect(formatNumericDate(sample)).toBe(expected);
+  });
+
+  it('keeps the browser text for an invalid date', () => {
+    expect(formatNumericDate('not-a-date')).toBe(new Date('not-a-date').toLocaleDateString('pt-PT'));
+  });
+
+  it('does not touch Intl', () => {
+    const spy = jest.spyOn(Date.prototype, 'toLocaleDateString');
+    formatNumericDate('2026-12-23T10:00:00Z');
+    expect(spy).not.toHaveBeenCalled();
+    spy.mockRestore();
   });
 });
 

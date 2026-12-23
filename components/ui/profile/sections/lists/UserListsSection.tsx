@@ -10,6 +10,7 @@ import {
   EmptyState 
 } from '../shared';
 import AppIcon from '@/components/ui/icons/Icon';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
 interface UserListsSectionProps {
   userId: string;
@@ -38,6 +39,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
   const [hasMore, setHasMore] = useState(initialLists.length < initialTotal);
 
   const { get } = useApiClient();
+  const { navigate } = useAppNavigation();
   const { share } = useShare();
 
   const handleShareList = async (listId: string, listName: string, listDescription?: string) => {
@@ -87,7 +89,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
         }
         action={isOwnProfile ? {
           label: 'Criar primeira lista',
-          onClick: () => window.location.href = '/lists/create',
+          onClick: () => navigate('/lists/create'),
           icon: <AppIcon name="lista" className="h-4 w-4" />
         } : undefined}
       />

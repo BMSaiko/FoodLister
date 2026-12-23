@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import Navbar from "@/components/ui/navigation/Navbar";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
 import RestaurantCard from "@/components/ui/RestaurantCard";
 import RestaurantFilters from "@/components/ui/Filters/RestaurantFilters";
@@ -11,6 +10,7 @@ import { useNearbyRestaurants } from "@/hooks/restaurants/useNearbyRestaurants";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface Restaurant {
   id: string;
@@ -55,7 +55,7 @@ export default function RoulettePage() {
       setLoading(true);
       try {
         const [restaurantsRes, userListsRes] = await Promise.all([
-          fetch("/api/restaurants?limit=200"),
+          fetch(withRestaurantsVersion("/api/restaurants?limit=200")),
           user ? fetch("/api/lists?limit=50") : Promise.resolve(null),
         ]);
         if (restaurantsRes.ok) {
@@ -112,8 +112,7 @@ export default function RoulettePage() {
   const handleFiltered = useCallback((f: Restaurant[]) => setFilteredRestaurants(f), []);
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-      <Navbar />
+    <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero */}

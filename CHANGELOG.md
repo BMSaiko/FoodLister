@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- navigation bar that stays mounted between pages, with the tapped tab marked before the route changes
+- `npm run perf:nav` to measure tap feedback and INP on a throttled phone profile
+
+### Fixed
+
+- internal navigation no longer reloads the document, and lint rejects new page reloads
+- header no longer overflows phones from 360 px wide when signed in
+
 ## [0.5.0] - 2026-12-22
 
 ### Fixed

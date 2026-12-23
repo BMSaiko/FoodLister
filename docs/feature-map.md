@@ -6,7 +6,7 @@
 | .storybook | wip | `.storybook/` | `.gitattributes` | - | - | - | - |
 | __tests__ | wip | `__tests__/` | `__tests__/MOC.md` | - | - | - | - |
 | app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/components/navigation/navbarPendingRender.test.tsx`, `e2e/perf/navigation.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22 |
 | contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | docs | wip | `docs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |

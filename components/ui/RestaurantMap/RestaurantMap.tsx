@@ -1,5 +1,6 @@
 "use client";
 
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import React, { useMemo, useEffect, useRef } from "react";
 import { MAP_CSS } from "./mapStyles";
 import { MapContainer, TileLayer, Marker, ZoomControl, useMap } from "react-leaflet";
@@ -105,7 +106,7 @@ function escapeHtml(v: string): string {
 }
 
 // Conteúdo do popup (selecionado e hover): um só popup partilhado em vez de um por marcador
-function buildPopupContent(r: RestaurantWithDetails): HTMLElement {
+function buildPopupContent(r: RestaurantWithDetails, navigate: (href: string) => void): HTMLElement {
   const container = document.createElement("div");
   const stars = r.rating != null ? Math.round(r.rating) : 0;
   container.innerHTML = `
@@ -123,6 +124,12 @@ function buildPopupContent(r: RestaurantWithDetails): HTMLElement {
         </a>
       </div>
     </div>`;
+  const link = container.querySelector<HTMLAnchorElement>("a.popup-cta");
+  link?.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    navigate(link.pathname);
+  });
   return container;
 }
 
@@ -135,6 +142,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
   hoverBlocked: boolean;
   onSelect?: (id: string | null) => void;
 }) {
+  const { navigate } = useAppNavigation();
   const handlers = useMemo(
     () => ({
       click: () => onSelect?.(r.id),
@@ -143,7 +151,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
         const m = e.target as L.Marker;
         m.setIcon(getRestaurantIcon(true, r.rating));
         const map = (m as unknown as { _map?: L.Map })._map;
-        map?.openPopup(L.popup({ maxWidth: 260, minWidth: 240, closeButton: false, offset: [0, -36] }).setLatLng(m.getLatLng()).setContent(buildPopupContent(r)));
+        map?.openPopup(L.popup({ maxWidth: 260, minWidth: 240, closeButton: false, offset: [0, -36] }).setLatLng(m.getLatLng()).setContent(buildPopupContent(r, navigate)));
       },
       mouseout: (e: L.LeafletMouseEvent) => {
         const m = e.target as L.Marker;
@@ -151,7 +159,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
         if (!hoverBlocked) (m as unknown as { _map?: L.Map })._map?.closePopup();
       },
     }),
-    [r, active, hoverBlocked, onSelect]
+    [r, active, hoverBlocked, onSelect, navigate]
   );
   return (
     <Marker
@@ -166,9 +174,10 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
 // Opens a popup programmatically when a restaurant is selected from the sidebar
 function SelectedRestaurantPopup({ restaurant, onDeselect }: { restaurant: RestaurantWithDetails; onDeselect?: () => void }) {
   const map = useMap();
+  const { navigate } = useAppNavigation();
   useEffect(() => {
     if (!restaurant.latitude || !restaurant.longitude) return;
-    const container = buildPopupContent(restaurant);
+    const container = buildPopupContent(restaurant, navigate);
     L.popup({ maxWidth: 260, minWidth: 240 })
       .setLatLng([restaurant.latitude!, restaurant.longitude!])
       .setContent(container)
@@ -176,7 +185,7 @@ function SelectedRestaurantPopup({ restaurant, onDeselect }: { restaurant: Resta
     const onPopupClose = () => { onDeselect?.(); };
     map.on("popupclose", onPopupClose);
     return () => { map.off("popupclose", onPopupClose); map.closePopup(); };
-  }, [restaurant, map]);
+  }, [restaurant, map, navigate]);
   return null;
 }
 

@@ -3,7 +3,6 @@
 import React from "react";
 import { m as motion } from "motion/react";
 import Link from "next/link";
-import Navbar from "@/components/ui/navigation/Navbar";
 import { Container } from "@/components/ui/Container";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
@@ -62,7 +61,7 @@ const testimonials = [
 export default function MarketingPage() {
   usePageTitle("Marketing - FoodLister");
   return (
-    <div className="min-h-[100dvh] bg-[#050505] relative">
+    <div className="min-h-page bg-[#050505] relative">
       {/* Mesh gradient background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] rounded-full bg-amber-500/[0.03] blur-[150px]" />
@@ -70,7 +69,6 @@ export default function MarketingPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-blue-500/[0.02] blur-[100px]" />
       </div>
 
-      <Navbar />
 
       {/* Hero */}
       <section className="min-h-[100dvh] flex items-center relative overflow-hidden">

@@ -24,7 +24,7 @@
   - Custom theme extensions in `tailwind.config.js`
 - **Headless UI**: Unstyled accessible components
 - **Framer Motion 12.9.2**: Animations and transitions
-- **Ícones próprios**: `public/icons/sprite.svg` + `<Icon name size/>` (`components/ui/icons/Icon.tsx`); regenerar com `node scripts/icons/build-sprite.mjs`
+- **Ícones próprios**: `<Icon name size/>` (`components/ui/icons/Icon.tsx`) desenha o SVG em linha a partir de `components/ui/icons/bodies.ts`, sem pedir `public/icons/sprite.svg`; regenerar com `node scripts/icons/build-sprite.mjs`
 - **React Hook Form 7.56.4**: Form state management and validation
 
 ### Backend & Database

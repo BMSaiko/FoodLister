@@ -3,6 +3,7 @@
 import {  useEffect, useCallback, useRef, type RefObject } from "react";
 import type { RestaurantWithDetails } from "@/libs/types";
 import { useInfiniteScroll } from "@/hooks/useInfiniteScroll";
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface UseRestaurantsOptions {
   searchQuery?: string | null;
@@ -56,7 +57,7 @@ export function useRestaurants(options: UseRestaurantsOptions | string | null): 
       if (sortByParam) params.set("sortBy", sortByParam);
       if (sortDirection) params.set("sortDirection", sortDirection);
 
-      const response = await fetch(`/api/restaurants?${params.toString()}`);
+      const response = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => "Unknown error");
@@ -80,6 +81,7 @@ export function useRestaurants(options: UseRestaurantsOptions | string | null): 
     isLoadingMore,
     hasMore,
     loadMore,
+    reset,
   } = useInfiniteScroll<RestaurantWithDetails>({
     fetchFn: fetchPage,
     limit: 25,
@@ -118,11 +120,6 @@ export function useRestaurants(options: UseRestaurantsOptions | string | null): 
   const restaurants = scrollItems;
   const loading = isLoading && restaurants.length === 0;
 
-  // Manual refetch (for filter changes that don't trigger IS re-mount)
-  const refetch = useCallback(() => {
-    window.location.reload();
-  }, []);
-
   return {
     restaurants,
     loading,
@@ -131,7 +128,7 @@ export function useRestaurants(options: UseRestaurantsOptions | string | null): 
     pagination: paginationMeta,
     error: null,
     loadMore,
-    refetch,
+    refetch: reset,
     sentinelRef,
   };
 }
