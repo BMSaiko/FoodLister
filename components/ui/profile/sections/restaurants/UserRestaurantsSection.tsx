@@ -383,7 +383,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   }
 
   // Show empty state if no restaurants and not loading
-  if (restaurants.length === 0 && !hookIsLoading && !hasInitialized) {
+  if (!hookError && restaurants.length === 0 && !hookIsLoading && !hasInitialized) {
     return (
       <EmptyState
         icon={<Icon name="restaurantes" className="h-8 w-8 text-[var(--gray-400)]" />}

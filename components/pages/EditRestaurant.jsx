@@ -6,6 +6,7 @@ import React from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { toast } from 'react-toastify';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import RestaurantForm from '@/components/restaurant/RestaurantForm';
 import ToviLoader from "@/components/loading/ToviLoader";
 
@@ -38,7 +39,7 @@ function AuthGuard({ children }) {
 }
 
 export default function EditRestaurant({ restaurantId }) {
-  const router = useRouter();
+  const { navigate } = useAppNavigation();
   const searchParams = useSearchParams();
 
   // Get back URL from params
@@ -67,7 +68,7 @@ export default function EditRestaurant({ restaurantId }) {
         restaurantId={restaurantId}
         backUrl={getBackUrl()}
         backLabel={getBackLabel()}
-        onSuccess={() => router.push(getBackUrl())}
+        onSuccess={() => navigate(getBackUrl())}
       />
     </AuthGuard>
   );

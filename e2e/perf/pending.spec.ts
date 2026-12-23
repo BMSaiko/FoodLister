@@ -10,7 +10,7 @@ test.beforeEach(async ({ context }) => {
 
 test('tab stays marked and progress stays visible until the route commits', async ({ context, page }) => {
   await delayRsc(context, RSC_DELAY_MS);
-  await page.goto('/settings');
+  await page.goto('/novidades');
   await page.locator('.bottom-tab-bar a[href="/lists"]').tap();
   await expect(page.locator('.bottom-tab-bar a[href="/lists"].active')).toBeVisible({ timeout: 1000 });
   await expect(progress(page)).toBeAttached({ timeout: 1000 });
@@ -38,7 +38,7 @@ test('visible tabs prefetch without touching the api or admin routes', async ({ 
     if (url.searchParams.has('_rsc')) prefetched.push(url.pathname);
     if (url.pathname.startsWith('/api/')) api.push(url.pathname);
   });
-  await page.goto('/settings');
+  await page.goto('/novidades');
   await expect.poll(() => prefetched).toEqual(expect.arrayContaining(['/restaurants', '/map', '/lists']));
   await page.waitForLoadState('networkidle');
   expect(prefetched.filter((path) => path.startsWith('/admin'))).toEqual([]);
