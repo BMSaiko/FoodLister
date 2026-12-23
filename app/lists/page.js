@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, startTransition, Suspense } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
 import { useLanguage } from "@/contexts";
 import { useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useLists } from '@/hooks/data/useLists';
 import ListCard from '@/components/ui/RestaurantManagement/ListCard';
 import Link from 'next/link';
 import Reveal from '@/components/ui/Reveal';
@@ -53,39 +54,14 @@ const toolCls =
   'w-full min-h-10 px-3 rounded-[10px] bg-white/[0.04] border border-white/[0.08] text-[var(--foreground)] text-sm';
 
 function ListsContent() {
-  const [lists, setLists] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
   const { user } = useAuthUser();
   const { t } = useLanguage();
   const [{ tag: requestedTag, sort: sortKey }, setView] = useUrlState(viewSchema);
   const [tagQuery, setTagQuery] = useState('');
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search');
-
-  const fetchLists = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      const param = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
-      const res = await fetch(`/api/lists${param}`, { next: { revalidate: 60 } });
-      if (!res.ok) throw new Error('Failed to fetch');
-      const data = await res.json();
-      startTransition(() => {
-        setLists(data.lists || []);
-        setLoading(false);
-      });
-    } catch (err) {
-      console.error('Erro:', err);
-      setLists([]);
-      setError(true);
-      setLoading(false);
-    }
-  }, [searchQuery]);
-
-  useEffect(() => {
-    fetchLists();
-  }, [fetchLists]);
+  const { lists, loading, error, restored, reload, removeList } = useLists(searchQuery);
+  const Entrance = restored ? React.Fragment : Reveal;
 
   // etiquetas únicas com contagem de listas
   const tagCounts = useMemo(() => {
@@ -199,7 +175,7 @@ function ListsContent() {
                 <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">Verifica a ligação e tenta de novo.</p>
                 <button
                   type="button"
-                  onClick={fetchLists}
+                  onClick={() => reload()}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors"
                 >
                   <Icon name="atualizar" className="w-4 h-4" />
@@ -209,14 +185,14 @@ function ListsContent() {
             ) : filteredLists.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7">
                 {filteredLists.map((list, index) => (
-                  <Reveal key={list.id} delay={(index % 6) * 0.06}>
+                  <Entrance key={list.id} {...(restored ? {} : { delay: (index % 6) * 0.06 })}>
                     <ListCard
                       list={list}
                       restaurantCount={countOf(list)}
                       isOwner={list.userRole === 'owner' || list.creator_id === user?.id}
-                      onDelete={(id) => setLists((prev) => prev.filter((l) => l.id !== id))}
+                      onDelete={removeList}
                     />
-                  </Reveal>
+                  </Entrance>
                 ))}
               </div>
             ) : (

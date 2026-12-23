@@ -1,12 +1,15 @@
 import React from 'react';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render as renderPage, screen } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
 import ListsPage from '@/app/lists/page';
+import { createTestClient, withClient } from '../helpers/queryWrapper';
 
 jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text }) }));
 jest.mock('@/hooks/auth/useAuthUser', () => ({ useAuthUser: () => ({ user: null }) }));
+jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'anon' }));
 jest.mock('@/hooks/usePageTitle', () => ({ usePageTitle: () => undefined }));
 jest.mock('@/components/ui/RestaurantManagement/ListCard', () => ({
   __esModule: true,
@@ -16,12 +19,18 @@ jest.mock('motion/react', () => ({
   m: { div: ({ children }: { children: React.ReactNode }) => <div>{children}</div> },
 }));
 
+let client: QueryClient;
+const render = (page: React.ReactElement) => renderPage(page, { wrapper: withClient(client) });
+
 const respond = (body: unknown, ok = true) => {
   global.fetch = jest.fn().mockResolvedValue({ ok, json: async () => body }) as unknown as typeof fetch;
 };
 
 describe('ListsPage', () => {
-  beforeEach(() => window.history.replaceState(null, '', '/lists'));
+  beforeEach(() => {
+    client = createTestClient();
+    window.history.replaceState(null, '', '/lists');
+  });
 
   it('shows the newest lists first', async () => {
     respond({
@@ -65,5 +74,18 @@ describe('ListsPage', () => {
     respond({ lists: [{ id: "1", name: "Only", created_at: "2026-03-01", tags: ["porto"] }] });
     render(<ListsPage />);
     expect(await screen.findAllByRole("article")).toHaveLength(1);
+  });
+
+  it("shows the lists already seen at once, without a request or an entrance", async () => {
+    respond({ lists: [{ id: "1", name: "Only", created_at: "2026-03-01" }] });
+    const first = render(<ListsPage />);
+    await screen.findByRole("article");
+    expect(first.container.querySelector(".reveal")).not.toBeNull();
+    first.unmount();
+
+    const second = render(<ListsPage />);
+    expect(screen.getAllByRole("article")).toHaveLength(1);
+    expect(second.container.querySelector(".reveal")).toBeNull();
+    expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 });
