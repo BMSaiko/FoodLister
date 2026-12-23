@@ -1,16 +1,16 @@
 "use client";
 
-import React, { Suspense, useState, useEffect, useCallback, useMemo } from "react";
-import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import React, { Suspense, useState, useMemo } from "react";
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/contexts";
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from '@/components/ui/icons/Icon';
+import { useMeals } from "@/hooks/data/useMeals";
+import { ANONYMOUS_VIEWER } from "@/libs/query/keys";
 import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
 import {
-  normalizeMeal,
   filterByRole,
   groupAgenda,
   daysUntil,
@@ -117,42 +117,18 @@ function MealRow({ meal, today, past }: { meal: AgendaMeal; today: string; past:
 function MealsContent() {
   const { t } = useLanguage();
   usePageTitle(t("Refeições - FoodLister"));
-  const { user, loading: authLoading } = useAuthUser();
-  const [meals, setMeals] = useState<AgendaMeal[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const { viewerId, meals, loading, error, reload } = useMeals();
   const [{ role }, setView] = useUrlState(viewSchema);
-  const [today, setToday] = useState<string>("");
-
-  const fetchMeals = useCallback(async () => {
-    if (!user) { setLoading(false); return; }
-    setLoading(true);
-    setError(false);
-    try {
-      const res = await fetch("/api/meals/scheduled?type=all&limit=50");
-      if (!res.ok) throw new Error(String(res.status));
-      const data = await res.json();
-      const rows: any[] = data.meals || data.data || [];
-      setMeals(rows.map((r) => normalizeMeal(r, user.id)));
-    } catch (e) {
-      console.error("Error fetching meals:", e);
-      setError(true);
-    } finally {
-      setLoading(false);
-    }
-  }, [user]);
-
-  useEffect(() => { setToday(todayISO()); }, []);
-  useEffect(() => { fetchMeals(); }, [fetchMeals]);
+  const [today] = useState(todayISO);
 
   const groups = useMemo(
-    () => (today ? groupAgenda(filterByRole(meals, role), today) : []),
+    () => groupAgenda(filterByRole(meals, role), today),
     [meals, role, today]
   );
 
-  if (authLoading) return null;
+  if (viewerId === undefined) return null;
 
-  if (!user) {
+  if (viewerId === ANONYMOUS_VIEWER) {
     return (
       <div className="min-h-page bg-[var(--background)]">
         <div className="max-w-4xl mx-auto px-4 py-16 text-center">
@@ -187,7 +163,7 @@ function MealsContent() {
             <p className="text-white/50 text-sm max-w-[36ch]">{t("Verifica a ligação e tenta de novo.")}</p>
             <button
               type="button"
-              onClick={fetchMeals}
+              onClick={reload}
               className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors"
             >
               {t("Tentar de novo")}
