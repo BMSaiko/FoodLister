@@ -2,7 +2,7 @@
 
 import { useCallback, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { useNavigation } from '@/contexts/NavigationContext';
+import { useMarkPending } from '@/contexts/NavigationContext';
 
 interface NavigateOptions {
   replace?: boolean;
@@ -10,7 +10,7 @@ interface NavigateOptions {
 
 export default function useAppNavigation() {
   const router = useRouter();
-  const { markPending } = useNavigation();
+  const markPending = useMarkPending();
   const [isPending, startNavigation] = useTransition();
 
   const navigate = useCallback(

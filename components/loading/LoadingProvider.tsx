@@ -2,11 +2,11 @@
 
 import React, { type ReactNode } from 'react';
 import { AnimatePresence, LazyMotion, domAnimation } from 'motion/react';
-import { NavigationProvider, useNavigation } from '@/contexts/NavigationContext';
+import { NavigationProvider, usePendingPath } from '@/contexts/NavigationContext';
 import PageLoader from './PageLoader';
 
 function NavigationProgress() {
-  const { pendingPath } = useNavigation();
+  const pendingPath = usePendingPath();
   return <AnimatePresence>{pendingPath && <PageLoader key="navigation" variant="bar" />}</AnimatePresence>;
 }
 

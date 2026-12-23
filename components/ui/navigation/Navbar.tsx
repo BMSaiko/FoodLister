@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
 import {useAuth, useFilters } from '@/contexts';
-import { useNavigation } from '@/contexts/NavigationContext';
+import { usePendingPath } from '@/contexts/NavigationContext';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { openGlobalSearch } from '@/components/ui/GlobalSearch';
 import { getClient } from '@/libs/supabase/client';
@@ -46,7 +46,7 @@ export default function Navbar() {
   const { clearFilters: clearFiltersFromContext } = useFilters();
   const { unreadCount } = useNotifications({ polling: false });
   const currentPath = usePathname();
-  const { pendingPath } = useNavigation();
+  const pendingPath = usePendingPath();
   const pathname = pendingPath ?? currentPath;
   const { navigate } = useAppNavigation();
   const supabase = getClient();
