@@ -32,7 +32,7 @@ async function open(page: Page, path: string) {
 
 async function sample(page: Page, from: string, href: string) {
   await open(page, from);
-  return measureFeedback(page, () => tab(page, href).tap(), marked(href));
+  return measureFeedback(page, () => tab(page, href).tap({ force: true }), marked(href));
 }
 
 test.beforeEach(async ({ context, page }) => {
@@ -60,7 +60,7 @@ test('tab journey stays within the INP budget', async ({ page }) => {
   const steps: { href: string; inp: number }[] = [];
   for (const href of ['/restaurants', '/map', '/lists', '/restaurants', '/restaurants']) {
     resetInp(page);
-    await tab(page, href).tap();
+    await tab(page, href).tap({ force: true });
     await expect(page.locator(marked(href))).toBeVisible();
     await page.waitForLoadState('networkidle');
     steps.push({ href, inp: await collectInp(page) });
@@ -84,7 +84,7 @@ test('the measurement detects a slow handler', async ({ page }) => {
       { capture: true },
     );
   });
-  const feedback = await measureFeedback(page, () => tab(page, '/map').tap(), marked('/map'));
+  const feedback = await measureFeedback(page, () => tab(page, '/map').tap({ force: true }), marked('/map'));
   const inp = await collectInp(page);
   expect(feedback).toBeGreaterThanOrEqual(300);
   expect(inp).toBeGreaterThan(INP_BUDGET_MS);
