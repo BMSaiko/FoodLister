@@ -144,7 +144,7 @@ export const useApiClient = () => {
         clearAuthData();
         toast.error('Sessão expirada. Por favor, faça login novamente.');
         router.push('/auth/signin');
-        throw new Error('No authentication session');
+        throw new HttpError(401, 'No authentication session');
       }
 
       const requestHeaders = {

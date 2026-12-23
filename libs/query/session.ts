@@ -9,3 +9,7 @@ export function resetForViewer(client: QueryClient, viewerId: string) {
   client.getMutationCache().clear();
   return client.resetQueries({ predicate: query => active.includes(query) });
 }
+
+export function dropUnusedViewerData(client: QueryClient) {
+  client.removeQueries({ type: 'inactive', predicate: query => viewerOf(query.queryKey) !== null });
+}

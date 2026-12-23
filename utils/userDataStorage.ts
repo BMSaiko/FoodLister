@@ -20,6 +20,15 @@ export function onSessionExpired(listener: () => void) {
   };
 }
 
+const clearListeners = new Set<() => void>();
+
+export function onUserDataCleared(listener: () => void) {
+  clearListeners.add(listener);
+  return () => {
+    clearListeners.delete(listener);
+  };
+}
+
 function removeUserData(keep?: string) {
   try {
     const prefixes = Object.values(USER_DATA_PREFIXES);
@@ -39,6 +48,7 @@ function removeUserData(keep?: string) {
 export function clearUserData() {
   generation += 1;
   removeUserData();
+  clearListeners.forEach(listener => listener());
 }
 
 export function expireSession() {

@@ -6,7 +6,6 @@ export { useApiClient } from './auth/useApiClient';
 export { usePublicApiClient } from './auth/usePublicApiClient';
 
 // Data hooks
-export { useUserData } from './data/useUserData';
 export { useRestaurants } from './data/useRestaurants';
 export { useSettings } from './data/useSettings';
 export { useUserCache } from './data/useUserCache';
