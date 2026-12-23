@@ -58,6 +58,8 @@ const PATH_MATCHES: Record<string, (pathname: string | null) => boolean> = {
 
 const matchesNothing = () => false;
 
+const enterWhenHydrated = (element: HTMLDivElement | null) => element?.setAttribute('data-entered', '');
+
 const tabClass = (active: boolean) =>
   `bottom-tab-item relative flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl ${active ? 'active' : ''}`;
 
@@ -351,11 +353,9 @@ export default function Navbar() {
       </header>
 
       {/* Mobile: Bottom Tab Bar */}
-      <motion.div
-        initial={{ y: 100 }}
-        animate={{ y: 0 }}
-        transition={{ delay: 0.5, ease: [0.16, 1, 0.3, 1] }}
-        className="md:hidden fixed bottom-3 left-3 right-3 z-[800] pb-[env(safe-area-inset-bottom)]"
+      <div
+        ref={enterWhenHydrated}
+        className="tab-bar-enter md:hidden fixed bottom-3 left-3 right-3 z-[800] pb-[env(safe-area-inset-bottom)]"
       >
         <nav className="bottom-tab-bar rounded-2xl bg-[var(--card-bg)]/90 backdrop-blur-2xl border border-white/[0.08] px-1 py-1.5 flex items-center justify-around">
           {[
@@ -390,7 +390,7 @@ export default function Navbar() {
             );
           })}
         </nav>
-      </motion.div>
+      </div>
 
       {/* No mobile menu — navbar is minimal on mobile */}
 
