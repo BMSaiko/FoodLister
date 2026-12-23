@@ -11,6 +11,15 @@ export const sessionGeneration = () => generation;
 
 export const viewerSuffix = (viewerId: string | null | undefined) => `@${viewerId ?? 'anon'}`;
 
+const expiryListeners = new Set<() => void>();
+
+export function onSessionExpired(listener: () => void) {
+  expiryListeners.add(listener);
+  return () => {
+    expiryListeners.delete(listener);
+  };
+}
+
 function removeUserData(keep?: string) {
   try {
     const prefixes = Object.values(USER_DATA_PREFIXES);
@@ -30,6 +39,11 @@ function removeUserData(keep?: string) {
 export function clearUserData() {
   generation += 1;
   removeUserData();
+}
+
+export function expireSession() {
+  clearUserData();
+  expiryListeners.forEach(listener => listener());
 }
 
 export function purgeForeignUserData(viewerId: string | null | undefined) {

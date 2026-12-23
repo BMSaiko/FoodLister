@@ -14,7 +14,7 @@
 | hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | jest.config | wip | `jest.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | jest.setup | wip | `jest.setup.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| libs | wip | `libs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| libs | wip | `libs/` | `__tests__/libs/query/query.test.ts` | - | - | - | - |
 | middleware | wip | `middleware.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | next.config | wip | `next.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | playwright.config | wip | `playwright.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
