@@ -1,8 +1,9 @@
 'use client';
 
-import { useCallback, useTransition } from 'react';
+import { startTransition, useCallback, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMarkPending } from '@/contexts/NavigationContext';
+import { afterPaint } from '@/utils/afterPaint';
 
 interface NavigateOptions {
   replace?: boolean;
@@ -24,5 +25,16 @@ export default function useAppNavigation() {
     [markPending, router],
   );
 
-  return { navigate, isPending };
+  const navigateAfterPaint = useCallback(
+    (href: string) => {
+      startTransition(async () => {
+        markPending(href);
+        await afterPaint();
+        startTransition(() => router.push(href));
+      });
+    },
+    [markPending, router],
+  );
+
+  return { navigate, navigateAfterPaint, isPending };
 }
