@@ -150,7 +150,7 @@ export default function MealDetailsPage() {
       if (response.ok) {
         onRemoved();
         toast.success(t('Refeição eliminada com sucesso!'));
-        router.push('/users/me');
+        router.push('/meals');
       } else {
         const errorData = await response.json();
         toast.error(errorData.error || t('Erro ao eliminar refeição'));
@@ -211,11 +211,11 @@ export default function MealDetailsPage() {
               <h2 className="text-xl font-semibold text-white/90 mb-2">{t("Refeição não encontrada")}</h2>
               <p className="text-gray-500 mb-6">{t("A refeição que procuras não existe ou foi removida.")}</p>
               <Link
-                href="/users/me"
+                href="/meals"
                 className="inline-flex items-center px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium"
               >
                 <Icon name="seta-esq" className="h-4 w-4 mr-2" />
-                {t("Voltar ao perfil")}
+                {t("Voltar às refeições")}
               </Link>
             </div>
           </div>
