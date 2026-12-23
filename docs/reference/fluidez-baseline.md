@@ -35,16 +35,16 @@ Duas corridas completas e seguidas de `npm run perf:nav`, na mesma máquina e co
 
 | Separador | p50 (ms) | p95 (ms) |
 |---|---|---|
-| Home | 46 | 63 |
+| Home | 45 | 70 |
 | Restaurantes | 45 | 47 |
-| Mapa | 45 | 47 |
-| Listas | 45 | 47 |
+| Mapa | 45 | 46 |
+| Listas | 45 | 46 |
 
 | Toque | INP (ms) |
 |---|---|
-| Restaurantes | 72 |
+| Restaurantes | 80 |
 | Mapa | 40 |
-| Listas | 40 |
+| Listas | 64 |
 | Restaurantes | 40 |
 | Restaurantes, já ativo | 40 |
 
