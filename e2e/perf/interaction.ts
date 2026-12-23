@@ -211,3 +211,37 @@ export function percentile(samples: number[], fraction: number): number {
   const sorted = [...samples].sort((first, second) => first - second);
   return Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)]);
 }
+
+const user = {
+  id: '11111111-1111-4111-8111-111111111111',
+  aud: 'authenticated',
+  role: 'authenticated',
+  email: 'fixture@example.com',
+  email_confirmed_at: '2026-01-01T00:00:00Z',
+  app_metadata: {},
+  user_metadata: {},
+  created_at: '2026-01-01T00:00:00Z',
+};
+
+const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
+
+export async function signIn(context: BrowserContext): Promise<void> {
+  const expiresAt = Math.floor(Date.now() / 1000) + 3600;
+  const session = {
+    access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: user.id, exp: expiresAt })}.c2ln`,
+    refresh_token: 'fixture-refresh',
+    token_type: 'bearer',
+    expires_in: 3600,
+    expires_at: expiresAt,
+    user,
+  };
+  await context.addCookies([
+    { name: 'sb-127-auth-token', value: `base64-${encode(session)}`, domain: 'localhost', path: '/' },
+  ]);
+  await context.route('**/auth/v1/user', (route) => route.fulfill({ json: user }));
+  await context.route('**/rest/v1/profiles?*', (route) =>
+    route.fulfill({
+      json: { display_name: 'Fixture', avatar_url: null, user_id_code: 'FL000001', is_admin: false },
+    }),
+  );
+}
