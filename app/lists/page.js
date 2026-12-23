@@ -5,7 +5,6 @@ import { useLanguage } from "@/contexts";
 import { useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import ListCard from '@/components/ui/RestaurantManagement/ListCard';
-import Navbar from '@/components/ui/navigation/Navbar';
 import Link from 'next/link';
 import { m as motion } from 'motion/react';
 import { Container } from '@/components/ui/Container';
@@ -97,8 +96,7 @@ function ListsContent() {
   );
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <main className="min-h-page bg-[var(--background)]">
       <Container className="py-6 sm:py-8">
         <div className="grid gap-0 grid-cols-[minmax(0,1fr)] min-[900px]:grid-cols-[220px_minmax(0,1fr)] min-[900px]:gap-12">
           {/* Sidebar (desktop) */}
@@ -267,7 +265,7 @@ function ListsContent() {
 export default function ListsPage() {
   usePageTitle("Listas - FoodLister");
   return (
-    <Suspense fallback={<div className="min-h-[100dvh] bg-[var(--background)]" />}>
+    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
       <ListsContent />
     </Suspense>
   );

@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useCallback, useMemo } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import Navbar from "@/components/ui/navigation/Navbar";
 import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -152,8 +151,7 @@ export default function MealsPage() {
 
   if (!user) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)]">
-        <Navbar />
+      <div className="min-h-page bg-[var(--background)]">
         <div className="max-w-4xl mx-auto px-4 py-16 text-center">
           <p className="text-white/50">{t("Precisa de estar autenticado para ver as suas refeições.")}</p>
         </div>
@@ -168,8 +166,7 @@ export default function MealsPage() {
   ];
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
       <div className="max-w-4xl mx-auto px-4 md:px-8 py-6">
         <div className="mb-2">
           <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight">{t("Refeições")}</h1>

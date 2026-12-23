@@ -1,5 +1,4 @@
 import type { Metadata } from 'next';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import ReleaseFeed from '@/components/releases/ReleaseFeed';
 import { getPublicServerClient } from '@/libs/supabase/server';
@@ -29,7 +28,6 @@ export default async function NovidadesPage() {
   const { releases, hasMore } = await load();
   return (
     <>
-      <Navbar />
       <Container>
         <main className="mx-auto max-w-2xl py-8">
           <div className="mb-8 flex items-center gap-4">

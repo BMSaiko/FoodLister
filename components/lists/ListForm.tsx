@@ -119,14 +119,14 @@ export default function ListForm({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center">
         <ToviLoader size="sm" />
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)]">
+    <div className="min-h-page bg-[var(--background)]">
       <ListFormCelebration
         show={showCelebration}
         listId={createdListId}

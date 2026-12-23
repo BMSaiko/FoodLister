@@ -2,7 +2,6 @@
 
 import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
-import Navbar from '@/components/ui/navigation/Navbar';
 import GoogleMapsModal from '@/components/ui/RestaurantDetails/GoogleMapsModal';
 import GoogleMapsBatchImport from '@/components/restaurant/GoogleMapsBatchImport';
 import CuisineSelector from '@/components/ui/Filters/CuisineSelector';
@@ -99,8 +98,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
 
   if (loading || loadingOptions) {
     return (
-      <div className="min-h-screen bg-[var(--background)]">
-        <Navbar />
+      <div className="min-h-page bg-[var(--background)]">
         <div className="container mx-auto px-4 py-8">
           <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 max-w-2xl mx-auto">
             <div className="animate-pulse space-y-4">
@@ -115,8 +113,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)]" ref={formRef}>
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]" ref={formRef}>
 
       <GoogleMapsModal
         isOpen={googleMapsModalOpen}

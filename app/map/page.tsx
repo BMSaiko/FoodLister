@@ -5,7 +5,6 @@ import "leaflet/dist/leaflet.css";
 
 import React, { useState, useMemo, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
-import Navbar from "@/components/ui/navigation/Navbar";
 import { useAllRestaurants } from "@/hooks/data/useAllRestaurants";
 import type { RestaurantWithDetails } from "@/libs/types";
 import Ico from "@/components/ui/icons/Ico";
@@ -106,8 +105,7 @@ export default function MapPage() {
   const nearbyStatus = nearbyActive && (nearby.loading || nearby.error);
 
   return (
-    <main className="min-h-screen bg-[var(--background)]">
-      <Navbar />
+    <main className="min-h-page bg-[var(--background)]">
       <div className="relative h-[calc(100dvh-148px)] md:h-[calc(100dvh-60px)] min-h-0">
         {/* Mapa a toda a largura */}
         <div className="absolute inset-0">

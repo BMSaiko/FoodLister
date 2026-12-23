@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthUser } from 'hooks/auth/useAuthUser';
 import { useListForm } from "hooks/forms/useListForm";
-import Navbar from "components/ui/navigation/Navbar";
 import ListForm from "components/lists/ListForm";
 import { toast } from "react-toastify";
 import ToviLoader from "@/components/loading/ToviLoader";
@@ -63,7 +62,7 @@ export default function CreateList() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center">
         <ToviLoader size="sm" />
       </div>
     );
@@ -71,7 +70,6 @@ export default function CreateList() {
 
   return (
     <>
-      <Navbar />
       <ListForm
         mode="create"
         formData={formData}

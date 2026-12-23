@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import Navbar from "@/components/ui/navigation/Navbar";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
 import RestaurantCard from "@/components/ui/RestaurantCard";
 import RestaurantFilters from "@/components/ui/Filters/RestaurantFilters";
@@ -112,8 +111,7 @@ export default function RoulettePage() {
   const handleFiltered = useCallback((f: Restaurant[]) => setFilteredRestaurants(f), []);
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-      <Navbar />
+    <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero */}

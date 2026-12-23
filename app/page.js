@@ -4,7 +4,6 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { m as motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import RoletaDeck from '@/components/landing/RoletaDeck';
 import dynamic from 'next/dynamic';
@@ -119,13 +118,12 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] relative overflow-x-clip pb-28 md:pb-0">
+    <div className="min-h-page bg-[var(--background)] relative overflow-x-clip pb-28 md:pb-0">
       <motion.div
         style={{ scaleX }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-[var(--primary)] origin-left z-[100]"
       />
 
-      <Navbar />
 
       <section className="relative isolate">
         <div
