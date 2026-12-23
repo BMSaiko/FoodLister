@@ -171,7 +171,7 @@ function RestaurantsContent() {
         >
           <Link
             href="/restaurants/create"
-            className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-pulse"
+            className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-glow"
             title="Criar restaurante"
           >
             <Icon name="mais" className="w-6 h-6" />

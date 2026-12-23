@@ -27,6 +27,7 @@ const lists = Array.from({ length: 8 }, (_, index) => ({
   id: `list-${index}`,
   name: `List ${index}`,
   description: 'Fixture list',
+  created_at: `2026-01-${String(index + 1).padStart(2, '0')}T10:00:00+00:00`,
   restaurantCount: 3,
   restaurants: [],
   tags: [],

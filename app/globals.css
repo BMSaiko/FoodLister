@@ -488,26 +488,8 @@ html { scroll-behavior: smooth; }
   scroll-snap-align: start;
 }
 
-/* Floating action button pulse */
-@keyframes fab-pulse {
-  0%, 100% { opacity: 0; }
-  50% { opacity: 1; }
-}
-
-.fab-pulse {
-  position: relative;
+.fab-glow {
   box-shadow: 0 4px 20px rgba(245, 158, 11, 0.3);
-}
-
-.fab-pulse::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  box-shadow: 0 4px 30px rgba(245, 158, 11, 0.5);
-  opacity: 0;
-  pointer-events: none;
-  animation: fab-pulse 2s ease-in-out infinite;
 }
 
 
