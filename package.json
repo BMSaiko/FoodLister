@@ -16,6 +16,7 @@
     "check": "npm run lint && npm run typecheck && npm test",
     "analyze": "ANALYZE=true next build",
     "e2e": "playwright test",
+    "perf:nav": "playwright test -c playwright.perf.config.ts",
     "e2e:ui": "playwright test --ui",
     "e2e:report": "playwright show-report",
     "storybook": "storybook dev -p 6006",

@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import ReleaseCard from '@/components/releases/ReleaseCard';
 import MarkReleaseSeen from '@/components/releases/MarkReleaseSeen';
@@ -33,7 +32,6 @@ export default async function NovidadeDetailPage({ params }: Params) {
   if (!note) notFound();
   return (
     <>
-      <Navbar />
       <Container>
         <main className="mx-auto max-w-2xl py-8">
           <Link href="/novidades" className="mb-4 inline-flex min-h-[44px] items-center text-sm text-[var(--gray-500)] hover:underline">

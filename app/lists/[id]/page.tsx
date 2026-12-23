@@ -3,7 +3,6 @@
 import React, { useEffect, useState, useMemo } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import Navbar from "@/components/ui/navigation/Navbar";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
 import Link from "next/link";
 import { toast } from "react-toastify";
@@ -304,8 +303,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   if (loading) {
     return (
       <ErrorBoundary pageName="ListDetails">
-        <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-          <Navbar />
+        <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
           <div className="max-w-7xl mx-auto px-4 py-8">
             <div className="animate-pulse h-[40dvh] rounded-3xl bg-white/[0.04] mb-6" />
             <div className="animate-pulse h-20 rounded-2xl bg-white/[0.04] mb-6" />
@@ -321,8 +319,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   if (!list) {
     return (
       <ErrorBoundary pageName="ListDetails">
-        <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-          <Navbar />
+        <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
           <div className="min-h-[60dvh] flex items-center justify-center">
             <div className="text-center">
               <h2 className="text-2xl font-bold text-white/60 mb-4">Lista não encontrada</h2>
@@ -336,8 +333,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
   return (
     <ErrorBoundary pageName="ListDetails">
-      <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-        <Navbar />
+      <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
 
         <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-5 md:py-6">
           <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-7 items-start">

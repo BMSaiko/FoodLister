@@ -9,6 +9,7 @@ import { BatchImportProgress } from "./BatchImportProgress";
 import { BatchExtractionProgress } from "./BatchExtractionProgress";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 
 interface GoogleMapsBatchImportProps {
   isOpen: boolean;
@@ -132,6 +133,7 @@ export default function GoogleMapsBatchImport({
           throw new Error(err.error || "Erro ao importar");
         }
 
+        markRestaurantsChanged();
         const data = await res.json();
         allResults.push(...(data.results || []));
         setImportProgress({ current: Math.min(i + CHUNK_SIZE, readyUrls.length), total: readyUrls.length });

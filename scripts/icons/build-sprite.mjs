@@ -1,4 +1,4 @@
-// icons.json -> public/icons/sprite.svg + components/ui/icons/names.ts
+// icons.json -> public/icons/sprite.svg + components/ui/icons/{names,bodies}.ts
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -24,4 +24,8 @@ writeFileSync(
   join(root, 'components/ui/icons/names.ts'),
   `// gerado por scripts/icons/build-sprite.mjs — não editar\nexport const ICON_NAMES = [\n${names.map((n) => `  '${n}',`).join('\n')}\n] as const;\n\nexport type IconName = (typeof ICON_NAMES)[number];\n`,
 );
-console.log(`${names.length} ícones -> sprite.svg + names.ts`);
+writeFileSync(
+  join(root, 'components/ui/icons/bodies.ts'),
+  `// gerado por scripts/icons/build-sprite.mjs — não editar\nimport type { IconName } from './names';\n\nexport const ICON_BODIES: Record<IconName, string> = {\n${names.map((n) => `  '${n}': ${JSON.stringify(fixFilled(icons[n]))},`).join('\n')}\n};\n`,
+);
+console.log(`${names.length} ícones -> sprite.svg + names.ts + bodies.ts`);
