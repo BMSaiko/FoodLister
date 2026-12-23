@@ -7,6 +7,10 @@ import js from "@eslint/js";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import typescriptParser from "@typescript-eslint/parser";
 
+const navigationMessage = "Use useAppNavigation or next/link: this reloads the page.";
+const locationObject = (path) =>
+  `:matches([${path}.type='Identifier'][${path}.name='location'], [${path}.type='MemberExpression'][${path}.property.name='location'])`;
+
 export default [// Ignore build output and other generated files
 {
   ignores: [
@@ -103,5 +107,25 @@ export default [// Ignore build output and other generated files
     "react-hooks/globals": "warn",
     "react-hooks/gating": "warn",
     "react-hooks/config": "warn",
+  },
+}, {
+  files: ["app/**/*.{ts,tsx,js,jsx}", "components/**/*.{ts,tsx,js,jsx}", "hooks/**/*.{ts,tsx,js,jsx}", "libs/**/*.{ts,tsx,js,jsx}", "contexts/**/*.{ts,tsx,js,jsx}"],
+  ignores: ["app/pricing/page.tsx"],
+  rules: {
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: `CallExpression[callee.property.name=/^(reload|assign|replace)$/]${locationObject("callee.object")}`,
+        message: navigationMessage,
+      },
+      {
+        selector: `AssignmentExpression[left.property.name='href']${locationObject("left.object")}`,
+        message: navigationMessage,
+      },
+      {
+        selector: `AssignmentExpression${locationObject("left")}`,
+        message: navigationMessage,
+      },
+    ],
   },
 }, ...storybook.configs["flat/recommended"]];
