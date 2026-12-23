@@ -1,10 +1,10 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import Link from 'next/link';
-import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useMeal } from '@/hooks/data/useMeal';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { toast } from 'react-toastify';
 import { useLanguage } from "@/contexts";
@@ -12,45 +12,6 @@ import Modal from '@/components/ui/Modal';
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from '@/components/ui/icons/Icon';
 import type { IconName } from '@/components/ui/icons/names';
-
-interface Meal {
-  id: string;
-  restaurantId: string;
-  organizerId: string;
-  mealDate: string;
-  mealTime: string;
-  mealType: string;
-  durationMinutes: number;
-  googleCalendarLink: string | null;
-  createdAt: string;
-  restaurant: {
-    id: string;
-    slug?: string | null;
-    name: string;
-    location: string | null;
-    description: string | null;
-    image: string | null;
-  } | null;
-  organizer: {
-    userId: string;
-    displayName: string | null;
-    avatarUrl: string | null;
-    userIdCode: string | null;
-  } | null;
-  participants: Array<{
-    id: string;
-    userId: string;
-    status: 'pending' | 'accepted' | 'declined';
-    profile: {
-      userId: string;
-      displayName: string | null;
-      avatarUrl: string | null;
-      userIdCode: string | null;
-    } | null;
-  }>;
-  isOrganizer: boolean;
-  participantStatus: string | null;
-}
 
 const mealTypeLabels: Record<string, string> = {
   'pequeno-almoco': 'Pequeno Almoço',
@@ -65,47 +26,15 @@ export default function MealDetailsPage() {
   const { t } = useLanguage();
   const params = useParams();
   const router = useRouter();
-  const { user } = useAuthUser();
   const mealId = params.id as string;
 
-  const [meal, setMeal] = useState<Meal | null>(null);
+  const { meal, loading, onAnswered, onEdited, onRemoved } = useMeal(mealId);
   usePageTitle(meal?.restaurant?.name ? `${meal.restaurant.name} - FoodLister` : t("FoodLister - Refeição"));
-  const [loading, setLoading] = useState(true);
   const [updating, setUpdating] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editForm, setEditForm] = useState({ mealDate: '', mealTime: '', mealType: '', durationMinutes: 0 });
   const [saving, setSaving] = useState(false);
-
-  useEffect(() => {
-    fetchMeal();
-  }, [mealId]);
-
-  const fetchMeal = async () => {
-    setLoading(true);
-    try {
-      // Fetch specific meal directly instead of ALL scheduled meals
-      const mealResponse = await fetch(`/api/meals/${mealId}`);
-      if (mealResponse.ok) {
-        const mealData = await mealResponse.json();
-        setMeal(mealData.data || mealData.meal);
-      } else {
-        // Fallback: fetch from scheduled and find
-        const response = await fetch(`/api/meals/scheduled`);
-        if (response.ok) {
-          const result = await response.json();
-          const foundMeal = result.data?.find((m: Meal) => m.id === mealId);
-          if (foundMeal) {
-            setMeal(foundMeal);
-          }
-        }
-      }
-    } catch (error) {
-      console.error('Error fetching meal:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleAccept = async () => {
     if (!meal) return;
@@ -118,13 +47,7 @@ export default function MealDetailsPage() {
       });
 
       if (response.ok) {
-        setMeal(prev => prev ? {
-          ...prev,
-          participantStatus: 'accepted',
-          participants: prev.participants.map(p =>
-            p.userId === user?.id ? { ...p, status: 'accepted' } : p
-          )
-        } : null);
+        await onAnswered('accepted');
         toast.success(t('Presença confirmada!'));
       } else {
         toast.error(t('Erro ao confirmar presença'));
@@ -148,13 +71,7 @@ export default function MealDetailsPage() {
       });
 
       if (response.ok) {
-        setMeal(prev => prev ? {
-          ...prev,
-          participantStatus: 'declined',
-          participants: prev.participants.map(p =>
-            p.userId === user?.id ? { ...p, status: 'declined' } : p
-          )
-        } : null);
+        await onAnswered('declined');
         toast.success(t('Presença recusada'));
       } else {
         toast.error(t('Erro ao recusar presença'));
@@ -200,13 +117,12 @@ export default function MealDetailsPage() {
 
       if (response.ok) {
         const result = await response.json();
-        setMeal(prev => prev ? {
-          ...prev,
+        await onEdited({
           mealDate: result.data.meal_date,
           mealTime: result.data.meal_time,
           mealType: result.data.meal_type,
           durationMinutes: result.data.duration_minutes
-        } : null);
+        });
         setShowEditModal(false);
         toast.success(t('Refeição atualizada com sucesso!'));
       } else {
@@ -230,6 +146,7 @@ export default function MealDetailsPage() {
       });
 
       if (response.ok) {
+        onRemoved();
         toast.success(t('Refeição eliminada com sucesso!'));
         router.push('/users/me');
       } else {
