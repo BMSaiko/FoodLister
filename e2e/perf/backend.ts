@@ -107,6 +107,11 @@ function respond(url: URL, viewer: FixtureUser | null): unknown {
   if (/^\/api\/restaurants\/restaurant-\d+$/.test(path)) {
     return { restaurant: { ...restaurant(Number(id.split('-')[1])), lists: [] } };
   }
+  if (path === '/api/home/stats') {
+    return {
+      data: { restaurants: catalogue.length, users: 10, reviews: 20, avgRating: 4, topRestaurants: catalogue.slice(0, 10) },
+    };
+  }
   if (path === '/api/reviews') return { reviews: [] };
   if (path === '/api/lists') return { lists: viewer ? range(30).map((index) => list(index, viewer)) : [] };
   if (/^\/api\/lists\/list-\d+$/.test(path)) {
