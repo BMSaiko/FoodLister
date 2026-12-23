@@ -90,7 +90,8 @@ const feedItem = (index: number) => ({
 
 function pageOf<T>(items: T[], url: URL, fallbackSize: number) {
   const page = Number(url.searchParams.get('page') ?? 1);
-  const size = Number(url.searchParams.get('limit') ?? fallbackSize);
+  const limit = url.searchParams.get('limit');
+  const size = limit === 'all' ? items.length : Number(limit ?? fallbackSize);
   return { items: items.slice((page - 1) * size, page * size), hasNext: page * size < items.length };
 }
 

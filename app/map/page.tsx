@@ -36,7 +36,7 @@ const searchSchema = { search: textField("search") };
 
 function MapContent() {
   usePageTitle("Mapa - FoodLister");
-  const { restaurants, loading, error, refetch } = useAllRestaurants(null);
+  const { restaurants, loading, error, refetch } = useAllRestaurants();
   const [sheet, setSheet] = useState<Sheet>(1);
   const [{ search: searchQuery }, setSearch] = useUrlState(searchSchema);
   const [searchVersion, setSearchVersion] = useState(0);
