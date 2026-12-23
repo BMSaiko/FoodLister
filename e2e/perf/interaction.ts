@@ -4,6 +4,7 @@ import type { BrowserContext, Page, Route } from '@playwright/test';
 export const FEEDBACK_BUDGET_MS = 100;
 export const INP_BUDGET_MS = 200;
 export const CPU_SLOWDOWN = 4;
+export const FINGER_HOLD_MS = 80;
 
 const restaurants = Array.from({ length: 24 }, (_, index) => ({
   id: `restaurant-${index}`,
@@ -104,6 +105,14 @@ export async function restingPoint(page: Page, selector: string): Promise<{ x: n
   );
 }
 
+export async function tapWithFinger(page: Page, point: { x: number; y: number }): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [point] });
+  await new Promise((resolve) => setTimeout(resolve, FINGER_HOLD_MS));
+  await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await session.detach();
+}
+
 export async function measureFeedback(
   page: Page,
   action: () => Promise<void>,
@@ -112,26 +121,31 @@ export async function measureFeedback(
   await page.evaluate((selector) => {
     const target = window as unknown as { feedbackSample?: Promise<number> };
     target.feedbackSample = new Promise<number>((resolve) => {
-      let presentedAt = 0;
-      const observer = new PerformanceObserver((list) => {
-        for (const entry of list.getEntries()) {
-          if (entry.name === 'click') presentedAt = entry.startTime + entry.duration;
-        }
+      const events: PerformanceEventTiming[] = [];
+      const eventObserver = new PerformanceObserver((list) => {
+        events.push(...(list.getEntries() as PerformanceEventTiming[]));
       });
-      observer.observe({ type: 'event', durationThreshold: 16 } as PerformanceObserverInit);
+      eventObserver.observe({ type: 'event', durationThreshold: 16 } as PerformanceObserverInit);
+      const presentationOf = (signalAt: number) => {
+        const handled = events.filter((entry) => entry.processingStart <= signalAt);
+        const latest = handled.sort((first, second) => second.processingStart - first.processingStart)[0];
+        return latest ? latest.startTime + latest.duration : 0;
+      };
       window.addEventListener(
         'pointerdown',
         (event) => {
-          const finish = (nextFrameAt: number) =>
+          const finish = (signalAt: number, nextFrameAt: number) =>
             setTimeout(() => {
-              observer.disconnect();
-              resolve(Math.max(nextFrameAt, presentedAt) - event.timeStamp);
+              eventObserver.disconnect();
+              resolve(Math.max(nextFrameAt, presentationOf(signalAt)) - event.timeStamp);
             }, 100);
-          const check = () => {
-            if (document.querySelector(selector)) requestAnimationFrame(() => finish(performance.now()));
-            else requestAnimationFrame(check);
-          };
-          requestAnimationFrame(check);
+          const signalObserver = new MutationObserver(() => {
+            if (!document.querySelector(selector)) return;
+            signalObserver.disconnect();
+            const signalAt = performance.now();
+            requestAnimationFrame(() => requestAnimationFrame(() => finish(signalAt, performance.now())));
+          });
+          signalObserver.observe(document, { attributes: true, childList: true, subtree: true });
         },
         { capture: true, once: true },
       );

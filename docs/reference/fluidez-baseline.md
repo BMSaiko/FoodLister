@@ -29,6 +29,31 @@ INP por passo do percurso. Orçamento: ≤ 200 ms.
 | Restaurantes | 80 |
 | Restaurantes, já ativo | sem valor: o toque recarrega o documento |
 
+## Depois
+
+Duas corridas completas e seguidas de `npm run perf:nav`, na mesma máquina e condições, com o separador marcado no `pointerdown`. A tabela mostra o pior valor das duas.
+
+| Separador | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Home | 46 | 63 |
+| Restaurantes | 45 | 47 |
+| Mapa | 45 | 47 |
+| Listas | 45 | 47 |
+
+| Toque | INP (ms) |
+|---|---|
+| Restaurantes | 72 |
+| Mapa | 40 |
+| Listas | 40 |
+| Restaurantes | 40 |
+| Restaurantes, já ativo | 40 |
+
+O instrumento mudou entre o «Antes» e o «Depois»:
+
+- `measureFeedback` acaba na apresentação do evento durante o qual o sinal aparece, e não na do `click`. Com a marcação no `click`, os dois métodos deram o mesmo valor em 16 toques.
+- O toque passou a manter o dedo pousado 80 ms (`tapWithFinger`). O «Antes» usou `touchscreen.tap`, que pousa e levanta sem intervalo; com marcação no `click`, os 80 ms somam-se ao feedback.
+- Com `touchscreen.tap`, marcar no `pointerdown` não traz ganho, porque o `click` é tratado antes da primeira frame: em 12 pares com o browser acabado de abrir, a mediana foi 92 ms antes e 100 ms depois, e Home ficou acima de 100 ms.
+
 ## Reutilizar
 
-`e2e/perf/interaction.ts` exporta `mockBackend`, `delayRsc`, `throttleCpu`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
+`e2e/perf/interaction.ts` exporta `mockBackend`, `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
