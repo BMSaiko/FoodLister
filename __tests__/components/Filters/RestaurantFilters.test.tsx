@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RestaurantFilters from '@/components/ui/Filters/RestaurantFilters';
 
@@ -49,5 +50,29 @@ describe('RestaurantFilters', () => {
     render(<RestaurantFilters variant="mock" restaurants={restaurants} onFiltered={onFiltered} />);
     fireEvent.click(screen.getByRole('button', { name: /Japonesa/ }));
     expect(onFiltered).toHaveBeenLastCalledWith([restaurants[1]]);
+  });
+
+  it('settles when the parent passes a new onFiltered on every render', () => {
+    const restaurants = [{ id: '1', name: 'A', visited: false, cuisine_types: [] }];
+    const onFiltered = jest.fn();
+    function Parent() {
+      const [shown, setShown] = useState<unknown[]>([]);
+      return (
+        <>
+          <output>{shown.length}</output>
+          <RestaurantFilters
+            variant="mock"
+            restaurants={restaurants}
+            onFiltered={(filtered) => {
+              onFiltered(filtered);
+              if (onFiltered.mock.calls.length < 20) setShown([...filtered]);
+            }}
+          />
+        </>
+      );
+    }
+    render(<Parent />);
+    expect(screen.getByRole('status').textContent).toBe('1');
+    expect(onFiltered).toHaveBeenCalledTimes(1);
   });
 });

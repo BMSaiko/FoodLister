@@ -73,9 +73,9 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
     return Array.from(map.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12);
   }, [restaurants, cuisineOptions]);
 
-  // Apply filters (modo cliente)
+  const filtersOnClient = Boolean(onFiltered);
   const filtered = useMemo(() => {
-    if (!onFiltered) return restaurants;
+    if (!filtersOnClient) return restaurants;
     return restaurants.filter(r => {
       if (filters.cuisines.length > 0) {
         const rCuisines = (r.cuisine_types || []).map((c: any) => c.cuisine_type?.name || c.name);
@@ -91,12 +91,13 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
       }
       return true;
     });
-  }, [restaurants, filters, onFiltered]);
+  }, [restaurants, filters, filtersOnClient]);
 
-  // Notify parent of filtered results
+  const onFilteredRef = React.useRef(onFiltered);
+  React.useEffect(() => { onFilteredRef.current = onFiltered; });
   React.useEffect(() => {
-    onFiltered?.(filtered);
-  }, [filtered, onFiltered]);
+    onFilteredRef.current?.(filtered);
+  }, [filtered]);
 
   const activeCount = useMemo(() => {
     let c = 0;
