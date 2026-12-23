@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import ListCard from '@/components/ui/RestaurantManagement/ListCard';
 import Link from 'next/link';
-import { m as motion } from 'motion/react';
+import Reveal from '@/components/ui/Reveal';
 import { Container } from '@/components/ui/Container';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
@@ -203,20 +203,14 @@ function ListsContent() {
             ) : filteredLists.length > 0 ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7">
                 {filteredLists.map((list, index) => (
-                  <motion.div
-                    key={list.id}
-                    initial={{ opacity: 0, y: 24 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true, amount: 0.1 }}
-                    transition={{ duration: 0.5, delay: (index % 6) * 0.06, ease: [0.16, 1, 0.3, 1] }}
-                  >
+                  <Reveal key={list.id} delay={(index % 6) * 0.06}>
                     <ListCard
                       list={list}
                       restaurantCount={countOf(list)}
                       isOwner={list.userRole === 'owner' || list.creator_id === user?.id}
                       onDelete={(id) => setLists((prev) => prev.filter((l) => l.id !== id))}
                     />
-                  </motion.div>
+                  </Reveal>
                 ))}
               </div>
             ) : (
@@ -253,12 +247,7 @@ function ListsContent() {
       </Container>
 
       {/* Floating Action Button */}
-      <motion.div
-        initial={{ scale: 0 }}
-        animate={{ scale: 1 }}
-        transition={{ delay: 0.5, type: 'spring', stiffness: 200 }}
-        className="fixed bottom-20 md:bottom-8 right-4 md:right-8 z-40"
-      >
+      <div className="fab-enter fixed bottom-20 md:bottom-8 right-4 md:right-8 z-40" style={{ animationDelay: '0.5s' }}>
         <Link
           href="/lists/create"
           className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-glow"
@@ -266,7 +255,7 @@ function ListsContent() {
         >
           <Icon name="mais" className="w-6 h-6" />
         </Link>
-      </motion.div>
+      </div>
     </main>
   );
 }
