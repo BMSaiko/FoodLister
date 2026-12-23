@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import type { RestaurantWithDetails } from "@/libs/types";
 import { shuffleArray } from "@/utils/random";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface UseAllRestaurantsOptions {
   searchQuery?: string | null;
@@ -38,7 +39,7 @@ export function useAllRestaurants(options: UseAllRestaurantsOptions | null): Use
       params.set("random", "true");
       if (searchQuery) params.set("search", searchQuery);
 
-      const response = await fetch(`/api/restaurants?${params.toString()}`);
+      const response = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
 
       if (!response.ok) {
         const errorText = await response.text().catch(() => "Unknown error");

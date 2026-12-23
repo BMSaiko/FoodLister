@@ -11,6 +11,7 @@ import ListFormCelebration from "./ListFormCelebration";
 import { useLanguage } from '@/contexts/LanguageContext';
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from '@/components/ui/icons/Icon';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
 interface Restaurant {
   id: string;
@@ -71,6 +72,7 @@ export default function ListForm({
   onRemoveRestaurant, availableRestaurants
 }: ListFormProps) {
   const { t } = useLanguage();
+  const { navigate } = useAppNavigation();
   const [currentStep, setCurrentStep] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
   const [showCelebration, setShowCelebration] = useState(false);
@@ -133,7 +135,7 @@ export default function ListForm({
         listName={formData.name}
         onClose={() => {
           setShowCelebration(false);
-          window.location.href = `/lists/${createdListId}`;
+          navigate(`/lists/${createdListId}`, { replace: true });
         }}
       />
 
@@ -392,7 +394,7 @@ export default function ListForm({
                 totalSteps={STEPS.length}
                 onPrevious={() => goToStep(currentStep - 1)}
                 onNext={() => goToStep(currentStep + 1)}
-                onCancel={() => { window.location.href = backLink; }}
+                onCancel={() => navigate(backLink)}
                 saving={saving}
                 submitLabel={isCreate ? "Criar Lista" : "Guardar"}
               />

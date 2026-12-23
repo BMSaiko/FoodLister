@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface NoCoordsRestaurant {
   id: string;
@@ -20,7 +21,7 @@ export default function NoCoordsPage() {
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    fetch("/api/restaurants/no-coords")
+    fetch(withRestaurantsVersion("/api/restaurants/no-coords"))
       .then((r) => r.json())
       .then((data) => {
         setRestaurants(data.restaurants || []);

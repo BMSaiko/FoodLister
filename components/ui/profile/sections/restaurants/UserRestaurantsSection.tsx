@@ -7,6 +7,8 @@ import RestaurantCard from './RestaurantCard';
 import RestaurantSkeletonLoader from './RestaurantSkeletonLoader';
 import { useScrollLock } from '@/utils/scrollLock';
 import Icon from '@/components/ui/icons/Icon';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
+import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 
 interface UserRestaurantsSectionProps {
   userId: string;
@@ -106,6 +108,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
 
   const { get, del: deleteRequest } = useApiClient();
   const { share } = useShare();
+  const { navigate } = useAppNavigation();
 
   const handleShareRestaurant = async (restaurantId: string, restaurantName: string) => {
     await share({
@@ -125,6 +128,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
       const data = await response.json();
 
       if (response.ok) {
+        markRestaurantsChanged();
         toast.success('Restaurante eliminado com sucesso!');
         setRestaurants(prev => prev.filter(r => r.id !== restaurantId));
         setTotal(prev => prev - 1);
@@ -355,7 +359,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
                 const currentUserId = window.location.pathname.split('/')[2];
                 const currentTab = new URLSearchParams(window.location.search).get('tab') || 'restaurants';
                 const editUrl = `/restaurants/${restaurant.id}/edit?source=profile&userId=${currentUserId}&tab=${currentTab}&restaurantId=${restaurant.id}`;
-                window.location.href = editUrl;
+                navigate(editUrl);
               }}
               onDelete={() => {
                 handleDeleteRestaurant(restaurant.id, restaurant.name);
@@ -390,7 +394,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
         }
         action={isOwnProfile ? {
           label: 'Explorar restaurantes',
-          onClick: () => window.location.href = '/restaurants',
+          onClick: () => navigate('/restaurants'),
           icon: <Icon name="restaurantes" className="h-4 w-4" />
         } : undefined}
       />
@@ -404,7 +408,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
         <h3 className="text-lg font-semibold text-[var(--gray-800)] mb-2">Erro ao carregar restaurantes</h3>
         <p className="text-[var(--gray-600)] mb-4">{hookError}</p>
         <button
-          onClick={() => window.location.reload()}
+          onClick={() => loadAllRestaurants()}
           className="bg-[var(--amber-500)] text-white px-6 py-2 rounded-lg hover:bg-[var(--amber-600)] transition-colors"
         >
           Tentar Novamente

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { usePublicApiClient } from '@/hooks/auth/usePublicApiClient';
 import { Review } from '@/libs/types';
 import { logError } from '@/utils/logger';
+import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 
 export interface RestaurantDetail {
   id: string;
@@ -139,6 +140,7 @@ export function useRestaurantDetail(id: string) {
   const deleteRestaurant = useCallback(async () => {
     try {
       const response = await del(`/api/restaurants/${id}`);
+      if (response.ok) markRestaurantsChanged();
       return response.ok;
     } catch (error) {
       logError('Error deleting restaurant', error);
