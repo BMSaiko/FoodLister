@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import type { BrowserContext, Page, Route } from '@playwright/test';
 
 export const FEEDBACK_BUDGET_MS = 100;
@@ -144,6 +145,26 @@ export async function collectInp(page: Page): Promise<number> {
 
 export function resetInp(page: Page): void {
   recordedInteractions.get(page)?.clear();
+}
+
+const CPU_PRESSURE_FILE = '/proc/pressure/cpu';
+
+function cpuStallMicros(): number | null {
+  if (!existsSync(CPU_PRESSURE_FILE)) return null;
+  const total = /^some .*total=(\d+)/m.exec(readFileSync(CPU_PRESSURE_FILE, 'utf8'));
+  return total ? Number(total[1]) : null;
+}
+
+export async function withCpuPressure<T>(
+  measure: () => Promise<T>,
+): Promise<{ value: T; pressure: number | null }> {
+  const stallBefore = cpuStallMicros();
+  const startedAt = performance.now();
+  const value = await measure();
+  const elapsedMicros = (performance.now() - startedAt) * 1000;
+  const stallAfter = cpuStallMicros();
+  if (stallBefore === null || stallAfter === null) return { value, pressure: null };
+  return { value, pressure: Math.round(((stallAfter - stallBefore) / elapsedMicros) * 100) };
 }
 
 export function percentile(samples: number[], fraction: number): number {
