@@ -3,7 +3,7 @@
 import React, { type ComponentProps } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useNavigation } from '@/contexts/NavigationContext';
+import { usePendingPath } from '@/contexts/NavigationContext';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
 type NavLinkProps = Omit<ComponentProps<typeof Link>, 'href' | 'onNavigate'> & { href: string };
@@ -15,7 +15,7 @@ function scrollToTop() {
 
 export default function NavLink({ href, ...props }: NavLinkProps) {
   const pathname = usePathname();
-  const { pendingPath } = useNavigation();
+  const pendingPath = usePendingPath();
   const { navigate } = useAppNavigation();
 
   return (

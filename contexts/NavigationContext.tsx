@@ -5,21 +5,13 @@ import React, {
   startTransition,
   useCallback,
   useContext,
-  useMemo,
   useOptimistic,
   type MouseEvent,
   type ReactNode,
 } from 'react';
 
-interface NavigationContextValue {
-  pendingPath: string | null;
-  markPending: (href: string) => void;
-}
-
-const NavigationContext = createContext<NavigationContextValue>({
-  pendingPath: null,
-  markPending: () => undefined,
-});
+const PendingPathContext = createContext<string | null>(null);
+const MarkPendingContext = createContext<(href: string) => void>(() => undefined);
 
 function clickedLink(event: MouseEvent): HTMLAnchorElement | null {
   if (!event.defaultPrevented || !(event.target instanceof Element)) return null;
@@ -44,15 +36,16 @@ export function NavigationProvider({ children }: { children: ReactNode }) {
     [markPending],
   );
 
-  const value = useMemo(() => ({ pendingPath, markPending }), [pendingPath, markPending]);
-
   return (
-    <NavigationContext.Provider value={value}>
-      <div className="contents" onClick={trackLinkNavigation}>
-        {children}
-      </div>
-    </NavigationContext.Provider>
+    <MarkPendingContext.Provider value={markPending}>
+      <PendingPathContext.Provider value={pendingPath}>
+        <div className="contents" onClick={trackLinkNavigation}>
+          {children}
+        </div>
+      </PendingPathContext.Provider>
+    </MarkPendingContext.Provider>
   );
 }
 
-export const useNavigation = () => useContext(NavigationContext);
+export const usePendingPath = () => useContext(PendingPathContext);
+export const useMarkPending = () => useContext(MarkPendingContext);
