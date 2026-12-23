@@ -7,6 +7,7 @@ import {
   measureFeedback,
   mockBackend,
   percentile,
+  resetInp,
   throttleCpu,
   watchInp,
 } from './interaction';
@@ -56,14 +57,19 @@ test('tapped tab is marked within the feedback budget', async ({ context, page }
 
 test('tab journey stays within the INP budget', async ({ page }) => {
   await open(page, '/');
+  const steps: { href: string; inp: number }[] = [];
   for (const href of ['/restaurants', '/map', '/lists', '/restaurants', '/restaurants']) {
+    resetInp(page);
     await tab(page, href).tap();
     await expect(page.locator(marked(href))).toBeVisible();
     await page.waitForLoadState('networkidle');
+    steps.push({ href, inp: await collectInp(page) });
   }
-  const inp = await collectInp(page);
-  console.log(`inp ${inp}`);
-  expect(inp).toBeLessThanOrEqual(INP_BUDGET_MS);
+  console.log(`inp ${JSON.stringify(steps)}`);
+  for (const { href, inp } of steps) {
+    expect.soft(inp, `${href} was recorded`).toBeGreaterThan(0);
+    expect.soft(inp, href).toBeLessThanOrEqual(INP_BUDGET_MS);
+  }
 });
 
 test('the measurement detects a slow handler', async ({ page }) => {
