@@ -105,15 +105,22 @@ export async function measureFeedback(
   return page.evaluate(() => (window as unknown as { feedbackSample: Promise<number> }).feedbackSample);
 }
 
+const recordedInteractions = new WeakMap<Page, Map<string, number>>();
+
 export async function watchInp(page: Page): Promise<void> {
+  const interactions = new Map<string, number>();
+  recordedInteractions.set(page, interactions);
+  await page.exposeFunction('recordInteraction', (key: string, duration: number) => {
+    interactions.set(key, Math.max(interactions.get(key) ?? 0, duration));
+  });
   await page.addInitScript(() => {
-    const target = window as unknown as { interactions: Record<number, number> };
-    target.interactions = {};
+    const { recordInteraction } = window as unknown as {
+      recordInteraction: (key: string, duration: number) => Promise<void>;
+    };
     new PerformanceObserver((list) => {
       for (const entry of list.getEntries() as (PerformanceEntry & { interactionId?: number })[]) {
-        const id = entry.interactionId;
-        if (!id) continue;
-        target.interactions[id] = Math.max(target.interactions[id] ?? 0, entry.duration);
+        if (!entry.interactionId) continue;
+        void recordInteraction(`${performance.timeOrigin}:${entry.interactionId}`, entry.duration);
       }
     }).observe({ type: 'event', durationThreshold: 16, buffered: true } as PerformanceObserverInit);
   });
@@ -123,9 +130,11 @@ export async function collectInp(page: Page): Promise<number> {
   await page.evaluate(
     () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 100))),
   );
-  return page.evaluate(() =>
-    Math.max(0, ...Object.values((window as unknown as { interactions: Record<number, number> }).interactions)),
-  );
+  return Math.max(0, ...(recordedInteractions.get(page)?.values() ?? []));
+}
+
+export function resetInp(page: Page): void {
+  recordedInteractions.get(page)?.clear();
 }
 
 export function percentile(samples: number[], fraction: number): number {
