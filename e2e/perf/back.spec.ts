@@ -82,6 +82,22 @@ function installCardProbe(page: Page) {
   });
 }
 
+const scrollToCards = (page: Page, card: string) =>
+  page.evaluate(async (selector) => {
+    const { cards } = window as unknown as ProbedWindow;
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const isCentred = (element: HTMLElement) => {
+      const { top, bottom, height } = element.getBoundingClientRect();
+      return height > 100 && top < window.innerHeight / 2 && bottom > window.innerHeight / 2;
+    };
+    const lowest = () => document.documentElement.scrollHeight - window.innerHeight - 1;
+    while (!cards.inView(selector).some(isCentred) && window.scrollY < lowest()) {
+      window.scrollBy(0, 200);
+      await nextFrame();
+      await nextFrame();
+    }
+  }, card);
+
 const markAnchor = (page: Page, card: string) =>
   page.evaluate(async (selector) => {
     const { cards } = window as unknown as ProbedWindow;
@@ -300,7 +316,7 @@ test('back and filter journey stays within the INP budget', async ({ context, pa
     await page.locator(RESTAURANT_CARD).first().waitFor();
   };
 
-  await page.locator(RESTAURANT_CARD).first().scrollIntoViewIfNeeded();
+  await scrollToCards(page, RESTAURANT_CARD);
   await measure('detail', openDetail);
   await goBack();
   const seen = backend.requests.length;
@@ -311,7 +327,7 @@ test('back and filter journey stays within the INP budget', async ({ context, pa
   };
   await measure('open filters', () => tapButton('Filtros Avancados', 'toggle'));
   await measure('filter', () => tapButton('4', 'rating'));
-  await page.locator(RESTAURANT_CARD).first().scrollIntoViewIfNeeded();
+  await scrollToCards(page, RESTAURANT_CARD);
   await measure('second detail', openDetail);
   await goBack();
   console.log(`journey ${JSON.stringify({ steps, requests: backend.requests.length - seen })}`);
