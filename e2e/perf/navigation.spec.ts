@@ -10,6 +10,7 @@ import {
   resetInp,
   throttleCpu,
   watchInp,
+  withCpuPressure,
 } from './interaction';
 
 const RSC_DELAY_MS = 1500;
@@ -37,7 +38,7 @@ async function open(page: Page, path: string) {
 
 async function sample(page: Page, from: string, href: string) {
   await open(page, from);
-  return measureFeedback(page, () => tapTab(page, href), marked(href));
+  return withCpuPressure(() => measureFeedback(page, () => tapTab(page, href), marked(href)));
 }
 
 test.beforeEach(async ({ context, page }) => {
@@ -51,7 +52,13 @@ test('tapped tab is marked within the feedback budget', async ({ context, page }
   const rows: Record<string, { p50: number; p95: number }> = {};
   for (const { name, href, from } of TABS) {
     const samples: number[] = [];
-    for (let index = 0; index < SAMPLES; index += 1) samples.push(await sample(page, from, href));
+    const readings: string[] = [];
+    for (let index = 0; index < SAMPLES; index += 1) {
+      const { value, pressure } = await sample(page, from, href);
+      samples.push(value);
+      readings.push(`${Math.round(value)}@${pressure ?? '-'}%`);
+    }
+    console.log(`samples ${name} ${readings.join(' ')}`);
     rows[name] = { p50: percentile(samples, 0.5), p95: percentile(samples, 0.95) };
   }
   console.log(`feedback ${JSON.stringify(rows)}`);
@@ -62,13 +69,16 @@ test('tapped tab is marked within the feedback budget', async ({ context, page }
 
 test('tab journey stays within the INP budget', async ({ page }) => {
   await open(page, '/');
-  const steps: { href: string; inp: number }[] = [];
+  const steps: { href: string; inp: number; pressure: number | null }[] = [];
   for (const href of ['/restaurants', '/map', '/lists', '/restaurants', '/restaurants']) {
     resetInp(page);
-    await tapTab(page, href);
-    await expect(page.locator(marked(href))).toBeVisible();
-    await page.waitForLoadState('networkidle');
-    steps.push({ href, inp: await collectInp(page) });
+    const { value: inp, pressure } = await withCpuPressure(async () => {
+      await tapTab(page, href);
+      await expect(page.locator(marked(href))).toBeVisible();
+      await page.waitForLoadState('networkidle');
+      return collectInp(page);
+    });
+    steps.push({ href, inp, pressure });
   }
   console.log(`inp ${JSON.stringify(steps)}`);
   for (const { href, inp } of steps) {
