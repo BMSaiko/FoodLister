@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, useCallback, startTransition, Suspense } from 'react';
 import { useLanguage } from "@/contexts";
 import { useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
@@ -17,8 +17,15 @@ const likesOf = (l) => {
 };
 const countOf = (l) => l.restaurantCount || l.restaurants?.length || 0;
 
+const newestFirst = (a, b) => {
+  const first = String(a.created_at);
+  const second = String(b.created_at);
+  if (first === second) return 0;
+  return first < second ? 1 : -1;
+};
+
 const SORTS = {
-  recent: { label: 'Mais recentes', fn: (a, b) => String(b.created_at).localeCompare(String(a.created_at)) },
+  recent: { label: 'Mais recentes', fn: newestFirst },
   likes: { label: 'Mais gostadas', fn: (a, b) => likesOf(b) - likesOf(a) },
   size: { label: 'Mais restaurantes', fn: (a, b) => countOf(b) - countOf(a) },
   name: { label: 'Nome A–Z', fn: (a, b) => a.name.localeCompare(b.name, 'pt') },
@@ -59,12 +66,14 @@ function ListsContent() {
       const res = await fetch(`/api/lists${param}`, { next: { revalidate: 60 } });
       if (!res.ok) throw new Error('Failed to fetch');
       const data = await res.json();
-      setLists(data.lists || []);
+      startTransition(() => {
+        setLists(data.lists || []);
+        setLoading(false);
+      });
     } catch (err) {
       console.error('Erro:', err);
       setLists([]);
       setError(true);
-    } finally {
       setLoading(false);
     }
   }, [searchQuery]);
@@ -252,7 +261,7 @@ function ListsContent() {
       >
         <Link
           href="/lists/create"
-          className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-pulse"
+          className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-glow"
           title={t('Criar lista')}
         >
           <Icon name="mais" className="w-6 h-6" />
