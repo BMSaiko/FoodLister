@@ -1,0 +1,134 @@
+import type { BrowserContext, Page, Route } from '@playwright/test';
+
+export const FEEDBACK_BUDGET_MS = 100;
+export const INP_BUDGET_MS = 200;
+export const CPU_SLOWDOWN = 4;
+
+const restaurants = Array.from({ length: 24 }, (_, index) => ({
+  id: `restaurant-${index}`,
+  name: `Restaurant ${index}`,
+  description: 'Fixture restaurant',
+  image_url: '',
+  images: [],
+  location: 'Porto',
+  latitude: 41.15 + index / 1000,
+  longitude: -8.61 - index / 1000,
+  price_per_person: 15,
+  rating: 4,
+  review_count: 2,
+  cuisine_types: [],
+  dietary_options: [],
+  features: [],
+  visited: false,
+}));
+
+const lists = Array.from({ length: 8 }, (_, index) => ({
+  id: `list-${index}`,
+  name: `List ${index}`,
+  description: 'Fixture list',
+  restaurantCount: 3,
+  restaurants: [],
+  tags: [],
+  is_public: true,
+}));
+
+function apiBody(pathname: string): unknown {
+  if (pathname === '/api/restaurants') {
+    return {
+      data: restaurants,
+      restaurants,
+      total: restaurants.length,
+      hasNext: false,
+      pagination: { total: restaurants.length, hasNext: false, page: 1, limit: 24, totalPages: 1 },
+    };
+  }
+  if (pathname === '/api/lists') return { data: lists, lists };
+  return { data: [], items: [] };
+}
+
+export async function mockBackend(context: BrowserContext): Promise<void> {
+  await context.route(
+    (url) => url.hostname !== 'localhost',
+    (route: Route) => {
+      const url = new URL(route.request().url());
+      if (url.pathname.startsWith('/auth/v1')) return route.fulfill({ status: 401, json: {} });
+      if (url.pathname.startsWith('/rest/v1')) return route.fulfill({ status: 200, json: [] });
+      return route.abort();
+    },
+  );
+  await context.route(
+    (url) => url.hostname === 'localhost' && url.pathname.startsWith('/api/'),
+    (route) => route.fulfill({ status: 200, json: apiBody(new URL(route.request().url()).pathname) }),
+  );
+}
+
+export async function delayRsc(context: BrowserContext, ms: number): Promise<void> {
+  await context.route(
+    (url) => url.hostname === 'localhost' && url.searchParams.has('_rsc'),
+    async (route) => {
+      await new Promise((resolve) => setTimeout(resolve, ms));
+      await route.continue().catch(() => undefined);
+    },
+  );
+}
+
+export async function throttleCpu(page: Page, rate: number = CPU_SLOWDOWN): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('Emulation.setCPUThrottlingRate', { rate });
+}
+
+export async function measureFeedback(
+  page: Page,
+  action: () => Promise<void>,
+  visibleSignal: string,
+): Promise<number> {
+  await page.evaluate((selector) => {
+    const target = window as unknown as { feedbackSample?: Promise<number> };
+    target.feedbackSample = new Promise<number>((resolve) => {
+      window.addEventListener(
+        'pointerdown',
+        (event) => {
+          const check = () => {
+            if (document.querySelector(selector)) {
+              requestAnimationFrame(() => setTimeout(() => resolve(performance.now() - event.timeStamp), 0));
+              return;
+            }
+            requestAnimationFrame(check);
+          };
+          check();
+        },
+        { capture: true, once: true },
+      );
+    });
+  }, visibleSignal);
+  await action();
+  return page.evaluate(() => (window as unknown as { feedbackSample: Promise<number> }).feedbackSample);
+}
+
+export async function watchInp(page: Page): Promise<void> {
+  await page.addInitScript(() => {
+    const target = window as unknown as { interactions: Record<number, number> };
+    target.interactions = {};
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as (PerformanceEntry & { interactionId?: number })[]) {
+        const id = entry.interactionId;
+        if (!id) continue;
+        target.interactions[id] = Math.max(target.interactions[id] ?? 0, entry.duration);
+      }
+    }).observe({ type: 'event', durationThreshold: 16, buffered: true } as PerformanceObserverInit);
+  });
+}
+
+export async function collectInp(page: Page): Promise<number> {
+  await page.evaluate(
+    () => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 100))),
+  );
+  return page.evaluate(() =>
+    Math.max(0, ...Object.values((window as unknown as { interactions: Record<number, number> }).interactions)),
+  );
+}
+
+export function percentile(samples: number[], fraction: number): number {
+  const sorted = [...samples].sort((first, second) => first - second);
+  return Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)]);
+}
