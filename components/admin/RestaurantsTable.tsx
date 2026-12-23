@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 
 interface RestaurantsTableProps {
   restaurants: any[];
@@ -11,7 +12,7 @@ export default function RestaurantsTable({ restaurants, onDeleted }: Restaurants
   const handleDelete = async (r: any) => {
     if (!confirm(`Eliminar restaurante "${r.name}"? Esta ação não pode ser revertida.`)) return;
     const res = await fetch(`/api/restaurants/${r.id}`, { method: 'DELETE', credentials: 'include' });
-    if (res.ok) { onDeleted?.(); } else { alert('Não foi possível eliminar o restaurante.'); }
+    if (res.ok) { markRestaurantsChanged(); onDeleted?.(); } else { alert('Não foi possível eliminar o restaurante.'); }
   };
   if (!restaurants || restaurants.length === 0) {
     return (

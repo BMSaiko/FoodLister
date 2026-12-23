@@ -6,6 +6,7 @@ import {  EmptyState, TouchButton } from "../shared";
 import { toast } from "react-toastify";
 import ReviewCard from "./ReviewCard";
 import Icon from '@/components/ui/icons/Icon';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
 interface UserReviewsSectionProps {
   userId: string;
@@ -33,6 +34,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   initialTotal,
   isOwnProfile
 }) => {
+  const { navigate } = useAppNavigation();
   const [reviews, setReviews] = useState(initialReviews);
   const [total, setTotal] = useState(initialTotal);
   const [page, setPage] = useState(1);
@@ -100,7 +102,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
         }
         action={isOwnProfile ? {
           label: "Explorar restaurantes",
-          onClick: () => window.location.href = "/restaurants",
+          onClick: () => navigate("/restaurants"),
           icon: <Icon name="restaurantes" className="h-4 w-4" />
         } : undefined}
       />

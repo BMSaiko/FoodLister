@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import type { RestaurantSortBy, SortDirection } from '@/libs/search';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 export interface NearbyRestaurant {
   id: string;
@@ -92,7 +93,7 @@ export function useNearbyRestaurants(
           sort_direction: sortDirection ?? defaultSortDirection,
         });
 
-        const response = await fetch(`/api/restaurants/nearby?${params.toString()}`);
+        const response = await fetch(withRestaurantsVersion(`/api/restaurants/nearby?${params.toString()}`));
 
         if (!response.ok) {
           const errorData = await response.json().catch(() => ({}));

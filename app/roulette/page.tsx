@@ -10,6 +10,7 @@ import { useNearbyRestaurants } from "@/hooks/restaurants/useNearbyRestaurants";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface Restaurant {
   id: string;
@@ -54,7 +55,7 @@ export default function RoulettePage() {
       setLoading(true);
       try {
         const [restaurantsRes, userListsRes] = await Promise.all([
-          fetch("/api/restaurants?limit=200"),
+          fetch(withRestaurantsVersion("/api/restaurants?limit=200")),
           user ? fetch("/api/lists?limit=50") : Promise.resolve(null),
         ]);
         if (restaurantsRes.ok) {

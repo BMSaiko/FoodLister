@@ -6,7 +6,9 @@ import { m as motion, AnimatePresence, useScroll, useTransform } from 'motion/re
 import { extractPlaceParts } from '@/utils/googleMapsExtractor';
 import { pickSeeded } from '@/utils/random';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';import RestaurantImagePlaceholder from '@/components/ui/RestaurantCard/RestaurantImagePlaceholder';
-import { CreatorLink } from '@/components/ui/common/CreatorLink';import Icon from '@/components/ui/icons/Icon';
+import { CreatorLink } from '@/components/ui/common/CreatorLink';
+import Icon from '@/components/ui/icons/Icon';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 
 // ponytail: o hero é aleatório entre TODOS os restaurantes, independente de filtros/paginação
@@ -22,7 +24,7 @@ export default function HeroRestaurantCard() {
   useEffect(() => {
     let cancelled = false;
     // ponytail: sem limit=all — 1.º pedido só dá o total, 2.º traz o único restaurante escolhido (seed por user)
-    const get = (page) => fetch(`/api/restaurants?page=${page}&limit=1`).then((r) => (r.ok ? r.json() : null));
+    const get = (page) => fetch(withRestaurantsVersion(`/api/restaurants?page=${page}&limit=1`)).then((r) => (r.ok ? r.json() : null));
     get(1)
       .then((d) => {
         const total = Number(d?.pagination?.total) || 0;

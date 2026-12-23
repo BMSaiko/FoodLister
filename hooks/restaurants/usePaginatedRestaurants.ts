@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import type { RestaurantWithDetails } from "@/libs/types";
 import { shuffleArray } from "@/utils/random";
 import { useAuthUser } from "@/hooks/auth/useAuthUser";
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 export const PAGE_SIZE = 21;
 
@@ -83,7 +84,7 @@ export function usePaginatedRestaurants(
     setError(null);
     try {
       const params = buildRestaurantParams(pageNumber, searchQuery, JSON.parse(filtersKey), sortBy, sortDirection);
-      const response = await fetch(`/api/restaurants?${params.toString()}`);
+      const response = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
       if (!response.ok) {
         const errorText = await response.text().catch(() => "Unknown error");
         throw new Error(`API error ${response.status}: ${errorText}`);

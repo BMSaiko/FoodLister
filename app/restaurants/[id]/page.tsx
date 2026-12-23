@@ -20,6 +20,7 @@ import RestaurantInfoPanel from "@/components/ui/RestaurantDetails/RestaurantInf
 import RestaurantLocation from "@/components/ui/RestaurantDetails/RestaurantLocation";
 import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { usePublicApiClient } from "@/hooks/auth/usePublicApiClient";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
@@ -44,6 +45,7 @@ export default function RestaurantDetails() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id || '';
   const reviewId = searchParams?.get('review');
   const { user } = useAuthUser();
+  const { navigate } = useAppNavigation();
   const { get } = usePublicApiClient();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
@@ -88,7 +90,7 @@ export default function RestaurantDetails() {
     if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
     if (await deleteRestaurant()) {
       toast.success('Restaurante eliminado com sucesso!');
-      window.location.href = '/restaurants';
+      navigate('/restaurants', { replace: true });
     } else {
       toast.error('Não foi possível eliminar o restaurante.');
     }
@@ -150,7 +152,7 @@ export default function RestaurantDetails() {
         onShare={handleShare}
         onSchedule={() => setIsScheduleModalOpen(true)}
         onReview={user ? () => setOpenReviewForm(n => n + 1) : undefined}
-        onEdit={canManage ? () => { window.location.href = `/restaurants/${restaurant.id}/edit`; } : undefined}
+        onEdit={canManage ? () => navigate(`/restaurants/${restaurant.id}/edit`) : undefined}
         isOwner={canManage}
         onDelete={userProfile?.isAdmin ? handleDeleteRestaurant : undefined}
         canDelete={!!userProfile?.isAdmin}
