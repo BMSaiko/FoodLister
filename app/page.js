@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { m as motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
@@ -12,6 +12,7 @@ const TasteProfile = dynamic(() => import('@/components/landing/TasteProfile'));
 const FAQSection = dynamic(() => import('@/components/ui/common/FAQSection'));
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useHomeStats } from '@/hooks/data/useHomeStats';
 
 // ponytail: generic rounded counts, no exact numbers
 function formatCount(n) {
@@ -93,19 +94,7 @@ export default function Home() {
   const scaleX = reduceMotion ? scrollYProgress : spring;
   const { user } = useAuthUser();
 
-  const [home, setHome] = useState(null);
-  const [status, setStatus] = useState('loading'); // loading | ok | error
-  useEffect(() => {
-    let off = false;
-    fetch('/api/home/stats')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => {
-        if (off) return;
-        if (d?.data) { setHome(d.data); setStatus('ok'); } else setStatus('error');
-      })
-      .catch(() => !off && setStatus('error'));
-    return () => { off = true; };
-  }, []);
+  const { home, status } = useHomeStats();
 
   const cta = user ? (
     <Link href="/restaurants" className={btnPrimary}>

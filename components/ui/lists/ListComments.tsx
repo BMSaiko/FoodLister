@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useState, useEffect, useRef, useCallback } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useListPart } from '@/hooks/lists/useListPart';
 import Link from "next/link";
 import { TooltipFast } from "@/components/ui/Tooltip";
 import { toast } from "react-toastify";
@@ -29,23 +30,30 @@ interface ListCommentsProps {
   highlightCommentId?: string;
 }
 
+const NO_COMMENTS: Comment[] = [];
+
 export default function ListComments({ listId, isOwner, highlightCommentId }: ListCommentsProps) {
   const { user } = useAuthUser();
-  const [comments, setComments] = useState<Comment[]>([]);
+  const { data, loading, update } = useListPart<{ comments?: Comment[] }>(listId, 'comments');
+  const comments = data?.comments ?? NO_COMMENTS;
+  const setComments = (change: (current: Comment[]) => Comment[]) =>
+    update(current => ({ ...current, comments: change(current?.comments ?? NO_COMMENTS) }));
   const [newComment, setNewComment] = useState("");
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [saving, setSaving] = useState(false);
   const editRef = useRef<HTMLTextAreaElement>(null);
+  const scrolledTo = useRef<string | null>(null);
   const commentRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
 
   useEffect(() => {
-    if (highlightCommentId && commentRefs.current[highlightCommentId]) {
-      commentRefs.current[highlightCommentId]?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
+    if (!highlightCommentId || scrolledTo.current === highlightCommentId) return;
+    const comment = commentRefs.current[highlightCommentId];
+    if (!comment) return;
+    scrolledTo.current = highlightCommentId;
+    comment.scrollIntoView({ behavior: 'smooth', block: 'center' });
   }, [highlightCommentId, comments]);
 
   useEffect(() => {
@@ -53,16 +61,6 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
       editRef.current.focus();
     }
   }, [editingId]);
-
-  const fetchComments = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/lists/${listId}/comments`);
-      if (res.ok) setComments((await res.json()).comments || []);
-    } catch (e) { console.error("Error fetching comments:", e); }
-    finally { setLoading(false); }
-  }, [listId]);
-
-  useEffect(() => { fetchComments(); }, [fetchComments]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -74,7 +72,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
         body: JSON.stringify({ comment: newComment.trim() }) });
       if (res.ok) {
         const data = await res.json();
-        setComments(prev => [data.comment, ...prev]);
+        await setComments(prev => [data.comment, ...prev]);
         setNewComment("");
         toast.success("Comentario adicionado!");
       } else {
@@ -89,7 +87,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
     if (!confirm("Tem certeza que deseja eliminar este comentario?")) return;
     try {
       const res = await fetch(`/api/lists/${listId}/comments?commentId=${commentId}`, { method: "DELETE" });
-      if (res.ok) { setComments(prev => prev.filter(c => c.id !== commentId)); toast.success("Comentario eliminado!"); }
+      if (res.ok) { await setComments(prev => prev.filter(c => c.id !== commentId)); toast.success("Comentario eliminado!"); }
       else { const err = await res.json(); toast.error(err.error || "Erro ao eliminar"); }
     } catch { toast.error("Erro ao eliminar comentario"); }
   };
@@ -114,7 +112,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
         body: JSON.stringify({ commentId, comment: editText.trim() }) });
       if (res.ok) {
         const data = await res.json();
-        setComments(prev => prev.map(c => c.id === commentId ? data.comment : c));
+        await setComments(prev => prev.map(c => c.id === commentId ? data.comment : c));
         setEditingId(null);
         setEditText("");
         toast.success("Comentario editado!");

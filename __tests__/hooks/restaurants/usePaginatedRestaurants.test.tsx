@@ -1,11 +1,16 @@
-import { renderHook, waitFor, act } from '@testing-library/react';
+import { renderHook as render, waitFor, act } from '@testing-library/react';
+import type { QueryClient } from '@tanstack/react-query';
+import { createTestClient, withClient } from '../../helpers/queryWrapper';
 import {
   usePaginatedRestaurants,
   buildRestaurantParams,
+  keepOrder,
   PAGE_SIZE,
 } from '@/hooks/restaurants/usePaginatedRestaurants';
 
-jest.mock('@/hooks/auth/useAuthUser', () => ({ useAuthUser: () => ({ user: { id: 'u1' } }) }));
+let client: QueryClient;
+const renderHook = <Result, Props>(hook: (props: Props) => Result, options: { initialProps?: Props } = {}) =>
+  render(hook, { ...options, wrapper: withClient(client) });
 
 const fetchMock = jest.fn();
 (global as unknown as { fetch: jest.Mock }).fetch = fetchMock;
@@ -22,6 +27,7 @@ const page = (n: number, total = 50, hasNext = true) => ({
 const lastUrl = () => new URL(fetchMock.mock.calls.at(-1)![0], 'http://x');
 
 beforeEach(() => {
+  client = createTestClient();
   fetchMock.mockReset();
   fetchMock.mockImplementation(async (url: string) => page(Number(new URL(url, 'http://x').searchParams.get('page'))));
 });
@@ -114,9 +120,94 @@ describe('usePaginatedRestaurants', () => {
   });
 
   it('expõe o erro e esvazia a lista quando a API falha', async () => {
-    fetchMock.mockResolvedValueOnce({ ok: false, status: 500, text: async () => 'boom', json: async () => ({}) });
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
     const { result } = renderHook(() => usePaginatedRestaurants({}));
     await waitFor(() => expect(result.current.error).toContain('500'));
     expect(result.current.restaurants).toEqual([]);
+  });
+
+  const ids = (list: { id: string }[]) => list.map((item) => item.id);
+  const random = () => usePaginatedRestaurants({ sortBy: 'random' });
+
+  async function openTwoPages() {
+    const view = renderHook(random);
+    await waitFor(() => expect(view.result.current.loading).toBe(false));
+    act(() => view.result.current.loadMore());
+    await waitFor(() => expect(view.result.current.restaurants).toHaveLength(42));
+    return view;
+  }
+
+  it('going back shows every loaded page in the same order without a request', async () => {
+    const { result, unmount } = await openTwoPages();
+    const before = ids(result.current.restaurants);
+    const calls = fetchMock.mock.calls.length;
+    unmount();
+    const back = renderHook(random);
+    expect(back.result.current.loading).toBe(false);
+    expect(ids(back.result.current.restaurants)).toEqual(before);
+    expect(fetchMock.mock.calls.length).toBe(calls);
+  });
+
+  it('a background refresh keeps the shuffled order and brings the new values', async () => {
+    const { result } = await openTwoPages();
+    const before = ids(result.current.restaurants);
+    fetchMock.mockImplementation(async (url: string) => {
+      const response = page(Number(new URL(url, 'http://x').searchParams.get('page')));
+      const body = await response.json();
+      return { ...response, json: async () => ({ ...body, restaurants: body.restaurants.map((r: object) => ({ ...r, name: 'updated' })) }) };
+    });
+    await act(async () => { await client.invalidateQueries(); });
+    await waitFor(() => expect(result.current.restaurants[41].name).toBe('updated'));
+    expect(ids(result.current.restaurants)).toEqual(before);
+  });
+
+  it('puts photos first in a page and never moves loaded cards when another page arrives', async () => {
+    fetchMock.mockImplementation(async (url: string) => {
+      const response = page(Number(new URL(url, 'http://x').searchParams.get('page')));
+      const body = await response.json();
+      const restaurants = body.restaurants.map((r: object, i: number) => ({ ...r, images: i % 2 ? ['https://x/p.jpg'] : [] }));
+      return { ...response, json: async () => ({ ...body, restaurants }) };
+    });
+    const { result } = renderHook(random);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const first = result.current.restaurants;
+    expect(first.slice(0, 10).every((r) => r.images?.length)).toBe(true);
+    act(() => result.current.loadMore());
+    await waitFor(() => expect(result.current.restaurants).toHaveLength(42));
+    expect(ids(result.current.restaurants.slice(0, 21))).toEqual(ids(first));
+  });
+
+  it('a failed next page keeps the list and does not retry in a loop', async () => {
+    const { result } = renderHook(random);
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const { loadMore } = result.current;
+    fetchMock.mockClear();
+    fetchMock.mockResolvedValue({ ok: false, status: 500, json: async () => ({}) });
+    act(() => loadMore());
+    await waitFor(() => expect(fetchMock).toHaveBeenCalledTimes(2));
+    await waitFor(() => expect(result.current.loadingMore).toBe(false));
+    expect(result.current.restaurants).toHaveLength(21);
+    expect(result.current.error).toBeNull();
+    expect(result.current.loadMore).toBe(loadMore);
+  });
+
+  it('choosing random again drops the previous order', async () => {
+    const { result, rerender } = renderHook(({ sortBy }) => usePaginatedRestaurants({ sortBy }), { initialProps: { sortBy: 'random' } });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    rerender({ sortBy: 'rating' });
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    const calls = fetchMock.mock.calls.length;
+    act(() => result.current.reshuffle());
+    rerender({ sortBy: 'random' });
+    await waitFor(() => expect(fetchMock.mock.calls.length).toBe(calls + 1));
+    await waitFor(() => expect(result.current.loading).toBe(false));
+  });
+});
+
+describe('keepOrder', () => {
+  it('keeps known items in place, drops removed ones and appends new ones', () => {
+    const list = (...ids: string[]) => ids.map((id) => ({ id })) as Parameters<typeof keepOrder>[0];
+    expect(keepOrder(list('c', 'a', 'b'), list('a', 'b', 'd')).map((r) => r.id)).toEqual(['a', 'b', 'd']);
+    expect(keepOrder(list('c', 'a'), list('a', 'b', 'c')).map((r) => r.id)).toEqual(['c', 'a', 'b']);
   });
 });

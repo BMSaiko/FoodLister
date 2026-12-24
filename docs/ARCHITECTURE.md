@@ -235,7 +235,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   └── functions/                 # Edge functions
 ├── docs/                          # Documentation (29+ markdown files)
 │   ├── api/                       # API documentation, endpoints reference
-│   ├── architecture/              # Architecture overview, ADRs (001, 002)
+│   ├── architecture/              # Architecture overview, ADRs (001, 002, 003)
 │   ├── database/                  # Database schema docs
 │   ├── features/                  # Feature roadmaps, create pipeline
 │   ├── guides/                    # Development, deployment, error handling,
@@ -256,7 +256,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 ├── tasks/                         # Task files (T1-T16+)
 ├── plans/                         # DR+DP planning docs
 ├── research/                      # Research briefs
-├── decisions/                     # Decision records (2 ADRs)
+├── decisions/                     # Decision records (3 ADRs)
 ├── sessions/                      # Session notes (33+)
 ├── scripts/                       # Python scripts, scrapers, test generators
 │   ├── scrap-city-links.mjs       # Google Maps city scraping

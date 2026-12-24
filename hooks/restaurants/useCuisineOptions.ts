@@ -1,29 +1,25 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import { STALE_TIME } from "@/libs/query/client";
+import { fetchJson } from "@/libs/query/fetcher";
+import { queryKeys } from "@/libs/query/keys";
 
 export interface CuisineOption {
   id: string;
   name: string;
 }
 
-/** Cozinhas do filtro vêm de /api/cuisine-types (cache servidor 300s), não dos restaurantes carregados. */
+const NO_OPTIONS: CuisineOption[] = [];
+
 export function useCuisineOptions(): CuisineOption[] {
-  const [options, setOptions] = useState<CuisineOption[]>([]);
-
-  useEffect(() => {
-    let cancelled = false;
-    fetch("/api/cuisine-types")
-      .then((res) => (res.ok ? res.json() : null))
-      .then((body) => {
-        if (cancelled || !body || !Array.isArray(body.data)) return;
-        setOptions(body.data.map((c: any) => ({ id: c.id, name: c.name })));
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
-  return options;
+  const { data } = useQuery({
+    queryKey: queryKeys.public("cuisines"),
+    staleTime: STALE_TIME.reference,
+    queryFn: async ({ signal }) => {
+      const body = await fetchJson<{ data?: CuisineOption[] }>("/api/cuisine-types", { signal });
+      return Array.isArray(body.data) ? body.data.map(({ id, name }) => ({ id, name })) : NO_OPTIONS;
+    },
+  });
+  return data ?? NO_OPTIONS;
 }

@@ -1,6 +1,9 @@
 import React from 'react';
-import { render, screen, waitFor, act } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { useListActivities } from '@/hooks/lists/useListActivities';
+import { createTestClient, withClient } from '../helpers/queryWrapper';
+
+jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'anon' }));
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
@@ -61,7 +64,7 @@ describe('useListActivities', () => {
       ok: true,
       json: () => Promise.resolve({ activities: mockActivities, total: 2 }),
     });
-    render(<TestWrapper listId="list-1" />);
+    render(<TestWrapper listId="list-1" />, { wrapper: withClient(createTestClient()) });
     expect(screen.getByTestId('loading')).toBeInTheDocument();
   });
 
@@ -70,7 +73,7 @@ describe('useListActivities', () => {
       ok: true,
       json: () => Promise.resolve({ activities: mockActivities, total: 2 }),
     });
-    render(<TestWrapper listId="list-1" />);
+    render(<TestWrapper listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByTestId('activity-count')).toHaveTextContent('2');
     });
@@ -81,7 +84,7 @@ describe('useListActivities', () => {
 
   it('handles fetch error', async () => {
     mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
-    render(<TestWrapper listId="list-1" />);
+    render(<TestWrapper listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByTestId('error')).toBeInTheDocument();
     });
@@ -92,7 +95,7 @@ describe('useListActivities', () => {
       ok: true,
       json: () => Promise.resolve({ activities: [], total: 0 }),
     });
-    render(<TestWrapper listId="list-1" />);
+    render(<TestWrapper listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByTestId('activity-count')).toHaveTextContent('0');
     });
@@ -103,27 +106,20 @@ describe('useListActivities', () => {
       ok: true,
       json: () => Promise.resolve({ activities: mockActivities, total: 10 }),
     });
-    render(<TestWrapper listId="list-1" />);
+    render(<TestWrapper listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByTestId('has-more')).toHaveTextContent('true');
     });
     expect(screen.getByTestId('load-more')).toBeInTheDocument();
   });
 
-  it('calls loadMore when button is clicked', async () => {
-    const loadMoreSpy = jest.fn();
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({ activities: mockActivities, total: 5 }),
-    });
-
-    // Render and wait for initial load
-    render(<TestWrapper listId="list-1" />);
-    await waitFor(() => {
-      expect(screen.getByTestId('activity-count')).toHaveTextContent('2');
-    });
-
-    // Verify load-more button is present (hasMore = true since total=5 > 2)
-    expect(screen.getByTestId('load-more')).toBeInTheDocument();
+  it('appends the next page when more is requested', async () => {
+    mockFetch
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ activities: [mockActivities[0]], total: 21 }) })
+      .mockResolvedValueOnce({ ok: true, json: () => Promise.resolve({ activities: [mockActivities[1]], total: 21 }) });
+    render(<TestWrapper listId="list-1" />, { wrapper: withClient(createTestClient()) });
+    fireEvent.click(await screen.findByTestId('load-more'));
+    await waitFor(() => expect(screen.getByTestId('activity-count')).toHaveTextContent('2'));
+    expect(mockFetch.mock.calls[1][0]).toContain('offset=20');
   });
 });

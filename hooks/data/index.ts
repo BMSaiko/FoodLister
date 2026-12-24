@@ -22,6 +22,5 @@ export type { MutationResult, UseApiMutationOptions } from './useApiMutation';
 
 // Data fetching hooks
 export { useRestaurants } from './useRestaurants';
-export { useUserData } from './useUserData';
 export { useUserCache } from './useUserCache';
 export { useSettings } from './useSettings';

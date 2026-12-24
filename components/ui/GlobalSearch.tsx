@@ -4,21 +4,12 @@ import type { IconName } from '@/components/ui/icons/names';
 import React, { useState, useEffect, useCallback, useRef } from "react";
 import { usePathname } from "next/navigation";
 import useAppNavigation from "@/hooks/navigation/useAppNavigation";
-import { getClient } from "@/libs/supabase/client";
+import { useGlobalSearch, type SearchResult } from "@/hooks/data/useGlobalSearch";
 import { trackEvent, Events } from "@/utils/analytics";
 import Modal from "@/components/ui/Modal";
 import { useLanguage } from '@/contexts/LanguageContext';
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
-
-interface SearchResult {
-  id: string;
-  slug?: string | null;
-  type: "restaurant" | "list" | "user";
-  title: string;
-  subtitle?: string;
-  userIdCode?: string;
-}
 
 let openSearchHandler: (() => void) | null = null;
 
@@ -34,8 +25,7 @@ export default function GlobalSearch() {
   const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { results, loading } = useGlobalSearch(query);
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
@@ -102,43 +92,6 @@ export default function GlobalSearch() {
   useEffect(() => {
     setActiveIndex(results.length > 0 ? 0 : -1);
   }, [results]);
-
-  // Debounced search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!query.trim()) { setResults([]); return; }
-      setLoading(true);
-      search(query.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  const search = async (q: string) => {
-    try {
-      const supabase = getClient();
-      const [restaurants, lists, users] = await Promise.all([
-        supabase.from("restaurants").select("id, slug, name, location").ilike("name", `%${q}%`).limit(5),
-        supabase.from("lists").select("id, slug, name, description").ilike("name", `%${q}%`).eq("is_public", true).limit(5),
-        supabase.from("profiles").select("id, display_name, user_id_code").or(`display_name.ilike.%${q}%,user_id_code.ilike.%${q}%`).limit(3),
-      ]);
-      const combined: SearchResult[] = [
-        ...((restaurants.data || []) as any[]).map((r: any) => ({
-          id: r.id, slug: r.slug || null, type: "restaurant" as const, title: r.name, subtitle: r.location || undefined })),
-        ...((lists.data || []) as any[]).map((l: any) => ({
-          id: l.id, slug: l.slug || null, type: "list" as const, title: l.name, subtitle: l.description || undefined })),
-        ...((users.data || []) as any[]).map((u: any) => ({
-          id: u.id, type: "user" as const, title: u.display_name,
-          subtitle: u.user_id_code ? `#${u.user_id_code}` : undefined,
-          userIdCode: u.user_id_code || undefined })),
-      ];
-      setResults(combined);
-    } catch (err) {
-      console.error("Search error:", err);
-      setResults([]);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const handleSelect = (result: SearchResult) => {
     setIsOpen(false);

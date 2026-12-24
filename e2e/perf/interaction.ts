@@ -80,6 +80,12 @@ export async function throttleCpu(page: Page, rate: number = CPU_SLOWDOWN): Prom
   await session.send('Emulation.setCPUThrottlingRate', { rate });
 }
 
+export async function collectGarbage(page: Page): Promise<void> {
+  const session = await page.context().newCDPSession(page);
+  await session.send('HeapProfiler.collectGarbage');
+  await session.detach();
+}
+
 export async function restingPoint(page: Page, selector: string): Promise<{ x: number; y: number }> {
   await page.locator(selector).waitFor({ state: 'visible' });
   return page.evaluate(
@@ -212,36 +218,61 @@ export function percentile(samples: number[], fraction: number): number {
   return Math.round(sorted[Math.min(sorted.length - 1, Math.ceil(sorted.length * fraction) - 1)]);
 }
 
-const user = {
+export interface FixtureUser {
+  id: string;
+  email: string;
+  name: string;
+  code: string;
+}
+
+export const FIXTURE_USER: FixtureUser = {
   id: '11111111-1111-4111-8111-111111111111',
-  aud: 'authenticated',
-  role: 'authenticated',
   email: 'fixture@example.com',
-  email_confirmed_at: '2026-01-01T00:00:00Z',
-  app_metadata: {},
-  user_metadata: {},
-  created_at: '2026-01-01T00:00:00Z',
+  name: 'Fixture',
+  code: 'FL000001',
 };
 
 const encode = (value: unknown) => Buffer.from(JSON.stringify(value)).toString('base64url');
 
-export async function signIn(context: BrowserContext): Promise<void> {
+const authUser = ({ id, email }: FixtureUser) => ({
+  id,
+  aud: 'authenticated',
+  role: 'authenticated',
+  email,
+  email_confirmed_at: '2026-01-01T00:00:00Z',
+  app_metadata: {},
+  user_metadata: {},
+  created_at: '2026-01-01T00:00:00Z',
+});
+
+export function sessionFor(user: FixtureUser) {
   const expiresAt = Math.floor(Date.now() / 1000) + 3600;
-  const session = {
+  return {
     access_token: `${encode({ alg: 'HS256', typ: 'JWT' })}.${encode({ sub: user.id, exp: expiresAt })}.c2ln`,
     refresh_token: 'fixture-refresh',
     token_type: 'bearer',
     expires_in: 3600,
     expires_at: expiresAt,
-    user,
+    user: authUser(user),
   };
+}
+
+export const profileOf = (user: FixtureUser) => ({
+  display_name: user.name,
+  avatar_url: null,
+  user_id_code: user.code,
+  is_admin: false,
+});
+
+export async function signIn(context: BrowserContext, user: FixtureUser = FIXTURE_USER): Promise<void> {
   await context.addCookies([
-    { name: 'sb-127-auth-token', value: `base64-${encode(session)}`, domain: 'localhost', path: '/' },
+    {
+      name: 'sb-127-auth-token',
+      value: `base64-${encode(sessionFor(user))}`,
+      domain: 'localhost',
+      path: '/',
+    },
   ]);
-  await context.route('**/auth/v1/user', (route) => route.fulfill({ json: user }));
-  await context.route('**/rest/v1/profiles?*', (route) =>
-    route.fulfill({
-      json: { display_name: 'Fixture', avatar_url: null, user_id_code: 'FL000001', is_admin: false },
-    }),
-  );
+  await context.route('**/auth/v1/user', (route) => route.fulfill({ json: authUser(user) }));
+  await context.route('**/rest/v1/profiles?*', (route) => route.fulfill({ json: profileOf(user) }));
 }

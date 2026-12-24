@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { useApiClient } from '@/hooks/auth/useApiClient';
+import React from 'react';
+import { useProfilePages } from '@/hooks/users/useProfilePages';
 import { useShare } from '@/hooks/utilities/useShare';
 import { 
   ProfileCard, 
@@ -32,13 +32,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
   initialTotal,
   isOwnProfile
 }) => {
-  const [lists, setLists] = useState(initialLists);
-  const [total, setTotal] = useState(initialTotal);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialLists.length < initialTotal);
-
-  const { get } = useApiClient();
+  const { items: lists, total, hasMore, loadingMore: isLoadingMore, loadMore } = useProfilePages('lists', userId, initialLists, initialTotal);
   const { navigate } = useAppNavigation();
   const { share } = useShare();
 
@@ -50,33 +44,6 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
     });
   };
 
-
-
-  const loadMoreLists = async () => {
-    if (isLoadingMore || !hasMore) return;
-
-    setIsLoadingMore(true);
-    try {
-      const response = await get(`/api/users/${userId}/lists?page=${page + 1}&limit=12`);
-      const data = await response.json();
-
-      if (response.ok) {
-        // Filter out any duplicate lists by ID to prevent React key conflicts
-        const newLists = data.data.filter((newList: any) => 
-          !lists.some(existingList => existingList.id === newList.id)
-        );
-        
-        setLists(prev => [...prev, ...newLists]);
-        setTotal(data.total);
-        setPage(data.page);
-        setHasMore(data.hasMore);
-      }
-    } catch (error) {
-      console.error('Error loading more lists:', error);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
 
   if (lists.length === 0) {
     return (
@@ -164,7 +131,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
       {hasMore && (
         <div className="flex justify-center pt-6">
           <TouchButton
-            onClick={loadMoreLists}
+            onClick={loadMore}
             loading={isLoadingMore}
             variant="primary"
             size="md"

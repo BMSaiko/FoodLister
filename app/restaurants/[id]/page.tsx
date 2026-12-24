@@ -3,7 +3,7 @@
 
 import "leaflet/dist/leaflet.css";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -12,7 +12,6 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRestaurantDetail } from "@/hooks/restaurants/useRestaurantDetail";
 import { shareRestaurant } from "@/utils/shareRestaurant";
-import { logError, logWarn } from "@/utils/logger";
 import HeroSection from "@/components/ui/RestaurantDetails/HeroSection";
 import AddToList from "@/components/ui/RestaurantDetails/AddToList";
 import InfoBento from "@/components/ui/RestaurantDetails/InfoBento";
@@ -21,7 +20,7 @@ import RestaurantLocation from "@/components/ui/RestaurantDetails/RestaurantLoca
 import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
-import { usePublicApiClient } from "@/hooks/auth/usePublicApiClient";
+import { useMyProfile } from "@/hooks/auth/useMyProfile";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
 const ReviewsSkeleton = () => (
@@ -37,8 +36,6 @@ const ReviewsFeed = dynamic(() => import("@/components/ui/RestaurantDetails/Revi
 const ListsSection = dynamic(() => import("@/components/ui/RestaurantDetails/ListsSection"));
 const ScheduleMealModal = dynamic(() => import("@/components/ui/RestaurantDetails/ScheduleMealModal"), { ssr: false });
 
-type UserProfile = { display_name?: string; avatar_url?: string; isAdmin?: boolean };
-
 export default function RestaurantDetails() {
   const params = useParams();
   const searchParams = useSearchParams();
@@ -46,7 +43,6 @@ export default function RestaurantDetails() {
   const reviewId = searchParams?.get('review');
   const { user } = useAuthUser();
   const { navigate } = useAppNavigation();
-  const { get } = usePublicApiClient();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
     onReviewSubmitted, deleteReview, deleteRestaurant,
@@ -54,31 +50,10 @@ export default function RestaurantDetails() {
 
   usePageTitle(restaurant?.name ? `${restaurant.name} - FoodLister` : "FoodLister - Restaurante");
 
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const userProfile = useMyProfile();
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [openReviewForm, setOpenReviewForm] = useState(0);
   const reviewsSectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!user?.id) return;
-    (async () => {
-      try {
-        const response = await get(`/api/users/me`);
-        if (response.ok) {
-          const profile = await response.json();
-          setUserProfile({
-            display_name: profile.display_name || undefined,
-            avatar_url: profile.avatar_url || undefined,
-            isAdmin: profile.isAdmin ?? false,
-          });
-        } else if (response.status === 401) {
-          logWarn('User not authenticated for profile access');
-        }
-      } catch (error) {
-        logError('Error fetching user profile', error);
-      }
-    })();
-  }, [user?.id, get]);
 
   const handleShare = async () => {
     const result = await shareRestaurant(restaurant?.name || 'Restaurante', window.location.href);

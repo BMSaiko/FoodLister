@@ -11,11 +11,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - navigation bar that stays mounted between pages, with the tapped tab marked before the route changes
 - `npm run perf:nav` to measure tap feedback and INP on a throttled phone profile
+- going back or forward to a visited screen shows it at once with the same data, filters and scroll, and refreshes it in the background
+- filters and sorting of restaurants, lists, list detail, meals and map kept in the URL, so they survive a reload and can be shared
 
 ### Fixed
 
 - internal navigation no longer reloads the document, and lint rejects new page reloads
 - header no longer overflows phones from 360 px wide when signed in
+- list detail no longer renders in a loop that blocked opening a restaurant from it
+- every screen shows the new state after creating, editing or deleting a restaurant, list, meal or review
+- a slow, older search response no longer replaces the current results
+- an expired session clears the personal data kept in memory
+- back buttons return to the previous screen of the app, or to the parent screen when the page was opened by link
+- removing a meal leads to the meals page instead of a broken profile tab
 
 ## [0.5.0] - 2026-12-22
 

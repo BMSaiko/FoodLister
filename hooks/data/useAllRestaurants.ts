@@ -1,76 +1,41 @@
-"use client";
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepOrder } from '@/hooks/restaurants/usePaginatedRestaurants';
+import { STALE_TIME } from '@/libs/query/client';
+import { fetchJson } from '@/libs/query/fetcher';
+import { queryKeys } from '@/libs/query/keys';
+import type { RestaurantWithDetails } from '@/libs/types';
+import { shuffleArray } from '@/utils/random';
 
-import { useState, useEffect, useCallback } from "react";
-import type { RestaurantWithDetails } from "@/libs/types";
-import { shuffleArray } from "@/utils/random";
-import { useAuthUser } from "@/hooks/auth/useAuthUser";
-import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
+const QUERY_KEY = queryKeys.public('restaurants-map');
+const TIMEOUT_MS = 30000;
+const NO_RESTAURANTS: RestaurantWithDetails[] = [];
 
-interface UseAllRestaurantsOptions {
-  searchQuery?: string | null;
-}
+export function useAllRestaurants() {
+  const client = useQueryClient();
 
-interface UseAllRestaurantsReturn {
-  restaurants: RestaurantWithDetails[];
-  loading: boolean;
-  error: string | null;
-  refetch: () => void;
-}
+  const { data, error, isPending, refetch: refetchQuery } = useQuery({
+    queryKey: QUERY_KEY,
+    staleTime: STALE_TIME.public,
+    queryFn: async ({ signal }) => {
+      const body = await fetchJson<{ restaurants?: RestaurantWithDetails[] }>(
+        '/api/restaurants?limit=all&random=true',
+        { signal, timeout: TIMEOUT_MS },
+      );
+      const items = Array.isArray(body.restaurants) ? body.restaurants : [];
+      const previous = client.getQueryData<RestaurantWithDetails[]>(QUERY_KEY);
+      return previous ? keepOrder(previous, items) : shuffleArray(items);
+    },
+  });
 
-/**
- * Fetches ALL restaurants (limit=all) and shuffles client-side.
- * Simple, performant, and gives "infinite" scroll without IntersectionObserver.
- */
-export function useAllRestaurants(options: UseAllRestaurantsOptions | null): UseAllRestaurantsReturn {
-  const { user } = useAuthUser();
-  const searchQuery = options?.searchQuery ?? null;
-  const [restaurants, setRestaurants] = useState<RestaurantWithDetails[]>([]);
-  const [rawData, setRawData] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  const fetchAll = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-
-    try {
-      const params = new URLSearchParams();
-      params.set("limit", "all");
-      params.set("random", "true");
-      if (searchQuery) params.set("search", searchQuery);
-
-      const response = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
-
-      if (!response.ok) {
-        const errorText = await response.text().catch(() => "Unknown error");
-        throw new Error(`API error ${response.status}: ${errorText}`);
-      }
-
-      const data = await response.json();
-      const items = Array.isArray(data.restaurants) ? data.restaurants : [];
-      setRawData(items);
-      setRestaurants(shuffleArray(items, user?.id));
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Unknown error");
-      setRestaurants([]);
-    } finally {
-      setLoading(false);
-    }
-  }, [searchQuery, user?.id]);
-
-  // Fetch on mount and when filters change
-  useEffect(() => {
-    fetchAll();
-  }, [fetchAll]);
-
-  // Refetch = reshuffle existing data (no API call needed for random!)
   const refetch = useCallback(() => {
-    if (rawData.length > 0) {
-      setRestaurants(shuffleArray(rawData, user?.id));
-    } else {
-      fetchAll();
-    }
-  }, [rawData, fetchAll, user?.id]);
+    void refetchQuery();
+  }, [refetchQuery]);
 
-  return { restaurants, loading, error, refetch };
+  return {
+    restaurants: data ?? NO_RESTAURANTS,
+    loading: isPending,
+    error: error && !data ? error.message : null,
+    refetch,
+  };
 }

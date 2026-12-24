@@ -1,24 +1,15 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React from "react";
 import Link from "next/link";
 import SmartImage from "@/components/ui/common/SmartImage";
 import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useFeed, type FeedItem } from "@/hooks/data/useFeed";
 import { useInfiniteScroll } from "@/hooks/ui/useInfiniteScroll";
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from "@/components/ui/icons/Icon";
 import { formatTimeAgo } from "@/utils/formatters";
-
-interface FeedItem {
-  id: string;
-  type: "review" | "list" | "follow";
-  actor: { name: string; avatar: string | null; user_id_code: string | null };
-  text: string;
-  link: string;
-  images: string[];
-  createdAt: string;
-}
 
 const TYPE_META = {
   review: { label: "Review", icon: "estrela" },
@@ -109,44 +100,18 @@ function CardSkeleton({ media }: { media?: boolean }) {
 
 export default function FeedPage() {
   usePageTitle("Feed");
-  const [items, setItems] = useState<FeedItem[]>([]);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const load = useCallback(async (nextPage: number, append: boolean) => {
-    if (append) setLoadingMore(true);
-    setError(null);
-    try {
-      const res = await fetch(`/api/feed?page=${nextPage}&limit=15`);
-      if (!res.ok) throw new Error(`API ${res.status}`);
-      const data = await res.json();
-      setItems((prev) => (append ? [...prev, ...data.data] : data.data));
-      setHasMore(!!data.hasMore);
-      setPage(nextPage);
-    } catch (e: any) {
-      setError(e.message || "Erro ao carregar feed");
-    } finally {
-      setLoading(false);
-      setLoadingMore(false);
-    }
-  }, []);
-
-  useEffect(() => { load(1, false); }, [load]);
+  const { items, loading, loadingMore, error, hasMore, loadMore, reload } = useFeed();
 
   // Scroll infinito como /restaurants: sentinela 600px antes do fim. Com erro pára (não repete em ciclo); «Tentar novamente» retoma.
-  const onLoadMore = useCallback(() => { load(page + 1, true); }, [load, page]);
   const sentinelRef = useInfiniteScroll({
     hasMore: hasMore && !error,
     loading,
     loadingMore,
-    onLoadMore,
+    onLoadMore: loadMore,
     threshold: 600,
   });
 
-  const fatal = !!error && items.length === 0;
+  const fatal = !!error && !loading && items.length === 0;
 
   return (
     <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
@@ -164,7 +129,7 @@ export default function FeedPage() {
             mascot="triste"
             title="Não conseguimos carregar o feed"
             description={`Erro ao carregar atividade: ${error}`}
-            action={<button onClick={() => load(1, false)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">Tentar novamente</button>}
+            action={<button onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">Tentar novamente</button>}
           />
         ) : loading && items.length === 0 ? (
           <div className="flex items-center justify-center py-12" role="status" aria-label="A carregar">
@@ -197,7 +162,7 @@ export default function FeedPage() {
             {error && (
               <div role="alert" className="mt-4 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10 p-3 text-center text-sm text-[var(--error)]">
                 Erro ao carregar atividade: {error}
-                <button onClick={onLoadMore} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-white/[0.08] text-[var(--primary)] hover:border-[var(--primary)]/50">
+                <button onClick={loadMore} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-white/[0.08] text-[var(--primary)] hover:border-[var(--primary)]/50">
                   Tentar novamente
                 </button>
               </div>

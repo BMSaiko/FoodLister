@@ -119,7 +119,7 @@ foodlister/
 │   └── ModalContext.tsx          # Modal state
 ├── hooks/                        # Custom React hooks
 │   ├── auth/                     # Authentication hooks (useAuth, useApiClient)
-│   ├── data/                     # Data fetching hooks (useRestaurants, useUserData)
+│   ├── data/                     # Data fetching hooks (useRestaurants, useMeals)
 │   ├── forms/                    # Form hooks (useListForm, useRestaurantForm)
 │   ├── lists/                    # List-related hooks (useListFilters)
 │   ├── navigation/               # Navigation hooks

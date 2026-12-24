@@ -22,7 +22,7 @@ This document describes the comprehensive refactoring performed on the FoodListe
 #### Data Hooks
 | Hook | File | Purpose |
 |------|------|---------|
-| `useUserData` | `hooks/data/useUserData.ts` | **Consolidated** - replaces useUserData, useUserDataOptimized, useUserDataV2 |
+| `useUserProfile` | `hooks/users/useUserProfile.ts` | Profile in the shared query cache; replaces useUserData |
 | `useApiMutation` | `hooks/data/useApiMutation.ts` | Generic API mutation operations with loading/error states |
 | `useRestaurants` | `hooks/data/useRestaurants.ts` | Fetch restaurants with filters |
 | `useRestaurant` | `hooks/data/useRestaurant.ts` | Fetch single restaurant by ID |
@@ -158,7 +158,6 @@ foodlister/
 │   │   ├── useApiClient.ts        # API client with auth
 │   │   └── index.ts                # Combined exports
 │   ├── data/
-│   │   ├── useUserData.ts         # Consolidated user data
 │   │   ├── useApiMutation.ts      # Generic mutations
 │   │   ├── useRestaurants.ts      # Restaurant data fetching
 │   │   ├── useRestaurant.ts      # Single restaurant
@@ -250,15 +249,10 @@ foodlister/
 ### Using the new hooks
 
 ```typescript
-// User data (consolidated)
-import { useUserData } from '@/hooks';
+// User profile
+import { useUserProfile } from '@/hooks/users/useUserProfile';
 
-const { profile, reviews, lists, loading } = useUserData({
-  userId: 'xxx',
-  enableReviews: true,
-  enableLists: true,
-  enableRestaurants: false
-});
+const { profile, loading, error } = useUserProfile('xxx');
 
 // Restaurant forms
 import { useRestaurantForm } from '@/hooks/forms/useRestaurantForm';
