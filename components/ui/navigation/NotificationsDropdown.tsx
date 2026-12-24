@@ -149,7 +149,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) {
+        if (entries[entries.length - 1].isIntersecting) {
           loadMore();
         }
       },

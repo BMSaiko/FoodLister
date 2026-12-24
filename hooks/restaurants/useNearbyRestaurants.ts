@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import type { RestaurantSortBy, SortDirection } from '@/libs/search';
-import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
+import { keepPreviousData, skipToken, useQuery } from '@tanstack/react-query';
+import { useUserLocation, type Position } from '@/hooks/restaurants/useUserLocation';
+import { STALE_TIME } from '@/libs/query/client';
+import { fetchJson } from '@/libs/query/fetcher';
+import { queryKeys } from '@/libs/query/keys';
 
 export interface NearbyRestaurant {
   id: string;
@@ -43,159 +45,54 @@ interface UseNearbyRestaurantsReturn {
   meta: NearbyMeta | null;
   loading: boolean;
   error: string | null;
-  userLocation: { lat: number; lng: number } | null;
+  userLocation: Position | null;
   locationError: string | null;
+  needsLocation: boolean;
   requestLocation: () => void;
-  searchNearby: (params: {
-    lat?: number;
-    lng?: number;
-    radius?: number;
-    sortBy?: RestaurantSortBy;
-    sortDirection?: SortDirection;
-  }) => Promise<void>;
 }
 
 interface UseNearbyRestaurantsOptions {
-  autoFetch?: boolean;
-  defaultRadius?: number;
-  defaultSortBy?: RestaurantSortBy;
-  defaultSortDirection?: SortDirection;
+  active: boolean;
+  radius: number;
 }
 
-export function useNearbyRestaurants(
-  options: UseNearbyRestaurantsOptions = {}
-): UseNearbyRestaurantsReturn {
-  const {
-    autoFetch = false,
-    defaultRadius = 10,
-    defaultSortBy = 'distance',
-    defaultSortDirection = 'asc',
-  } = options;
+const NO_RESTAURANTS: NearbyRestaurant[] = [];
 
-  const [restaurants, setRestaurants] = useState<NearbyRestaurant[]>([]);
-  const [meta, setMeta] = useState<NearbyMeta | null>(null);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
-  const [userLocation, setUserLocation] = useState<{ lat: number; lng: number } | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
+const searchParams = ({ lat, lng }: Position, radius: number) =>
+  new URLSearchParams({
+    lat: String(lat),
+    lng: String(lng),
+    radius: String(radius),
+    sort_by: 'distance',
+    sort_direction: 'asc',
+  }).toString();
 
-  const fetchNearby = useCallback(
-    async (lat: number, lng: number, radius?: number, sortBy?: RestaurantSortBy, sortDirection?: SortDirection) => {
-      setLoading(true);
-      setError(null);
+export function useNearbyRestaurants({ active, radius }: UseNearbyRestaurantsOptions): UseNearbyRestaurantsReturn {
+  const { userLocation, locating, locationError, needsLocation, requestLocation } = useUserLocation(active);
 
-      try {
-        const params = new URLSearchParams({
-          lat: lat.toString(),
-          lng: lng.toString(),
-          radius: (radius ?? defaultRadius).toString(),
-          sort_by: sortBy ?? defaultSortBy,
-          sort_direction: sortDirection ?? defaultSortDirection,
-        });
+  const { data, error, isLoading, isPlaceholderData } = useQuery({
+    queryKey: queryKeys.public('restaurants-nearby', userLocation, radius),
+    staleTime: STALE_TIME.public,
+    placeholderData: keepPreviousData,
+    queryFn: active && userLocation
+      ? ({ signal }) =>
+          fetchJson<{ restaurants?: NearbyRestaurant[]; meta?: NearbyMeta }>(
+            `/api/restaurants/nearby?${searchParams(userLocation, radius)}`,
+            { signal },
+          )
+      : skipToken,
+  });
 
-        const response = await fetch(withRestaurantsVersion(`/api/restaurants/nearby?${params.toString()}`));
-
-        if (!response.ok) {
-          const errorData = await response.json().catch(() => ({}));
-          throw new Error(errorData.error || `Failed to fetch nearby restaurants: ${response.status}`);
-        }
-
-        const data = await response.json();
-        setRestaurants(data.restaurants || []);
-        setMeta(data.meta || null);
-      } catch (err) {
-        console.error('Error fetching nearby restaurants:', err);
-        setError((err as Error).message);
-        setRestaurants([]);
-        setMeta(null);
-      } finally {
-        setLoading(false);
-      }
-    },
-    [defaultRadius, defaultSortBy, defaultSortDirection]
-  );
-
-  const requestLocation = useCallback(() => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationError('Geolocation is not supported by your browser.');
-      return;
-    }
-
-    setLocationError(null);
-    setLoading(true);
-
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const loc = {
-          lat: position.coords.latitude,
-          lng: position.coords.longitude,
-        };
-        setUserLocation(loc);
-        setLoading(false);
-        // Auto-fetch nearby restaurants once location is obtained
-        fetchNearby(loc.lat, loc.lng);
-      },
-      (geoError) => {
-        setLoading(false);
-        switch (geoError.code) {
-          case geoError.PERMISSION_DENIED:
-            setLocationError('Location permission denied. You can still search manually.');
-            break;
-          case geoError.POSITION_UNAVAILABLE:
-            setLocationError('Location information unavailable.');
-            break;
-          case geoError.TIMEOUT:
-            setLocationError('Location request timed out.');
-            break;
-          default:
-            setLocationError('An unknown error occurred while fetching location.');
-        }
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 300000, // 5 minutes cache
-      }
-    );
-  }, [fetchNearby]);
-
-  const searchNearby = useCallback(
-    async (params: {
-      lat?: number;
-      lng?: number;
-      radius?: number;
-      sortBy?: RestaurantSortBy;
-      sortDirection?: SortDirection;
-    }) => {
-      const lat = params.lat ?? userLocation?.lat;
-      const lng = params.lng ?? userLocation?.lng;
-
-      if (lat == null || lng == null) {
-        setError('No location provided. Please enable location access or provide coordinates.');
-        return;
-      }
-
-      await fetchNearby(lat, lng, params.radius, params.sortBy, params.sortDirection);
-    },
-    [userLocation, fetchNearby]
-  );
-
-  // Auto-fetch on mount if autoFetch is enabled
-  useEffect(() => {
-    if (autoFetch && userLocation) {
-      fetchNearby(userLocation.lat, userLocation.lng);
-    }
-  }, [autoFetch, userLocation, fetchNearby]);
+  const failure = error && !data ? error.message : null;
 
   return {
-    restaurants,
-    meta,
-    loading,
-    error,
+    restaurants: data?.restaurants ?? NO_RESTAURANTS,
+    meta: data?.meta ?? null,
+    loading: locating || isLoading || isPlaceholderData,
+    error: failure,
     userLocation,
     locationError,
+    needsLocation,
     requestLocation,
-    searchNearby,
   };
 }
-

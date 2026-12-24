@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useCallback, useMemo } from "react";
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 import type { RestaurantWithDetails } from "@/libs/types";
+import { STALE_TIME } from "@/libs/query/client";
+import { fetchJson } from "@/libs/query/fetcher";
+import { queryKeys } from "@/libs/query/keys";
 import { shuffleArray } from "@/utils/random";
-import { useAuthUser } from "@/hooks/auth/useAuthUser";
-import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 export const PAGE_SIZE = 21;
+export const RANDOM_SORT = "random";
 
 export interface RestaurantQueryFilters {
   cuisines: string[];
@@ -18,9 +21,7 @@ export interface RestaurantQueryFilters {
 
 interface UsePaginatedRestaurantsOptions {
   searchQuery?: string | null;
-  /** filtros enviados ao servidor; mudar reinicia na página 1 */
   filters?: Partial<RestaurantQueryFilters>;
-  /** "random" pede ordem estável ao servidor e baralha só a 1.ª página */
   sortBy?: string;
   sortDirection?: string;
 }
@@ -33,7 +34,19 @@ interface UsePaginatedRestaurantsReturn {
   hasNext: boolean;
   total: number;
   loadMore: () => void;
-  refetch: () => void;
+  reshuffle: () => void;
+}
+
+interface RestaurantsResponse {
+  restaurants?: RestaurantWithDetails[];
+  pagination?: { hasNext?: boolean; total?: number };
+}
+
+interface RestaurantsPage {
+  page: number;
+  restaurants: RestaurantWithDetails[];
+  hasNext: boolean;
+  total: number;
 }
 
 export function buildRestaurantParams(
@@ -46,7 +59,7 @@ export function buildRestaurantParams(
   const params = new URLSearchParams();
   params.set("page", String(page));
   params.set("limit", String(PAGE_SIZE));
-  params.set("sort_by", sortBy === "random" ? "name" : sortBy);
+  params.set("sort_by", sortBy === RANDOM_SORT ? "name" : sortBy);
   params.set("sort_direction", sortDirection);
   if (searchQuery) params.set("search", searchQuery);
   if (filters.cuisines?.length) params.set("cuisines", filters.cuisines.join(","));
@@ -57,76 +70,78 @@ export function buildRestaurantParams(
   return params;
 }
 
-/** Feed paginado 21/página; pesquisa, filtros e ordenação são do servidor (nunca limit=all). */
-export function usePaginatedRestaurants(
-  options: UsePaginatedRestaurantsOptions | null
-): UsePaginatedRestaurantsReturn {
-  const { user } = useAuthUser();
-  const searchQuery = options?.searchQuery ?? null;
+const hasPhoto = (restaurant: RestaurantWithDetails) =>
+  (restaurant.images ?? []).some(url => typeof url === "string" && url.trim().startsWith("http"));
+
+export function photosFirst(restaurants: RestaurantWithDetails[]): RestaurantWithDetails[] {
+  return [...restaurants.filter(hasPhoto), ...restaurants.filter(restaurant => !hasPhoto(restaurant))];
+}
+
+export function keepOrder(previous: RestaurantWithDetails[], next: RestaurantWithDetails[]): RestaurantWithDetails[] {
+  const incoming = new Map(next.map(restaurant => [restaurant.id, restaurant]));
+  const kept = previous.flatMap(({ id }) => {
+    const restaurant = incoming.get(id);
+    incoming.delete(id);
+    return restaurant ? [restaurant] : [];
+  });
+  return [...kept, ...incoming.values()];
+}
+
+function uniqueById(restaurants: RestaurantWithDetails[]): RestaurantWithDetails[] {
+  return [...new Map(restaurants.map(restaurant => [restaurant.id, restaurant])).values()];
+}
+
+export function usePaginatedRestaurants(options: UsePaginatedRestaurantsOptions | null): UsePaginatedRestaurantsReturn {
+  const client = useQueryClient();
+  const searchQuery = options?.searchQuery || null;
   const sortBy = options?.sortBy ?? "name";
   const sortDirection = options?.sortDirection ?? "asc";
-  const filters = options?.filters;
-  // chave estável: o objeto de filtros muda de identidade a cada render do pai
-  const filtersKey = JSON.stringify(filters ?? {});
+  const filters = options?.filters ?? {};
+  const request = (page: number) => buildRestaurantParams(page, searchQuery, filters, sortBy, sortDirection).toString();
+  const queryKey = queryKeys.public("restaurants", sortBy, request(1));
 
-  const nextPageRef = useRef(1);
-  const requestIdRef = useRef(0);
-  const [restaurants, setRestaurants] = useState<RestaurantWithDetails[]>([]);
-  const [hasNext, setHasNext] = useState(false);
-  const [total, setTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [loadingMore, setLoadingMore] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data, error, isPending, isFetching, isFetchingNextPage, hasNextPage, fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey,
+    staleTime: STALE_TIME.public,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam, signal }): Promise<RestaurantsPage> => {
+      const body = await fetchJson<RestaurantsResponse>(`/api/restaurants?${request(pageParam)}`, { signal });
+      const items = Array.isArray(body.restaurants) ? body.restaurants : [];
+      const page = { page: pageParam, hasNext: Boolean(body.pagination?.hasNext), total: body.pagination?.total ?? 0 };
+      if (sortBy !== RANDOM_SORT) return { ...page, restaurants: items };
+      const previous = client
+        .getQueryData<InfiniteData<RestaurantsPage>>(queryKey)
+        ?.pages.find(candidate => candidate.page === pageParam);
+      if (previous) return { ...page, restaurants: keepOrder(previous.restaurants, items) };
+      return { ...page, restaurants: photosFirst(pageParam === 1 ? shuffleArray(items) : items) };
+    },
+    getNextPageParam: last => (last.hasNext ? last.page + 1 : undefined),
+  });
 
-  const fetchPage = useCallback(async (pageNumber: number, append: boolean) => {
-    const requestId = ++requestIdRef.current;
-    append ? setLoadingMore(true) : setLoading(true);
-    setError(null);
-    try {
-      const params = buildRestaurantParams(pageNumber, searchQuery, JSON.parse(filtersKey), sortBy, sortDirection);
-      const response = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
-      if (!response.ok) {
-        const errorText = await response.text().catch(() => "Unknown error");
-        throw new Error(`API error ${response.status}: ${errorText}`);
-      }
-      const data = await response.json();
-      if (requestId !== requestIdRef.current) return; // resposta de filtros antigos
-      const items: RestaurantWithDetails[] = Array.isArray(data.restaurants) ? data.restaurants : [];
-      // ponytail: baralhar só a 1.ª página (não o append) para o feed vir em ordem nova a cada carga
-      const pageItems = append || sortBy !== "random" ? items : shuffleArray(items, user?.id);
-      setRestaurants(prev => (append ? [...prev, ...items] : pageItems));
-      setHasNext(Boolean(data.pagination?.hasNext));
-      setTotal(typeof data.pagination?.total === "number" ? data.pagination.total : 0);
-    } catch (err) {
-      if (requestId !== requestIdRef.current) return;
-      setError(err instanceof Error ? err.message : "Unknown error");
-      if (!append) setRestaurants([]);
-    } finally {
-      if (requestId === requestIdRef.current) {
-        setLoading(false);
-        setLoadingMore(false);
-      }
-    }
-  }, [searchQuery, filtersKey, sortBy, sortDirection, user?.id]);
-
-  // Reinicia na página 1 quando pesquisa, filtros ou ordenação mudam
-  useEffect(() => {
-    nextPageRef.current = 1;
-    fetchPage(1, false);
-    // ponytail: user?.id fica de fora para não refazer o feed quando a sessão resolve
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, filtersKey, sortBy, sortDirection]);
+  const pages = data?.pages;
+  const pageCount = pages?.length ?? 0;
+  const refreshing = isFetching && !isFetchingNextPage;
+  const restaurants = useMemo(() => uniqueById(pages?.flatMap(page => page.restaurants) ?? []), [pages]);
 
   const loadMore = useCallback(() => {
-    if (loading || loadingMore || !hasNext) return;
-    nextPageRef.current += 1;
-    fetchPage(nextPageRef.current, true);
-  }, [loading, loadingMore, hasNext, fetchPage]);
+    if (pageCount === 0 || !hasNextPage || refreshing) return;
+    void fetchNextPage({ cancelRefetch: false });
+  }, [pageCount, hasNextPage, refreshing, fetchNextPage]);
 
-  const refetch = useCallback(() => {
-    nextPageRef.current = 1;
-    fetchPage(1, false);
-  }, [fetchPage]);
+  const reshuffle = useCallback(() => {
+    client.removeQueries({ queryKey: queryKeys.public("restaurants", RANDOM_SORT), type: "inactive" });
+  }, [client]);
 
-  return { restaurants, loading, loadingMore, error, hasNext, total, loadMore, refetch };
+  return {
+    restaurants,
+    loading: isPending,
+    loadingMore: isFetchingNextPage,
+    error: error && !data ? error.message : null,
+    hasNext: hasNextPage,
+    total: pages?.at(-1)?.total ?? 0,
+    loadMore,
+    reshuffle,
+  };
 }

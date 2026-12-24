@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
-import { useLocalStorage } from '../utilities/useLocalStorage';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateAfter } from '@/libs/query/invalidate';
 
 interface UserProfile {
   id: string;
@@ -55,7 +56,7 @@ export const useSettings = (): UseSettingsResult => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { removeByPrefix } = useLocalStorage();
+  const client = useQueryClient();
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -121,8 +122,7 @@ export const useSettings = (): UseSettingsResult => {
       
       // API already returns data in camelCase format, no transformation needed
       setProfile(result.profile);
-      // O perfil público (useUserData) tem cache de 5 min; sem isto mostra a foto antiga
-      removeByPrefix('user_profile_');
+      void invalidateAfter(client, 'profile');
       return true;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error updating profile';
@@ -132,7 +132,7 @@ export const useSettings = (): UseSettingsResult => {
     } finally {
       setLoading(false);
     }
-  }, [removeByPrefix]);
+  }, [client]);
 
   const uploadImage = useCallback(async (file: File): Promise<string> => {
     try {

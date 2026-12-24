@@ -14,7 +14,8 @@ interface SessionCache {
 }
 
 import { useAuth } from '@/contexts/AuthContext';
-import { clearUserData, sessionGeneration } from '@/utils/userDataStorage';
+import { HttpError, linkSignal } from '@/libs/query/fetcher';
+import { expireSession, sessionGeneration } from '@/utils/userDataStorage';
 
 export const useApiClient = () => {
   const router = useRouter();
@@ -34,7 +35,7 @@ export const useApiClient = () => {
         document.cookie = name + "=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
       });
       
-      clearUserData();
+      expireSession();
       
       // Clear sessionStorage
       sessionStorage.clear();
@@ -127,8 +128,10 @@ export const useApiClient = () => {
     const {
       timeout = 10000,
       headers,
+      signal,
       ...fetchOptions
     } = options;
+    const generation = sessionGeneration();
 
     try {
       // Get session token (cached)
@@ -137,10 +140,11 @@ export const useApiClient = () => {
       try {
         accessToken = await getSessionToken();
       } catch {
+        if (generation !== sessionGeneration()) throw new HttpError(401, 'Session changed');
         clearAuthData();
         toast.error('Sessão expirada. Por favor, faça login novamente.');
         router.push('/auth/signin');
-        throw new Error('No authentication session');
+        throw new HttpError(401, 'No authentication session');
       }
 
       const requestHeaders = {
@@ -151,27 +155,31 @@ export const useApiClient = () => {
 
       // Create AbortController for timeout
       const controller = new AbortController();
+      const unlink = linkSignal(controller, signal);
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
       const response = await fetch(endpoint, {
         ...fetchOptions,
         headers: requestHeaders,
         signal: controller.signal
+      }).finally(() => {
+        clearTimeout(timeoutId);
+        unlink();
       });
-
-      clearTimeout(timeoutId);
 
       // Handle 401 errors (token expired/invalid)
       if (response.status === 401) {
+        if (generation !== sessionGeneration()) throw new HttpError(401, 'Session changed');
         // Clear auth data and redirect
         clearAuthData();
         toast.error('Sessão expirada. Por favor, faça login novamente.');
         router.push('/auth/signin');
-        throw new Error('Authentication expired');
+        throw new HttpError(401, 'Authentication expired');
       }
 
       return response;
     } catch (error) {
+      if (signal?.aborted) throw error;
       if (error instanceof Error) {
         if (error.name === 'AbortError') {
           throw new Error('Request timeout');

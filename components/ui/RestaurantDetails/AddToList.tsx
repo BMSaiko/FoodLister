@@ -6,6 +6,7 @@ import { createPortal } from "react-dom";
 import { createClient } from "@/libs/supabase/client";
 import { toast } from "react-toastify";
 import { usePublicApiClient } from "@/hooks/auth/usePublicApiClient";
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useLanguage } from '@/contexts/LanguageContext';
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
@@ -30,6 +31,7 @@ interface MenuPosition {
 export default function AddToList({ restaurantId, isAdmin, existingListIds }: AddToListProps) {
   const { t } = useLanguage();
   const supabase = createClient();
+  const afterWrite = useAfterWrite();
   const { post } = usePublicApiClient();
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<EditableList[]>([]);
@@ -127,8 +129,7 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
       const res = await post(`/api/lists/${listId}/restaurants`, { restaurantId });
       if (res.status === 201) {
         toast.success(t("Adicionado a lista"));
-        // marcar como existente localmente
-        setLists((prev) => prev);
+        void afterWrite('list');
       } else if (res.status === 409) {
         toast.info(t("Ja esta nesta lista"));
       } else {
@@ -163,8 +164,7 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
               />
             </div>
           )}
-          
-  const { t } = useLanguage();<div className="overflow-y-auto max-h-64">
+          <div className="overflow-y-auto max-h-64">
           {(() => {
             const q = filter.trim().toLowerCase();
             const visible = q ? lists.filter((l) => l.name.toLowerCase().includes(q)) : lists;

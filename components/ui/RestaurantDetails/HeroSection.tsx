@@ -227,7 +227,16 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
         {(mapsHref || menuHref || hasMenuImages || phone || restaurant.source_url) && (
           <div className="mt-3 flex gap-2 overflow-x-auto scrollbar-hide -mx-4 px-4">
             {mapsHref && (
-              <a href="#localizacao" className={chipClass}><PinIcon size={18} />Mapa</a>
+              <a
+                href="#localizacao"
+                onClick={(event) => {
+                  event.preventDefault();
+                  document.getElementById("localizacao")?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className={chipClass}
+              >
+                <PinIcon size={18} />Mapa
+              </a>
             )}
             {hasMenuImages ? (
               <button

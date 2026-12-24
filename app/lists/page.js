@@ -1,15 +1,18 @@
 'use client';
 
-import React, { useState, useEffect, useMemo, useCallback, startTransition, Suspense } from 'react';
+import { useState, useMemo, useRef, Suspense } from 'react';
 import { useLanguage } from "@/contexts";
 import { useSearchParams } from 'next/navigation';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useLists } from '@/hooks/data/useLists';
 import ListCard from '@/components/ui/RestaurantManagement/ListCard';
 import Link from 'next/link';
 import Reveal from '@/components/ui/Reveal';
 import { Container } from '@/components/ui/Container';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { useOffScreenCards } from '@/hooks/ui/useOffScreenCards';
+import { choiceField, textField, useUrlState } from '@/hooks/navigation/useUrlState';
 
 const likesOf = (l) => {
   const lc = l.like_count;
@@ -31,6 +34,11 @@ const SORTS = {
   name: { label: 'Nome A–Z', fn: (a, b) => a.name.localeCompare(b.name, 'pt') },
 };
 
+const viewSchema = {
+  tag: textField('tag'),
+  sort: choiceField('sort', Object.keys(SORTS), 'recent'),
+};
+
 const chipCls = (on) =>
   `px-4 py-1.5 rounded-full text-sm font-medium transition-colors whitespace-nowrap ${
     on
@@ -46,41 +54,40 @@ const sideBtnCls = (on) =>
 const toolCls =
   'w-full min-h-10 px-3 rounded-[10px] bg-white/[0.04] border border-white/[0.08] text-[var(--foreground)] text-sm';
 
+const GRID_CLASS = 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7';
+
+function ListGrid({ lists, restored, userId, onDelete }) {
+  const ref = useRef(null);
+  const deferredHeights = useOffScreenCards(ref, lists.map(({ id }) => id).join());
+
+  return (
+    <div ref={ref} className={GRID_CLASS}>
+      {lists.map((list, index) => {
+        const deferredHeight = deferredHeights?.[index];
+        if (deferredHeight) return <div key={list.id} style={{ height: deferredHeight }} />;
+        const card = (
+          <ListCard
+            list={list}
+            restaurantCount={countOf(list)}
+            isOwner={list.userRole === 'owner' || list.creator_id === userId}
+            onDelete={onDelete}
+          />
+        );
+        if (restored) return <div key={list.id}>{card}</div>;
+        return <Reveal key={list.id} delay={(index % 6) * 0.06}>{card}</Reveal>;
+      })}
+    </div>
+  );
+}
+
 function ListsContent() {
-  const [lists, setLists] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
   const { user } = useAuthUser();
   const { t } = useLanguage();
-  const [activeTag, setActiveTag] = useState(null);
-  const [sortKey, setSortKey] = useState('recent');
+  const [{ tag: requestedTag, sort: sortKey }, setView] = useUrlState(viewSchema);
   const [tagQuery, setTagQuery] = useState('');
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search');
-
-  const fetchLists = useCallback(async () => {
-    setLoading(true);
-    setError(false);
-    try {
-      const param = searchQuery ? `?search=${encodeURIComponent(searchQuery)}` : '';
-      const res = await fetch(`/api/lists${param}`, { next: { revalidate: 60 } });
-      if (!res.ok) throw new Error('Failed to fetch');
-      const data = await res.json();
-      startTransition(() => {
-        setLists(data.lists || []);
-        setLoading(false);
-      });
-    } catch (err) {
-      console.error('Erro:', err);
-      setLists([]);
-      setError(true);
-      setLoading(false);
-    }
-  }, [searchQuery]);
-
-  useEffect(() => {
-    fetchLists();
-  }, [fetchLists]);
+  const { lists, loading, error, restored, reload, removeList } = useLists(searchQuery);
 
   // etiquetas únicas com contagem de listas
   const tagCounts = useMemo(() => {
@@ -88,6 +95,7 @@ function ListsContent() {
     lists.forEach((l) => (l.tags || []).forEach((tag) => { counts[tag] = (counts[tag] || 0) + 1; }));
     return counts;
   }, [lists]);
+  const activeTag = tagCounts[requestedTag] > 0 ? requestedTag : '';
   const allTags = Object.keys(tagCounts);
   const visibleTags = allTags.filter((tag) => tag.toLowerCase().includes(tagQuery.toLowerCase()));
 
@@ -97,7 +105,7 @@ function ListsContent() {
   }, [lists, activeTag, sortKey]);
 
   const sortSelect = (
-    <select value={sortKey} onChange={(e) => setSortKey(e.target.value)} aria-label="Ordenar listas" className={toolCls}>
+    <select value={sortKey} onChange={(e) => setView({ sort: e.target.value })} aria-label="Ordenar listas" className={toolCls}>
       {Object.entries(SORTS).map(([k, s]) => (
         <option key={k} value={k} className="bg-[#111]">{s.label}</option>
       ))}
@@ -123,11 +131,11 @@ function ListsContent() {
                 />
               </div>
               <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--foreground-muted)]">Etiquetas</h3>
-              <button type="button" aria-pressed={!activeTag} onClick={() => setActiveTag(null)} className={sideBtnCls(!activeTag)}>
+              <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={sideBtnCls(!activeTag)}>
                 Todas <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
               </button>
               {visibleTags.map((tag) => (
-                <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)} className={sideBtnCls(activeTag === tag)}>
+                <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setView({ tag: activeTag === tag ? '' : tag })} className={sideBtnCls(activeTag === tag)}>
                   #{tag} <small className="font-mono text-[11px] opacity-70">{tagCounts[tag]}</small>
                 </button>
               ))}
@@ -161,11 +169,11 @@ function ListsContent() {
               <div className="min-[900px]:hidden mb-5 grid gap-3">
                 <div className="overflow-x-auto tag-filter-scroll pb-2 -mx-4 px-4" role="group" aria-label="Filtrar por etiqueta">
                   <div className="flex gap-2 min-w-max">
-                    <button type="button" aria-pressed={!activeTag} onClick={() => setActiveTag(null)} className={chipCls(!activeTag)}>
+                    <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={chipCls(!activeTag)}>
                       Todas <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
                     </button>
                     {allTags.map((tag) => (
-                      <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setActiveTag(activeTag === tag ? null : tag)} className={chipCls(activeTag === tag)}>
+                      <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setView({ tag: activeTag === tag ? '' : tag })} className={chipCls(activeTag === tag)}>
                         #{tag} <small className="font-mono text-[11px] opacity-70">{tagCounts[tag]}</small>
                       </button>
                     ))}
@@ -177,7 +185,7 @@ function ListsContent() {
 
             {/* Grid */}
             {loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7" aria-busy="true">
+              <div className={GRID_CLASS} aria-busy="true">
                 {Array.from({ length: 6 }).map((_, i) => (
                   <div key={i} className="grid gap-3.5 animate-pulse">
                     <div className="aspect-[16/10] rounded-2xl bg-white/[0.06]" />
@@ -193,7 +201,7 @@ function ListsContent() {
                 <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">Verifica a ligação e tenta de novo.</p>
                 <button
                   type="button"
-                  onClick={fetchLists}
+                  onClick={() => reload()}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors"
                 >
                   <Icon name="atualizar" className="w-4 h-4" />
@@ -201,18 +209,7 @@ function ListsContent() {
                 </button>
               </div>
             ) : filteredLists.length > 0 ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-5 min-[900px]:gap-x-6 min-[900px]:gap-y-7">
-                {filteredLists.map((list, index) => (
-                  <Reveal key={list.id} delay={(index % 6) * 0.06}>
-                    <ListCard
-                      list={list}
-                      restaurantCount={countOf(list)}
-                      isOwner={list.userRole === 'owner' || list.creator_id === user?.id}
-                      onDelete={(id) => setLists((prev) => prev.filter((l) => l.id !== id))}
-                    />
-                  </Reveal>
-                ))}
-              </div>
+              <ListGrid lists={filteredLists} restored={restored} userId={user?.id} onDelete={removeList} />
             ) : (
               <div className="text-center py-20">
                 <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-6 empty-state-icon">

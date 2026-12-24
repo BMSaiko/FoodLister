@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React from "react";
 
-import { useApiClient } from "@/hooks/auth/useApiClient";
+import { useProfilePages } from "@/hooks/users/useProfilePages";
 
 import {  EmptyState, TouchButton } from "../shared";
 import { toast } from "react-toastify";
@@ -35,39 +35,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   isOwnProfile
 }) => {
   const { navigate } = useAppNavigation();
-  const [reviews, setReviews] = useState(initialReviews);
-  const [total, setTotal] = useState(initialTotal);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialReviews.length < initialTotal);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-
-  const { get } = useApiClient();
-
-  const loadMoreReviews = async () => {
-    if (isLoadingMore || !hasMore) return;
-
-    setIsLoadingMore(true);
-    try {
-      const response = await get(`/api/users/${userId}/reviews?page=${page + 1}&limit=12`);
-      const data = await response.json();
-
-      if (response.ok) {
-        // Filter out any duplicate reviews by ID to prevent React key conflicts
-        const newReviews = data.data.filter((newReview: any) => 
-          !reviews.some(existingReview => existingReview.id === newReview.id)
-        );
-        
-        setReviews(prev => [...prev, ...newReviews]);
-        setTotal(data.total);
-        setPage(data.page);
-        setHasMore(data.hasMore);
-      }
-    } catch (error) {
-      console.error("Error loading more reviews:", error);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
+  const { items: reviews, total, hasMore, loadingMore: isLoadingMore, loadMore } = useProfilePages("reviews", userId, initialReviews, initialTotal);
 
   const handleShareReview = (review: any) => {
     const restaurant = review.restaurant || {};
@@ -126,7 +94,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
       {hasMore && (
         <div className="flex justify-center pt-6">
           <TouchButton
-            onClick={loadMoreReviews}
+            onClick={loadMore}
             loading={isLoadingMore}
             variant="primary"
             size="md"

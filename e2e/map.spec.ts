@@ -29,7 +29,7 @@ test.describe('Mapa /map', () => {
   test('mostra lista com contagem e chip de restaurantes sem localização', async ({ page }) => {
     await mockApi(page, makeRestaurants(40, 3));
     await page.goto('/map');
-    await expect(page.getByLabel('Pesquisar restaurante')).toBeVisible();
+    await expect(page.getByRole('textbox', { name: 'Pesquisar restaurante' })).toBeVisible();
     await expect(page.locator('[aria-live="polite"]').first()).toContainText(/37/);
     await page.getByRole('button', { name: /3 sem localiza/i }).click();
     await expect(page.getByRole('link', { name: /ver lista completa/i })).toHaveAttribute('href', '/restaurants/no-coords');
@@ -40,7 +40,7 @@ test.describe('Mapa /map', () => {
     await page.goto('/map');
     await page.locator('button[data-item]').first().waitFor();
     await page.keyboard.press('/');
-    const search = page.getByLabel('Pesquisar restaurante');
+    const search = page.getByRole('textbox', { name: 'Pesquisar restaurante' });
     await expect(search).toBeFocused();
     await search.fill('Restaurante 7');
     await expect(page.locator('button[data-item]')).toHaveCount(1);
@@ -74,7 +74,7 @@ test.describe('Mapa /map', () => {
     await page.locator('.leaflet-container').waitFor();
     await page.locator('button[data-item]').first().waitFor();
     const loadMs = Date.now() - t0;
-    const search = page.getByLabel('Pesquisar restaurante');
+    const search = page.getByRole('textbox', { name: 'Pesquisar restaurante' });
     const t1 = Date.now();
     await search.fill('Restaurante 1999');
     await expect(page.locator('button[data-item]')).toHaveCount(1);

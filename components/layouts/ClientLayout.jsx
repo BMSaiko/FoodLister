@@ -10,6 +10,7 @@ import { TooltipProvider } from "@/components/ui/Tooltip";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import MapSelectorModal from '@/components/ui/RestaurantManagement/MapSelectorModal';
+import QueryProvider from '@/components/layouts/QueryProvider';
 import Navbar from '@/components/ui/navigation/Navbar';
 import { showsNavbar } from '@/components/ui/navigation/showsNavbar';
 import GlobalSearch from '@/components/ui/GlobalSearch';
@@ -20,6 +21,7 @@ export default function ClientLayout({ children }) {
   return (
     <LanguageProvider>
     <AuthProvider>
+      <QueryProvider>
       <FiltersProvider>
         <ModalProvider>
           <TooltipProvider>
@@ -45,6 +47,7 @@ export default function ClientLayout({ children }) {
           </TooltipProvider>
         </ModalProvider>
       </FiltersProvider>
+      </QueryProvider>
     </AuthProvider>
     </LanguageProvider>
   );

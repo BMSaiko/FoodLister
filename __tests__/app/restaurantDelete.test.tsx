@@ -3,14 +3,13 @@ import RestaurantDetails from '@/app/restaurants/[id]/page';
 
 const mockNavigate = jest.fn();
 const mockDelete = jest.fn();
-const mockGet = jest.fn(async () => ({ ok: true, json: async () => ({ isAdmin: true }) }));
 const mockUser = { id: 'u1' };
 jest.mock('next/navigation', () => ({ usePathname: () => '/', useParams: () => ({ id: 'r1' }), useSearchParams: () => new URLSearchParams() }));
 jest.mock('next/dynamic', () => ({ __esModule: true, default: () => () => null }));
 jest.mock('leaflet/dist/leaflet.css', () => ({}), { virtual: true });
 jest.mock('@/hooks/navigation/useAppNavigation', () => ({ __esModule: true, default: () => ({ navigate: mockNavigate }) }));
 jest.mock('@/hooks/auth/useAuthUser', () => ({ useAuthUser: () => ({ user: mockUser }) }));
-jest.mock('@/hooks/auth/usePublicApiClient', () => ({ usePublicApiClient: () => ({ get: mockGet }) }));
+jest.mock('@/hooks/auth/useMyProfile', () => ({ useMyProfile: () => ({ isAdmin: true }) }));
 jest.mock('@/hooks/restaurants/useRestaurantDetail', () => ({
   useRestaurantDetail: () => ({
     status: 'ready', restaurant: { id: 'r1', name: 'Tasca' }, lists: [], cuisineTypes: [], reviews: [], reviewCount: 0,

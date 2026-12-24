@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 
 interface RestaurantsTableProps {
   restaurants: any[];
@@ -9,10 +9,11 @@ interface RestaurantsTableProps {
 }
 
 export default function RestaurantsTable({ restaurants, onDeleted }: RestaurantsTableProps) {
+  const afterWrite = useAfterWrite();
   const handleDelete = async (r: any) => {
     if (!confirm(`Eliminar restaurante "${r.name}"? Esta ação não pode ser revertida.`)) return;
     const res = await fetch(`/api/restaurants/${r.id}`, { method: 'DELETE', credentials: 'include' });
-    if (res.ok) { markRestaurantsChanged(); onDeleted?.(); } else { alert('Não foi possível eliminar o restaurante.'); }
+    if (res.ok) { void afterWrite('restaurant'); onDeleted?.(); } else { alert('Não foi possível eliminar o restaurante.'); }
   };
   if (!restaurants || restaurants.length === 0) {
     return (

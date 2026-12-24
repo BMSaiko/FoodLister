@@ -44,9 +44,9 @@ export default function RoulettePage() {
   const [listLoading, setListLoading] = useState<string | null>(null);
   const [showRoulette, setShowRoulette] = useState(false);
   const [source, setSource] = useState<"all" | string>("all");
-  const nearby = useNearbyRestaurants();
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyRadius, setNearbyRadius] = useState(10);
+  const nearby = useNearbyRestaurants({ active: nearbyActive, radius: nearbyRadius });
   const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
 
   // Fetch all restaurants
@@ -175,7 +175,7 @@ export default function RoulettePage() {
                 active={nearbyActive}
                 onToggle={() => { if (!nearbyActive) nearby.requestLocation(); setNearbyActive(v => !v); }}
                 radius={nearbyRadius}
-                onRadius={(r) => { setNearbyRadius(r); nearby.searchNearby({ radius: r }); }}
+                onRadius={setNearbyRadius}
                 loading={nearby.loading}
                 error={nearby.error}
                 locationError={nearby.locationError}

@@ -33,6 +33,7 @@
     "@radix-ui/react-tooltip": "^1.2.10",
     "@supabase/ssr": "^0.8.0",
     "@supabase/supabase-js": "^2.49.1",
+    "@tanstack/react-query": "^5.108.9",
     "@types/leaflet": "^1.9.21",
     "autoprefixer": "^10.5.0",
     "cloudinary": "^2.9.0",

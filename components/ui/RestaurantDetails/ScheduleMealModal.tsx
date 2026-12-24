@@ -9,6 +9,7 @@ import { toast } from "react-toastify";
 import MealDetailsStep from "./steps/MealDetailsStep";
 import ParticipantsStep from "./steps/ParticipantsStep";
 import ConfirmStep from "./steps/ConfirmStep";
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import Icon from '@/components/ui/icons/Icon';
 
 interface ScheduleMealModalProps {
@@ -46,6 +47,7 @@ export default function ScheduleMealModal({
 
   const { user } = useAuthUser();
   const router = useRouter();
+  const afterWrite = useAfterWrite();
 
   const canProceed = () => {
     if (currentStep === 1) return date.length > 0 && time.length > 0;
@@ -109,6 +111,7 @@ export default function ScheduleMealModal({
         theme: "dark",
       });
 
+      void afterWrite('meal');
       onClose();
 
       if (mealId) {

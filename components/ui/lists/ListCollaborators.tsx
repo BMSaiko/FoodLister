@@ -6,6 +6,7 @@ import { toast } from "react-toastify";
 import ToviLoader from "@/components/loading/ToviLoader";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { useListPart } from '@/hooks/lists/useListPart';
 
 interface Collaborator {
   id: string;
@@ -34,11 +35,13 @@ interface ListCollaboratorsProps {
 const USER_SEARCH_DEBOUNCE = 300;
 const MIN_QUERY_LENGTH = 2;
 
+const NO_COLLABORATORS: Collaborator[] = [];
+
 export default function ListCollaborators({ listId, isOwner }: ListCollaboratorsProps) {
-  const [collaborators, setCollaborators] = useState<Collaborator[]>([]);
+  const { data, loading, reload } = useListPart<{ collaborators?: Collaborator[] }>(listId, 'collaborators');
+  const collaborators = data?.collaborators ?? NO_COLLABORATORS;
   const [selectedUser, setSelectedUser] = useState<UserSuggestion | null>(null);
   const [role, setRole] = useState<"editor" | "viewer">("editor");
-  const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
 
   // Autocomplete state
@@ -48,24 +51,6 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
   const [searching, setSearching] = useState(false);
   const searchTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    fetchCollaborators();
-  }, [listId]);
-
-  const fetchCollaborators = async () => {
-    try {
-      const response = await fetch(`/api/lists/${listId}/collaborators`);
-      if (response.ok) {
-        const data = await response.json();
-        setCollaborators(data.collaborators || []);
-      }
-    } catch (error) {
-      console.error("Error fetching collaborators:", error);
-    } finally {
-      setLoading(false);
-    }
-  };
 
   // Debounced user search
   const searchUsers = useCallback(async (q: string) => {
@@ -154,7 +139,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
         toast.success("Colaborador adicionado com sucesso!");
         setSelectedUser(null);
         setQuery("");
-        fetchCollaborators();
+        await reload();
       } else {
         toast.error(data.error || "Erro ao adicionar colaborador");
       }
@@ -182,7 +167,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
 
       if (response.ok) {
         toast.success("Colaborador removido com sucesso!");
-        fetchCollaborators();
+        await reload();
       } else {
         const data = await response.json();
         toast.error(data.error || "Erro ao remover colaborador");

@@ -4,42 +4,18 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { m as motion, AnimatePresence, useScroll, useTransform } from 'motion/react';
 import { extractPlaceParts } from '@/utils/googleMapsExtractor';
-import { pickSeeded } from '@/utils/random';
-import { useAuthUser } from '@/hooks/auth/useAuthUser';import RestaurantImagePlaceholder from '@/components/ui/RestaurantCard/RestaurantImagePlaceholder';
+import { useHeroRestaurant } from '@/hooks/restaurants/useHeroRestaurant';
+import RestaurantImagePlaceholder from '@/components/ui/RestaurantCard/RestaurantImagePlaceholder';
 import { CreatorLink } from '@/components/ui/common/CreatorLink';
 import Icon from '@/components/ui/icons/Icon';
-import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 
-// ponytail: o hero é aleatório entre TODOS os restaurantes, independente de filtros/paginação
-// (escolhe um índice pelo total e pede só essa página de 1 item).
 export default function HeroRestaurantCard() {
-  const [hero, setHero] = useState(null);
+  const hero = useHeroRestaurant();
+  const [cached] = useState(hero !== null);
   const [imgIdx, setImgIdx] = useState(0);
-  const { user } = useAuthUser();
   const { scrollY } = useScroll();
-  const imageY = useTransform(scrollY, [0, 300], [0, -50]);
   const overlayOpacity = useTransform(scrollY, [0, 300], [0.4, 0.7]);
-
-  useEffect(() => {
-    let cancelled = false;
-    // ponytail: sem limit=all — 1.º pedido só dá o total, 2.º traz o único restaurante escolhido (seed por user)
-    const get = (page) => fetch(withRestaurantsVersion(`/api/restaurants?page=${page}&limit=1`)).then((r) => (r.ok ? r.json() : null));
-    get(1)
-      .then((d) => {
-        const total = Number(d?.pagination?.total) || 0;
-        if (!total) return d;
-        const page = (pickSeeded(Array.from({ length: total }, (_, i) => i), user?.id) ?? 0) + 1;
-        return page === 1 ? d : get(page);
-      })
-      .then((d) => {
-        if (cancelled) return;
-        setHero(d?.restaurants?.[0] ?? null);
-        setImgIdx(0);
-      })
-      .catch(() => {});
-    return () => { cancelled = true; };
-  }, [user?.id]);
 
   // ponytail: crossfade through the restaurant's own photos (carousel feel)
   const imgCount = (hero?.images || []).filter((u) => u && !u.includes('placeholder')).length;
@@ -60,7 +36,7 @@ export default function HeroRestaurantCard() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 24 }}
+      initial={cached ? false : { opacity: 0, y: 24 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
       className="relative rounded-3xl overflow-hidden mb-8 md:mb-12"
@@ -68,7 +44,7 @@ export default function HeroRestaurantCard() {
       {/* Crossfade through the restaurant's photos — no parallax on the img (jitter) */}
       <motion.div className="absolute inset-0">
         {hasImage ? (
-          <AnimatePresence mode="popLayout">
+          <AnimatePresence mode="popLayout" initial={!cached}>
             <motion.img
               key={imageUrl}
               src={imageUrl}

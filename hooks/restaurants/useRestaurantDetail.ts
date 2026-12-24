@@ -1,8 +1,12 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { usePublicApiClient } from '@/hooks/auth/usePublicApiClient';
+import { useViewerId } from '@/hooks/auth/useViewerId';
+import { fetchJson, HttpError } from '@/libs/query/fetcher';
+import { invalidateAfter } from '@/libs/query/invalidate';
+import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import { Review } from '@/libs/types';
 import { logError } from '@/utils/logger';
-import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 
 export interface RestaurantDetail {
   id: string;
@@ -35,129 +39,117 @@ export interface RestaurantDetail {
 
 export type RestaurantDetailStatus = 'loading' | 'ready' | 'notFound' | 'error';
 
-/** Dados e mutações da página /restaurants/[id]: restaurante, avaliações, listas e cozinhas. */
+interface RestaurantDetailData {
+  restaurant: RestaurantDetail;
+  reviews: Review[];
+}
+
+const NO_ITEMS: any[] = [];
+
+async function fetchRestaurant(id: string, signal?: AbortSignal): Promise<RestaurantDetail> {
+  const { restaurant } = await fetchJson<{ restaurant?: RestaurantDetail }>(`/api/restaurants/${id}`, { signal });
+  if (!restaurant) throw new HttpError(404);
+  return restaurant;
+}
+
+async function fetchReviews(id: string, signal?: AbortSignal): Promise<Review[] | null> {
+  try {
+    const { reviews } = await fetchJson<{ reviews?: Review[] }>(`/api/reviews?restaurant_id=${id}`, { signal });
+    return reviews ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function withReview(reviews: Review[], review: Review): Review[] {
+  return reviews.some(({ id }) => id === review.id)
+    ? reviews.map(current => (current.id === review.id ? review : current))
+    : [review, ...reviews];
+}
+
+function statusOf(data: RestaurantDetailData | undefined, error: unknown): RestaurantDetailStatus {
+  if (data) return 'ready';
+  if (!error) return 'loading';
+  return error instanceof HttpError && error.status === 404 ? 'notFound' : 'error';
+}
+
 export function useRestaurantDetail(id: string) {
-  const { get, post, del } = usePublicApiClient();
-  const [status, setStatus] = useState<RestaurantDetailStatus>('loading');
-  const [restaurant, setRestaurant] = useState<RestaurantDetail | null>(null);
-  const [lists, setLists] = useState<any[]>([]);
-  const [cuisineTypes, setCuisineTypes] = useState<any[]>([]);
-  const [reviews, setReviews] = useState<Review[]>([]);
-  const [reviewCount, setReviewCount] = useState(0);
+  const { post, del } = usePublicApiClient();
+  const client = useQueryClient();
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
 
-  const load = useCallback(async () => {
-    if (!id) return;
-    setStatus('loading');
-    try {
-      const [restaurantResponse, reviewsResponse] = await Promise.all([
-        get(`/api/restaurants/${id}`),
-        get(`/api/reviews?restaurant_id=${id}`).catch(() => null),
-      ]);
+  const { data, error, refetch } = useQuery<RestaurantDetailData>({
+    queryKey: queryKeys.viewer(viewer, 'restaurant', id),
+    enabled: Boolean(id) && viewerId !== undefined,
+    queryFn: async ({ signal, queryKey }) => {
+      const [restaurant, reviews] = await Promise.all([fetchRestaurant(id, signal), fetchReviews(id, signal)]);
+      const known = client.getQueryData<RestaurantDetailData>(queryKey)?.reviews;
+      return { restaurant, reviews: reviews ?? known ?? [] };
+    },
+  });
 
-      const data = await restaurantResponse.json();
-      if (!restaurantResponse.ok || !data.restaurant) {
-        setRestaurant(null);
-        setStatus('notFound');
-        return;
-      }
-      setRestaurant(data.restaurant);
-      setCuisineTypes(data.restaurant.cuisine_types ?? []);
-      setLists(Array.isArray(data.restaurant.lists) ? data.restaurant.lists : []);
+  const update = useCallback(async (change: (current: RestaurantDetailData) => RestaurantDetailData) => {
+    const queryKey = queryKeys.viewer(viewer, 'restaurant', id);
+    await client.cancelQueries({ queryKey });
+    client.setQueryData<RestaurantDetailData>(queryKey, current => current && change(current));
+  }, [client, viewer, id]);
 
-      if (reviewsResponse) {
-        const reviewsData = await reviewsResponse.json();
-        if (reviewsResponse.ok && reviewsData.reviews) {
-          setReviews(reviewsData.reviews);
-          setReviewCount(reviewsData.reviews.length);
-        }
-      }
-      setStatus('ready');
-    } catch (error) {
-      logError('Error fetching restaurant details', error instanceof Error ? error.message : String(error).substring(0, 200));
-      setStatus('error');
-    }
-  }, [id, get]);
-
-  useEffect(() => {
-    load();
-  }, [load]);
-
-  const refreshRestaurant = useCallback(async () => {
-    try {
-      const response = await get(`/api/restaurants/${id}`);
-      const data = await response.json();
-      if (response.ok && data.restaurant) setRestaurant(data.restaurant);
-    } catch (error) {
-      logError('Error fetching updated restaurant data', error);
-    }
-  }, [id, get]);
-
-  /** A nota é recalculada no servidor; falhar aqui não é crítico. */
-  const updateRating = useCallback(async () => {
+  const refreshRating = useCallback(async () => {
     try {
       const response = await post(`/api/restaurants/${id}/rating`, {});
-      if (!response.ok) return;
-      const data = await response.json();
-      if (data.restaurant) {
-        setRestaurant(prev => (prev ? { ...prev, rating: data.restaurant.rating } : null));
+      const { restaurant } = await response.json();
+      if (response.ok && restaurant) {
+        await update(current => ({ ...current, restaurant: { ...current.restaurant, rating: restaurant.rating } }));
       }
-    } catch (error) {
-      logError('Error updating restaurant rating', error);
+    } catch (failure) {
+      logError('Error updating restaurant rating', failure);
     }
-  }, [id, post]);
+    await invalidateAfter(client, 'review');
+  }, [client, id, post, update]);
 
   const onReviewSubmitted = useCallback(async (review: Review) => {
-    const isNew = !reviews.some(r => r.id === review.id);
-    setReviews(prev => {
-      const index = prev.findIndex(r => r.id === review.id);
-      if (index === -1) return [review, ...prev];
-      const next = [...prev];
-      next[index] = review;
-      return next;
-    });
-    if (isNew) setReviewCount(n => n + 1);
-    await updateRating();
-    await refreshRestaurant();
-  }, [reviews, updateRating, refreshRestaurant]);
+    await update(current => ({ ...current, reviews: withReview(current.reviews, review) }));
+    await refreshRating();
+  }, [update, refreshRating]);
 
-  /** Devolve true se a avaliação foi eliminada. */
   const deleteReview = useCallback(async (reviewId: string) => {
     try {
       const response = await del(`/api/reviews/${reviewId}`);
       if (!response.ok) return false;
-      setReviews(prev => prev.filter(r => r.id !== reviewId));
-      setReviewCount(n => n - 1);
-      await updateRating();
-      await refreshRestaurant();
+      await update(current => ({ ...current, reviews: current.reviews.filter(review => review.id !== reviewId) }));
+      await refreshRating();
       return true;
-    } catch (error) {
-      logError('Error deleting review', error);
+    } catch (failure) {
+      logError('Error deleting review', failure);
       return false;
     }
-  }, [del, updateRating, refreshRestaurant]);
+  }, [del, update, refreshRating]);
 
-  /** Devolve true se o restaurante foi eliminado. */
   const deleteRestaurant = useCallback(async () => {
     try {
       const response = await del(`/api/restaurants/${id}`);
-      if (response.ok) markRestaurantsChanged();
+      if (response.ok) void invalidateAfter(client, 'restaurant', { leavingPage: true });
       return response.ok;
-    } catch (error) {
-      logError('Error deleting restaurant', error);
+    } catch (failure) {
+      logError('Error deleting restaurant', failure);
       return false;
     }
-  }, [id, del]);
+  }, [client, id, del]);
+
+  const restaurant = data?.restaurant ?? null;
+  const reviews = data?.reviews ?? (NO_ITEMS as Review[]);
 
   return {
-    status,
+    status: statusOf(data, error),
     restaurant,
-    lists,
-    cuisineTypes,
+    lists: restaurant?.lists ?? NO_ITEMS,
+    cuisineTypes: restaurant?.cuisine_types ?? NO_ITEMS,
     reviews,
-    reviewCount,
+    reviewCount: reviews.length,
     onReviewSubmitted,
     deleteReview,
     deleteRestaurant,
-    reload: load,
+    reload: refetch,
   };
 }

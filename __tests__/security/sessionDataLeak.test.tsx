@@ -1,7 +1,10 @@
 import React from 'react';
 import { render, screen, act, waitFor, cleanup } from '@testing-library/react';
 import { AuthProvider, useAuth } from '@/contexts/AuthContext';
-import { useUserData } from '@/hooks/data/useUserData';
+import { useQueryClient, type QueryClient } from '@tanstack/react-query';
+import QueryProvider from '@/components/layouts/QueryProvider';
+import { useUserProfile } from '@/hooks/users/useUserProfile';
+import { viewerOf } from '@/libs/query/keys';
 import { useApiClient } from '@/hooks/auth/useApiClient';
 
 let currentUser: { id: string } | null = null;
@@ -58,15 +61,17 @@ const fetchMock = jest.fn(async (url: string, init: { headers: Record<string, st
   };
 });
 
+let client: QueryClient;
 let auth: ReturnType<typeof useAuth>;
 let api: ReturnType<typeof useApiClient>;
 
 function Profile() {
-  const { profile } = useUserData({ userId: 'A', enableReviews: false, enableLists: false });
+  const { profile } = useUserProfile('A');
   return <p data-testid="phone">{profile?.phoneNumber ?? (profile ? 'public' : 'none')}</p>;
 }
 
 function Harness({ show }: { show: boolean }) {
+  client = useQueryClient();
   auth = useAuth();
   api = useApiClient();
   return show ? <Profile /> : null;
@@ -74,12 +79,16 @@ function Harness({ show }: { show: boolean }) {
 
 const tree = (show: boolean) => (
   <AuthProvider>
-    <Harness show={show} />
+    <QueryProvider>
+      <Harness show={show} />
+    </QueryProvider>
   </AuthProvider>
 );
 
-const userKeys = () => Object.keys(localStorage).filter(k => /^user_(profile|reviews|lists|restaurants)_/.test(k));
-const stored = () => userKeys().map(k => localStorage.getItem(k)).join('');
+const personal = () => client.getQueryCache().getAll()
+  .filter(query => viewerOf(query.queryKey) !== null && query.state.data !== undefined);
+const userKeys = () => personal().map(query => query.queryHash);
+const stored = () => JSON.stringify(personal().map(query => query.state.data)) + JSON.stringify({ ...localStorage });
 const expectPreferences = () => {
   for (const [key, value] of Object.entries(preferences)) expect(localStorage.getItem(key)).toBe(value);
 };
@@ -223,6 +232,7 @@ describe('session data does not survive an identity change', () => {
   it('TOKEN_REFRESHED and SIGNED_IN of the same user keep the cache and repeat nothing', async () => {
     await ownerVisit();
     const keys = userKeys();
+    expect(keys).toHaveLength(1);
     const calls = fetchMock.mock.calls.length;
     await emit('TOKEN_REFRESHED', 'A');
     await emit('SIGNED_IN', 'A');

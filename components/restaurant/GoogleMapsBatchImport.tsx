@@ -9,7 +9,7 @@ import { BatchImportProgress } from "./BatchImportProgress";
 import { BatchExtractionProgress } from "./BatchExtractionProgress";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
-import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 
 interface GoogleMapsBatchImportProps {
   isOpen: boolean;
@@ -23,6 +23,7 @@ export default function GoogleMapsBatchImport({
   isOpen,
   onClose,
   onImportComplete }: GoogleMapsBatchImportProps) {
+  const afterWrite = useAfterWrite();
   const [activeTab, setActiveTab] = useState<InputTab>("urls");
   const [rawInput, setRawInput] = useState("");
   const [fileContent, setFileContent] = useState("");
@@ -119,6 +120,7 @@ export default function GoogleMapsBatchImport({
     // ponytail: one POST = one big response -> no progress. Chunk client-side
     // to surface a loading bar; same endpoint, results accumulate.
     const allResults: Array<{ name: string; status: "created" | "failed" | "duplicate"; id?: string; error?: string }> = [];
+    let written = false;
 
     try {
       for (let i = 0; i < readyUrls.length; i += CHUNK_SIZE) {
@@ -133,7 +135,7 @@ export default function GoogleMapsBatchImport({
           throw new Error(err.error || "Erro ao importar");
         }
 
-        markRestaurantsChanged();
+        written = true;
         const data = await res.json();
         allResults.push(...(data.results || []));
         setImportProgress({ current: Math.min(i + CHUNK_SIZE, readyUrls.length), total: readyUrls.length });
@@ -145,10 +147,11 @@ export default function GoogleMapsBatchImport({
       const msg = err instanceof Error ? err.message : "Erro desconhecido";
       setError(`Erro ao importar: ${msg}`);
     } finally {
+      if (written) void afterWrite('restaurant');
       setImporting(false);
       setImportProgress(undefined);
     }
-  }, [extractResults, duplicateUrls, removedUrls]);
+  }, [extractResults, duplicateUrls, removedUrls, afterWrite]);
 
   const toggleRemoved = useCallback((url: string) => {
     setRemovedUrls((prev) => {
