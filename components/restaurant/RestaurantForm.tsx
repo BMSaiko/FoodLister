@@ -13,6 +13,7 @@ import FormSection from '@/components/ui/common/FormSection';
 import FormField from '@/components/ui/common/FormField';
 import MultiplePhoneInput from '@/components/ui/common/MultiplePhoneInput';
 import { useRestaurantForm } from '@/hooks/forms/useRestaurantForm';
+import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import Link from 'next/link';
 import { FormStepper, WizardNav, type WizardStep } from '@/components/ui/FormWizard';
 import RestaurantFormPreview from './RestaurantFormPreview';
@@ -75,9 +76,11 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
     saveRestaurant
   } = useRestaurantForm({ restaurantId, onSuccess });
 
+  const { user } = useAuthUser();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await saveRestaurant(isEdit);
+    const result = await saveRestaurant(isEdit, user?.id);
 
     if (result) {
       if (onSuccess) {

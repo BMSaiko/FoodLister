@@ -1,5 +1,6 @@
 import { renderHook as render, waitFor, act } from '@testing-library/react';
 import { useRestaurantForm } from '@/hooks/forms/useRestaurantForm';
+import { toast } from 'react-toastify';
 
 const chains: Array<{ table: string; log: Array<[string, any[]]> }> = [];
 
@@ -9,9 +10,22 @@ const restaurantRow = {
   creator: 'Bruno', latitude: null, longitude: null,
 };
 
+let restaurantsInsert: { data?: any; error?: any };
+let existingRestaurantCreator: string | null | undefined;
+
 function resultFor(table: string, log: Array<[string, any[]]>) {
   const methods = log.map(([method]) => method);
-  if (table === 'restaurants') return methods.includes('single') ? { data: restaurantRow, error: null } : { data: null, error: null };
+  if (table === 'restaurants') {
+    if (methods.includes('insert')) return restaurantsInsert;
+    if (methods.includes('single')) {
+      if (existingRestaurantCreator !== undefined) {
+        const eqArgs = log.find(([method]) => method === 'eq')![1];
+        return { data: { id: eqArgs[1], creator_id: existingRestaurantCreator }, error: null };
+      }
+      return { data: restaurantRow, error: null };
+    }
+    return { data: null, error: null };
+  }
   if (table === 'cuisine_types') return { data: [{ id: 'c1', name: 'Portuguesa' }, { id: 'c2', name: 'Italiana' }], error: null };
   if (table === 'restaurant_dietary_options') return { data: [{ id: 'd1', name: 'Vegetariana' }], error: null };
   if (table === 'restaurant_features') return { data: [{ id: 'f1', name: 'Wifi' }], error: null };
@@ -25,7 +39,7 @@ const mockFrom = jest.fn((table: string) => {
   const entry = { table, log: [] as Array<[string, any[]]> };
   chains.push(entry);
   const chain: any = {};
-  for (const method of ['select', 'order', 'eq', 'in', 'update', 'delete', 'insert', 'single']) {
+  for (const method of ['select', 'order', 'eq', 'in', 'update', 'delete', 'insert', 'upsert', 'maybeSingle', 'single']) {
     chain[method] = (...args: any[]) => {
       entry.log.push([method, args]);
       return chain;
@@ -41,15 +55,31 @@ jest.mock('react-toastify', () => ({
   toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn(), isActive: jest.fn(() => false), update: jest.fn(), dismiss: jest.fn() }),
 }));
 
+let uuid = 0;
+
 describe('useRestaurantForm', () => {
   beforeEach(() => {
     jest.clearAllMocks();
     chains.length = 0;
+    restaurantsInsert = { data: restaurantRow, error: null };
+    existingRestaurantCreator = undefined;
+    uuid = 0;
+    Object.defineProperty(global.crypto, 'randomUUID', {
+      value: jest.fn(() => `uuid-${++uuid}`),
+      configurable: true,
+      writable: true,
+    });
   });
 
   async function renderEdit() {
     const { result } = render(() => useRestaurantForm({ restaurantId: 'r1' }));
     await waitFor(() => expect(result.current.loading).toBe(false));
+    return result;
+  }
+
+  async function renderCreate() {
+    const { result } = render(() => useRestaurantForm({}));
+    await waitFor(() => expect(result.current.loadingOptions).toBe(false));
     return result;
   }
 
@@ -106,5 +136,70 @@ describe('useRestaurantForm', () => {
     expect(writesOf('restaurant_dietary_options_junction')).toEqual([]);
     expect(writesOf('restaurant_cuisine_types')).toEqual([]);
     expect(writesOf('restaurant_restaurant_features')).toEqual([]);
+  });
+
+  const restaurantInsertPayloads = () =>
+    chains
+      .filter(entry => entry.table === 'restaurants' && entry.log.some(([method]) => method === 'insert'))
+      .map(entry => entry.log.find(([method]) => method === 'insert')![1][0]);
+
+  it('criar envia id do cliente e creator_id no insert', async () => {
+    const result = await renderCreate();
+    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+    await act(async () => { await result.current.saveRestaurant(false, 'u1'); });
+
+    const payloads = restaurantInsertPayloads();
+    expect(payloads).toHaveLength(1);
+    expect(payloads[0].id).toBe('uuid-1');
+    expect(payloads[0].creator_id).toBe('u1');
+  });
+
+  it('criar repetido devolve o restaurante existente sem repetir relações', async () => {
+    restaurantsInsert = { error: { code: '23505', message: 'duplicate key value' } };
+    existingRestaurantCreator = 'u1';
+
+    const result = await renderCreate();
+    act(() => {
+      result.current.setFieldValue('name', 'Tasca');
+      result.current.toggleDietaryOption('d1');
+    });
+
+    let saved: any;
+    await act(async () => { saved = await result.current.saveRestaurant(false, 'u1'); });
+
+    expect(saved.id).toBe('uuid-1');
+    expect(toast.success).toHaveBeenCalled();
+    const dietaryInserts = chains.filter(
+      entry => entry.table === 'restaurant_dietary_options_junction' && entry.log.some(([method]) => method === 'insert')
+    );
+    expect(dietaryInserts).toHaveLength(0);
+  });
+
+  it('criar falha quando o id pertence a outro criador', async () => {
+    restaurantsInsert = { error: { code: '23505', message: 'duplicate key value' } };
+    existingRestaurantCreator = 'u2';
+
+    const result = await renderCreate();
+    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+
+    let saved: any = 'not-null';
+    await act(async () => { saved = await result.current.saveRestaurant(false, 'u1'); });
+
+    expect(saved).toBeNull();
+    expect(toast.error).toHaveBeenCalled();
+  });
+
+  it('criar reutiliza o id depois de uma falha com o mesmo conteúdo', async () => {
+    restaurantsInsert = { error: { message: 'down' } };
+
+    const result = await renderCreate();
+    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+    await act(async () => { await result.current.saveRestaurant(false, 'u1'); });
+    await act(async () => { await result.current.saveRestaurant(false, 'u1'); });
+
+    const payloads = restaurantInsertPayloads();
+    expect(payloads).toHaveLength(2);
+    expect(payloads[0].id).toBe('uuid-1');
+    expect(payloads[1].id).toBe('uuid-1');
   });
 });

@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { createClient } from '@/libs/supabase/client';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import { toast } from 'react-toastify';
 import { validateAndNormalizePhoneNumbers, validatePhoneNumber } from '@/utils/formatters';
 import type { Restaurant } from '@/libs/types';
@@ -79,6 +80,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
 
   const supabase = createClient();
   const afterWrite = useAfterWrite();
+  const { getClientId, clearClientId } = useStableClientId();
 
   // Load option data (cuisine types, dietary options, features)
   useEffect(() => {
@@ -230,7 +232,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
   }, [formData.name, formData.phone_numbers]);
 
   // Save restaurant (create or update)
-  const saveRestaurant = useCallback(async (isEdit: boolean = false): Promise<Restaurant | null> => {
+  const saveRestaurant = useCallback(async (isEdit: boolean = false, userId?: string | null): Promise<Restaurant | null> => {
     const validationError = validate();
     if (validationError) {
       toast.error(validationError, { position: "top-center", autoClose: 4000 });
@@ -270,9 +272,14 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
         return { id: restaurantId } as Restaurant;
       } else {
         // Create new restaurant
+        const contentKey = JSON.stringify(formData);
+        const clientId = getClientId(contentKey);
+
         const { data, error } = await (supabase
           .from('restaurants') as any)
           .insert({
+            id: clientId,
+            creator_id: userId ?? null,
             name: formData.name,
             description: formData.description,
             images: formData.images,
@@ -288,7 +295,34 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
           .select()
           .single();
 
-        if (error) throw error;
+        if (error) {
+          if (error.code === '23505') {
+            const { data: existing } = await (supabase
+              .from('restaurants') as any)
+              .select('*')
+              .eq('id', clientId)
+              .single();
+
+            const creatorMatches = existing && (
+              existing.creator_id === userId ||
+              (userId == null && existing.creator_id == null)
+            );
+
+            if (creatorMatches) {
+              await repeatRelations(existing.id);
+              clearClientId();
+              written = true;
+
+              toast.success('Restaurante criado com sucesso!', { position: "top-center", autoClose: 3000 });
+              return existing as Restaurant;
+            }
+
+            clearClientId();
+          }
+          throw error;
+        }
+
+        clearClientId();
         written = true;
 
         // Create relations
@@ -320,7 +354,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       if (written) void afterWrite('restaurant');
       setSaving(false);
     }
-  }, [formData, restaurantId, validate, onError, afterWrite]);
+  }, [formData, restaurantId, validate, onError, afterWrite, getClientId, clearClientId]);
 
   // Helper to create relations
   const createRelations = async (restaurantId: string) => {
@@ -328,8 +362,9 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
 
     if (formData.selectedCuisineTypes.length > 0) {
       promises.push(
-        (supabase.from('restaurant_cuisine_types') as any).insert(
-          formData.selectedCuisineTypes.map(id => ({ restaurant_id: restaurantId, cuisine_type_id: id }))
+        (supabase.from('restaurant_cuisine_types') as any).upsert(
+          formData.selectedCuisineTypes.map(id => ({ restaurant_id: restaurantId, cuisine_type_id: id })),
+          { onConflict: 'restaurant_id,cuisine_type_id' }
         )
       );
     }
@@ -355,6 +390,48 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       // RLS blocks return { error } instead of throwing - surface them,
       // otherwise the save reports success while nothing was written (T86).
       if (res && res.error) throw res.error;
+    }
+  };
+
+  // Helper to re-apply relations after a lost response (repetition)
+  const repeatRelations = async (restaurantId: string) => {
+    if (formData.selectedCuisineTypes.length > 0) {
+      const { error } = await (supabase.from('restaurant_cuisine_types') as any)
+        .upsert(
+          formData.selectedCuisineTypes.map(id => ({ restaurant_id: restaurantId, cuisine_type_id: id })),
+          { onConflict: 'restaurant_id,cuisine_type_id' }
+        );
+      if (error) throw error;
+    }
+
+    if (formData.selectedDietaryOptions.length > 0) {
+      const { data: existing } = await (supabase.from('restaurant_dietary_options_junction') as any)
+        .select('dietary_option_id')
+        .eq('restaurant_id', restaurantId);
+
+      const existingIds = new Set((existing || []).map((r: any) => r.dietary_option_id));
+      const missing = formData.selectedDietaryOptions.filter(id => !existingIds.has(id));
+
+      if (missing.length > 0) {
+        const { error } = await (supabase.from('restaurant_dietary_options_junction') as any)
+          .insert(missing.map(id => ({ restaurant_id: restaurantId, dietary_option_id: id })));
+        if (error) throw error;
+      }
+    }
+
+    if (formData.selectedFeatures.length > 0) {
+      const { data: existing } = await (supabase.from('restaurant_restaurant_features') as any)
+        .select('feature_id')
+        .eq('restaurant_id', restaurantId);
+
+      const existingIds = new Set((existing || []).map((r: any) => r.feature_id));
+      const missing = formData.selectedFeatures.filter(id => !existingIds.has(id));
+
+      if (missing.length > 0) {
+        const { error } = await (supabase.from('restaurant_restaurant_features') as any)
+          .insert(missing.map(id => ({ restaurant_id: restaurantId, feature_id: id })));
+        if (error) throw error;
+      }
     }
   };
 
