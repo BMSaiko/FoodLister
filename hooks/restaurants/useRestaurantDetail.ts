@@ -75,7 +75,7 @@ function statusOf(data: RestaurantDetailData | undefined, error: unknown): Resta
 }
 
 export function useRestaurantDetail(id: string) {
-  const { post, del } = usePublicApiClient();
+  const { post } = usePublicApiClient();
   const client = useQueryClient();
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
@@ -163,17 +163,6 @@ export function useRestaurantDetail(id: string) {
     deleteReviewMutate({ reviewId });
   }, [deleteReviewMutate]);
 
-  const deleteRestaurant = useCallback(async () => {
-    try {
-      const response = await del(`/api/restaurants/${id}`);
-      if (response.ok) void invalidateAfter(client, 'restaurant', { leavingPage: true });
-      return response.ok;
-    } catch (failure) {
-      logError('Error deleting restaurant', failure);
-      return false;
-    }
-  }, [client, id, del]);
-
   const restaurant = data?.restaurant ?? null;
   const reviews = data?.reviews ?? (NO_ITEMS as Review[]);
 
@@ -186,7 +175,6 @@ export function useRestaurantDetail(id: string) {
     reviewCount: reviews.length,
     onReviewSubmitted,
     deleteReview,
-    deleteRestaurant,
     reload: refetch,
   };
 }

@@ -2,8 +2,9 @@ import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import RestaurantDetails from '@/app/restaurants/[id]/page';
 
 const mockNavigate = jest.fn();
-const mockDelete = jest.fn();
+const mockDeleteRestaurant = jest.fn();
 const mockUser = { id: 'u1' };
+const confirmMock = jest.spyOn(window, 'confirm');
 jest.mock('next/navigation', () => ({ usePathname: () => '/', useParams: () => ({ id: 'r1' }), useSearchParams: () => new URLSearchParams() }));
 jest.mock('next/dynamic', () => ({ __esModule: true, default: () => () => null }));
 jest.mock('leaflet/dist/leaflet.css', () => ({}), { virtual: true });
@@ -13,8 +14,11 @@ jest.mock('@/hooks/auth/useMyProfile', () => ({ useMyProfile: () => ({ isAdmin: 
 jest.mock('@/hooks/restaurants/useRestaurantDetail', () => ({
   useRestaurantDetail: () => ({
     status: 'ready', restaurant: { id: 'r1', name: 'Tasca' }, lists: [], cuisineTypes: [], reviews: [], reviewCount: 0,
-    onReviewSubmitted: jest.fn(), deleteReview: jest.fn(), deleteRestaurant: mockDelete,
+    onReviewSubmitted: jest.fn(), deleteReview: jest.fn(),
   }),
+}));
+jest.mock('@/hooks/restaurants/useDeleteRestaurant', () => ({
+  useDeleteRestaurant: () => ({ deleteRestaurant: mockDeleteRestaurant }),
 }));
 jest.mock('@/components/ui/RestaurantDetails/HeroSection', () => ({
   __esModule: true,
@@ -30,21 +34,21 @@ jest.mock('@/components/ui/RestaurantDetails/AddToList', () => ({ __esModule: tr
 describe('restaurant page actions', () => {
   beforeEach(() => {
     jest.clearAllMocks();
-    jest.spyOn(window, 'confirm').mockReturnValue(true);
+    confirmMock.mockReturnValue(true);
   });
 
-  it('replaces the deleted restaurant with the list', async () => {
-    mockDelete.mockResolvedValue(true);
+  it('deletes the restaurant and replaces the page with the list', async () => {
     render(<RestaurantDetails />);
     fireEvent.click(await screen.findByRole('button', { name: 'delete' }));
+    expect(mockDeleteRestaurant).toHaveBeenCalledWith('r1');
     await waitFor(() => expect(mockNavigate).toHaveBeenCalledWith('/restaurants', { replace: true }));
   });
 
-  it('stays on the page when the delete fails', async () => {
-    mockDelete.mockResolvedValue(false);
+  it('stays on the page when the delete is not confirmed', async () => {
+    confirmMock.mockReturnValue(false);
     render(<RestaurantDetails />);
     fireEvent.click(await screen.findByRole('button', { name: 'delete' }));
-    await waitFor(() => expect(mockDelete).toHaveBeenCalled());
+    expect(mockDeleteRestaurant).not.toHaveBeenCalled();
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 

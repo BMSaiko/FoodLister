@@ -3,7 +3,7 @@
  * Handles form data, cuisine types, dietary options, and features loading
  */
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { createClient } from '@/libs/supabase/client';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { toast } from 'react-toastify';
@@ -75,6 +75,8 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
   const [loadingOptions, setLoadingOptions] = useState(true);
   const [saving, setSaving] = useState(false);
 
+  const initialRelations = useRef({ cuisine: [] as string[], dietary: [] as string[], features: [] as string[] });
+
   const supabase = createClient();
   const afterWrite = useAfterWrite();
 
@@ -128,6 +130,10 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
         if (featuresResult.error) throw featuresResult.error;
 
         const data = restaurantResult.data as any;
+        const selectedCuisineTypes = (cuisineResult.data as any[])?.map((r: any) => r.cuisine_type_id) || [];
+        const selectedDietaryOptions = (dietaryResult.data as any[])?.map((r: any) => r.dietary_option_id) || [];
+        const selectedFeatures = (featuresResult.data as any[])?.map((r: any) => r.feature_id) || [];
+        initialRelations.current = { cuisine: selectedCuisineTypes, dietary: selectedDietaryOptions, features: selectedFeatures };
         setFormData({
           name: data.name,
           description: data.description,
@@ -139,9 +145,9 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
           menu_images: data.menu_images || [],
           phone_numbers: data.phone_numbers || [],
           creator: data.creator || 'Anônimo',
-          selectedCuisineTypes: (cuisineResult.data as any[])?.map((r: any) => r.cuisine_type_id) || [],
-          selectedDietaryOptions: (dietaryResult.data as any[])?.map((r: any) => r.dietary_option_id) || [],
-          selectedFeatures: (featuresResult.data as any[])?.map((r: any) => r.feature_id) || [],
+          selectedCuisineTypes,
+          selectedDietaryOptions,
+          selectedFeatures,
           latitude: data.latitude ?? null,
           longitude: data.longitude ?? null
         });
@@ -354,20 +360,54 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
 
   // Helper to update relations (delete + insert)
   const updateRelations = async (restaurantId: string) => {
-    const promises = [];
+    const removed = {
+      cuisine: initialRelations.current.cuisine.filter(id => !formData.selectedCuisineTypes.includes(id)),
+      dietary: initialRelations.current.dietary.filter(id => !formData.selectedDietaryOptions.includes(id)),
+      features: initialRelations.current.features.filter(id => !formData.selectedFeatures.includes(id)),
+    };
+    const added = {
+      cuisine: formData.selectedCuisineTypes.filter(id => !initialRelations.current.cuisine.includes(id)),
+      dietary: formData.selectedDietaryOptions.filter(id => !initialRelations.current.dietary.includes(id)),
+      features: formData.selectedFeatures.filter(id => !initialRelations.current.features.includes(id)),
+    };
 
-    // Delete existing relations
-    promises.push((supabase.from('restaurant_cuisine_types') as any).delete().eq('restaurant_id', restaurantId));
-    promises.push((supabase.from('restaurant_dietary_options_junction') as any).delete().eq('restaurant_id', restaurantId));
-    promises.push((supabase.from('restaurant_restaurant_features') as any).delete().eq('restaurant_id', restaurantId));
+    const deletePromises = [];
+    if (removed.cuisine.length > 0) {
+      deletePromises.push((supabase.from('restaurant_cuisine_types') as any).delete().eq('restaurant_id', restaurantId).in('cuisine_type_id', removed.cuisine));
+    }
+    if (removed.dietary.length > 0) {
+      deletePromises.push((supabase.from('restaurant_dietary_options_junction') as any).delete().eq('restaurant_id', restaurantId).in('dietary_option_id', removed.dietary));
+    }
+    if (removed.features.length > 0) {
+      deletePromises.push((supabase.from('restaurant_restaurant_features') as any).delete().eq('restaurant_id', restaurantId).in('feature_id', removed.features));
+    }
 
-    const delResults = await Promise.all(promises);
+    const delResults = await Promise.all(deletePromises);
     for (const res of delResults) {
       if (res && res.error) throw res.error;
     }
 
-    // Insert new relations
-    return createRelations(restaurantId);
+    const insertPromises = [];
+    if (added.cuisine.length > 0) {
+      insertPromises.push((supabase.from('restaurant_cuisine_types') as any).insert(added.cuisine.map(id => ({ restaurant_id: restaurantId, cuisine_type_id: id }))));
+    }
+    if (added.dietary.length > 0) {
+      insertPromises.push((supabase.from('restaurant_dietary_options_junction') as any).insert(added.dietary.map(id => ({ restaurant_id: restaurantId, dietary_option_id: id }))));
+    }
+    if (added.features.length > 0) {
+      insertPromises.push((supabase.from('restaurant_restaurant_features') as any).insert(added.features.map(id => ({ restaurant_id: restaurantId, feature_id: id }))));
+    }
+
+    const insResults = await Promise.all(insertPromises);
+    for (const res of insResults) {
+      if (res && res.error) throw res.error;
+    }
+
+    initialRelations.current = {
+      cuisine: [...formData.selectedCuisineTypes],
+      dietary: [...formData.selectedDietaryOptions],
+      features: [...formData.selectedFeatures],
+    };
   };
 
   // Reset form

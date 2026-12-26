@@ -11,6 +11,7 @@ import { toast } from "react-toastify";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRestaurantDetail } from "@/hooks/restaurants/useRestaurantDetail";
+import { useDeleteRestaurant } from "@/hooks/restaurants/useDeleteRestaurant";
 import { shareRestaurant } from "@/utils/shareRestaurant";
 import HeroSection from "@/components/ui/RestaurantDetails/HeroSection";
 import AddToList from "@/components/ui/RestaurantDetails/AddToList";
@@ -45,8 +46,9 @@ export default function RestaurantDetails() {
   const { navigate } = useAppNavigation();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
-    onReviewSubmitted, deleteReview, deleteRestaurant,
+    onReviewSubmitted, deleteReview,
   } = useRestaurantDetail(id);
+  const { deleteRestaurant } = useDeleteRestaurant();
 
   usePageTitle(restaurant?.name ? `${restaurant.name} - FoodLister` : "FoodLister - Restaurante");
 
@@ -59,16 +61,6 @@ export default function RestaurantDetails() {
     const result = await shareRestaurant(restaurant?.name || 'Restaurante', window.location.href);
     if (result.status === 'copied') toast.success('Link copiado para a área de transferência!');
     else if (result.status === 'error') toast.error(result.message);
-  };
-
-  const handleDeleteRestaurant = async () => {
-    if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
-    if (await deleteRestaurant()) {
-      toast.success('Restaurante eliminado com sucesso!');
-      navigate('/restaurants', { replace: true });
-    } else {
-      toast.error('Não foi possível eliminar o restaurante.');
-    }
   };
 
   if (status === 'loading') {
@@ -96,6 +88,12 @@ export default function RestaurantDetails() {
       </div>
     );
   }
+
+  const handleDeleteRestaurant = () => {
+    if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
+    deleteRestaurant(restaurant.id);
+    navigate('/restaurants', { replace: true });
+  };
 
   const canManage = !!(user && (restaurant.creator_id === user.id || userProfile?.isAdmin));
   const addToListEl = (
