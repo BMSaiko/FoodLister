@@ -5,6 +5,7 @@ import { useViewerId } from '@/hooks/auth/useViewerId';
 import { fetchJson, HttpError } from '@/libs/query/fetcher';
 import { invalidateAfter } from '@/libs/query/invalidate';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
+import { useOptimisticAction } from '@/libs/query/optimistic';
 import { Review } from '@/libs/types';
 import { logError } from '@/utils/logger';
 
@@ -113,18 +114,54 @@ export function useRestaurantDetail(id: string) {
     await refreshRating();
   }, [update, refreshRating]);
 
-  const deleteReview = useCallback(async (reviewId: string) => {
-    try {
-      const response = await del(`/api/reviews/${reviewId}`);
-      if (!response.ok) return false;
-      await update(current => ({ ...current, reviews: current.reviews.filter(review => review.id !== reviewId) }));
-      await refreshRating();
-      return true;
-    } catch (failure) {
-      logError('Error deleting review', failure);
-      return false;
-    }
-  }, [del, update, refreshRating]);
+  const detailKey = queryKeys.viewer(viewer, 'restaurant', id);
+
+  const { mutate: deleteReviewMutate } = useOptimisticAction<{ reviewId: string }, { review: Review; index: number } | undefined>({
+    mutationFn: async ({ reviewId }, signal) => {
+      const response = await fetch(`/api/reviews/${reviewId}`, { method: 'DELETE', signal });
+      if (response.status === 404) return;
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
+      }
+      try {
+        const ratingResponse = await post(`/api/restaurants/${id}/rating`, {});
+        const { restaurant } = await ratingResponse.json();
+        if (restaurant) {
+          await update(current => ({ ...current, restaurant: { ...current.restaurant, rating: restaurant.rating } }));
+        }
+      } catch (failure) {
+        logError('Error updating restaurant rating', failure);
+      }
+    },
+    apply: (cacheClient, { reviewId }) => {
+      const current = cacheClient.getQueryData<RestaurantDetailData>(detailKey);
+      const index = current?.reviews.findIndex(review => review.id === reviewId) ?? -1;
+      if (!current || index === -1) return undefined;
+      cacheClient.setQueryData<RestaurantDetailData>(detailKey, data => data && {
+        ...data,
+        reviews: data.reviews.filter(review => review.id !== reviewId),
+      });
+      return { review: current.reviews[index], index };
+    },
+    revert: (cacheClient, { reviewId }, context) => {
+      if (!context) return;
+      cacheClient.setQueryData<RestaurantDetailData>(detailKey, current => {
+        if (!current || current.reviews.some(review => review.id === reviewId)) return current;
+        const reviews = [...current.reviews];
+        reviews.splice(Math.min(context.index, reviews.length), 0, context.review);
+        return { ...current, reviews };
+      });
+    },
+    event: 'review',
+    scope: [detailKey],
+    action: 'delete-review',
+    resourceKey: ({ reviewId }) => `review:${reviewId}`,
+  });
+
+  const deleteReview = useCallback((reviewId: string) => {
+    deleteReviewMutate({ reviewId });
+  }, [deleteReviewMutate]);
 
   const deleteRestaurant = useCallback(async () => {
     try {

@@ -71,17 +71,6 @@ export default function RestaurantDetails() {
     }
   };
 
-  const handleDeleteReview = async (targetId: string) => {
-    if (!confirm('Tem certeza que deseja eliminar esta avaliação?')) return;
-    if (await deleteReview(targetId)) toast.success('Avaliação eliminada com sucesso!');
-    else toast.error('Erro ao eliminar avaliação. Tente novamente.');
-  };
-
-  const handleReviewSubmitted: typeof onReviewSubmitted = async (review) => {
-    await onReviewSubmitted(review);
-    toast.success('Avaliação enviada com sucesso!');
-  };
-
   if (status === 'loading') {
     return (
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
@@ -158,9 +147,9 @@ export default function RestaurantDetails() {
           reviewCount={reviewCount}
           user={user}
           loading={false}
-          onReviewSubmitted={handleReviewSubmitted}
+          onReviewSubmitted={onReviewSubmitted}
           onEditReview={() => {}}
-          onDeleteReview={handleDeleteReview}
+          onDeleteReview={deleteReview}
           restaurantRating={restaurant.rating}
           highlightReviewId={reviewId || undefined}
           openFormSignal={openReviewForm}

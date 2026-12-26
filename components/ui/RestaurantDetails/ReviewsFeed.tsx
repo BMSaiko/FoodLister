@@ -2,7 +2,6 @@ import EmptyState from "@/components/ui/EmptyState";
 import React, { useState, useEffect, forwardRef, useRef } from "react";
 import { Review } from "@/libs/types";
 import { formatDate, formatPrice } from "@/utils/formatters";
-import { toast } from "react-toastify";
 import Link from "next/link";
 import ReviewForm from "./ReviewForm";
 import TruncateText from "@/components/ui/common/TruncateText";
@@ -52,9 +51,9 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
   }, [highlightReviewId, reviews]);
 
   const handleSubmitted = (r: Review) => { onReviewSubmitted(r); setShowForm(false); setEditing(null); };
-  const handleDelete = async (id: string) => {
+  const handleDelete = (id: string) => {
     if (!confirm("Tem certeza que deseja eliminar esta avaliação?")) return;
-    try { onDeleteReview(id); } catch { toast.error("Erro ao eliminar avaliação."); }
+    onDeleteReview(id);
   };
 
   const ratingDist = [5, 4, 3, 2, 1].map(r => ({
