@@ -12,7 +12,8 @@ function currentVersion(): string | null {
 }
 
 export function markRestaurantsChanged(): void {
-  version = Date.now().toString(36);
+  const previous = parseInt(currentVersion() ?? '0', 36) || 0;
+  version = Math.max(Date.now(), previous + 1).toString(36);
   try {
     window.sessionStorage.setItem(STORAGE_KEY, version);
   } catch {
