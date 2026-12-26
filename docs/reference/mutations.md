@@ -1,0 +1,73 @@
+# Mutações: escritas do browser
+
+Inventário de todas as escritas do browser no FoodLister, mantido pelo SP `foodlister-fluidez-acoes-imediatas-2026-12-22`. O teste de guarda `__tests__/docs/mutations-inventory.test.ts` percorre o código e falha se aparecer uma escrita num ficheiro que não esteja listado aqui.
+
+- **Data:** 2026-12-26
+- **Base:** `dev` `1f2ddfd`
+- **Âmbito da varrimento:** `app` (exceto `app/api`), `components`, `hooks`, `libs`, `contexts`.
+- **Classes:** `imediata` (o estado muda no toque, otimista com reversão), `formulário` (envio com validação do servidor), `longo` (processo com progresso próprio).
+- **Chaves:** recursos do React Query em `libs/query/keys.ts`; eventos de escrita em `libs/query/invalidate.ts`.
+
+## Ações imediatas
+
+| Ação | Onde | Endpoint ou tabela | Chaves afetadas | Reversão | Teste |
+|---|---|---|---|---|---|
+| Gosto numa lista (alternância) | `components/ui/lists/LikeButton.tsx`, `components/ui/RestaurantManagement/ListCard.tsx` | `POST /api/lists/[id]/like` | `viewer.lists`, `viewer.list` | volta ao coração e à contagem anteriores | `__tests__/components/lists/LikeButton.test.tsx` |
+| Seguir utilizador (alternância) | `hooks/users/useFollow.ts`, `app/users/[id]/page.tsx` | `POST /api/users/[id]/follow` | `viewer.follow`, `viewer.feed`, `viewer.profile` | volta ao estado de seguir anterior | `__tests__/hooks/users/useFollow.test.ts` |
+| Adicionar a lista | `components/ui/RestaurantDetails/AddToList.tsx` | `POST /api/lists/[id]/restaurants` | `viewer.list` | retira o item adicionado | `__tests__/components/restaurant-details/AddToList.test.tsx` |
+| Retirar da lista | `app/lists/[id]/page.tsx` | `DELETE /api/lists/[id]/restaurants/[rid]` | `viewer.list` | repõe o item na lista | `__tests__/app/lists-page.test.tsx` |
+| Eliminar lista | `app/lists/[id]/page.tsx`, `components/ui/RestaurantManagement/ListCard.tsx` | `DELETE /api/lists/[id]` | `viewer.lists`, `viewer.feed`, `viewer.profile-lists` | o cartão reaparece na lista | `__tests__/app/lists-page.test.tsx` |
+| Duplicar lista | `app/lists/[id]/page.tsx` | `POST /api/lists/[id]` | `viewer.lists` | sem otimização; estado de progresso no botão | `__tests__/app/lists-page.test.tsx` |
+| Eliminar comentário | `components/ui/lists/ListComments.tsx` | `DELETE /api/lists/[id]/comments` | `viewer.list` | repõe o comentário | `__tests__/components/lists/ListComments.test.tsx` |
+| Eliminar avaliação | `components/ui/RestaurantDetails/ReviewsFeed.tsx`, `app/restaurants/[id]/page.tsx`, `hooks/restaurants/useRestaurantDetail.ts` | `DELETE /api/reviews/[id]` | `viewer.restaurant`, `viewer.restaurants`, `viewer.restaurants-nearby`, `viewer.restaurants-map`, `viewer.feed`, `viewer.profile-reviews` | repõe a avaliação e a classificação | `__tests__/hooks/restaurants/useRestaurantDetail.test.ts` |
+| Eliminar restaurante | `app/restaurants/[id]/page.tsx`, `components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx` | `DELETE /api/restaurants/[id]` | `viewer.restaurants`, `viewer.restaurants-nearby`, `viewer.restaurants-map`, `viewer.profile-restaurants` | navega logo; se falhar, o item reaparece | `__tests__/components/profile/UserRestaurantsSection.test.tsx` |
+| Aceitar ou recusar refeição | `app/meals/[id]/page.tsx`, `hooks/data/useScheduledMeals.ts` | `PATCH /api/meals/[id]`, `PATCH /api/meals/participants` | `viewer.meals`, `viewer.meal`, `viewer.feed`, `viewer.profile-meals` | volta ao estado anterior da participação | `__tests__/hooks/data/useScheduledMeals.test.ts` |
+| Eliminar refeição | `app/meals/[id]/page.tsx` | `DELETE /api/meals/[id]` | `viewer.meals`, `viewer.feed`, `viewer.profile-meals` | a refeição reaparece | `__tests__/app/meals-page.test.tsx` |
+| Retirar colaborador | `components/ui/lists/ListCollaborators.tsx` | `DELETE /api/lists/[id]/collaborators` | `viewer.list` | repõe o colaborador | `__tests__/components/lists/ListCollaborators.test.tsx` |
+| Ler, ler todas e eliminar notificação | `hooks/data/useNotifications.ts`, `components/ui/navigation/NotificationsDropdown.tsx` | `PATCH /api/notifications`, `DELETE /api/notifications` | `viewer.notifications` (novo, passo 6), contador do sino | volta ao estado anterior; tocar por ler navega sem esperar | `__tests__/hooks/data/useNotifications.test.ts` |
+| Preferências de notificações | `hooks/data/useNotificationPreferences.ts` | `PUT /api/notifications/preferences` | `viewer.notifications` (novo, passo 6) | volta à preferência anterior | `__tests__/hooks/data/useNotificationPreferences.test.ts` |
+| Marcar notas de versão como lidas | `hooks/releases/useUnseenRelease.ts` | `notifications` (update direto) | nenhuma (melhor esforço) | nenhuma; o `localStorage` já regista a visita | `__tests__/hooks/releases/useUnseenRelease.test.ts` |
+| Privacidade do perfil | `app/users/[id]/page.tsx` | `PUT /api/users/[id]` | `viewer.profile` | volta ao campo anterior | `__tests__/app/users-page.test.tsx` |
+
+## Formulários
+
+| Ação | Onde | Endpoint ou tabela | Chaves afetadas | Reversão | Teste |
+|---|---|---|---|---|---|
+| Criar ou editar lista | `hooks/forms/useListForm.ts` | `lists` + relações (Supabase direto) | `viewer.lists`, `viewer.list` | campos mantêm valores; erro junto do botão | `__tests__/hooks/forms/useListForm.test.ts` |
+| Comentário novo e editado | `components/ui/lists/ListComments.tsx` | `POST/PUT /api/lists/[id]/comments` | `viewer.list` | o comentário aparece como «a enviar»; em falha, «não enviado» com Tentar/Descartar | `__tests__/components/lists/ListComments.test.tsx` |
+| Juntar colaborador | `components/ui/lists/ListCollaborators.tsx` | `POST /api/lists/[id]/collaborators` | `viewer.list` | campos mantêm valores | `__tests__/components/lists/ListCollaborators.test.tsx` |
+| Avaliação: criar e editar | `components/ui/RestaurantDetails/ReviewForm.tsx` | `POST/PUT /api/reviews` | `viewer.restaurant`, `viewer.restaurants`, `viewer.restaurants-nearby`, `viewer.restaurants-map`, `viewer.feed` | campos e imagens mantêm valores; um só aviso | `__tests__/components/restaurant-details/ReviewForm.test.tsx` |
+| Agendar refeição | `components/ui/RestaurantDetails/ScheduleMealModal.tsx`, `hooks/data/useScheduledMeals.ts` | `POST /api/meals/schedule` | `viewer.meals`, `viewer.feed` | campos e participantes mantêm valores | `__tests__/components/restaurant-details/ScheduleMealModal.test.tsx` |
+| Editar refeição | `app/meals/[id]/page.tsx` | `PATCH /api/meals/[id]` | `viewer.meal` | campos mantêm valores | `__tests__/app/meals-page.test.tsx` |
+| Definições do perfil | `hooks/data/useSettings.ts`, `app/users/settings/page.tsx` | `PUT /api/users/settings` | `viewer.profile` | campos mantêm valores; erro de carregar separado do de guardar | `__tests__/hooks/data/useSettings.test.ts` |
+| Criar ou editar restaurante | `hooks/forms/useRestaurantForm.ts` | `restaurants` + relações (Supabase direto) | `viewer.restaurants`, `viewer.restaurant` | campos mantêm valores; relações só por diferença | `__tests__/hooks/forms/useRestaurantForm.test.ts` |
+| Reportar | `components/ui/common/ReportButton.tsx` | `POST /api/reports` | nenhuma | o texto mantêm-se em memória até enviar | `__tests__/components/common/ReportButton.test.tsx` |
+| Registo (autenticação) | `contexts/AuthContext.tsx` | Supabase Auth + `profiles` (insert) | sessão nova | só guarda de duplo envio | `__tests__/contexts/AuthContext.test.tsx` |
+| Verificação de email | `libs/verification.ts` | `profiles` (update) | `viewer.profile` | só guarda de duplo envio | `__tests__/libs/verification.test.ts` |
+
+## Processos longos
+
+| Ação | Onde | Endpoint ou tabela | Chaves afetadas | Reversão | Teste |
+|---|---|---|---|---|---|
+| Importar do Google Maps | `components/restaurant/GoogleMapsBatchImport.tsx` | POST em lote | `viewer.restaurants`, `viewer.restaurants-nearby` | progresso próprio; sem otimização | `__tests__/components/restaurant/GoogleMapsBatchImport.test.tsx` |
+| Carregar imagens | `hooks/forms/useImageUpload.ts`, `utils/cloudinaryConverter.ts` | Cloudinary | nenhuma (estado do formulário) | progresso próprio; imagens mantêm-se em falha | `__tests__/hooks/forms/useImageUpload.test.ts` |
+
+## Fora de âmbito
+
+Marcados aqui para o inventário ficar completo; não são cobertos por este SP.
+
+| Área | Onde |
+|---|---|
+| Admin | `app/admin/`, `components/admin/`, `libs/admin.ts` |
+| Marketing | `libs/marketing.ts`, `hooks/marketing/` |
+| Preços | `app/pricing/` |
+| Subscrições | `libs/stripe.ts` |
+| IA | `libs/ai.ts` |
+
+## Lado do servidor (não é escrita do browser)
+
+As rotas em `app/api/` são os endpoints que as escritas do browser atingem; correm no servidor. Estas libs também correm só no servidor, chamadas por rotas: `libs/auth.ts`, `libs/activity.ts`, `libs/notifications/service.ts`, `libs/restaurantRating.ts`.
+
+## Infra-estrutura (não é escrita do utilizador)
+
+`libs/apiClient.ts` (helpers `post`/`put`/`patch`/`del`), `hooks/auth/useApiClient.ts`, `hooks/auth/usePublicApiClient.ts`, `hooks/data/useApiMutation.ts` (SP `poda`), `libs/cache.ts`, `libs/rate-limit.ts`. As chamadas `.delete(key)` de `Map`/`Set` (com argumento) não são escritas de dados e o teste de guarda não as apanha.
