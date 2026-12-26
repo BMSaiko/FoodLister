@@ -107,6 +107,36 @@ Antes de `979bc81`, `/lists/[id]` não era mensurável: um ciclo infinito de ren
 | Filtrar | 64 |
 | Abrir segundo detalhe | 48 |
 
+## Ações imediatas: antes
+
+- **Data:** 2026-12-26
+- **Commit da app:** `8404f28` (ramo `agent/foodlister-fluidez-acoes-imediatas`, a partir de `main`)
+- **Comando:** `PERF_SAMPLES=10 npx playwright test -c playwright.perf.config.ts actions`
+- **Condições:** as mesmas de cima, com as respostas das escritas atrasadas 1500 ms; 10 amostras por ação
+
+Feedback: do toque à primeira frame com alteração visível. Orçamento: p95 < 100 ms. A base ainda não tem `actionError`, `actionToast` nem `useOptimisticAction` (passo 4 do SP), por isso o tempo é dominado pelo atraso da rede simulada.
+
+| Ação | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Like | 1627 | 1784 |
+| Ler notificação | 1677 | 1726 |
+| Eliminar notificação | 1677 | 1710 |
+
+INP no caminho de falha. Orçamento: ≤ 200 ms.
+
+| Passo em falha | INP (ms) |
+|---|---|
+| Like | 112 |
+| Ler notificação | 80 |
+| Eliminar notificação | 72 |
+
+Em falha, `retryWarnings` é 0: a base não tem aviso de repetição, e o toast suave «Tentar de novo» falha na base — esperado, é o que o SP corrige. O INP em falha cumpre o orçamento; o problema não é a resposta, é a falta de estado.
+
+Duas ações não funcionam no mobile (fora do âmbito deste SP; reportadas à app):
+
+1. **Adicionar a uma lista** — o único caminho mobile é o menu «Mais ações» (`HeroSection.tsx:277`). O toque em «List 0» (renderizado num portal para o `body`) perde-se: o menu fecha no `mousedown` fora do `wrapRef` (`RestaurantActions.tsx:46-58`) e desmonta o `AddToList` antes do `click`, pelo que o POST não dispara (`postFired=false`).
+2. **RSVP de refeição** — a barra de RSVP (`app/meals/[id]/page.tsx:437-441`, `bottom-0 z-40`) fica por baixo da Navbar: o centro de «Confirmar Presença» não é tocável e o teste fica pendurado no `restingPoint`. A barra do restaurante usa `bottom-[calc(var(--bottom-nav-h)+…)]` (`HeroSection.tsx:~265`); a barra da refeição não tem offset.
+
 ## Reutilizar
 
 `e2e/perf/interaction.ts` exporta `mockBackend`, `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
