@@ -159,17 +159,15 @@ test('like feedback on a list stays within the budget', async ({ context, page }
   test.setTimeout(600000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
-  let liked = false;
   await context.route(
     (url) => url.hostname === 'localhost' && url.pathname === '/api/lists/list-1/like',
     async (route) => {
       if (route.request().method() === 'POST') {
         await wait(DELAY_MS);
-        liked = true;
         await route.fulfill({ status: 200, json: { count: 13, liked: true } }).catch(() => undefined);
         return;
       }
-      await route.fulfill({ status: 200, json: { count: liked ? 13 : 12, liked } }).catch(() => undefined);
+      await route.fulfill({ status: 200, json: { count: 12, liked: false } }).catch(() => undefined);
     },
   );
 
@@ -177,7 +175,6 @@ test('like feedback on a list stays within the budget', async ({ context, page }
   const samples: number[] = [];
   const pressures: number[] = [];
   for (let index = 0; index < SAMPLES; index += 1) {
-    liked = false;
     await page.goto('/lists/list-1');
     await page.locator(button).waitFor();
     await page.waitForLoadState('networkidle');
@@ -260,22 +257,14 @@ test('meal acceptance feedback stays within the budget', async ({ context, page 
   test.setTimeout(600000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
-  let accepted = false;
   await context.route(
     (url) => url.hostname === 'localhost' && url.pathname === '/api/meals/meal-0',
-    async (route) => {
-      if (route.request().method() !== 'GET') {
-        await route.fulfill({ status: 200, json: { data: mealDetail(accepted) } }).catch(() => undefined);
-        return;
-      }
-      await route.fulfill({ status: 200, json: { data: mealDetail(accepted) } }).catch(() => undefined);
-    },
+    (route) => route.fulfill({ status: 200, json: { data: mealDetail(false) } }).catch(() => undefined),
   );
   await context.route(
     (url) => url.hostname === 'localhost' && url.pathname === '/api/meals/participants',
     async (route) => {
       await wait(DELAY_MS);
-      accepted = true;
       await route.fulfill({ status: 200, json: {} }).catch(() => undefined);
     },
   );
@@ -284,7 +273,6 @@ test('meal acceptance feedback stays within the budget', async ({ context, page 
   const samples: number[] = [];
   const pressures: number[] = [];
   for (let index = 0; index < SAMPLES; index += 1) {
-    accepted = false;
     await page.goto('/meals/meal-0');
     await page.waitForFunction(
       (selector) =>
