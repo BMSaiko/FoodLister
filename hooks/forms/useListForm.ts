@@ -6,6 +6,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/libs/supabase/client';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import { toast } from 'react-toastify';
 
 export interface ListFormData {
@@ -49,6 +50,7 @@ export function useListForm(options: UseListFormOptions = {}) {
 
   const supabase = createClient();
   const afterWrite = useAfterWrite();
+  const { getClientId, clearClientId } = useStableClientId();
 
   // Fetch all restaurants for selection
   useEffect(() => {
@@ -200,7 +202,12 @@ export function useListForm(options: UseListFormOptions = {}) {
         return listId;
       } else {
         // Create new list
+        const restaurantIds = selectedRestaurants.map(r => r.id);
+        const contentKey = JSON.stringify({ formData, restaurantIds });
+        const clientId = getClientId(contentKey);
+
         const listDataToInsert = {
+          id: clientId,
           name: formData.name,
           description: formData.description || '',
           creator_id: userId,
@@ -215,7 +222,42 @@ export function useListForm(options: UseListFormOptions = {}) {
           .insert([listDataToInsert])
           .select();
 
-        if (listError) throw listError;
+        if (listError) {
+          if (listError.code === '23505') {
+            const { data: existing } = await (supabase
+              .from('lists') as any)
+              .select('*')
+              .eq('id', clientId)
+              .single();
+
+            if (existing && existing.creator_id === userId) {
+              if (selectedRestaurants.length > 0) {
+                const restaurantRelations = selectedRestaurants.map(restaurant => ({
+                  list_id: existing.id,
+                  restaurant_id: restaurant.id
+                }));
+
+                const { error: relationError } = await (supabase
+                  .from('list_restaurants') as any)
+                  .upsert(restaurantRelations, { onConflict: 'list_id,restaurant_id' });
+
+                if (relationError) throw relationError;
+              }
+
+              clearClientId();
+              written = true;
+
+              toast.success('Lista criada com sucesso!', { position: "top-center", autoClose: 3000 });
+              onSuccess?.(existing.id);
+              return existing.id;
+            }
+
+            clearClientId();
+          }
+          throw listError;
+        }
+
+        clearClientId();
         written = true;
 
         const newListId = listData[0].id;
@@ -229,7 +271,7 @@ export function useListForm(options: UseListFormOptions = {}) {
 
           const { error: relationError } = await (supabase
             .from('list_restaurants') as any)
-            .insert(restaurantRelations);
+            .upsert(restaurantRelations, { onConflict: 'list_id,restaurant_id' });
 
           if (relationError) throw relationError;
         }
@@ -257,7 +299,7 @@ export function useListForm(options: UseListFormOptions = {}) {
       if (written) void afterWrite('list');
       setSaving(false);
     }
-  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError, afterWrite]);
+  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError, afterWrite, getClientId, clearClientId]);
 
   // Helper to update list restaurants (delete + insert)
   const updateListRestaurants = async (listId: string) => {
@@ -294,7 +336,7 @@ export function useListForm(options: UseListFormOptions = {}) {
 
       const { error: addError } = await (supabase
         .from('list_restaurants') as any)
-        .insert(newRelations);
+        .upsert(newRelations, { onConflict: 'list_id,restaurant_id' });
 
       if (addError) throw addError;
     }
