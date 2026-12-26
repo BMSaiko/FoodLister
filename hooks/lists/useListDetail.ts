@@ -1,8 +1,8 @@
-import { useCallback } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useCallback, useMemo } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import { fetchJson, HttpError } from '@/libs/query/fetcher';
-import { invalidateAfter } from '@/libs/query/invalidate';
+import { useOptimisticAction } from '@/libs/query/optimistic';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 
 export interface ListRestaurant {
@@ -62,12 +62,12 @@ export function toListRestaurant(row: any): ListRestaurant {
 }
 
 export function useListDetail(id: string) {
-  const client = useQueryClient();
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
+  const queryKey = useMemo(() => queryKeys.viewer(viewer, 'list', id), [viewer, id]);
 
   const { data, error } = useQuery<ListDetail>({
-    queryKey: queryKeys.viewer(viewer, 'list', id),
+    queryKey,
     enabled: Boolean(id) && viewerId !== undefined,
     queryFn: async ({ signal }) => {
       const { list } = await fetchJson<{ list?: ListDetail }>(`/api/lists/${id}`, { signal });
@@ -76,15 +76,47 @@ export function useListDetail(id: string) {
     },
   });
 
-  const dropRestaurant = useCallback(async (restaurantId: string) => {
-    const queryKey = queryKeys.viewer(viewer, 'list', id);
-    await client.cancelQueries({ queryKey, exact: true });
-    client.setQueryData<ListDetail>(queryKey, current => current && {
-      ...current,
-      restaurants: current.restaurants.filter(restaurant => restaurant.id !== restaurantId),
-    });
-    await invalidateAfter(client, 'list');
-  }, [client, viewer, id]);
+  const { mutate: dropMutate } = useOptimisticAction<{ restaurantId: string }, { restaurant: ListRestaurant; index: number } | undefined>({
+    mutationFn: async ({ restaurantId }, signal) => {
+      const res = await fetch(`/api/lists/${id}/restaurants/${restaurantId}`, {
+        method: 'DELETE',
+        credentials: 'include',
+        signal,
+      });
+      if (res.ok || res.status === 404) return;
+      const body = await res.json().catch(() => null);
+      throw new HttpError(res.status, typeof body?.error === 'string' ? body.error : undefined);
+    },
+    apply: (cacheClient, { restaurantId }) => {
+      const current = cacheClient.getQueryData<ListDetail>(queryKey);
+      const index = current?.restaurants.findIndex(restaurant => restaurant.id === restaurantId) ?? -1;
+      if (!current || index === -1) return undefined;
+      const restaurant = current.restaurants[index];
+      cacheClient.setQueryData<ListDetail>(queryKey, cur => cur && {
+        ...cur,
+        restaurants: cur.restaurants.filter(restaurant => restaurant.id !== restaurantId),
+      });
+      return { restaurant, index };
+    },
+    revert: (cacheClient, _vars, context) => {
+      if (!context) return;
+      const { restaurant, index } = context;
+      cacheClient.setQueryData<ListDetail>(queryKey, cur => {
+        if (!cur || cur.restaurants.some(item => item.id === restaurant.id)) return cur;
+        const restaurants = [...cur.restaurants];
+        restaurants.splice(Math.min(index, restaurants.length), 0, restaurant);
+        return { ...cur, restaurants };
+      });
+    },
+    event: 'list',
+    scope: [queryKey],
+    action: 'remove-restaurant',
+    resourceKey: ({ restaurantId }) => `restaurant:${restaurantId}`,
+  });
+
+  const dropRestaurant = useCallback((restaurantId: string) => {
+    dropMutate({ restaurantId });
+  }, [dropMutate]);
 
   return {
     list: data ?? null,

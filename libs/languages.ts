@@ -55,6 +55,7 @@ export const EN: Record<string, string> = {
   "A carregar...": "Loading...",
   "Nenhuma lista corresponde": "No matching lists",
   "Na lista": "In list",
+  "a enviar...": "sending...",
   "Filtrar listas...": "Filter lists...",
   "por pessoa": "per person",
   "Agendar Refeicao": "Schedule Meal",

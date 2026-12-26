@@ -10,7 +10,18 @@ jest.mock('@/components/ui/common/MentionText', () => ({ __esModule: true, defau
 jest.mock('@/components/ui/common/MentionInput', () => ({ __esModule: true, default: () => <input /> }));
 jest.mock('@/components/loading/ToviSpinner', () => ({ __esModule: true, default: () => <div /> }));
 jest.mock('@/components/ui/icons/Icon', () => ({ __esModule: true, default: () => <i /> }));
-jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+jest.mock('react-toastify', () => ({
+  toast: Object.assign(jest.fn(), {
+    success: jest.fn(),
+    error: jest.fn(),
+    isActive: jest.fn(() => false),
+    update: jest.fn(),
+    dismiss: jest.fn(),
+  }),
+}));
 
 describe('ListComments fetch', () => {
   let fetchMock: jest.Mock;

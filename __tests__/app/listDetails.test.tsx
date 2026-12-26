@@ -10,7 +10,15 @@ jest.mock('next/navigation', () => ({
   useRouter: () => ({ push: jest.fn() }),
 }));
 jest.mock('next/dynamic', () => () => () => null);
-jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
+jest.mock('react-toastify', () => ({
+  toast: Object.assign(jest.fn(), {
+    success: jest.fn(),
+    error: jest.fn(),
+    isActive: jest.fn(() => false),
+    update: jest.fn(),
+    dismiss: jest.fn(),
+  }),
+}));
 jest.mock('@/hooks/usePageTitle', () => ({ usePageTitle: () => undefined }));
 jest.mock('@/hooks/utilities/useShare', () => ({ useShare: () => ({ share: jest.fn() }) }));
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'u1' }));
