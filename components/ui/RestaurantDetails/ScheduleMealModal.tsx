@@ -11,6 +11,7 @@ import MealDetailsStep from "./steps/MealDetailsStep";
 import ParticipantsStep from "./steps/ParticipantsStep";
 import ConfirmStep from "./steps/ConfirmStep";
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import Icon from '@/components/ui/icons/Icon';
 
 interface ScheduleMealModalProps {
@@ -65,6 +66,7 @@ export default function ScheduleMealModal({
   const { user } = useAuthUser();
   const router = useRouter();
   const afterWrite = useAfterWrite();
+  const { getClientId, clearClientId } = useStableClientId();
 
   const canProceed = () => {
     if (currentStep === 1) return date.length > 0 && time.length > 0;
@@ -86,6 +88,7 @@ export default function ScheduleMealModal({
 
     try {
       const participantIds = participants.map((p: any) => p.user_id);
+      const contentKey = JSON.stringify({ restaurantId, date, time, mealType, duration, participantIds });
       const payload = {
         restaurantId,
         mealDate: date,
@@ -94,6 +97,7 @@ export default function ScheduleMealModal({
         durationMinutes: duration,
         participantUserIds: participantIds,
         googleCalendar,
+        id: getClientId(contentKey),
       };
 
       const response = await fetch("/api/meals/schedule", {
@@ -128,6 +132,7 @@ export default function ScheduleMealModal({
         theme: "dark",
       });
 
+      clearClientId();
       void afterWrite('meal');
       discard();
       onClose();
