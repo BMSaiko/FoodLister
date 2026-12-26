@@ -3,6 +3,7 @@ export const USER_DATA_PREFIXES = {
   REVIEWS: 'user_reviews_',
   LISTS: 'user_lists_',
   RESTAURANTS: 'user_restaurants_',
+  DRAFTS: 'user_drafts_',
 } as const;
 
 let generation = 0;
@@ -29,13 +30,18 @@ export function onUserDataCleared(listener: () => void) {
   };
 }
 
-function removeUserData(keep?: string) {
+function removeUserData(keep?: string, keepPrefix?: string) {
   try {
     const prefixes = Object.values(USER_DATA_PREFIXES);
     const keys: string[] = [];
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
-      if (key && prefixes.some(prefix => key.startsWith(prefix)) && !(keep && key.endsWith(keep))) {
+      if (
+        key &&
+        prefixes.some(prefix => key.startsWith(prefix)) &&
+        !(keepPrefix && key.startsWith(keepPrefix)) &&
+        !(keep && key.endsWith(keep))
+      ) {
         keys.push(key);
       }
     }
@@ -52,7 +58,9 @@ export function clearUserData() {
 }
 
 export function expireSession() {
-  clearUserData();
+  generation += 1;
+  removeUserData(undefined, USER_DATA_PREFIXES.DRAFTS);
+  clearListeners.forEach(listener => listener());
   expiryListeners.forEach(listener => listener());
 }
 
