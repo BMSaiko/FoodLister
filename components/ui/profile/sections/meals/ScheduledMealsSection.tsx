@@ -74,12 +74,12 @@ export default function ScheduledMealsSection({
     });
   };
 
-  const handleAccept = async (mealId: string) => {
-    await updateParticipantStatus(mealId, 'accepted');
+  const handleAccept = (mealId: string) => {
+    updateParticipantStatus(mealId, 'accepted');
   };
 
-  const handleDecline = async (mealId: string) => {
-    await updateParticipantStatus(mealId, 'declined');
+  const handleDecline = (mealId: string) => {
+    updateParticipantStatus(mealId, 'declined');
   };
 
   const handleDownloadIcs = (mealId: string) => {

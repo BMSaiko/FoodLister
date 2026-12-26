@@ -299,14 +299,8 @@ export const EN: Record<string, string> = {
 
 
   // F4 meal detail
-  "Presença confirmada!": "Attendance confirmed!",
-  "Erro ao confirmar presença": "Error confirming attendance",
-  "Presença recusada": "Attendance declined",
-  "Erro ao recusar presença": "Error declining attendance",
   "Refeição atualizada com sucesso!": "Meal updated successfully!",
   "Erro ao atualizar refeição": "Error updating meal",
-  "Refeição eliminada com sucesso!": "Meal deleted successfully!",
-  "Erro ao eliminar refeição": "Error deleting meal",
   "FoodLister - Refeição": "FoodLister - Meal",
   "A carregar detalhes da refeição...": "Loading meal details...",
   "Refeição não encontrada": "Meal not found",
@@ -325,10 +319,8 @@ export const EN: Record<string, string> = {
   "Ações": "Actions",
   "Download .ics (Calendário)": "Download .ics (Calendar)",
   "Adicionar ao Google Calendar": "Add to Google Calendar",
-  "A confirmar...": "Confirming...",
   "Aceite ✓": "Accepted ✓",
   "Confirmar Presença": "Confirm Attendance",
-  "A recusar...": "Declining...",
   "Recusado ✓": "Declined ✓",
   "Recusar": "Decline",
   "Ver página do restaurante →": "View restaurant page →",
@@ -351,7 +343,6 @@ export const EN: Record<string, string> = {
   "Confirmar eliminação": "Confirm deletion",
   "Eliminar refeição?": "Delete meal?",
   "Esta ação irá eliminar a refeição e todas as participações associadas. Esta ação não pode ser desfeita.": "This will delete the meal and all associated participations. This action cannot be undone.",
-  "A eliminar...": "Deleting...",
   "Eliminar": "Delete",
   "Aceite": "Accepted",
   "Recusado": "Declined",
