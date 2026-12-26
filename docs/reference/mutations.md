@@ -27,7 +27,7 @@ Inventário de todas as escritas do browser no FoodLister, mantido pelo SP `food
 | Ler, ler todas e eliminar notificação | `hooks/data/useNotifications.ts`, `components/ui/navigation/NotificationsDropdown.tsx` | `PATCH /api/notifications`, `DELETE /api/notifications` | `viewer.notifications` (novo, passo 6), contador do sino | volta ao estado anterior; tocar por ler navega sem esperar | `__tests__/hooks/data/useNotifications.test.ts` |
 | Preferências de notificações | `hooks/data/useNotificationPreferences.ts` | `PUT /api/notifications/preferences` | `viewer.notifications` (novo, passo 6) | volta à preferência anterior | `__tests__/hooks/data/useNotificationPreferences.test.ts` |
 | Marcar notas de versão como lidas | `hooks/releases/useUnseenRelease.ts` | `notifications` (update direto) | nenhuma (melhor esforço) | nenhuma; o `localStorage` já regista a visita | `__tests__/hooks/releases/useUnseenRelease.test.ts` |
-| Privacidade do perfil | `app/users/[id]/page.tsx` | `PUT /api/users/[id]` | `viewer.profile` | volta ao campo anterior | `__tests__/app/users-page.test.tsx` |
+| Privacidade do perfil | `app/users/[id]/page.tsx` | `PUT /api/users/me` | `viewer.profile` | volta ao campo anterior | `__tests__/app/users-page.test.tsx`, `__tests__/api/users-me-privacy.test.ts` |
 
 ## Formulários
 
