@@ -38,19 +38,16 @@ export default function FormActions({
         onClick={onSubmit}
         disabled={loading}
         aria-busy={loading}
-        className="flex-1 md:flex-none px-6 py-3 min-h-[48px] bg-amber-500 text-black rounded-full hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 font-bold"
+        className="flex-1 md:flex-none px-6 py-3 min-h-[48px] bg-amber-500 text-black rounded-full hover:bg-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-500/50 disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-amber-500/20 hover:shadow-amber-500/30 font-bold grid place-items-center"
       >
-        {loading ? (
-          <div className="flex items-center justify-center gap-2">
-            <ToviSpinner className="h-4 w-4" />
-            <span className="hidden sm:inline">{t('Salvando...')}</span>
-          </div>
-        ) : (
-          <>
-            <span className="hidden sm:inline">{t(submitText)}</span>
-            <span className="sm:hidden text-sm">{t(submitText)}</span>
-          </>
-        )}
+        <span className={`col-start-1 row-start-1 ${loading ? 'invisible' : ''}`}>
+          <span className="hidden sm:inline">{t(submitText)}</span>
+          <span className="sm:hidden text-sm">{t(submitText)}</span>
+        </span>
+        <span className={`col-start-1 row-start-1 flex items-center justify-center gap-2 ${loading ? '' : 'invisible'}`}>
+          <ToviSpinner className="h-4 w-4" />
+          <span className="hidden sm:inline">{t('Salvando...')}</span>
+        </span>
       </button>
     </div>
   );
