@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Review, ReviewFormData } from '@/libs/types';
 import FormField from '@/components/ui/common/FormField';
 import FormActions from '@/components/ui/common/FormActions';
+import { useSubmitGuard } from '@/hooks/forms/useSubmitGuard';
 import { toast } from 'react-toastify';
 import RestaurantImageManager from '@/components/ui/RestaurantManagement/RestaurantImageManager';
 import MentionInput from '@/components/ui/common/MentionInput';
@@ -33,7 +34,6 @@ export default function ReviewForm({
     images: initialReview?.images || []
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Update form data when initialReview changes (for editing)
   useEffect(() => {
@@ -84,85 +84,68 @@ export default function ReviewForm({
     return Object.keys(newErrors).length === 0;
   };
 
+  const guard = useSubmitGuard(async (values: ReviewFormData) => {
+    const endpoint = isEditing && initialReview
+      ? `/api/reviews/${initialReview.id}`
+      : `/api/reviews`;
+
+    const method = isEditing ? 'PUT' : 'POST';
+
+    const requestBody = isEditing
+      ? {
+          rating: values.rating,
+          comment: values.comment || null,
+          amount_spent: values.amount_spent || null,
+          images: values.images || []
+        }
+      : {
+          restaurant_id: restaurantId,
+          rating: values.rating,
+          comment: values.comment || null,
+          amount_spent: values.amount_spent || null,
+          images: values.images || []
+        };
+
+    const response = await fetch(endpoint, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      const errorMessage = errorData.details
+        ? `${errorData.error}: ${errorData.details}`
+        : (errorData.error || errorData.message || JSON.stringify(errorData) || 'Failed to submit review');
+      throw new Error(errorMessage);
+    }
+
+    const result = await response.json();
+
+    if (!result.review) {
+      throw new Error('Invalid response format');
+    }
+
+    onReviewSubmitted(result.review);
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
-      const endpoint = isEditing && initialReview 
-        ? `/api/reviews/${initialReview.id}`
-        : `/api/reviews`;
-      
-      const method = isEditing ? 'PUT' : 'POST';
-      
-      // For PUT requests (editing), don't send restaurant_id since it's already in the URL
-      const requestBody = isEditing 
-        ? {
-            rating: formData.rating,
-            comment: formData.comment || null,
-            amount_spent: formData.amount_spent || null,
-            images: formData.images || []
-          }
-        : {
-            restaurant_id: restaurantId,
-            rating: formData.rating,
-            comment: formData.comment || null,
-            amount_spent: formData.amount_spent || null,
-            images: formData.images || []
-          };
-      
-      const response = await fetch(endpoint, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        // Handle different error response formats
-        const errorMessage = errorData.details 
-          ? `${errorData.error}: ${errorData.details}` 
-          : (errorData.error || errorData.message || JSON.stringify(errorData) || 'Failed to submit review');
-        throw new Error(errorMessage);
-      }
-
-      const result = await response.json();
-      
-      if (result.review) {
-        onReviewSubmitted(result.review);
-        
-        // Show success message
-        toast.success(
-          isEditing 
-            ? 'Avaliação atualizada com sucesso!' 
-            : 'Avaliação enviada com sucesso!',
-          {
-            position: "top-center",
-            autoClose: 2000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "light",
-            className: "text-sm sm:text-base"
-          }
-        );
-      } else {
-        throw new Error('Invalid response format');
-      }
+      await guard.submit(formData, JSON.stringify(formData));
     } catch (error) {
       console.error('Error submitting review:', error);
-      
+
       toast.error(
-        isEditing 
-          ? 'Erro ao atualizar avaliação. Tente novamente.' 
+        isEditing
+          ? 'Erro ao atualizar avaliação. Tente novamente.'
           : 'Erro ao enviar avaliação. Tente novamente.',
         {
           position: "top-center",
@@ -175,8 +158,6 @@ export default function ReviewForm({
           className: "text-sm sm:text-base"
         }
       );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -305,6 +286,7 @@ export default function ReviewForm({
           onSubmit={handleSubmit}
           submitText={isEditing ? "Atualizar Avaliação" : "Enviar Avaliação"}
           cancelText={t('Cancelar')}
+          loading={guard.isSubmitting}
         />
       </form>
     </div>
