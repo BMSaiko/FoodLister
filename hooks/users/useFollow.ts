@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react';
+import { useCallback, useRef } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { fetchJson } from '@/libs/query/fetcher';
-import { invalidateAfter } from '@/libs/query/invalidate';
+import { fetchJson, HttpError } from '@/libs/query/fetcher';
 import { queryKeys } from '@/libs/query/keys';
+import { useOptimisticAction } from '@/libs/query/optimistic';
+import { DesiredStateQueue } from '@/libs/query/desiredState';
 import { useProfileViewer } from './useProfileViewer';
 
 export interface FollowState {
@@ -10,44 +11,72 @@ export interface FollowState {
   followers: number;
 }
 
+interface FollowVars {
+  profileId: string;
+  following: boolean;
+}
+
 const NOT_FOLLOWING: FollowState = { following: false, followers: 0 };
 
 export function useFollow(profileId: string | undefined, canFollow: boolean) {
   const client = useQueryClient();
   const { viewer } = useProfileViewer();
-  const [toggling, setToggling] = useState(false);
+  const queue = useRef(new DesiredStateQueue<boolean>());
+  const followKey = queryKeys.viewer(viewer, 'follow', profileId);
+
+  const { mutate, isPending } = useOptimisticAction<FollowVars, FollowState | undefined>({
+    mutationFn: async ({ profileId: id, following: target }, signal) => {
+      await queue.current.run(`user:${id}`, target, async intent => {
+        const res = await fetch(`/api/users/${id}/follow`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ following: intent }),
+          signal,
+        });
+        if (!res.ok) {
+          const body = await res.json().catch(() => null);
+          throw new HttpError(res.status, typeof body?.error === 'string' ? body.error : undefined);
+        }
+        const state: FollowState = await res.json();
+        client.setQueryData(followKey, state);
+      });
+    },
+    apply: (cache, { following: target }) => {
+      const previous = cache.getQueryData<FollowState>(followKey);
+      cache.setQueryData<FollowState>(followKey, current => {
+        const state = current as FollowState | undefined;
+        const followers = state?.followers ?? 0;
+        const following = state?.following ?? false;
+        return {
+          following: target,
+          followers: following === target ? followers : Math.max(0, followers + (target ? 1 : -1)),
+        };
+      });
+      return previous;
+    },
+    revert: (cache, _vars, previous) => {
+      if (previous !== undefined) cache.setQueryData(followKey, previous);
+    },
+    event: 'follow',
+    scope: [followKey],
+    action: 'follow',
+    resourceKey: ({ profileId: id }) => `user:${id}`,
+  });
 
   const { data } = useQuery({
-    queryKey: queryKeys.viewer(viewer, 'follow', profileId),
-    enabled: canFollow && Boolean(profileId) && !toggling,
+    queryKey: followKey,
+    enabled: canFollow && Boolean(profileId) && !isPending,
     queryFn: ({ signal }) => fetchJson<FollowState>(`/api/users/${profileId}/follow`, { signal }),
   });
   const current = data ?? NOT_FOLLOWING;
 
-  const toggle = useCallback(async (): Promise<FollowState> => {
-    const queryKey = queryKeys.viewer(viewer, 'follow', profileId);
-    setToggling(true);
-    await client.cancelQueries({ queryKey, exact: true });
-    const before = client.getQueryData<FollowState>(queryKey) ?? NOT_FOLLOWING;
-    client.setQueryData<FollowState>(queryKey, {
-      following: !before.following,
-      followers: Math.max(0, before.followers + (before.following ? -1 : 1)),
-    });
-    try {
-      const response = await fetch(`/api/users/${profileId}/follow`, { method: 'POST' });
-      const body = await response.json();
-      if (!response.ok) throw new Error(body.error || 'Erro');
-      const after = { following: Boolean(body.following), followers: body.followers || 0 };
-      client.setQueryData<FollowState>(queryKey, after);
-      void invalidateAfter(client, 'follow');
-      return after;
-    } catch (failure) {
-      client.setQueryData<FollowState>(queryKey, before);
-      throw failure;
-    } finally {
-      setToggling(false);
-    }
-  }, [client, viewer, profileId]);
+  const toggle = useCallback(
+    (following: boolean) => {
+      if (!profileId) return;
+      mutate({ profileId, following });
+    },
+    [mutate, profileId],
+  );
 
-  return { following: current.following, followers: current.followers || 0, toggling, toggle };
+  return { following: current.following, followers: current.followers || 0, toggling: isPending, toggle };
 }

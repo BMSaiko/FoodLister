@@ -23,13 +23,12 @@ interface UserProfileHeaderProps {
   isFollowing?: boolean;
   followCount?: number;
   onToggleFollow?: () => void;
-  isTogglingFollow?: boolean;
 }
 
 export default function UserProfileHeader({
   name, userIdCode, profileImage, bio, location, website, joinedDate,
   isPublic, isOwnProfile, onCopyLink, onShare, onPrivacyToggle, copySuccess, isUpdatingPrivacy,
-  canFollow, isFollowing, followCount, onToggleFollow, isTogglingFollow
+  canFollow, isFollowing, followCount, onToggleFollow
 }: UserProfileHeaderProps) {
   // Generate gradient from name hash
   const getGradient = (str: string) => {
@@ -135,8 +134,7 @@ export default function UserProfileHeader({
           <div className="flex items-center gap-2 mt-4">
             <button
               onClick={onToggleFollow}
-              disabled={isTogglingFollow}
-              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all text-sm font-medium min-h-[44px] disabled:opacity-60 ${
+              className={`flex items-center gap-2 px-4 py-2.5 rounded-xl transition-all text-sm font-medium min-h-[44px] ${
                 isFollowing
                   ? "bg-white/[0.06] border border-white/[0.12] text-white/70"
                   : "bg-purple-500/20 text-purple-300 border border-purple-500/30 hover:bg-purple-500/30"

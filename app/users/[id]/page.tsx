@@ -91,16 +91,11 @@ const UserProfilePage = () => {
 
   const canFollow = !!user && !isOwnProfile && !!profile?.id;
 
-  const { following: isFollowing, followers: followCount, toggling: isTogglingFollow, toggle } = useFollow(profile?.id, canFollow);
+  const { following: isFollowing, followers: followCount, toggle } = useFollow(profile?.id, canFollow);
 
-  const handleToggleFollow = async () => {
-    if (!profile?.id || isTogglingFollow) return;
-    try {
-      const { following } = await toggle();
-      toast.success(following ? t("A seguir {name} agora!", { name: profile.name }) : t("Deixaste de seguir."));
-    } catch {
-      toast.error(t("Erro ao alterar seguimento"));
-    }
+  const handleToggleFollow = () => {
+    if (!profile?.id) return;
+    toggle(!isFollowing);
   };
 
   // Loading
@@ -153,7 +148,6 @@ const UserProfilePage = () => {
           isFollowing={isFollowing}
           followCount={followCount}
           onToggleFollow={handleToggleFollow}
-          isTogglingFollow={isTogglingFollow}
         />
         {user && !isOwnProfile && (
           <div className="px-4 pb-2 flex justify-end">

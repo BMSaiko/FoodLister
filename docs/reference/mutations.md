@@ -12,7 +12,7 @@ Inventário de todas as escritas do browser no FoodLister, mantido pelo SP `food
 
 | Ação | Onde | Endpoint ou tabela | Chaves afetadas | Reversão | Teste |
 |---|---|---|---|---|---|
-| Gosto numa lista (alternância) | `components/ui/lists/LikeButton.tsx`, `components/ui/RestaurantManagement/ListCard.tsx` | `POST /api/lists/[id]/like` | `viewer.lists`, `viewer.list` | volta ao coração e à contagem anteriores | `__tests__/components/lists/LikeButton.test.tsx` |
+| Gosto numa lista (alternância) | `components/ui/lists/LikeButton.tsx`, `components/ui/RestaurantManagement/ListCard.tsx`, `hooks/lists/useListLike.ts` | `POST /api/lists/[id]/like` | `viewer.lists`, `viewer.list` | volta ao coração e à contagem anteriores | `__tests__/components/lists/LikeButton.test.tsx`, `__tests__/components/lists/ListCard.test.tsx` |
 | Seguir utilizador (alternância) | `hooks/users/useFollow.ts`, `app/users/[id]/page.tsx` | `POST /api/users/[id]/follow` | `viewer.follow`, `viewer.feed`, `viewer.profile` | volta ao estado de seguir anterior | `__tests__/hooks/users/useFollow.test.ts` |
 | Adicionar a lista | `components/ui/RestaurantDetails/AddToList.tsx` | `POST /api/lists/[id]/restaurants` | `viewer.list` | retira o item adicionado | `__tests__/components/restaurant-details/AddToList.test.tsx` |
 | Retirar da lista | `app/lists/[id]/page.tsx` | `DELETE /api/lists/[id]/restaurants/[rid]` | `viewer.list` | repõe o item na lista | `__tests__/app/lists-page.test.tsx` |
