@@ -22,7 +22,7 @@ const SKIP: RegExp[] = [
 
 const WRITE_PATTERNS: RegExp[] = [
   /method:\s*['"](POST|PUT|PATCH|DELETE)['"]/,
-  /\.(insert|update|upsert)\(/,
+  /(?<!toast)\.(insert|update|upsert)\(/,
   /\.delete\(\)/,
   /\b(post|put|patch|del|deleteRequest)\(\s*[`'"/]/,
 ];
