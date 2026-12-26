@@ -1,10 +1,11 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/Modal";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { DEFAULT_MEAL_TYPES } from "@/hooks/forms/useMealScheduling";
+import { useFormDraft } from "@/hooks/forms/useFormDraft";
 import { toast } from "react-toastify";
 import MealDetailsStep from "./steps/MealDetailsStep";
 import ParticipantsStep from "./steps/ParticipantsStep";
@@ -17,6 +18,11 @@ interface ScheduleMealModalProps {
   onClose: () => void;
   restaurantName: string;
   restaurantId?: string;
+}
+
+interface MealDraft {
+  step: number;
+  participants: any[];
 }
 
 export default function ScheduleMealModal({
@@ -42,6 +48,17 @@ export default function ScheduleMealModal({
   // Submit state
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const draftValue = useMemo(() => ({ step: currentStep, participants }), [currentStep, participants]);
+  const { restore, discard } = useFormDraft<MealDraft>('schedule-meal', draftValue);
+
+  useEffect(() => {
+    const saved = restore();
+    if (saved) {
+      setCurrentStep(saved.step);
+      setParticipants(saved.participants);
+    }
+  }, [restore]);
 
   const totalSteps = 3;
 
@@ -112,6 +129,7 @@ export default function ScheduleMealModal({
       });
 
       void afterWrite('meal');
+      discard();
       onClose();
 
       if (mealId) {
