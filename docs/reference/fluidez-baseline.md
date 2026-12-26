@@ -137,6 +137,33 @@ Duas ações não funcionam no mobile (fora do âmbito deste SP; reportadas à a
 1. **Adicionar a uma lista** — o único caminho mobile é o menu «Mais ações» (`HeroSection.tsx:277`). O toque em «List 0» (renderizado num portal para o `body`) perde-se: o menu fecha no `mousedown` fora do `wrapRef` (`RestaurantActions.tsx:46-58`) e desmonta o `AddToList` antes do `click`, pelo que o POST não dispara (`postFired=false`).
 2. **RSVP de refeição** — a barra de RSVP (`app/meals/[id]/page.tsx:437-441`, `bottom-0 z-40`) fica por baixo da Navbar: o centro de «Confirmar Presença» não é tocável e o teste fica pendurado no `restingPoint`. A barra do restaurante usa `bottom-[calc(var(--bottom-nav-h)+…)]` (`HeroSection.tsx:~265`); a barra da refeição não tem offset.
 
+## Ações imediatas: depois
+
+- **Data:** 2026-12-26
+- **Commit da app:** `d60f1a0` (ramo `agent/foodlister-fluidez-acoes-imediatas`)
+- **Comando:** `PERF_SAMPLES=10 npx playwright test -c playwright.perf.config.ts actions --grep-invert 'add-to-list|meal acceptance'`
+- **Condições:** as mesmas de cima, com as respostas das escritas atrasadas 1500 ms; 10 amostras por ação, nenhuma descartada
+
+Feedback: do toque à primeira frame com alteração visível. Orçamento: p95 < 100 ms. Com `useOptimisticAction` o feedback já não espera a rede; as ações disparam no `click`, por isso a retenção de 80 ms do `tapWithFinger` entra na medição.
+
+| Ação | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Like | 128 | 186 |
+| Ler notificação | 178 | 244 |
+| Eliminar notificação | 175 | 212 |
+
+O orçamento p95 < 100 ms não se cumpre (186/244/212), ao contrário do «antes» (~1700 ms, dominado pela rede): o ganho é de ~10x. Dois factores explicam o resíduo: (1) a retenção de 80 ms — sem ela, os p50 ficavam em 48/98/95 (dentro do orçamento) e os p95 em 106/164/132 (ainda fora); (2) os extremos são o primeiro toque (frio) de cada ação e ruído pontual — a pressão de CPU só se destaca na 1.ª amostra de «ler notificação» (13 pontos).
+
+INP no caminho de falha. Orçamento: ≤ 200 ms.
+
+| Passo em falha | INP (ms) |
+|---|---|
+| Like | 72 |
+| Ler notificação | 128 |
+| Eliminar notificação | 104 |
+
+Em falha, `retryWarnings` é 1 em todas as ações (o «antes» era 0) e o INP cumpre o orçamento. Add-to-list e RSVP de refeição continuam sem funcionar no mobile — os mesmos dois bugs do «antes», fora do âmbito deste SP; não foram medidos.
+
 ## Reutilizar
 
 `e2e/perf/interaction.ts` exporta `mockBackend`, `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
