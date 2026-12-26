@@ -13,6 +13,8 @@ import { LIST_COMMENT_MAX } from '@/libs/text-limits';
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useOptimisticAction } from '@/libs/query/optimistic';
 import { HttpError } from '@/libs/query/fetcher';
+import { useSubmitGuard } from '@/hooks/forms/useSubmitGuard';
+import { useFormDraft } from '@/hooks/forms/useFormDraft';
 
 interface Comment {
   id: string;
@@ -115,12 +117,23 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
     resourceKey: ({ clientId }) => `comment:${clientId}`,
   });
 
+  const guard = useSubmitGuard(async (values: { text: string }, submissionId: string) => {
+    createCommentMutate({ clientId: submissionId, text: values.text });
+  });
+
+  const { restore, discard } = useFormDraft<string>(`list-comments-${listId}`, newComment);
+
+  useEffect(() => {
+    const saved = restore();
+    if (saved) setNewComment(saved);
+  }, [restore]);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     const text = newComment.trim();
     if (!text || !user) return;
-    const clientId = crypto.randomUUID();
-    createCommentMutate({ clientId, text });
+    void guard.submit({ text }, text);
+    discard();
     setNewComment("");
   };
 
