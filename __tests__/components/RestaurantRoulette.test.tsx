@@ -98,4 +98,41 @@ describe('RestaurantRoulette', () => {
     expect(screen.getByRole('heading', { name: 'Restaurante Um' })).toBeInTheDocument();
     expect(screen.getByText('Italiana')).toBeInTheDocument();
   });
+
+  it('onGetWinner devolve o vencedor e mostra o resultado', async () => {
+    setReducedMotion(true);
+    const onGetWinner = jest.fn().mockResolvedValue(restaurants[1]);
+    render(<RestaurantRoulette restaurants={restaurants} onClose={jest.fn()} onGetWinner={onGetWinner} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
+    });
+    expect(onGetWinner).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Restaurante Dois' })).toBeInTheDocument();
+    expect(screen.queryByTestId('roulette-error')).toBeNull();
+  });
+
+  it('onGetWinner que falha mostra o erro e o botão Repetir', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    setReducedMotion(true);
+    const onGetWinner = jest.fn().mockRejectedValue(new Error('boom'));
+    render(<RestaurantRoulette restaurants={restaurants} onClose={jest.fn()} onGetWinner={onGetWinner} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
+    });
+    expect(screen.getByTestId('roulette-error')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Repetir/i })).toBeInTheDocument();
+    expect(screen.queryByTestId('roulette-result')).toBeNull();
+    (console.error as jest.Mock).mockRestore();
+  });
+
+  it('onGetWinner a devolver null conta como falha', async () => {
+    setReducedMotion(true);
+    const onGetWinner = jest.fn().mockResolvedValue(null);
+    render(<RestaurantRoulette restaurants={restaurants} onClose={jest.fn()} onGetWinner={onGetWinner} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
+    });
+    expect(screen.getByTestId('roulette-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('roulette-result')).toBeNull();
+  });
 });

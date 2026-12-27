@@ -12,23 +12,30 @@ interface Pending {
 let pending: Pending[] = [];
 
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'u1' }));
-jest.mock('@/libs/supabase/client', () => ({
-  getClient: () => ({
-    from: (table: string) => {
-      let term = '';
-      const query = {
-        select: () => query,
-        eq: () => query,
-        limit: () => query,
-        ilike: (_column: string, pattern: string) => { term = pattern; return query; },
-        or: (filter: string) => { term = filter.split(',')[0].replace('display_name.ilike.', ''); return query; },
-        abortSignal: (signal: AbortSignal) =>
-          new Promise(resolve => pending.push({ table, term, signal, answer: resolve })),
-      };
-      return query;
-    },
-  }),
-}));
+jest.mock('@/libs/supabase/client', () => {
+  const firstPattern = (filter: string) => {
+    const match = filter.match(/ilike\.(.+?)(?=,|\)|$)/);
+    return match ? match[1] : filter;
+  };
+  return {
+    getClient: () => ({
+      from: (table: string) => {
+        let term = '';
+        const query = {
+          select: () => query,
+          eq: () => query,
+          limit: () => query,
+          ilike: (_column: string, pattern: string) => { term = pattern; return query; },
+          or: (filter: string) => { term = firstPattern(filter); return query; },
+          and: (filter: string) => { term = firstPattern(filter); return query; },
+          abortSignal: (signal: AbortSignal) =>
+            new Promise(resolve => pending.push({ table, term, signal, answer: resolve })),
+        };
+        return query;
+      },
+    }),
+  };
+});
 
 const requestsFor = (term: string) => pending.filter(request => request.term === `%${term}%`);
 
@@ -62,7 +69,7 @@ describe('useGlobalSearch', () => {
     rerender({ query: 'tasca ' });
     expect(result.current.loading).toBe(true);
     await settle();
-    expect(pending.map(request => request.term)).toEqual(['%tasca%', '%tasca%', '%tasca%']);
+    expect(pending.map(request => request.term)).toEqual(['%tasca%', '%tasca%', '%tasca%', '%tasca%']);
     await answer('tasca', 'Tasca');
     expect(result.current.results.map(({ title }) => title)).toEqual(['Tasca']);
     expect(result.current.loading).toBe(false);

@@ -7,6 +7,9 @@ import RestaurantCard from "@/components/ui/RestaurantCard";
 import RestaurantFilters from "@/components/ui/Filters/RestaurantFilters";
 import NearbyBar from "@/components/ui/Nearby/NearbyBar";
 import { useNearbyRestaurants } from "@/hooks/restaurants/useNearbyRestaurants";
+import { buildRestaurantParams } from "@/hooks/restaurants/usePaginatedRestaurants";
+import { DEFAULT_RESTAURANT_FILTERS, type RestaurantFilterState } from "@/hooks/restaurants/restaurantFilterState";
+import { useCuisineOptions } from "@/hooks/restaurants/useCuisineOptions";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
@@ -47,32 +50,50 @@ export default function RoulettePage() {
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyRadius, setNearbyRadius] = useState(10);
   const nearby = useNearbyRestaurants({ active: nearbyActive, radius: nearbyRadius });
+  const [filters, setFilters] = useState<RestaurantFilterState>(DEFAULT_RESTAURANT_FILTERS);
   const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
   const [totalCount, setTotalCount] = useState(0);
+  const cuisineOptions = useCuisineOptions();
+  const serverMode = source === "all" && !nearbyActive;
 
-  // Fetch restaurants and lists
+  // Fetch user lists
   useEffect(() => {
-    async function fetchData() {
+    if (!user) return;
+    let cancelled = false;
+    async function fetchLists() {
+      try {
+        const res = await fetch("/api/lists?limit=50");
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setUserLists(data.lists || []);
+        }
+      } catch (e) { console.error("Error fetching lists:", e); }
+    }
+    fetchLists();
+    return () => { cancelled = true; };
+  }, [user]);
+
+  // Server-side filtering for the "all" source
+  useEffect(() => {
+    if (!serverMode) return;
+    let cancelled = false;
+    async function fetchRestaurants() {
       setLoading(true);
       try {
-        const [restaurantsRes, userListsRes] = await Promise.all([
-          fetch(withRestaurantsVersion("/api/restaurants?limit=20")),
-          user ? fetch("/api/lists?limit=50") : Promise.resolve(null),
-        ]);
-        if (restaurantsRes.ok) {
-          const data = await restaurantsRes.json();
-          setAllRestaurants(data.restaurants || data.lists || []);
+        const params = buildRestaurantParams(1, null, filters, "name", "asc");
+        const res = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
+        if (cancelled) return;
+        if (res.ok) {
+          const data = await res.json();
+          setAllRestaurants(data.restaurants || []);
           setTotalCount(data.pagination?.total || 0);
         }
-        if (userListsRes && userListsRes.ok) {
-          const listsData = await userListsRes.json();
-          setUserLists(listsData.lists || []);
-        }
       } catch (e) { console.error("Error fetching data:", e); }
-      finally { setLoading(false); }
+      finally { if (!cancelled) setLoading(false); }
     }
-    fetchData();
-  }, [user]);
+    fetchRestaurants();
+    return () => { cancelled = true; };
+  }, [serverMode, filters]);
 
   // Fetch restaurants for a specific list when selected
   const fetchListRestaurants = useCallback(async (listId: string) => {
@@ -102,34 +123,24 @@ export default function RoulettePage() {
     }
   };
 
-  // Get random winner from server for "all" source
-  const getRandomWinner = async (): Promise<Restaurant | null> => {
-    if (source !== "all" || totalCount === 0) {
-      return null;
-    }
-
-    try {
-      const randomPosition = Math.floor(Math.random() * totalCount) + 1;
-      const res = await fetch(`/api/restaurants?limit=1&page=${randomPosition}`);
-
-      if (!res.ok) {
-        throw new Error(`Failed to fetch restaurant: ${res.status}`);
-      }
-
+  // Get random winner from server for the "all" source (filters + sort, retry once)
+  const getRandomWinner = async (): Promise<Restaurant> => {
+    let total = totalCount;
+    for (let i = 0; i < 2; i++) {
+      if (total === 0) throw new Error("Sem restaurantes para sortear");
+      const position = Math.floor(Math.random() * total) + 1;
+      const params = buildRestaurantParams(position, null, filters, "name", "asc");
+      params.set("limit", "1");
+      const res = await fetch(withRestaurantsVersion(`/api/restaurants?${params.toString()}`));
+      if (!res.ok) throw new Error(`Failed to fetch restaurant: ${res.status}`);
       const data = await res.json();
       const restaurants = data.restaurants || [];
-
-      if (restaurants.length === 0) {
-        // Total changed, update and retry once
-        setTotalCount(data.pagination?.total || 0);
-        return null;
-      }
-
-      return restaurants[0];
-    } catch (error) {
-      console.error("Error getting random winner:", error);
-      return null;
+      if (restaurants.length > 0) return restaurants[0];
+      // Total changed since the last fetch; refresh and retry once
+      total = data.pagination?.total || 0;
+      setTotalCount(total);
     }
+    throw new Error("Sorteio falhou: posição vazia");
   };
 
   // Source restaurants (before filters)
@@ -138,10 +149,11 @@ export default function RoulettePage() {
     return listCache[source] || [];
   }, [source, allRestaurants, listCache]);
 
-  // ponytail: reuse the /restaurants RestaurantFilters (self-contained; emits via onFiltered)
-  // ponytail: RestaurantFilters consumes the same shape the cards use; nearby rows only differ by extras
+  // ponytail: "all" filters on the server; lists/nearby keep the client-mode RestaurantFilters
   const baseForFilter = nearbyActive ? (nearby.restaurants as unknown as Restaurant[]) : sourceRestaurants;
   const handleFiltered = useCallback((f: Restaurant[]) => setFilteredRestaurants(f), []);
+  const poolRestaurants = serverMode ? allRestaurants : filteredRestaurants;
+  const poolCount = serverMode ? totalCount : poolRestaurants.length;
 
   return (
     <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
@@ -201,7 +213,16 @@ export default function RoulettePage() {
 
           {/* Reused /restaurants filter + nearby (ponytail: one filter system) */}
           <div className="space-y-3">
-            <RestaurantFilters restaurants={baseForFilter} onFiltered={handleFiltered} />
+            {serverMode ? (
+              <RestaurantFilters
+                filters={filters}
+                onFiltersChange={setFilters}
+                cuisineOptions={cuisineOptions.map((c) => c.name)}
+                totalRestaurants={totalCount}
+              />
+            ) : (
+              <RestaurantFilters restaurants={baseForFilter} onFiltered={handleFiltered} />
+            )}
             <div className="flex flex-wrap items-center justify-between gap-2">
               <NearbyBar
                 active={nearbyActive}
@@ -221,16 +242,16 @@ export default function RoulettePage() {
           {/* Spin button */}
           <div className="flex items-center justify-between pt-2">
             <p className="text-sm text-white/30">
-              {filteredRestaurants.length} restaurante{filteredRestaurants.length !== 1 ? "s" : ""} disponível{filteredRestaurants.length !== 1 ? "is" : ""}
-              {(nearbyActive ? nearby.restaurants.length : sourceRestaurants.length) > 0 && (
+              {poolCount} restaurante{poolCount !== 1 ? "s" : ""} disponível{poolCount !== 1 ? "s" : ""}
+              {!serverMode && (nearbyActive ? nearby.restaurants.length : sourceRestaurants.length) > 0 && (
                 <span className="text-white/30"> (filtrados de {nearbyActive ? nearby.restaurants.length : sourceRestaurants.length})</span>
               )}
             </p>
             <button
               onClick={() => setShowRoulette(true)}
-              disabled={filteredRestaurants.length === 0}
+              disabled={poolRestaurants.length === 0}
               className={`flex items-center gap-3 px-6 py-3.5 rounded-2xl font-bold text-base transition-colors duration-300 min-h-[52px] ${
-                filteredRestaurants.length === 0
+                poolRestaurants.length === 0
                   ? "bg-white/[0.04] text-white/20 cursor-not-allowed"
                   : "bg-amber-500 text-black hover:bg-amber-400 active:scale-[0.98]"
               }`}
@@ -248,28 +269,28 @@ export default function RoulettePage() {
               <div key={i} className="animate-pulse h-64 rounded-2xl bg-white/[0.04]" />
             ))}
           </div>
-        ) : filteredRestaurants.length === 0 ? (
+        ) : poolRestaurants.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🎰</div>
             <h3 className="text-xl font-bold text-white/50 mb-2">
-              {sourceRestaurants.length === 0 ? "Sem restaurantes" : "Sem resultados"}
+              {serverMode || sourceRestaurants.length > 0 ? "Sem resultados" : "Sem restaurantes"}
             </h3>
             <p className="text-white/30">
-              {sourceRestaurants.length === 0
-                ? "Selecione uma lista com restaurantes ou use todos."
-                : "Ajuste os filtros para encontrar restaurantes."}
+              {serverMode || sourceRestaurants.length > 0
+                ? "Ajuste os filtros para encontrar restaurantes."
+                : "Selecione uma lista com restaurantes ou use todos."}
             </p>
           </div>
         ) : (
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-white/40 mb-3">Na roleta</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredRestaurants.slice(0, 9).map(r => (
+              {poolRestaurants.slice(0, 9).map(r => (
                 <RestaurantCard key={r.id} restaurant={r as any} />
               ))}
             </div>
-            {filteredRestaurants.length > 9 && (
-              <p className="text-center text-sm text-white/20 mt-4">+{filteredRestaurants.length - 9} mais</p>
+            {poolCount > 9 && (
+              <p className="text-center text-sm text-white/20 mt-4">+{poolCount - 9} mais</p>
             )}
           </div>
         )}
@@ -278,9 +299,9 @@ export default function RoulettePage() {
       {/* Roulette Modal */}
       {showRoulette && (
         <RestaurantRoulette
-          restaurants={filteredRestaurants}
+          restaurants={poolRestaurants}
           onClose={() => setShowRoulette(false)}
-          onGetWinner={source === "all" ? getRandomWinner : undefined}
+          onGetWinner={serverMode ? getRandomWinner : undefined}
         />
       )}
     </div>

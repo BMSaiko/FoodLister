@@ -57,17 +57,29 @@ function shortName(name: string): string {
 export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }: RestaurantRouletteProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [selected, setSelected] = useState<Restaurant | null>(null);
+  const [spinError, setSpinError] = useState<string | null>(null);
   const [spinCount, setSpinCount] = useState(0);
   const [rotation, setRotation] = useState(0);
   const [slices, setSlices] = useState<Restaurant[]>(() => sample(restaurants));
   const rotationRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
+
+  useEffect(() => {
+    if (selected && !isSpinning) {
+      const el = resultRef.current;
+      if (el?.scrollIntoView) {
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      }
+    }
+  }, [selected, isSpinning]);
 
   const spin = useCallback(async () => {
     if (isSpinning || restaurants.length === 0) return;
     setSelected(null);
+    setSpinError(null);
     setSpinCount((p) => p + 1);
 
     let winner: Restaurant | null = null;
@@ -77,8 +89,11 @@ export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }
       } catch (error) {
         console.error("Error getting winner:", error);
       }
-    }
-    if (!winner) {
+      if (!winner) {
+        setSpinError("O sorteio falhou. Tenta outra vez.");
+        return;
+      }
+    } else {
       winner = restaurants[Math.floor(Math.random() * restaurants.length)];
     }
 
@@ -228,11 +243,23 @@ export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }
             <Icon name="baralhar" className="h-5 w-5" />
             <span>{isSpinning ? "A girar…" : spinCount > 0 ? "Girar novamente" : "Girar roleta"}</span>
           </button>
+          {spinError && !isSpinning && (
+            <div data-testid="roulette-error" className="mt-4 w-full rounded-2xl border border-red-500/30 bg-red-500/[0.08] p-4 text-center">
+              <p className="text-sm text-red-300/90">{spinError}</p>
+              <button
+                onClick={spin}
+                className="mt-3 min-h-[44px] px-5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-white/80 text-sm font-semibold hover:bg-white/[0.1] transition-colors"
+              >
+                Repetir
+              </button>
+            </div>
+          )}
           <p className="mt-3 text-[11px] text-white/30">Espaço para girar · Esc para fechar</p>
         </div>
 
         {selected && !isSpinning && (
           <div
+            ref={resultRef}
             data-testid="roulette-result"
             className="mt-6 rounded-3xl border-2 border-amber-500/70 bg-white/[0.03] p-4 text-center animate-[fadeUp_0.4s_ease-out] motion-reduce:animate-none"
             onTouchStart={(e) => { e.currentTarget.dataset.touchStart = `${e.touches[0].clientX}`; }}
