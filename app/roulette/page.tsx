@@ -30,7 +30,7 @@ interface Restaurant {
 interface UserList {
   id: string;
   name: string;
-  restaurant_count: number;
+  restaurantCount: number;
   restaurants?: Restaurant[];
 }
 
@@ -48,19 +48,21 @@ export default function RoulettePage() {
   const [nearbyRadius, setNearbyRadius] = useState(10);
   const nearby = useNearbyRestaurants({ active: nearbyActive, radius: nearbyRadius });
   const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
 
-  // Fetch all restaurants
+  // Fetch restaurants and lists
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
       try {
         const [restaurantsRes, userListsRes] = await Promise.all([
-          fetch(withRestaurantsVersion("/api/restaurants?limit=200")),
+          fetch(withRestaurantsVersion("/api/restaurants?limit=20")),
           user ? fetch("/api/lists?limit=50") : Promise.resolve(null),
         ]);
         if (restaurantsRes.ok) {
           const data = await restaurantsRes.json();
           setAllRestaurants(data.restaurants || data.lists || []);
+          setTotalCount(data.pagination?.total || 0);
         }
         if (userListsRes && userListsRes.ok) {
           const listsData = await userListsRes.json();
@@ -97,6 +99,36 @@ export default function RoulettePage() {
     setSource(newSource);
     if (newSource !== "all") {
       await fetchListRestaurants(newSource);
+    }
+  };
+
+  // Get random winner from server for "all" source
+  const getRandomWinner = async (): Promise<Restaurant | null> => {
+    if (source !== "all" || totalCount === 0) {
+      return null;
+    }
+
+    try {
+      const randomPosition = Math.floor(Math.random() * totalCount) + 1;
+      const res = await fetch(`/api/restaurants?limit=1&page=${randomPosition}`);
+
+      if (!res.ok) {
+        throw new Error(`Failed to fetch restaurant: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const restaurants = data.restaurants || [];
+
+      if (restaurants.length === 0) {
+        // Total changed, update and retry once
+        setTotalCount(data.pagination?.total || 0);
+        return null;
+      }
+
+      return restaurants[0];
+    } catch (error) {
+      console.error("Error getting random winner:", error);
+      return null;
     }
   };
 
@@ -140,7 +172,7 @@ export default function RoulettePage() {
                     : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"
                 }`}
               >
-                Todos ({allRestaurants.length})
+                Todos ({totalCount})
               </button>
               {userLists.map(list => (
                 <button
@@ -160,7 +192,7 @@ export default function RoulettePage() {
                       <Icon name="lista" className="h-3.5 w-3.5" />
                     )}
                     {list.name.length > 18 ? list.name.slice(0, 18) + "..." : list.name}
-                    <span className="text-white/25">({list.restaurant_count})</span>
+                    <span className="text-white/25">({list.restaurantCount})</span>
                   </span>
                 </button>
               ))}
@@ -248,6 +280,7 @@ export default function RoulettePage() {
         <RestaurantRoulette
           restaurants={filteredRestaurants}
           onClose={() => setShowRoulette(false)}
+          onGetWinner={source === "all" ? getRandomWinner : undefined}
         />
       )}
     </div>

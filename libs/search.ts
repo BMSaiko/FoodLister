@@ -71,3 +71,40 @@ export interface NearbySearchParams {
   sortBy?: RestaurantSortBy;
   sortDirection?: SortDirection;
 }
+
+export function parseSearchTerms(query: string): string[] {
+  if (!query || !query.trim()) return [];
+
+  const terms = query
+    .trim()
+    .split(/\s+/)
+    .filter(t => t.length > 0);
+
+  const unique = Array.from(new Set(terms));
+
+  return unique.slice(0, 6);
+}
+
+export function escapePostgrestPattern(term: string): string {
+  return term.replace(/[%_]/g, '\\$&');
+}
+
+export function normalizeAccents(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function buildAccentInsensitivePatterns(term: string): string[] {
+  const normalized = normalizeAccents(term);
+  const escaped = escapePostgrestPattern(term);
+  const escapedNormalized = escapePostgrestPattern(normalized);
+
+  const patterns = [`%${escaped}%`];
+
+  if (normalized !== term) {
+    patterns.push(`%${escapedNormalized}%`);
+  }
+
+  return patterns;
+}

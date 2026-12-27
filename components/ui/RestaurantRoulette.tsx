@@ -19,6 +19,7 @@ interface Restaurant {
 interface RestaurantRouletteProps {
   restaurants: Restaurant[];
   onClose: () => void;
+  onGetWinner?: () => Promise<Restaurant | null>;
 }
 
 const MAX_SLICES = 8;
@@ -53,7 +54,7 @@ function shortName(name: string): string {
   return name.length > 13 ? `${name.slice(0, 12)}…` : name;
 }
 
-export default function RestaurantRoulette({ restaurants, onClose }: RestaurantRouletteProps) {
+export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }: RestaurantRouletteProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [selected, setSelected] = useState<Restaurant | null>(null);
   const [spinCount, setSpinCount] = useState(0);
@@ -64,12 +65,23 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  const spin = useCallback(() => {
+  const spin = useCallback(async () => {
     if (isSpinning || restaurants.length === 0) return;
     setSelected(null);
     setSpinCount((p) => p + 1);
 
-    const winner = restaurants[Math.floor(Math.random() * restaurants.length)];
+    let winner: Restaurant | null = null;
+    if (onGetWinner) {
+      try {
+        winner = await onGetWinner();
+      } catch (error) {
+        console.error("Error getting winner:", error);
+      }
+    }
+    if (!winner) {
+      winner = restaurants[Math.floor(Math.random() * restaurants.length)];
+    }
+
     let list = slices.length > 0 ? slices : sample(restaurants);
     let w = list.findIndex((r) => r.id === winner.id);
     if (w === -1) {
@@ -97,7 +109,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
       setIsSpinning(false);
       setSelected(winner);
     }, SPIN_MS);
-  }, [isSpinning, restaurants, slices]);
+  }, [isSpinning, restaurants, slices, onGetWinner]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
