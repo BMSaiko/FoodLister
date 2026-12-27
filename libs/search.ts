@@ -122,9 +122,8 @@ export function buildTermConditions(term: string, columns: string[] = ['name', '
 
 export function applySearchFilter<Q>(query: Q, terms: string[], columns?: string[]): Q {
   if (terms.length === 0) return query;
-  const groups = terms.map((term) => buildTermConditions(term, columns).join(','));
-  const chainable = query as unknown as Record<string, (filter: string) => Q>;
-  return terms.length === 1
-    ? chainable.or(groups[0])
-    : chainable.and(groups.map((group) => `or(${group})`).join(','));
+  return terms.reduce(
+    (q, term) => (q as unknown as { or: (filter: string) => Q }).or(buildTermConditions(term, columns).join(',')),
+    query
+  );
 }

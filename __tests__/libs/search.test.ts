@@ -110,14 +110,13 @@ describe('applySearchFilter', () => {
     expect(calls[0]).toEqual({ method: 'or', arg: 'name.ilike.%pizza%,location.ilike.%pizza%' });
   });
 
-  it('combines multiple terms with and(or(...),or(...)) — AND search', () => {
+  it('emits one or() per term — PostgREST ANDs repeated or params', () => {
     const { chain, calls } = makeChain();
     applySearchFilter(chain, ['pizza', 'porto']);
-    expect(calls).toHaveLength(1);
-    expect(calls[0]).toEqual({
-      method: 'and',
-      arg: 'or(name.ilike.%pizza%,location.ilike.%pizza%),or(name.ilike.%porto%,location.ilike.%porto%)',
-    });
+    expect(calls).toHaveLength(2);
+    expect(calls.every((c) => c.method === 'or')).toBe(true);
+    expect(calls[0].arg).toBe('name.ilike.%pizza%,location.ilike.%pizza%');
+    expect(calls[1].arg).toBe('name.ilike.%porto%,location.ilike.%porto%');
   });
 
   it('honours custom columns for a single term', () => {

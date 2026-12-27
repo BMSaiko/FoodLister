@@ -138,13 +138,14 @@ describe('GET /api/restaurants — pesquisa AND no nome e localização', () => 
     expect(orCalls.every((c) => c.args[0] === 'name.ilike.%pizza%,location.ilike.%pizza%')).toBe(true);
   });
 
-  it('vários termos combinam com and(or(...),or(...))', async () => {
+  it('vários termos emitem um or() por termo — PostgREST combina or repetidos com AND', async () => {
     await get('limit=21&search=pizza porto');
-    const andCalls = callsOf('and');
-    expect(andCalls.length).toBeGreaterThan(0);
-    expect(callsOf('or')).toHaveLength(0);
-    const expected = 'or(name.ilike.%pizza%,location.ilike.%pizza%),or(name.ilike.%porto%,location.ilike.%porto%)';
-    expect(andCalls.every((c) => c.args[0] === expected)).toBe(true);
+    const orCalls = callsOf('or');
+    expect(callsOf('and')).toHaveLength(0);
+    const allowed = ['name.ilike.%pizza%,location.ilike.%pizza%', 'name.ilike.%porto%,location.ilike.%porto%'];
+    expect(orCalls.length).toBeGreaterThan(0);
+    expect(orCalls.every((c) => allowed.includes(c.args[0]))).toBe(true);
+    expect(allowed.every((a) => orCalls.some((c) => c.args[0] === a))).toBe(true);
   });
 
   it('sem search não emite or/and', async () => {
