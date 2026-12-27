@@ -1,5 +1,5 @@
 import React from 'react';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { toast } from 'react-toastify';
 import ListCard from '@/components/ui/RestaurantManagement/ListCard';
 import { queryKeys } from '@/libs/query/keys';
@@ -15,6 +15,8 @@ jest.mock('next/link', () => ({
 }));
 jest.mock('react-toastify', () => ({
   toast: Object.assign(jest.fn(), {
+    success: jest.fn(),
+    error: jest.fn(),
     isActive: jest.fn(() => false),
     update: jest.fn(),
     dismiss: jest.fn(),
@@ -98,5 +100,44 @@ describe('ListCard like', () => {
     expect(client.getQueryData(KEY)).toMatchObject({ liked: false, count: 5 });
     expect(toastMock).toHaveBeenCalledTimes(1);
     expect(toastMock.mock.calls[0][1].toastId).toBe('action:like:list:a');
+  });
+});
+
+describe('ListCard delete', () => {
+  const renderAdminCard = () => {
+    const client = createTestClient();
+    render(<ListCard list={list as any} isAdmin />, { wrapper: withClient(client) });
+    return { client, button: screen.getByLabelText('Eliminar lista Jantar') };
+  };
+
+  it('um 500 avisa e mantém o cartão', async () => {
+    setupFetch();
+    (global as any).fetch = jest.fn((url: string, opts: any) =>
+      opts?.method === 'DELETE'
+        ? Promise.resolve(jsonResponse({ error: 'no' }, false, 500))
+        : Promise.resolve(jsonResponse(serverState))
+    );
+    const { button } = renderAdminCard();
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Erro ao eliminar lista'));
+    expect(screen.getByLabelText('Eliminar lista Jantar')).toBeTruthy();
+    expect(button.disabled).toBe(false);
+  });
+
+  it('a falha de rede avisa e mantém o cartão', async () => {
+    setupFetch();
+    (global as any).fetch = jest.fn((url: string, opts: any) =>
+      opts?.method === 'DELETE'
+        ? Promise.reject(new TypeError('NetworkError'))
+        : Promise.resolve(jsonResponse(serverState))
+    );
+    const { button } = renderAdminCard();
+    await act(async () => {
+      fireEvent.click(button);
+    });
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith('Erro ao eliminar lista'));
+    expect(button.disabled).toBe(false);
   });
 });
