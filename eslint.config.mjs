@@ -83,6 +83,15 @@ export default [// Ignore build output and other generated files
     "@typescript-eslint/no-explicit-any": "warn",
     "@typescript-eslint/no-empty-interface": "off",
 
+    // Prevent variable declarations in JSX text (bug #1 from dogfood)
+    "no-restricted-syntax": [
+      "error",
+      {
+        selector: "JSXText > VariableDeclaration",
+        message: "Variable declarations are not allowed in JSX text. Move them to a script tag or component logic."
+      }
+    ],
+
     // Next.js core web vitals
     ...nextPlugin.configs.recommended.rules,
     ...nextPlugin.configs["core-web-vitals"].rules,
