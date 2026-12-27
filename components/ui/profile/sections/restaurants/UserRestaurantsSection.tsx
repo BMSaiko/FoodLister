@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useCallback } from 'react';
-import { useApiClient } from '@/hooks/auth/useApiClient';
 import { useProfileRestaurants } from '@/hooks/users/useProfileRestaurants';
-import { toast } from 'react-toastify';
+import { useDeleteRestaurant } from '@/hooks/restaurants/useDeleteRestaurant';
 import { useShare } from '@/hooks/utilities/useShare';
 import { SkeletonLoader, EmptyState } from '../shared';
 import RestaurantCard from './RestaurantCard';
@@ -9,7 +8,6 @@ import RestaurantSkeletonLoader from './RestaurantSkeletonLoader';
 import { useScrollLock } from '@/utils/scrollLock';
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
-import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 
 interface UserRestaurantsSectionProps {
   userId: string;
@@ -24,7 +22,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   isOwnProfile,
   isAdmin = false
 }) => {
-  const { restaurants, complete, loading, loadingAll, error, loadAll, remove } = useProfileRestaurants(userId);
+  const { restaurants, complete, loading, loadingAll, error, loadAll } = useProfileRestaurants(userId);
   const total = complete ? restaurants.length : Math.max(initialTotal, restaurants.length);
   const containerRef = useRef<HTMLDivElement>(null);
   const askedForAll = useRef(false);
@@ -32,8 +30,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
 
   useScrollLock(loadingAll);
 
-  const { del: deleteRequest } = useApiClient();
-  const afterWrite = useAfterWrite();
+  const { deleteRestaurant } = useDeleteRestaurant();
   const { share } = useShare();
   const { navigate } = useAppNavigation();
 
@@ -45,26 +42,11 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
     });
   };
 
-  const handleDeleteRestaurant = async (restaurantId: string, restaurantName: string) => {
+  const handleDeleteRestaurant = (restaurantId: string, restaurantName: string) => {
     if (!confirm(`Tem certeza que deseja eliminar o restaurante "${restaurantName}"? Esta ação não pode ser desfeita.`)) {
       return;
     }
-
-    try {
-      const response = await deleteRequest(`/api/restaurants/${restaurantId}`);
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success('Restaurante eliminado com sucesso!');
-        await remove(restaurantId);
-        void afterWrite('restaurant');
-      } else {
-        toast.error(data.error || 'Erro ao eliminar o restaurante');
-      }
-    } catch (error) {
-      console.error('Error deleting restaurant:', error);
-      toast.error('Erro ao eliminar o restaurante. Tente novamente.');
-    }
+    deleteRestaurant(restaurantId);
   };
 
   // Scroll to specific restaurant after navigation from edit

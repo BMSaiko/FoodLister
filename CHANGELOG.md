@@ -13,6 +13,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `npm run perf:nav` to measure tap feedback and INP on a throttled phone profile
 - going back or forward to a visited screen shows it at once with the same data, filters and scroll, and refreshes it in the background
 - filters and sorting of restaurants, lists, list detail, meals and map kept in the URL, so they survive a reload and can be shared
+- likes, follows, notifications, list items, meal RSVP, reviews and restaurants respond on tap: the shared cache changes at once and the write goes out in the background
+- a failed write reverts the screen and shows a toast with retry, and rapid taps on the same item coalesce into a single write
+- submit guard on forms with a stable submission id, so a double tap cannot send the same form twice
+- per-viewer form drafts kept across session expiry, with restore and discard
+- safe repetition of writes with a client id: creating a list, scheduling a meal, commenting or creating a restaurant no longer duplicates on retry
+- failed comments in a list show retry and discard instead of disappearing
 
 ### Fixed
 
@@ -24,6 +30,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - an expired session clears the personal data kept in memory
 - back buttons return to the previous screen of the app, or to the parent screen when the page was opened by link
 - removing a meal leads to the meals page instead of a broken profile tab
+- the submit button keeps a stable width while saving, so the layout no longer jumps
+- settings tells apart profile load errors from save errors
+- an optimistic preview re-renders synchronously on pointerdown, so fast taps no longer wait for a frame
 
 ## [0.5.0] - 2026-12-22
 

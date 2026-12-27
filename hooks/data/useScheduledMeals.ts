@@ -3,9 +3,10 @@
 import { useCallback, useEffect, useMemo } from 'react';
 import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
-import { fetchJson } from '@/libs/query/fetcher';
+import { fetchJson, HttpError } from '@/libs/query/fetcher';
 import { invalidateAfter } from '@/libs/query/invalidate';
 import { queryKeys } from '@/libs/query/keys';
+import { useOptimisticAction } from '@/libs/query/optimistic';
 import { useProfileViewer } from '@/hooks/users/useProfileViewer';
 
 export interface ScheduledMeal {
@@ -213,36 +214,74 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
     }
   }, [updateMeal]);
 
-  // Update participant status
-  const updateParticipantStatus = useCallback(async (mealId: string, status: 'accepted' | 'declined') => {
-    try {
+  // Update participant status (optimistic: the tap marks the answer, failure reverts it)
+  const { mutate: answerParticipant } = useOptimisticAction<
+    { mealId: string; status: 'accepted' | 'declined' },
+    { participantStatus: ScheduledMeal['participantStatus']; participants: ScheduledMeal['participants'] } | undefined
+  >({
+    mutationFn: async ({ mealId, status }, signal) => {
       const response = await fetch('/api/meals/participants', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealId, status })
+        body: JSON.stringify({ mealId, status }),
+        signal,
       });
-
-      const result = await response.json();
-
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to update status');
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
       }
+    },
+    apply: (cacheClient, { mealId, status }) => {
+      const key = queryKeys.viewer(viewer, 'profile-meals', 'list');
+      let previous: { participantStatus: ScheduledMeal['participantStatus']; participants: ScheduledMeal['participants'] } | undefined;
+      for (const [, pageData] of cacheClient.getQueriesData<InfiniteData<MealsPage>>({ queryKey: key })) {
+        for (const page of pageData?.pages ?? []) {
+          const meal = page.data.find(entry => entry.id === mealId);
+          if (meal) {
+            previous = { participantStatus: meal.participantStatus, participants: meal.participants };
+            break;
+          }
+        }
+        if (previous) break;
+      }
+      if (!previous) return undefined;
+      cacheClient.setQueriesData<InfiniteData<MealsPage>>({ queryKey: key }, current => current && {
+        ...current,
+        pages: current.pages.map(page => ({
+          ...page,
+          data: page.data.map(meal => meal.id === mealId
+            ? {
+                ...meal,
+                participantStatus: status,
+                participants: meal.participants.map(p => (p.userId === viewer ? { ...p, status } : p)),
+              }
+            : meal),
+        })),
+      });
+      return previous;
+    },
+    revert: (cacheClient, { mealId }, previous) => {
+      if (!previous) return;
+      const key = queryKeys.viewer(viewer, 'profile-meals', 'list');
+      cacheClient.setQueriesData<InfiniteData<MealsPage>>({ queryKey: key }, current => current && {
+        ...current,
+        pages: current.pages.map(page => ({
+          ...page,
+          data: page.data.map(meal => meal.id === mealId
+            ? { ...meal, participantStatus: previous.participantStatus, participants: previous.participants }
+            : meal),
+        })),
+      });
+    },
+    event: 'meal',
+    scope: [queryKeys.viewer(viewer, 'profile-meals', 'list')],
+    action: 'meal-rsvp',
+    resourceKey: ({ mealId }) => `meal:${mealId}`,
+  });
 
-      toast.success(status === 'accepted' ? 'Presença confirmada!' : 'Presença recusada');
-      
-      updateMeal(mealId, meal => ({
-        ...meal,
-        participantStatus: status,
-        participants: meal.participants.map(p => (p.userId === result.data.user_id ? { ...p, status } : p)),
-      }));
-      
-      return result.data;
-    } catch (err: any) {
-      console.error('Error updating participant status:', err);
-      toast.error(err.message || 'Erro ao atualizar estado');
-      throw err;
-    }
-  }, [updateMeal]);
+  const updateParticipantStatus = useCallback((mealId: string, status: 'accepted' | 'declined') => {
+    answerParticipant({ mealId, status });
+  }, [answerParticipant]);
 
   // Search users for adding participants
   const searchUsers = useCallback(async (query: string): Promise<UserSearchResult[]> => {

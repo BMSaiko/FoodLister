@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useCallback, useEffect, useRef } from 'react';
+import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
 import { FILTER_GROUPS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
@@ -16,6 +16,14 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import AppIcon from '@/components/ui/icons/Icon';
 
 const ITEM_VARIANTS = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } };
+const ITEM_TRANSITION = { duration: 0.25, ease: [0.16, 1, 0.3, 1] as const };
+
+interface NotificationPress {
+  previewRead: (id: string) => void;
+  cancelReadPreview: () => void;
+  previewDelete: (id: string) => void;
+  cancelDeletePreview: () => void;
+}
 
 function getNotificationIcon(type: string, size: 'sm' | 'md' = 'md') {
   const cls = size === 'sm' ? 'h-4 w-4' : 'h-5 w-5';
@@ -64,13 +72,42 @@ function groupByDate(notifications: Notification[]): { label: string; items: Not
   return Object.entries(groups).map(([label, items]) => ({ label, items }));
 }
 
-function MoreMenu({ notification, onDelete, onRead }: {
+const MoreMenu = React.memo(function MoreMenu({ notification, onDelete, onRead, press }: {
   notification: Notification;
   onDelete: (id: string) => void;
   onRead: (id: string) => void;
+  press: NotificationPress;
 }) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const deleteCommittedRef = useRef(false);
+
+  const handleDeletePointerDown = () => {
+    deleteCommittedRef.current = false;
+    press.previewDelete(notification.id);
+    const commit = () => {
+      document.removeEventListener('pointerup', commit);
+      document.removeEventListener('pointercancel', cancel);
+      deleteCommittedRef.current = true;
+      onDelete(notification.id);
+    };
+    const cancel = () => {
+      document.removeEventListener('pointerup', commit);
+      document.removeEventListener('pointercancel', cancel);
+      press.cancelDeletePreview();
+    };
+    document.addEventListener('pointerup', commit);
+    document.addEventListener('pointercancel', cancel);
+  };
+
+  const handleDeleteClick = () => {
+    if (deleteCommittedRef.current) {
+      deleteCommittedRef.current = false;
+      return;
+    }
+    onDelete(notification.id);
+    setOpen(false);
+  };
   useEffect(() => {
     if (!open) return;
     const close = (e: MouseEvent | KeyboardEvent) => {
@@ -83,7 +120,7 @@ function MoreMenu({ notification, onDelete, onRead }: {
   }, [open]);
 
   return (
-    <div className="relative" ref={ref} onClick={(e) => e.stopPropagation()}>
+    <div className="relative" ref={ref} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <button
         type="button"
         aria-label="Ações da notificação"
@@ -106,7 +143,8 @@ function MoreMenu({ notification, onDelete, onRead }: {
             </button>
           )}
           <button role="menuitem" type="button"
-            onClick={() => { onDelete(notification.id); setOpen(false); }}
+            onPointerDown={handleDeletePointerDown}
+            onClick={handleDeleteClick}
             className="flex w-full items-center gap-2 min-h-[44px] px-3 rounded-lg text-sm text-[var(--error)] hover:bg-white/[0.06]">
             <AppIcon name="apagar" className="h-4 w-4" /> Apagar notificação
           </button>
@@ -114,27 +152,50 @@ function MoreMenu({ notification, onDelete, onRead }: {
       )}
     </div>
   );
-}
+});
 
-function NotificationItem({ notification, onDelete, onRead }: {
+const NotificationItem = React.memo(function NotificationItem({ notification, onDelete, onRead, press }: {
   notification: Notification;
   onDelete: (id: string) => void;
   onRead: (id: string) => void;
+  press: NotificationPress;
 }) {
   const router = useRouter();
+  const readPressRef = useRef<string | null>(null);
   const typeConfig = NOTIFICATION_TYPE_CONFIG[notification.type as keyof typeof NOTIFICATION_TYPE_CONFIG];
   const accentColor = typeConfig?.color || 'rgba(255,255,255,0.5)';
 
+  const handlePointerDown = () => {
+    if (notification.read) return;
+    readPressRef.current = notification.id;
+    press.previewRead(notification.id);
+  };
+
+  const handlePointerCancel = () => {
+    readPressRef.current = null;
+    press.cancelReadPreview();
+  };
+
+  const handlePointerLeave = (event: React.PointerEvent) => {
+    if (event.pointerType === 'mouse') handlePointerCancel();
+  };
+
   const handleClick = () => {
-    if (!notification.read) onRead(notification.id);
+    const pressed = readPressRef.current;
+    readPressRef.current = null;
+    if (pressed !== null) onRead(pressed);
+    else if (!notification.read) onRead(notification.id);
     if (notification.link) router.push(notification.link);
   };
 
   return (
     <motion.li
       variants={ITEM_VARIANTS}
-      transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] as const }}
+      transition={ITEM_TRANSITION}
       className="relative grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 py-3 pl-4 pr-1 border-b border-white/[0.06] last:border-b-0 cursor-pointer hover:bg-white/[0.03] transition-colors"
+      onPointerDown={handlePointerDown}
+      onPointerCancel={handlePointerCancel}
+      onPointerLeave={handlePointerLeave}
       onClick={handleClick}
       role="link"
       tabIndex={0}
@@ -167,11 +228,11 @@ function NotificationItem({ notification, onDelete, onRead }: {
         {!notification.read && (
           <span role="img" aria-label="Não lida" className="w-2 h-2 rounded-full bg-[var(--primary)]" />
         )}
-        <MoreMenu notification={notification} onDelete={onDelete} onRead={onRead} />
+        <MoreMenu notification={notification} onDelete={onDelete} onRead={onRead} press={press} />
       </div>
     </motion.li>
   );
-}
+});
 
 function SkeletonItem() {
   return (
@@ -187,13 +248,19 @@ function SkeletonItem() {
 
 export default function NotificationsPage() {
   usePageTitle("Notificações - FoodLister");
-  const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification } = useNotifications();
+  const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
 
   const displayNotifications = notifications.filter((n) => matchesFilter(n, activeFilter));
 
   const handleDelete = useCallback(async (id: string) => { await deleteNotification(id); }, [deleteNotification]);
   const handleRead = useCallback(async (id: string) => { await markAsRead(id); }, [markAsRead]);
+  const press = useMemo(() => ({
+    previewRead: previewMarkAsRead,
+    cancelReadPreview,
+    previewDelete,
+    cancelDeletePreview,
+  }), [previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview]);
 
   const grouped = groupByDate(displayNotifications);
 
@@ -297,6 +364,7 @@ export default function NotificationsPage() {
                               notification={notification}
                               onDelete={handleDelete}
                               onRead={handleRead}
+                              press={press}
                             />
                           ))}
                         </ul>

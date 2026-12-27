@@ -5,7 +5,7 @@ import { useParams, useRouter } from 'next/navigation';
 import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import { usePageTitle } from '@/hooks/usePageTitle';
 import Link from 'next/link';
-import { useMeal } from '@/hooks/data/useMeal';
+import { useMeal, type MealAnswer, type MealDetail } from '@/hooks/data/useMeal';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { toast } from 'react-toastify';
 import { useLanguage } from "@/contexts";
@@ -13,6 +13,11 @@ import Modal from '@/components/ui/Modal';
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from '@/components/ui/icons/Icon';
 import type { IconName } from '@/components/ui/icons/names';
+import { useOptimisticAction } from '@/libs/query/optimistic';
+import { HttpError } from '@/libs/query/fetcher';
+import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
+import { useViewerId } from '@/hooks/auth/useViewerId';
+import type { AgendaMeal } from '@/libs/meals/agenda';
 
 const mealTypeLabels: Record<string, string> = {
   'pequeno-almoco': 'Pequeno Almoço',
@@ -30,61 +35,88 @@ export default function MealDetailsPage() {
   const { navigateBack } = useSmartBackNavigation({ fallbackRoute: '/meals' });
   const mealId = params.id as string;
 
-  const { meal, loading, onAnswered, onEdited, onRemoved } = useMeal(mealId);
+  const { meal, loading, queryKey, onEdited } = useMeal(mealId);
   usePageTitle(meal?.restaurant?.name ? `${meal.restaurant.name} - FoodLister` : t("FoodLister - Refeição"));
-  const [updating, setUpdating] = useState(false);
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
   const [showEditModal, setShowEditModal] = useState(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [editForm, setEditForm] = useState({ mealDate: '', mealTime: '', mealType: '', durationMinutes: 0 });
   const [saving, setSaving] = useState(false);
 
-  const handleAccept = async () => {
-    if (!meal) return;
-    setUpdating(true);
-    try {
+  const { mutate: answerMeal, isPending: answering } = useOptimisticAction<
+    { status: MealAnswer },
+    { participantStatus: MealDetail['participantStatus']; participants: MealDetail['participants'] } | undefined
+  >({
+    mutationFn: async ({ status }, signal) => {
       const response = await fetch('/api/meals/participants', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealId, status: 'accepted' })
+        body: JSON.stringify({ mealId, status }),
+        signal,
       });
-
-      if (response.ok) {
-        await onAnswered('accepted');
-        toast.success(t('Presença confirmada!'));
-      } else {
-        toast.error(t('Erro ao confirmar presença'));
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
       }
-    } catch (error) {
-      console.error('Error accepting invitation:', error);
-      toast.error(t('Erro ao confirmar presença'));
-    } finally {
-      setUpdating(false);
-    }
-  };
-
-  const handleDecline = async () => {
-    if (!meal) return;
-    setUpdating(true);
-    try {
-      const response = await fetch('/api/meals/participants', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealId, status: 'declined' })
+    },
+    apply: (cacheClient, { status }) => {
+      const current = cacheClient.getQueryData<MealDetail | null>(queryKey);
+      if (!current) return undefined;
+      const previous = { participantStatus: current.participantStatus, participants: current.participants };
+      cacheClient.setQueryData<MealDetail | null>(queryKey, cur => cur && {
+        ...cur,
+        participantStatus: status,
+        participants: cur.participants.map(participant =>
+          participant.userId === viewer ? { ...participant, status } : participant
+        ),
       });
+      return previous;
+    },
+    revert: (cacheClient, _vars, previous) => {
+      if (!previous) return;
+      cacheClient.setQueryData<MealDetail | null>(queryKey, cur => cur && { ...cur, ...previous });
+    },
+    event: 'meal',
+    scope: [queryKey],
+    action: 'meal-rsvp',
+    resourceKey: () => `meal:${mealId}`,
+  });
 
-      if (response.ok) {
-        await onAnswered('declined');
-        toast.success(t('Presença recusada'));
-      } else {
-        toast.error(t('Erro ao recusar presença'));
+  const mealsKey = queryKeys.viewer(viewer, 'meals');
+  const { mutate: deleteMeal } = useOptimisticAction<
+    { mealId: string },
+    { meal: AgendaMeal; index: number } | undefined
+  >({
+    mutationFn: async ({ mealId }, signal) => {
+      const response = await fetch(`/api/meals/${mealId}`, { method: 'DELETE', signal });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
       }
-    } catch (error) {
-      console.error('Error declining invitation:', error);
-      toast.error(t('Erro ao recusar presença'));
-    } finally {
-      setUpdating(false);
-    }
-  };
+    },
+    apply: cacheClient => {
+      const current = cacheClient.getQueryData<AgendaMeal[]>(mealsKey);
+      const index = current?.findIndex(entry => entry.id === mealId) ?? -1;
+      if (!current || index === -1) return undefined;
+      const entry = current[index];
+      cacheClient.setQueryData<AgendaMeal[]>(mealsKey, cur => cur?.filter(item => item.id !== mealId));
+      return { meal: entry, index };
+    },
+    revert: (cacheClient, _vars, previous) => {
+      if (!previous) return;
+      cacheClient.setQueryData<AgendaMeal[]>(mealsKey, cur => {
+        if (!cur || cur.some(item => item.id === previous.meal.id)) return cur;
+        const restored = [...cur];
+        restored.splice(Math.min(previous.index, restored.length), 0, previous.meal);
+        return restored;
+      });
+    },
+    event: 'meal',
+    scope: [mealsKey],
+    action: 'delete-meal',
+    resourceKey: ({ mealId }) => `meal:${mealId}`,
+  });
 
   const handleDownloadIcs = () => {
     window.open(`/api/meals/${mealId}/ics`, '_blank');
@@ -139,28 +171,11 @@ export default function MealDetailsPage() {
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = () => {
     if (!meal) return;
-    setSaving(true);
-    try {
-      const response = await fetch(`/api/meals/${mealId}`, {
-        method: 'DELETE'
-      });
-
-      if (response.ok) {
-        onRemoved();
-        toast.success(t('Refeição eliminada com sucesso!'));
-        router.push('/meals');
-      } else {
-        const errorData = await response.json();
-        toast.error(errorData.error || t('Erro ao eliminar refeição'));
-      }
-    } catch (error) {
-      console.error('Error deleting meal:', error);
-      toast.error(t('Erro ao eliminar refeição'));
-    } finally {
-      setSaving(false);
-    }
+    setShowDeleteModal(false);
+    deleteMeal({ mealId });
+    router.push('/meals');
   };
 
   const formatDate = (dateStr: string) => {
@@ -239,8 +254,8 @@ export default function MealDetailsPage() {
   const rsvp = canRespond ? (
     <div className="grid grid-cols-1 gap-2.5">
       <button
-        onClick={handleAccept}
-        disabled={updating}
+        onClick={() => answerMeal({ status: 'accepted' })}
+        disabled={answering}
         className={`flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-3 font-semibold text-white transition-colors disabled:opacity-50 ${
           meal.participantStatus === 'accepted'
             ? 'bg-green-600 ring-2 ring-green-400 ring-offset-2 ring-offset-[var(--background)] hover:bg-green-700'
@@ -248,11 +263,11 @@ export default function MealDetailsPage() {
         }`}
       >
         <Icon name="visto" className="h-5 w-5 !text-white" />
-        <span>{updating ? t('A confirmar...') : meal.participantStatus === 'accepted' ? t('Aceite ✓') : t('Confirmar Presença')}</span>
+        <span>{meal.participantStatus === 'accepted' ? t('Aceite ✓') : t('Confirmar Presença')}</span>
       </button>
       <button
-        onClick={handleDecline}
-        disabled={updating}
+        onClick={() => answerMeal({ status: 'declined' })}
+        disabled={answering}
         className={`flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 py-3 font-semibold transition-colors disabled:opacity-50 ${
           meal.participantStatus === 'declined'
             ? 'border-red-400 bg-red-500/15 text-red-300 ring-2 ring-red-400 ring-offset-2 ring-offset-[var(--background)]'
@@ -260,7 +275,7 @@ export default function MealDetailsPage() {
         }`}
       >
         <Icon name="fechar" className="h-5 w-5 !text-current" />
-        <span>{updating ? t('A recusar...') : meal.participantStatus === 'declined' ? t('Recusado ✓') : t('Recusar')}</span>
+        <span>{meal.participantStatus === 'declined' ? t('Recusado ✓') : t('Recusar')}</span>
       </button>
     </div>
   ) : null;
@@ -541,10 +556,9 @@ export default function MealDetailsPage() {
                 </button>
                 <button
                   onClick={handleDelete}
-                  disabled={saving}
-                  className="flex-1 px-6 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 disabled:opacity-50 transition-colors font-medium"
+                  className="flex-1 px-6 py-2.5 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors font-medium"
                 >
-                  {saving ? t('A eliminar...') : t('Eliminar')}
+                  {t('Eliminar')}
                 </button>
               </div>
             </div>

@@ -2,14 +2,17 @@
 
 import React, { useState } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useViewerId } from '@/hooks/auth/useViewerId';
 import { useRouter, useParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
-import { useAfterWrite } from "@/hooks/data/useAfterWrite";
 import { useFollow } from "@/hooks/users/useFollow";
 import { useMealsCount } from "@/hooks/users/useMealsCount";
 import { useProfileRestaurants } from "@/hooks/users/useProfileRestaurants";
-import { useUserProfile } from "@/hooks/users/useUserProfile";
+import { useUserProfile, type UserProfile } from "@/hooks/users/useUserProfile";
+import { useOptimisticAction } from "@/libs/query/optimistic";
+import { HttpError } from "@/libs/query/fetcher";
+import { ANONYMOUS_VIEWER, queryKeys } from "@/libs/query/keys";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/contexts";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
@@ -36,12 +39,46 @@ const UserProfilePage = () => {
 
   const [{ tab: activeTab }, setView] = useUrlState(viewSchema);
   const [copySuccess, setCopySuccess] = useState(false);
-  const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
-  const afterWrite = useAfterWrite();
   const totalMeals = useMealsCount();
 
   const { profile, loading, error } = useUserProfile(userId);
   useProfileRestaurants(userId);
+
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
+  const profileKey = queryKeys.viewer(viewer, 'profile', userId);
+
+  const { mutate: togglePrivacy, isPending: isUpdatingPrivacy } = useOptimisticAction<
+    { publicProfile: boolean },
+    boolean | undefined
+  >({
+    mutationFn: async ({ publicProfile }, signal) => {
+      const response = await fetch("/api/users/me", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ public_profile: publicProfile }),
+        signal,
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
+      }
+    },
+    apply: (cacheClient) => {
+      const current = cacheClient.getQueryData<UserProfile>(profileKey);
+      if (!current) return undefined;
+      cacheClient.setQueryData<UserProfile>(profileKey, cur => cur && { ...cur, publicProfile: !cur.publicProfile });
+      return current.publicProfile;
+    },
+    revert: (cacheClient, _vars, previous) => {
+      if (previous === undefined) return;
+      cacheClient.setQueryData<UserProfile>(profileKey, cur => cur && { ...cur, publicProfile: previous });
+    },
+    event: 'profile',
+    scope: [profileKey],
+    action: 'privacy-toggle',
+    resourceKey: () => 'profile',
+  });
 
   usePageTitle(profile?.name ? `${profile.name} - FoodLister` : t("FoodLister - Perfil"));
 
@@ -65,42 +102,20 @@ const UserProfilePage = () => {
     }
   };
 
-  const handlePrivacyToggle = async () => {
+  const handlePrivacyToggle = () => {
     if (!profile) return;
-    setIsUpdatingPrivacy(true);
-    try {
-      const res = await fetch("/api/users/me", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          display_name: profile.name, bio: profile.bio, avatar_url: profile.profileImage,
-          phone_number: profile.phoneNumber, website: profile.website,
-          location: profile.location, public_profile: !profile.publicProfile,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        toast.success(!profile.publicProfile ? t("Perfil agora é público!") : t("Perfil agora é privado!"));
-        await afterWrite("profile");
-      } else { throw new Error(data.error || "Erro"); }
-    } catch { toast.error(t("Erro ao atualizar privacidade")); }
-    finally { setIsUpdatingPrivacy(false); }
+    togglePrivacy({ publicProfile: !profile.publicProfile });
   };
 
   const isOwnProfile = !!(user && (userId === user.id || (profile && profile.id === user.id)));
 
   const canFollow = !!user && !isOwnProfile && !!profile?.id;
 
-  const { following: isFollowing, followers: followCount, toggling: isTogglingFollow, toggle } = useFollow(profile?.id, canFollow);
+  const { following: isFollowing, followers: followCount, toggle } = useFollow(profile?.id, canFollow);
 
-  const handleToggleFollow = async () => {
-    if (!profile?.id || isTogglingFollow) return;
-    try {
-      const { following } = await toggle();
-      toast.success(following ? t("A seguir {name} agora!", { name: profile.name }) : t("Deixaste de seguir."));
-    } catch {
-      toast.error(t("Erro ao alterar seguimento"));
-    }
+  const handleToggleFollow = () => {
+    if (!profile?.id) return;
+    toggle(!isFollowing);
   };
 
   // Loading
@@ -153,7 +168,6 @@ const UserProfilePage = () => {
           isFollowing={isFollowing}
           followCount={followCount}
           onToggleFollow={handleToggleFollow}
-          isTogglingFollow={isTogglingFollow}
         />
         {user && !isOwnProfile && (
           <div className="px-4 pb-2 flex justify-end">

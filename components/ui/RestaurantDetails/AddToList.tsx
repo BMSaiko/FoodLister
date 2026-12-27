@@ -5,10 +5,9 @@ import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { createClient } from "@/libs/supabase/client";
 import { toast } from "react-toastify";
-import { usePublicApiClient } from "@/hooks/auth/usePublicApiClient";
-import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useLanguage } from '@/contexts/LanguageContext';
-import ToviSpinner from '@/components/loading/ToviSpinner';
+import { useOptimisticAction } from '@/libs/query/optimistic';
+import { HttpError } from '@/libs/query/fetcher';
 import Icon from '@/components/ui/icons/Icon';
 
 interface AddToListProps {
@@ -31,12 +30,10 @@ interface MenuPosition {
 export default function AddToList({ restaurantId, isAdmin, existingListIds }: AddToListProps) {
   const { t } = useLanguage();
   const supabase = createClient();
-  const afterWrite = useAfterWrite();
-  const { post } = usePublicApiClient();
   const [open, setOpen] = useState(false);
   const [lists, setLists] = useState<EditableList[]>([]);
   const [loading, setLoading] = useState(false);
-  const [adding, setAdding] = useState<string | null>(null);
+  const [addedIds, setAddedIds] = useState<ReadonlySet<string>>(new Set());
   const [pos, setPos] = useState<MenuPosition | null>(null);
   const [filter, setFilter] = useState("");
   const ref = useRef<HTMLDivElement>(null);
@@ -122,26 +119,38 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
     setOpen(!open);
   };
 
-  const addToList = async (listId: string) => {
-    if (adding) return;
-    setAdding(listId);
-    try {
-      const res = await post(`/api/lists/${listId}/restaurants`, { restaurantId });
-      if (res.status === 201) {
-        toast.success(t("Adicionado a lista"));
-        void afterWrite('list');
-      } else if (res.status === 409) {
-        toast.info(t("Ja esta nesta lista"));
-      } else {
-        const err = await res.json().catch(() => ({}));
-        toast.error(err.error || "Erro ao adicionar");
-      }
-    } catch {
-      toast.error(t("Erro ao adicionar a lista"));
-    } finally { setAdding(null); }
-  };
+  const alreadyIn = (listId: string) => existingListIds?.includes(listId) || addedIds.has(listId);
 
-  const alreadyIn = (listId: string) => existingListIds?.includes(listId);
+  const { mutate: addMutate } = useOptimisticAction<{ listId: string }, string>({
+    mutationFn: async ({ listId }, signal) => {
+      const res = await fetch(`/api/lists/${listId}/restaurants`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ restaurantId }),
+        signal,
+      });
+      if (res.status === 201 || res.status === 409) return;
+      const body = await res.json().catch(() => null);
+      throw new HttpError(res.status, typeof body?.error === "string" ? body.error : undefined);
+    },
+    apply: (_client, { listId }) => {
+      setAddedIds(prev => { const next = new Set(prev); next.add(listId); return next; });
+      return listId;
+    },
+    revert: (_client, _vars, listId) => {
+      setAddedIds(prev => { const next = new Set(prev); next.delete(listId); return next; });
+    },
+    event: "list",
+    scope: [],
+    action: "add-to-list",
+    resourceKey: ({ listId }) => `list:${listId}`,
+  });
+
+  const handleAdd = (listId: string) => {
+    if (alreadyIn(listId)) return;
+    addMutate({ listId });
+  };
 
   const menu = open && pos ? (
     <div
@@ -175,16 +184,13 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
           <button
             key={l.id}
             role="menuitem"
-            disabled={!!adding}
-            onClick={() => addToList(l.id)}
+            onClick={() => handleAdd(l.id)}
             className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] transition-colors text-left"
           >
             <span className="flex-1 text-sm text-white/80 truncate">{l.name}</span>
-            {alreadyIn(l.id) ? (
+            {alreadyIn(l.id) && (
               <span className="text-xs text-emerald-400 flex items-center gap-1"><Icon name="visto" className="h-3.5 w-3.5" />{t('Na lista')}</span>
-            ) : adding === l.id ? (
-              <ToviSpinner className="w-3.5 h-3.5" />
-            ) : null}
+            )}
           </button>
           ));
           })()}

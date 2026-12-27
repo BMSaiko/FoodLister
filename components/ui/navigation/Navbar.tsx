@@ -63,19 +63,48 @@ const enterWhenHydrated = (element: HTMLDivElement | null) => element?.setAttrib
 const tabClass = (active: boolean) =>
   `bottom-tab-item relative flex flex-col items-center gap-0.5 px-2 sm:px-3 py-1.5 sm:py-2 rounded-xl ${active ? 'active' : ''}`;
 
+function UserMenuButton({ userProfile, open, onToggle, buttonRef }: {
+  userProfile: ProfileData | null;
+  open: boolean;
+  onToggle: () => void;
+  buttonRef: React.RefObject<HTMLButtonElement | null>;
+}) {
+  const { t } = useLanguage();
+  const { unreadCount } = useNotifications({ polling: false });
+  return (
+    <button
+      ref={buttonRef}
+      onClick={onToggle}
+      className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
+        (unreadCount || 0) > 0 ? 'animate-notification-glow' : ''
+      }`}
+      aria-label={t("Menu do usuário")}
+      aria-expanded={open}
+    >
+      {userProfile?.avatar_url ? (
+        <img src={userProfile.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
+      ) : (
+        <div className="w-full h-full rounded-full bg-[var(--primary)] flex items-center justify-center">
+          <span className="text-black text-xs font-bold">
+            {(userProfile?.display_name || 'U').charAt(0).toUpperCase()}
+          </span>
+        </div>
+      )}
+    </button>
+  );
+}
+
 export default function Navbar() {
   const { t } = useLanguage();
   const { user, signOut, loading } = useAuth();
   const { release: unseenRelease } = useUnseenRelease();
   const { clearFilters: clearFiltersFromContext } = useFilters();
-  const { unreadCount } = useNotifications({ polling: false });
   const { navigate } = useAppNavigation();
   const supabase = getClient();
   // No mobile menu — navbar uses bottom tab bar on mobile
-  
+
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [userProfile, setUserProfile] = useState<ProfileData | null>(null);
-  const hasNotifications = (unreadCount || 0) > 0;
   const userMenuRef = useRef<HTMLDivElement>(null);
   const userMenuButtonRef = useRef<HTMLButtonElement>(null);
 
@@ -233,25 +262,12 @@ export default function Navbar() {
             {/* User Menu */}
             {user ? (
               <div className="relative" ref={userMenuRef}>
-                <button
-                  ref={userMenuButtonRef}
-                  onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
-                    hasNotifications ? 'animate-notification-glow' : ''
-                  }`}
-                  aria-label={t("Menu do usuário")}
-                  aria-expanded={userMenuOpen}
-                >
-                  {userProfile?.avatar_url ? (
-                    <img src={userProfile.avatar_url} alt="" className="w-full h-full rounded-full object-cover" />
-                  ) : (
-                    <div className="w-full h-full rounded-full bg-[var(--primary)] flex items-center justify-center">
-                      <span className="text-black text-xs font-bold">
-                        {(userProfile?.display_name || 'U').charAt(0).toUpperCase()}
-                      </span>
-                    </div>
-                  )}
-                </button>
+                <UserMenuButton
+                  userProfile={userProfile}
+                  open={userMenuOpen}
+                  onToggle={() => setUserMenuOpen(!userMenuOpen)}
+                  buttonRef={userMenuButtonRef}
+                />
 
                 <AnimatePresence>
                   {userMenuOpen && (

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import { fetchJson, HttpError } from '@/libs/query/fetcher';
@@ -61,36 +61,21 @@ export function useMeal(id: string) {
   const client = useQueryClient();
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
-  const [removed, setRemoved] = useState(false);
+  const queryKey = queryKeys.viewer(viewer, 'meal', id);
 
   const { data, error } = useQuery({
-    queryKey: queryKeys.viewer(viewer, 'meal', id),
-    enabled: Boolean(id) && viewerId !== undefined && !removed,
+    queryKey,
+    enabled: Boolean(id) && viewerId !== undefined,
     queryFn: ({ signal }) => fetchMeal(id, signal),
   });
 
   const update = useCallback(async (change: (current: MealDetail) => MealDetail) => {
-    const queryKey = queryKeys.viewer(viewer, 'meal', id);
     await client.cancelQueries({ queryKey });
     client.setQueryData<MealDetail | null>(queryKey, current => current && change(current));
     void invalidateAfter(client, 'meal');
-  }, [client, viewer, id]);
-
-  const onAnswered = useCallback((status: MealAnswer) => update(current => ({
-    ...current,
-    participantStatus: status,
-    participants: current.participants.map(participant =>
-      participant.userId === viewer ? { ...participant, status } : participant
-    ),
-  })), [update, viewer]);
+  }, [client, queryKey]);
 
   const onEdited = useCallback((changes: Partial<MealDetail>) => update(current => ({ ...current, ...changes })), [update]);
 
-  const onRemoved = useCallback(() => setRemoved(true), []);
-
-  useEffect(() => {
-    if (removed) void invalidateAfter(client, 'meal');
-  }, [client, removed]);
-
-  return { meal: data ?? null, loading: data === undefined && !error, onAnswered, onEdited, onRemoved };
+  return { meal: data ?? null, loading: data === undefined && !error, queryKey, onEdited };
 }

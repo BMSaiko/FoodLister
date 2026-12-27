@@ -2,6 +2,10 @@
 
 import React, { useState, useMemo } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useViewerId } from "@/hooks/auth/useViewerId";
+import { ANONYMOUS_VIEWER, queryKeys } from "@/libs/query/keys";
+import { useOptimisticAction } from "@/libs/query/optimistic";
+import { HttpError } from "@/libs/query/fetcher";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
 import Link from "next/link";
@@ -28,6 +32,17 @@ import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useNearbyWithin } from "@/hooks/restaurants/useNearbyView";
 import Icon from '@/components/ui/icons/Icon';
 
+interface ListSummary {
+  id: string;
+  [field: string]: unknown;
+}
+
+interface SavedListsEntry {
+  key: readonly unknown[];
+  list: ListSummary;
+  index: number;
+}
+
 export default function ListDetails() {
   const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
@@ -46,30 +61,53 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [duplicating, setDuplicating] = useState(false);
   const { share } = useShare();
   const afterWrite = useAfterWrite();
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
+  const listsKey = useMemo(() => queryKeys.viewer(viewer, 'lists'), [viewer]);
 
   const handleShareList = async () => {
     if (!list) return;
     await share({ title: list.name, text: list.description || `Ve a lista "${list.name}" no FoodLister!`, url: `/lists/${id}` });
   };
 
-
-  const handleRemoveRestaurant = async (restaurantId: string) => {
-    if (!confirm('Remover este restaurante da lista?')) return;
-    try {
-      const res = await fetch(`/api/lists/${id}/restaurants/${restaurantId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success('Restaurante removido!');
-        setApplied(null);
-        await dropRestaurant(restaurantId);
-      } else {
-        toast.error('Erro ao remover restaurante');
+  const { mutate: deleteListMutate } = useOptimisticAction<{ listId: string }, SavedListsEntry[] | undefined>({
+    mutationFn: async ({ listId }, signal) => {
+      const res = await fetch(`/api/lists/${listId}`, { method: 'DELETE', credentials: 'include', signal });
+      if (res.ok || res.status === 404) return;
+      const body = await res.json().catch(() => null);
+      throw new HttpError(res.status, typeof body?.error === 'string' ? body.error : undefined);
+    },
+    apply: (cacheClient, { listId }) => {
+      const saved: SavedListsEntry[] = [];
+      for (const [key, data] of cacheClient.getQueriesData<ListSummary[]>({ queryKey: listsKey })) {
+        const index = data?.findIndex(entry => entry.id === listId) ?? -1;
+        if (data && index !== -1) saved.push({ key, list: data[index], index });
       }
-    } catch {
-      toast.error('Erro ao remover restaurante');
-    }
+      if (saved.length === 0) return undefined;
+      cacheClient.setQueriesData<ListSummary[]>({ queryKey: listsKey }, lists => lists?.filter(entry => entry.id !== listId));
+      return saved;
+    },
+    revert: (cacheClient, _vars, saved) => {
+      if (!saved) return;
+      for (const { key, list: removed, index } of saved) {
+        cacheClient.setQueryData<ListSummary[]>(key, cur => {
+          if (!cur || cur.some(entry => entry.id === removed.id)) return cur;
+          const lists = [...cur];
+          lists.splice(Math.min(index, lists.length), 0, removed);
+          return lists;
+        });
+      }
+    },
+    event: 'list',
+    scope: [listsKey],
+    action: 'delete-list',
+    resourceKey: ({ listId }) => `list:${listId}`,
+  });
+
+  const handleRemoveRestaurant = (restaurantId: string) => {
+    if (!confirm('Remover este restaurante da lista?')) return;
+    setApplied(null);
+    dropRestaurant(restaurantId);
   };
 
   const handleDuplicateList = async () => {
@@ -84,16 +122,12 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     finally { setDuplicating(false); }
   };
 
-  const handleDeleteList = async () => {
-    if (!confirm(`Tem certeza que deseja eliminar a lista "${list?.name}"?`)) return;
+  const handleDeleteList = () => {
+    if (!list) return;
+    if (!confirm(`Tem certeza que deseja eliminar a lista "${list.name}"?`)) return;
     setDeleting(true);
-    try {
-      const res = await fetch(`/api/lists/${id}`, { method: "DELETE", credentials: "include" });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) { void afterWrite("list", { leavingPage: true }); toast.success("Lista eliminada!"); router.push("/lists"); }
-      else toast.error(data.error || `Erro ao eliminar (${res.status})`);
-    } catch (e) { console.error("Delete error:", e); toast.error("Erro ao eliminar"); }
-    finally { setDeleting(false); }
+    deleteListMutate({ listId: id });
+    router.push('/lists');
   };
 
   const applyFilters = async () => {

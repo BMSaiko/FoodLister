@@ -79,10 +79,15 @@ describe('query client', () => {
 });
 
 describe('invalidateAfter', () => {
+  const alwaysLoaded = [
+    'restaurant', 'lists', 'list', 'feed', 'meals', 'meal', 'profile', 'profile-restaurants',
+    'profile-meals', 'follow', 'notifications', 'search', 'location',
+  ] as const;
+
   it.each(Object.keys(AFFECTED) as WriteEvent[])('marks only what a %s write affects as stale', async event => {
     const client = createQueryClient();
-    const hit = queryKeys.viewer('A', AFFECTED[event].includes('list') ? 'list' : 'feed', '1');
-    const miss = queryKeys.viewer('A', event === 'follow' ? 'meals' : 'follow', 'x');
+    const hit = queryKeys.viewer('A', alwaysLoaded.find(resource => AFFECTED[event].includes(resource))!, '1');
+    const miss = queryKeys.viewer('A', alwaysLoaded.find(resource => !AFFECTED[event].includes(resource))!, 'x');
     client.setQueryData(hit, {});
     client.setQueryData(miss, {});
     await invalidateAfter(client, event);
