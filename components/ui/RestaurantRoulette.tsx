@@ -19,9 +19,10 @@ interface Restaurant {
 interface RestaurantRouletteProps {
   restaurants: Restaurant[];
   onClose: () => void;
+  onGetWinner?: () => Promise<Restaurant | null>;
 }
 
-export default function RestaurantRoulette({ restaurants, onClose }: RestaurantRouletteProps) {
+export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }: RestaurantRouletteProps) {
   const [isSpinning, setIsSpinning] = useState(false);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selected, setSelected] = useState<Restaurant | null>(null);
@@ -44,13 +45,34 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
     return () => clearTimeout(timer);
   }, [currentIndex, isSpinning]);
 
-  const spin = useCallback(() => {
-    if (isSpinning || restaurants.length === 0) return;
+  const spin = useCallback(async () => {
+    if (isSpinning) return;
+
     setIsSpinning(true);
     setShowResult(false);
     setSelected(null);
     setDisplayText("");
     setSpinCount(p => p + 1);
+
+    if (onGetWinner) {
+      try {
+        const winner = await onGetWinner();
+        if (winner) {
+          setSelected(winner);
+          setShowResult(true);
+        }
+        setIsSpinning(false);
+      } catch (error) {
+        console.error("Error getting winner:", error);
+        setIsSpinning(false);
+      }
+      return;
+    }
+
+    if (restaurants.length === 0) {
+      setIsSpinning(false);
+      return;
+    }
 
     // Start from random position, not always 0
     let idx = Math.floor(Math.random() * restaurants.length);
@@ -81,7 +103,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
       }
     };
     animate();
-  }, [isSpinning, restaurants]);
+  }, [isSpinning, restaurants, onGetWinner]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {

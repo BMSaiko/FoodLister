@@ -102,6 +102,36 @@ export default function RoulettePage() {
     }
   };
 
+  // Get random winner from server for "all" source
+  const getRandomWinner = async (): Promise<Restaurant | null> => {
+    if (source !== "all" || totalCount === 0) {
+      return null;
+    }
+
+    try {
+      const randomPosition = Math.floor(Math.random() * totalCount) + 1;
+      const res = await fetch(`/api/restaurants?limit=1&page=${randomPosition}`);
+
+      if (!res.ok) {
+        throw new Error(`Failed to fetch restaurant: ${res.status}`);
+      }
+
+      const data = await res.json();
+      const restaurants = data.restaurants || [];
+
+      if (restaurants.length === 0) {
+        // Total changed, update and retry once
+        setTotalCount(data.pagination?.total || 0);
+        return null;
+      }
+
+      return restaurants[0];
+    } catch (error) {
+      console.error("Error getting random winner:", error);
+      return null;
+    }
+  };
+
   // Source restaurants (before filters)
   const sourceRestaurants = useMemo(() => {
     if (source === "all") return allRestaurants;
@@ -253,6 +283,7 @@ export default function RoulettePage() {
         <RestaurantRoulette
           restaurants={filteredRestaurants}
           onClose={() => setShowRoulette(false)}
+          onGetWinner={source === "all" ? getRandomWinner : undefined}
         />
       )}
     </div>
