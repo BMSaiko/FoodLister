@@ -1,15 +1,17 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/Modal";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { DEFAULT_MEAL_TYPES } from "@/hooks/forms/useMealScheduling";
+import { useFormDraft } from "@/hooks/forms/useFormDraft";
 import { toast } from "react-toastify";
 import MealDetailsStep from "./steps/MealDetailsStep";
 import ParticipantsStep from "./steps/ParticipantsStep";
 import ConfirmStep from "./steps/ConfirmStep";
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import Icon from '@/components/ui/icons/Icon';
 
 interface ScheduleMealModalProps {
@@ -17,6 +19,11 @@ interface ScheduleMealModalProps {
   onClose: () => void;
   restaurantName: string;
   restaurantId?: string;
+}
+
+interface MealDraft {
+  step: number;
+  participants: any[];
 }
 
 export default function ScheduleMealModal({
@@ -43,11 +50,23 @@ export default function ScheduleMealModal({
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
 
+  const draftValue = useMemo(() => ({ step: currentStep, participants }), [currentStep, participants]);
+  const { restore, discard } = useFormDraft<MealDraft>('schedule-meal', draftValue);
+
+  useEffect(() => {
+    const saved = restore();
+    if (saved) {
+      setCurrentStep(saved.step);
+      setParticipants(saved.participants);
+    }
+  }, [restore]);
+
   const totalSteps = 3;
 
   const { user } = useAuthUser();
   const router = useRouter();
   const afterWrite = useAfterWrite();
+  const { getClientId, clearClientId } = useStableClientId();
 
   const canProceed = () => {
     if (currentStep === 1) return date.length > 0 && time.length > 0;
@@ -69,6 +88,7 @@ export default function ScheduleMealModal({
 
     try {
       const participantIds = participants.map((p: any) => p.user_id);
+      const contentKey = JSON.stringify({ restaurantId, date, time, mealType, duration, participantIds });
       const payload = {
         restaurantId,
         mealDate: date,
@@ -77,6 +97,7 @@ export default function ScheduleMealModal({
         durationMinutes: duration,
         participantUserIds: participantIds,
         googleCalendar,
+        id: getClientId(contentKey),
       };
 
       const response = await fetch("/api/meals/schedule", {
@@ -111,7 +132,9 @@ export default function ScheduleMealModal({
         theme: "dark",
       });
 
+      clearClientId();
       void afterWrite('meal');
+      discard();
       onClose();
 
       if (mealId) {

@@ -168,8 +168,15 @@ describe('useProfileRestaurants', () => {
 
 describe('useFollow', () => {
   const setup = async (answer: () => Promise<unknown>) => {
-    global.fetch = jest.fn((_url: string, init?: RequestInit) =>
-      init?.method === 'POST' ? answer() : Promise.resolve(json({ following: false, followers: 3 }))) as unknown as typeof fetch;
+    let server = { following: false, followers: 3 };
+    global.fetch = jest.fn(async (_url: string, init?: RequestInit) => {
+      if (init?.method === 'POST') {
+        const response = (await answer()) as ReturnType<typeof json>;
+        server = (await response.json()) as typeof server;
+        return response;
+      }
+      return json(server);
+    }) as unknown as typeof fetch;
     const { result } = renderHook(() => useFollow('u2', true), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.followers).toBe(3));
     return result;
@@ -178,19 +185,17 @@ describe('useFollow', () => {
   it('changes at once and keeps the answer of the server', async () => {
     let answer: (value: unknown) => void = () => {};
     const result = await setup(() => new Promise(resolve => { answer = resolve; }));
-    let done: Promise<unknown> = Promise.resolve();
-    act(() => { done = result.current.toggle(); });
+    act(() => { result.current.toggle(true); });
     await waitFor(() => expect(result.current).toMatchObject({ following: true, followers: 4 }));
     await act(async () => {
       answer(json({ following: true, followers: 9 }));
-      await done;
     });
     await waitFor(() => expect(result.current).toMatchObject({ following: true, followers: 9, toggling: false }));
   });
 
   it('goes back when the request fails', async () => {
     const result = await setup(async () => json({ error: 'Bloqueado' }, 500));
-    await act(async () => { await expect(result.current.toggle()).rejects.toThrow('Bloqueado'); });
+    await act(async () => { result.current.toggle(true); });
     await waitFor(() => expect(result.current).toMatchObject({ following: false, followers: 3, toggling: false }));
   });
 });

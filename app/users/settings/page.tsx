@@ -52,7 +52,7 @@ export default function ProfileSettingsPage() {
   usePageTitle(t("Definições - FoodLister"));
   const { user, loading: authLoading } = useAuthUser();
   const router = useRouter();
-  const { profile, loading: profileLoading, error, saveProfile, uploadImage, refreshProfile } = useSettings();
+  const { profile, loading: profileLoading, error, saveError, saveProfile, uploadImage, refreshProfile } = useSettings();
   const { navigateBack } = useSmartBackNavigation({
     fallbackRoute: profile?.userIdCode ? `/users/${profile.userIdCode}` : '/restaurants',
   });
@@ -474,8 +474,8 @@ export default function ProfileSettingsPage() {
             </div>
           )}
 
-          {error && (
-            <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>
+          {saveError && (
+            <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{saveError}</div>
           )}
 
           {/* Ações: pílula flutuante acima da barra inferior em mobile */}

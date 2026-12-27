@@ -15,6 +15,7 @@ export type ViewerResource =
   | 'profile-restaurants'
   | 'profile-meals'
   | 'follow'
+  | 'notifications'
   | 'search'
   | 'location';
 

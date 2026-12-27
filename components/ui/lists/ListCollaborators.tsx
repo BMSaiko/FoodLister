@@ -7,6 +7,8 @@ import ToviLoader from "@/components/loading/ToviLoader";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { useListPart } from '@/hooks/lists/useListPart';
+import { useOptimisticAction } from '@/libs/query/optimistic';
+import { HttpError } from '@/libs/query/fetcher';
 
 interface Collaborator {
   id: string;
@@ -27,6 +29,10 @@ interface UserSuggestion {
   userIdCode: string | null;
 }
 
+interface CollaboratorsCache {
+  collaborators?: Collaborator[];
+}
+
 interface ListCollaboratorsProps {
   listId: string;
   isOwner: boolean;
@@ -38,11 +44,10 @@ const MIN_QUERY_LENGTH = 2;
 const NO_COLLABORATORS: Collaborator[] = [];
 
 export default function ListCollaborators({ listId, isOwner }: ListCollaboratorsProps) {
-  const { data, loading, reload } = useListPart<{ collaborators?: Collaborator[] }>(listId, 'collaborators');
+  const { data, loading, queryKey } = useListPart<CollaboratorsCache>(listId, 'collaborators');
   const collaborators = data?.collaborators ?? NO_COLLABORATORS;
   const [selectedUser, setSelectedUser] = useState<UserSuggestion | null>(null);
   const [role, setRole] = useState<"editor" | "viewer">("editor");
-  const [submitting, setSubmitting] = useState(false);
 
   // Autocomplete state
   const [query, setQuery] = useState("");
@@ -118,37 +123,55 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
     setShowDropdown(false);
   };
 
-  const handleAddCollaborator = async (e: React.FormEvent) => {
+  const { mutate: addCollaboratorMutate } = useOptimisticAction<{ user: UserSuggestion; role: "editor" | "viewer" }, Collaborator | undefined>({
+    mutationFn: async ({ user, role }, signal) => {
+      const res = await fetch(`/api/lists/${listId}/collaborators`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "include",
+        body: JSON.stringify({ user_id: user.id, role }),
+        signal,
+      });
+      if (res.ok || res.status === 409) return;
+      const body = await res.json().catch(() => null);
+      throw new HttpError(res.status, typeof body?.error === "string" ? body.error : undefined);
+    },
+    apply: (cacheClient, { user, role }) => {
+      const current = cacheClient.getQueryData<CollaboratorsCache>(queryKey);
+      if (!current || current.collaborators?.some(c => c.user_id === user.id)) return undefined;
+      const collaborator: Collaborator = {
+        id: `temp-${user.id}`,
+        list_id: listId,
+        user_id: user.id,
+        role,
+        created_at: new Date().toISOString(),
+        profiles: { display_name: user.name, avatar_url: null },
+      };
+      cacheClient.setQueryData<CollaboratorsCache>(queryKey, cur => cur ? { ...cur, collaborators: [...(cur.collaborators ?? []), collaborator] } : cur);
+      return collaborator;
+    },
+    revert: (cacheClient, _vars, collaborator) => {
+      if (!collaborator) return;
+      cacheClient.setQueryData<CollaboratorsCache>(queryKey, cur => cur ? {
+        ...cur,
+        collaborators: (cur.collaborators ?? []).filter(c => c.id !== collaborator.id),
+      } : cur);
+    },
+    event: "list",
+    scope: [queryKey],
+    action: "add-collaborator",
+    resourceKey: ({ user }) => `collaborator:${user.id}`,
+  });
+
+  const handleAddCollaborator = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUser) {
       toast.error("Pesquisa e seleciona um utilizador");
       return;
     }
-
-    setSubmitting(true);
-    try {
-      const response = await fetch(`/api/lists/${listId}/collaborators`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          user_id: selectedUser.id,
-          role }) });
-      const data = await response.json();
-
-      if (response.ok) {
-        toast.success("Colaborador adicionado com sucesso!");
-        setSelectedUser(null);
-        setQuery("");
-        await reload();
-      } else {
-        toast.error(data.error || "Erro ao adicionar colaborador");
-      }
-    } catch (error) {
-      console.error("Error adding collaborator:", error);
-      toast.error("Erro ao adicionar colaborador");
-    } finally {
-      setSubmitting(false);
-    }
+    addCollaboratorMutate({ user: selectedUser, role });
+    setSelectedUser(null);
+    setQuery("");
   };
 
   const handleClearSearch = () => {
@@ -158,24 +181,50 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
     setShowDropdown(false);
   };
 
-  const handleRemoveCollaborator = async (userId: string) => {
+  const { mutate: removeCollaboratorMutate } = useOptimisticAction<{ userId: string }, { collaborator: Collaborator; index: number } | undefined>({
+    mutationFn: async ({ userId }, signal) => {
+      const res = await fetch(`/api/lists/${listId}/collaborators?userId=${userId}`, {
+        method: "DELETE",
+        credentials: "include",
+        signal,
+      });
+      if (res.ok || res.status === 404) return;
+      const body = await res.json().catch(() => null);
+      throw new HttpError(res.status, typeof body?.error === "string" ? body.error : undefined);
+    },
+    apply: (cacheClient, { userId }) => {
+      const current = cacheClient.getQueryData<CollaboratorsCache>(queryKey);
+      const list = current?.collaborators ?? [];
+      const index = list.findIndex(c => c.user_id === userId);
+      if (index === -1) return undefined;
+      const collaborator = list[index];
+      cacheClient.setQueryData<CollaboratorsCache>(queryKey, cur => cur ? {
+        ...cur,
+        collaborators: (cur.collaborators ?? []).filter(c => c.user_id !== userId),
+      } : cur);
+      return { collaborator, index };
+    },
+    revert: (cacheClient, _vars, context) => {
+      if (!context) return;
+      const { collaborator, index } = context;
+      cacheClient.setQueryData<CollaboratorsCache>(queryKey, cur => {
+        if (!cur) return cur;
+        const list = cur.collaborators ?? [];
+        if (list.some(c => c.id === collaborator.id)) return cur;
+        const restored = [...list];
+        restored.splice(Math.min(index, restored.length), 0, collaborator);
+        return { ...cur, collaborators: restored };
+      });
+    },
+    event: "list",
+    scope: [queryKey],
+    action: "remove-collaborator",
+    resourceKey: ({ userId }) => `collaborator:${userId}`,
+  });
+
+  const handleRemoveCollaborator = (userId: string) => {
     if (!confirm("Remover este colaborador?")) return;
-
-    try {
-      const response = await fetch(`/api/lists/${listId}/collaborators?userId=${userId}`, {
-        method: "DELETE" });
-
-      if (response.ok) {
-        toast.success("Colaborador removido com sucesso!");
-        await reload();
-      } else {
-        const data = await response.json();
-        toast.error(data.error || "Erro ao remover colaborador");
-      }
-    } catch (error) {
-      console.error("Error removing collaborator:", error);
-      toast.error("Erro ao remover colaborador");
-    }
+    removeCollaboratorMutate({ userId });
   };
 
   const [showInvite, setShowInvite] = useState(false);
@@ -344,21 +393,16 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
                 value={role}
                 onChange={(e) => setRole(e.target.value as "editor" | "viewer")}
                 className="px-3 py-2 bg-white/[0.06] border border-white/[0.1] rounded-xl text-sm text-white/80 focus:outline-none focus:ring-2 focus:ring-amber-500/50 disabled:opacity-50"
-                disabled={submitting}
               >
                 <option value="editor" className="bg-[#111]">Editor</option>
                 <option value="viewer" className="bg-[#111]">Visualizador</option>
               </select>
               <button
                 type="submit"
-                disabled={submitting || !selectedUser}
+                disabled={!selectedUser}
                 className="flex items-center gap-2 px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] rounded-xl hover:bg-[var(--primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
-                {submitting ? (
-                  <ToviSpinner className="h-4 w-4" />
-                ) : (
-                  <Icon name="utilizador-mais" className="h-4 w-4" />
-                )}
+                <Icon name="utilizador-mais" className="h-4 w-4" />
                 <span className="hidden sm:inline">Adicionar</span>
               </button>
             </div>

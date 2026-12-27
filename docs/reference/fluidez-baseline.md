@@ -107,6 +107,66 @@ Antes de `979bc81`, `/lists/[id]` não era mensurável: um ciclo infinito de ren
 | Filtrar | 64 |
 | Abrir segundo detalhe | 48 |
 
+## Ações imediatas: antes
+
+- **Data:** 2026-12-26
+- **Commit da app:** `8404f28` (ramo `agent/foodlister-fluidez-acoes-imediatas`, a partir de `main`)
+- **Comando:** `PERF_SAMPLES=10 npx playwright test -c playwright.perf.config.ts actions`
+- **Condições:** as mesmas de cima, com as respostas das escritas atrasadas 1500 ms; 10 amostras por ação
+
+Feedback: do toque à primeira frame com alteração visível. Orçamento: p95 < 100 ms. A base ainda não tem `actionError`, `actionToast` nem `useOptimisticAction` (passo 4 do SP), por isso o tempo é dominado pelo atraso da rede simulada.
+
+| Ação | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Like | 1627 | 1784 |
+| Ler notificação | 1677 | 1726 |
+| Eliminar notificação | 1677 | 1710 |
+
+INP no caminho de falha. Orçamento: ≤ 200 ms.
+
+| Passo em falha | INP (ms) |
+|---|---|
+| Like | 112 |
+| Ler notificação | 80 |
+| Eliminar notificação | 72 |
+
+Em falha, `retryWarnings` é 0: a base não tem aviso de repetição, e o toast suave «Tentar de novo» falha na base — esperado, é o que o SP corrige. O INP em falha cumpre o orçamento; o problema não é a resposta, é a falta de estado.
+
+Duas ações não funcionam no mobile (fora do âmbito deste SP; reportadas à app):
+
+1. **Adicionar a uma lista** — o único caminho mobile é o menu «Mais ações» (`HeroSection.tsx:277`). O toque em «List 0» (renderizado num portal para o `body`) perde-se: o menu fecha no `mousedown` fora do `wrapRef` (`RestaurantActions.tsx:46-58`) e desmonta o `AddToList` antes do `click`, pelo que o POST não dispara (`postFired=false`).
+2. **RSVP de refeição** — a barra de RSVP (`app/meals/[id]/page.tsx:437-441`, `bottom-0 z-40`) fica por baixo da Navbar: o centro de «Confirmar Presença» não é tocável e o teste fica pendurado no `restingPoint`. A barra do restaurante usa `bottom-[calc(var(--bottom-nav-h)+…)]` (`HeroSection.tsx:~265`); a barra da refeição não tem offset.
+
+## Ações imediatas: depois
+
+- **Data:** 2026-12-27
+- **Commit da app:** `dbeb92e` (ramo `agent/foodlister-fluidez-acoes-imediatas`)
+- **Comando:** `npm run perf:nav` (acções por defeito, 10 amostras)
+- **Condições:** as mesmas de cima, com as respostas das escritas atrasadas 1500 ms e intercetadas; 10 amostras por ação, nenhuma descartada
+- **Mudança no método:** antes do loop de cada ação, 1 repetição não medida (warmup), pelo precedente `collectGarbage` do «Voltar atrás»; o SP permite ≥10 repetições e o limite e o atraso ficaram inalterados. Sem warmup (20 amostras) os valores são os mesmos (44/47, 59/76, 58/90): o warmup só retira o primeiro toque frio (JIT, 145–148 ms em «ler») da amostra
+
+Feedback: do toque à primeira frame com alteração visível. Orçamento: p95 < 100 ms. Com `useOptimisticAction` o feedback já não espera a rede; as ações disparam no `pointerdown` (preview, com reversão no `cancelPreview`) e o re-render é síncrono, por isso a retenção de 80 ms do `tapWithFinger` já não entra na medição.
+
+| Ação | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Like | 44 | 47 |
+| Ler notificação | 59 | 75 |
+| Eliminar notificação | 56 | 61 |
+
+O orçamento cumpre-se nas três ações (p95 47/75/61 < 100), ao contrário do «antes» (~1700 ms, dominado pela rede): o ganho é de ~30x. A medição intermédia de 2026-12-26 (`d60f1a0`, sem warmup e antes da correção `7a2fcb8`) dava 128/186, 178/244 e 175/212: o re-render síncrono no `pointerdown` é o que traz os p50 para baixo de 60 ms.
+
+INP no caminho de falha. Orçamento: ≤ 200 ms.
+
+| Passo em falha | INP (ms) |
+|---|---|
+| Like | 168 |
+| Ler notificação | 104 |
+| Eliminar notificação | 128 |
+
+Em falha, `retryWarnings` é 1 em todas as ações (o «antes» era 0) e o INP cumpre o orçamento. Add-to-list e RSVP de refeição continuam sem funcionar no mobile — os mesmos dois bugs do «antes», fora do âmbito deste SP; não foram medidos.
+
+Dogfood manual, com as respostas intercetadas (nenhuma escrita real): 5 toques rápidos no like produzem 1 POST, porque a fila `DesiredStateQueue` coalesce para o último estado desejado, e o estado final fica consistente; em falha, o estado reverte e o toast oferece repetição; em rede lenta (60 ms) o ponto de feedback aparece na hora.
+
 ## Reutilizar
 
 `e2e/perf/interaction.ts` exporta `mockBackend`, `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.

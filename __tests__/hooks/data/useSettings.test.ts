@@ -136,7 +136,8 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Display name is required');
+    expect(result.current.saveError).toBe('Display name is required');
+    expect(result.current.error).toBeNull();
   });
 
   it('saveProfile rejects invalid website URL', async () => {
@@ -148,7 +149,8 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Invalid website URL format');
+    expect(result.current.saveError).toBe('Invalid website URL format');
+    expect(result.current.error).toBeNull();
   });
 
   it('saveProfile accepts valid website URL', async () => {
@@ -181,7 +183,8 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Server error');
+    expect(result.current.saveError).toBe('Server error');
+    expect(result.current.error).toBeNull();
   });
 
   it('saveProfile handles network error', async () => {
@@ -195,7 +198,8 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Network error');
+    expect(result.current.saveError).toBe('Network error');
+    expect(result.current.error).toBeNull();
   });
 
   it('refreshProfile calls fetchProfile internally', async () => {

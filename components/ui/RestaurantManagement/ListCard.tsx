@@ -7,6 +7,7 @@ import type { List } from '@/libs/types';
 import ListCardCover from '@/components/ui/lists/ListCardCover';
 import Icon from '@/components/ui/icons/Icon';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useListLike } from '@/hooks/lists/useListLike';
 import { formatNumericDate } from '@/utils/formatters';
 
 interface ListCardProps {
@@ -23,13 +24,12 @@ const actBtn =
 const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: ListCardProps) => {
   const afterWrite = useAfterWrite();
   const [isDeleting, setIsDeleting] = useState(false);
-  const [liked, setLiked] = useState(false);
 
   const isPublic = list.is_public !== false;
   // ponytail: nested count can be number | {count} | [{count}] depending on client
   const lc = list.like_count;
   const baseLikes = Array.isArray(lc) ? (lc[0]?.count ?? 0) : (typeof lc === 'object' && lc ? (lc.count ?? 0) : (typeof lc === 'number' ? lc : 0));
-  const [likeCount, setLikeCount] = useState(baseLikes);
+  const { count: likeCount, liked, toggle: toggleLike } = useListLike(list.id, { count: baseLikes, liked: false });
   const tags = (list as any).tags as string[] | undefined;
   const preview = list.preview || [];
   const href = `/lists/${list.slug || list.id}`;
@@ -52,18 +52,8 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
     }
   };
 
-  const handleLike = async () => {
-    try {
-      const res = await fetch(`/api/lists/${list.id}/like`, { method: 'POST' });
-      if (res.status === 401) { toast.info('Inicia sessão para gostar de listas'); return; }
-      if (!res.ok) throw new Error('like');
-      const data = await res.json();
-      setLiked(!!data.liked);
-      setLikeCount(data.count ?? 0);
-      void afterWrite('list');
-    } catch {
-      toast.error('Erro ao gostar da lista');
-    }
+  const handleLike = () => {
+    toggleLike();
   };
 
   const handleShare = async () => {

@@ -2,7 +2,7 @@ import type { Query, QueryClient } from '@tanstack/react-query';
 import { markRestaurantsChanged } from '@/utils/restaurantsVersion';
 import { resourceOf, type Resource } from './keys';
 
-export type WriteEvent = 'restaurant' | 'review' | 'list' | 'meal' | 'profile' | 'follow';
+export type WriteEvent = 'restaurant' | 'review' | 'list' | 'meal' | 'profile' | 'follow' | 'notification';
 
 export const AFFECTED: Record<WriteEvent, readonly Resource[]> = {
   restaurant: [
@@ -17,6 +17,7 @@ export const AFFECTED: Record<WriteEvent, readonly Resource[]> = {
   meal: ['meals', 'meal', 'feed', 'profile-meals'],
   profile: ['restaurant', 'lists', 'list', 'feed', 'meals', 'meal', 'profile', 'profile-reviews', 'search'],
   follow: ['follow', 'feed', 'profile'],
+  notification: ['notifications'],
 };
 
 const LOADED_ON_DEMAND: ReadonlySet<Resource> = new Set<Resource>(['profile-reviews', 'profile-lists']);

@@ -315,8 +315,10 @@ Supabase Realtime (postgres_changes channel)
 
 ### Form Submission Flow
 ```
-Form Component → handleSubmit → API Route → Supabase Insert/Update
-  → Revalidation (revalidatePath) → Redirect/Update UI
+Form Component → useSubmitGuard (synchronous guard, stable submission id)
+  → useFormDraft (per-viewer restore/discard) → API Route → Supabase Insert/Update
+  → optimistic apply on shared cache → invalidateAfter
+  → failure: revert + classifyActionError + ActionToast (retry/discard)
 ```
 
 ### API Route Pattern

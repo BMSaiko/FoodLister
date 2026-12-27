@@ -16,7 +16,7 @@ const BRUNO: FixtureUser = {
   code: 'FL00000B',
 };
 const PERSONAL_PATHS = [`/users/${ALICE.code}`, '/lists', '/meals'];
-const LEGACY_PREFIXES = ['user_profile_', 'user_reviews_', 'user_lists_', 'user_restaurants_'];
+const LEGACY_PREFIXES = ['user_profile_', 'user_reviews_', 'user_lists_', 'user_restaurants_', 'user_drafts_'];
 
 test.use({ serviceWorkers: 'block' });
 
@@ -117,6 +117,10 @@ test.describe('Session isolation', () => {
       await expect(page.getByText(ALICE.name).first()).toBeVisible();
     }
 
+    await page.evaluate((key) => {
+      localStorage.setItem(key, JSON.stringify({ v: 1, data: { text: 'rascunho de alice' } }));
+    }, `user_drafts_review@${ALICE.id}`);
+
     await signOutFromMenu(page);
     await watchFor(page, ALICE.name);
     expect(await legacyKeys(page)).toEqual([]);
@@ -127,6 +131,11 @@ test.describe('Session isolation', () => {
       await visitWithin(page, path);
       await expect(page.getByText(BRUNO.name).first()).toBeVisible();
     }
+    const aliceDrafts = await page.evaluate((suffix) =>
+      Object.keys(localStorage).filter((key) => key.startsWith('user_drafts_') && key.endsWith(suffix)),
+      `@${ALICE.id}`,
+    );
+    expect(aliceDrafts).toEqual([]);
     for (let step = 0; step < 4; step += 1) {
       await page.evaluate(() => window.history.back());
       await page.waitForLoadState('networkidle');
