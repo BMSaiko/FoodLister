@@ -48,7 +48,7 @@ const release = (v: string) =>
   `INSERT INTO public.release_notes (version, released_at, title) VALUES ('${v}', '2026-11-27', 'Versão ${v}');`;
 
 const count = (v: string) =>
-  `SELECT 'n=' || count(*) FROM public.notifications WHERE type = 'release' AND link = '/novidades/${v}';`;
+  `SELECT 'n=' || count(*) FROM public.notifications WHERE type = 'release' AND link = '/novidades/${v}' AND user_id::text LIKE '00000000-0000-0000-0000-%';`;
 
 const describeDb = containerUp() ? describe : describe.skip;
 
@@ -65,7 +65,7 @@ describeDb('notify_release (fan-out em release_notes)', () => {
       ${release('9.9.1')}
       ${count('9.9.1')}
       SELECT 'campos=' || count(*) FROM public.notifications
-        WHERE type = 'release' AND link = '/novidades/9.9.1' AND title <> '' AND message = 'Versão 9.9.1' AND read = false;
+        WHERE type = 'release' AND link = '/novidades/9.9.1' AND user_id::text LIKE '00000000-0000-0000-0000-%' AND title <> '' AND message = 'Versão 9.9.1' AND read = false;
     `);
     expect(r.n).toBe('2');
     expect(r.campos).toBe('2');
