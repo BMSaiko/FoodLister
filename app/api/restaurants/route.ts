@@ -5,7 +5,7 @@ import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import { cacheOrSet, cacheInvalidatePrefix } from '@/libs/cache';
 import type { RestaurantSortBy, SortDirection } from '@/libs/search';
-import { parseSearchTerms, escapePostgrestPattern, buildAccentInsensitivePatterns } from '@/libs/search';
+import { parseSearchTerms, applySearchFilter } from '@/libs/search';
 import { parsePaginationFromRequest, isRandomSort } from '@/libs/utils/pagination';
 import { attachCreatorCodes } from '@/libs/creatorCodes';
 import { isUuid } from '@/libs/slug';
@@ -116,18 +116,7 @@ async function GETHandler(request: NextRequest) {
         // Build filter conditions (shared between single & multi-page fetches)
     const applyFilters = (q: any) => {
       if (search && search.trim()) {
-        const terms = parseSearchTerms(search);
-        if (terms.length > 0) {
-          const orConditions: string[] = [];
-          for (const term of terms) {
-            const patterns = buildAccentInsensitivePatterns(term);
-            for (const pattern of patterns) {
-              orConditions.push(`name.ilike.${pattern}`);
-              orConditions.push(`location.ilike.${pattern}`);
-            }
-          }
-          q = q.or(orConditions.join(','));
-        }
+        q = applySearchFilter(q, parseSearchTerms(search));
       }
       if (priceMin !== null) { const v = parseFloat(priceMin); if (!isNaN(v)) q = q.gte('price_per_person', v); }
       if (priceMax !== null) { const v = parseFloat(priceMax); if (!isNaN(v)) q = q.lte('price_per_person', v); }
@@ -152,7 +141,7 @@ async function GETHandler(request: NextRequest) {
         arr.sort((a, b) => scoreRestaurant(b) - scoreRestaurant(a));
         return q;
       }
-      if (randomParam) return q.order('name', { ascending: true }); // ponytail: cosmetic flip superseded by client shuffleArray (T76)
+      if (randomParam) return q.order('name', { ascending: true }).order('id', { ascending: true }); // ponytail: cosmetic flip superseded by client shuffleArray (T76)
       const sortColMap: Record<string, string> = { rating: 'rating', price: 'price_per_person', name: 'name' };
       const col = sortColMap[sortByParam] || 'name';
       const asc = sortDirectionParam !== 'desc';
@@ -160,7 +149,7 @@ async function GETHandler(request: NextRequest) {
       let sorted = q.order(col, { ascending: asc, nullsFirst: !(numericCols[sortByParam] && !asc) });
       // ponytail: rating desc tiebreak by review_count (more reviews = higher for equal stars)
       if (sortByParam === 'rating' && !asc) sorted = sorted.order('review_count', { ascending: false });
-      return sorted;
+      return sorted.order('id', { ascending: true });
     };
 
     // Fetch + map + filter — cached by full query params (300s TTL)

@@ -86,7 +86,11 @@ export function parseSearchTerms(query: string): string[] {
 }
 
 export function escapePostgrestPattern(term: string): string {
-  return term.replace(/[%_]/g, '\\$&');
+  return term.replace(/[\\%_]/g, '\\$&');
+}
+
+export function quotePostgrestValue(value: string): string {
+  return /[",()]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value;
 }
 
 export function normalizeAccents(text: string): string {
@@ -107,4 +111,20 @@ export function buildAccentInsensitivePatterns(term: string): string[] {
   }
 
   return patterns;
+}
+
+export function buildTermConditions(term: string, columns: string[] = ['name', 'location']): string[] {
+  return buildAccentInsensitivePatterns(term).flatMap((pattern) => {
+    const value = quotePostgrestValue(pattern);
+    return columns.map((col) => `${col}.ilike.${value}`);
+  });
+}
+
+export function applySearchFilter<Q>(query: Q, terms: string[], columns?: string[]): Q {
+  if (terms.length === 0) return query;
+  const groups = terms.map((term) => buildTermConditions(term, columns).join(','));
+  const chainable = query as unknown as Record<string, (filter: string) => Q>;
+  return terms.length === 1
+    ? chainable.or(groups[0])
+    : chainable.and(groups.map((group) => `or(${group})`).join(','));
 }
