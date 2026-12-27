@@ -30,7 +30,7 @@ interface Restaurant {
 interface UserList {
   id: string;
   name: string;
-  restaurant_count: number;
+  restaurantCount: number;
   restaurants?: Restaurant[];
 }
 
@@ -164,7 +164,7 @@ export default function RoulettePage() {
                       <List className="h-3.5 w-3.5" />
                     )}
                     {list.name.length > 18 ? list.name.slice(0, 18) + "..." : list.name}
-                    <span className="text-white/25">({list.restaurant_count})</span>
+                    <span className="text-white/25">({list.restaurantCount})</span>
                   </span>
                 </button>
               ))}
