@@ -172,6 +172,9 @@ test('like feedback on a list stays within the budget', async ({ context, page }
   );
 
   const button = 'button[title="Gosto nesta lista"]';
+  await page.goto('/lists/list-1');
+  await page.locator(button).waitFor();
+  await tapAt(page, button);
   const samples: number[] = [];
   const pressures: number[] = [];
   for (let index = 0; index < SAMPLES; index += 1) {
@@ -317,6 +320,10 @@ test('notification read feedback stays within the budget', async ({ context, pag
   );
 
   const item = 'li[aria-label]';
+  await page.goto('/notifications');
+  await page.locator(item).first().waitFor();
+  await page.locator(item).first().evaluate((element) => element.setAttribute('data-probe', 'warmup-read'));
+  await tapAt(page, '[data-probe="warmup-read"] span.truncate');
   const samples: number[] = [];
   const pressures: number[] = [];
   let bellAfterRead = '';
@@ -366,6 +373,13 @@ test('notification delete feedback stays within the budget', async ({ context, p
   );
 
   const item = 'li[aria-label]';
+  await page.goto('/notifications');
+  await page.locator(item).first().waitFor();
+  await page.locator(item).first().evaluate((element) => element.setAttribute('data-probe', 'warmup-delete-item'));
+  await tapAt(page, '[data-probe="warmup-delete-item"] button[aria-label="Ações da notificação"]');
+  await page.locator('[role="menuitem"]').first().waitFor();
+  await markByText(page, 'menuitem', 'Apagar notificação', 'warmup-delete');
+  await tapAt(page, '[data-probe="warmup-delete"]');
   const samples: number[] = [];
   const pressures: number[] = [];
   for (let index = 0; index < SAMPLES; index += 1) {
