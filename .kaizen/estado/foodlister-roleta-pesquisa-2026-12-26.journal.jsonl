@@ -8,3 +8,4 @@
 {"ts": "2026-12-27T16:19:15.719+00:00", "pid": 1138557, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 58b996f16d0bb776b62f44562c1135a0b5a5890d"}
 {"ts": "2026-12-27T16:23:50.490+00:00", "pid": 1144752, "fase": "ship", "passo": "commit", "evento": "inicio", "idempotente": true}
 {"ts": "2026-12-27T16:23:55.118+00:00", "pid": 1144888, "fase": "ship", "passo": "commit", "evento": "fim", "idempotente": true}
+{"ts": "2026-12-27T16:59:48.490+00:00", "pid": 1217950, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 03d0fd3c1c4c3475f5d5b57f4d2b5d41ef814e75"}
