@@ -90,7 +90,6 @@ export default function RestaurantDetails() {
   }
 
   const handleDeleteRestaurant = () => {
-    if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
     deleteRestaurant(restaurant.id);
     navigate('/restaurants', { replace: true });
   };

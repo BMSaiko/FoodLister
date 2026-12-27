@@ -20,12 +20,26 @@ async function GETHandler(request: NextRequest) {
 
   const { data, error } = await auth.supabase
     .from('reports')
-    .select('id, target_type, target_id, reason, details, status, created_at, profiles(display_name)')
+    .select('id, target_type, target_id, reason, details, status, created_at, reporter_id')
     .eq('status', status)
     .order('created_at', { ascending: false });
 
   if (error) {
     return serverError('Admin reports list error:', error);
+  }
+
+  const reporterIds = [...new Set((data || []).map(r => r.reporter_id).filter(Boolean))];
+  const profilesMap = new Map<string, string>();
+
+  if (reporterIds.length > 0) {
+    const { data: profiles } = await auth.supabase
+      .from('profiles')
+      .select('user_id, display_name')
+      .in('user_id', reporterIds);
+
+    for (const p of profiles || []) {
+      if (p.display_name) profilesMap.set(p.user_id, p.display_name);
+    }
   }
 
   const items = [];
@@ -40,7 +54,12 @@ async function GETHandler(request: NextRequest) {
         .maybeSingle();
       target = row ? (row as any)[meta.name_field] : '';
     }
-    items.push({ ...r, target });
+    const { reporter_id, ...reportData } = r;
+    items.push({
+      ...reportData,
+      target,
+      profiles: { display_name: profilesMap.get(reporter_id) || null }
+    });
   }
 
   return NextResponse.json({ data: items });
