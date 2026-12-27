@@ -48,19 +48,21 @@ export default function RoulettePage() {
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyRadius, setNearbyRadius] = useState(10);
   const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
+  const [totalCount, setTotalCount] = useState(0);
 
-  // Fetch all restaurants
+  // Fetch restaurants and lists
   useEffect(() => {
     async function fetchData() {
       setLoading(true);
       try {
         const [restaurantsRes, userListsRes] = await Promise.all([
-          fetch("/api/restaurants?limit=200"),
+          fetch("/api/restaurants?limit=20"),
           user ? fetch("/api/lists?limit=50") : Promise.resolve(null),
         ]);
         if (restaurantsRes.ok) {
           const data = await restaurantsRes.json();
           setAllRestaurants(data.restaurants || data.lists || []);
+          setTotalCount(data.pagination?.total || 0);
         }
         if (userListsRes && userListsRes.ok) {
           const listsData = await userListsRes.json();
@@ -144,7 +146,7 @@ export default function RoulettePage() {
                     : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"
                 }`}
               >
-                Todos ({allRestaurants.length})
+                Todos ({totalCount})
               </button>
               {userLists.map(list => (
                 <button
