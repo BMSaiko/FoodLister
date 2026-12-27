@@ -48,6 +48,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editText, setEditText] = useState("");
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
+  const [failedComments, setFailedComments] = useState<ReadonlyArray<{ clientId: string; text: string }>>([]);
   const editRef = useRef<HTMLTextAreaElement>(null);
   const scrolledTo = useRef<string | null>(null);
   const commentRefs = useRef<Record<string, HTMLDivElement | null>>({});
@@ -103,13 +104,16 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
       setPendingIds(prev => { const next = new Set(prev); next.add(clientId); return next; });
       return optimistic;
     },
-    revert: (cacheClient, _vars, optimistic) => {
+    revert: (cacheClient, vars, optimistic) => {
       if (!optimistic) return;
       setPendingIds(prev => { const next = new Set(prev); next.delete(optimistic.id); return next; });
       cacheClient.setQueryData<CommentsCache>(queryKey, cur => cur ? {
         ...cur,
         comments: (cur.comments ?? []).filter(c => c.id !== optimistic.id),
       } : cur);
+      setFailedComments(prev => prev.some(f => f.clientId === vars.clientId)
+        ? prev
+        : [...prev, { clientId: vars.clientId, text: vars.text }]);
     },
     event: "list",
     scope: [queryKey],
@@ -135,6 +139,15 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
     void guard.submit({ text }, text);
     discard();
     setNewComment("");
+  };
+
+  const retryFailedComment = (failed: { clientId: string; text: string }) => {
+    setFailedComments(prev => prev.filter(f => f.clientId !== failed.clientId));
+    createCommentMutate({ clientId: failed.clientId, text: failed.text });
+  };
+
+  const discardFailedComment = (clientId: string) => {
+    setFailedComments(prev => prev.filter(f => f.clientId !== clientId));
   };
 
   const { mutate: deleteCommentMutate } = useOptimisticAction<{ commentId: string }, { comment: Comment; index: number } | undefined>({
@@ -278,17 +291,49 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
     <section className={panel} id="comentarios">
       {heading}
 
-      {comments.length === 0 ? (
+      {comments.length === 0 && failedComments.length === 0 ? (
         <p className="py-4 text-center text-sm text-white/50">
           {user ? "Ainda não há comentários. Seja o primeiro!" : "Faça login para comentar."}
         </p>
       ) : (
         <div>
+          {failedComments.map(failed => (
+            <div key={failed.clientId} className="flex gap-3 py-3 border-t border-white/[0.08] first:border-t-0 first:pt-0">
+              <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-amber-500/[0.18] text-xs text-amber-300">
+                {initials(user?.user_metadata?.display_name)}
+              </div>
+              <div className="min-w-0 flex-1 text-sm">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="truncate font-semibold">{user?.user_metadata?.display_name || "Utilizador"}</span>
+                    <span className="flex-shrink-0 text-xs text-red-400/80">{t('não enviado')}</span>
+                  </div>
+                  <div className="flex flex-shrink-0 items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => retryFailedComment(failed)}
+                      className="min-h-[44px] rounded-[10px] px-3 text-xs font-semibold text-amber-300 hover:bg-amber-500/10"
+                    >
+                      {t('Tentar')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => discardFailedComment(failed.clientId)}
+                      className="min-h-[44px] rounded-[10px] px-3 text-xs text-white/50 hover:bg-white/[0.06]"
+                    >
+                      {t('Descartar')}
+                    </button>
+                  </div>
+                </div>
+                <MentionText text={failed.text} className="whitespace-pre-wrap leading-relaxed" />
+              </div>
+            </div>
+          ))}
           {comments.map((comment, i) => (
             <div
               key={comment.id}
               ref={(el) => { commentRefs.current[comment.id] = el; }}
-              className={`group flex gap-3 py-3 ${i === 0 ? "pt-0" : "border-t border-white/[0.08]"} ${
+              className={`group flex gap-3 py-3 ${i === 0 && failedComments.length === 0 ? "pt-0" : "border-t border-white/[0.08]"} ${
                 highlightCommentId === comment.id ? "rounded-[10px] bg-amber-500/10 ring-1 ring-amber-500/30 px-3" : ""
               }`}
             >
@@ -307,6 +352,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                   <div className="space-y-2">
                     <textarea
                       ref={editRef}
+                      aria-label="Editar comentário"
                       value={editText}
                       onChange={e => setEditText(e.target.value)}
                       className="w-full resize-none rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white/85 focus:border-amber-500/40 focus:outline-none"
