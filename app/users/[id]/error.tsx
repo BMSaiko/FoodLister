@@ -1,7 +1,6 @@
 'use client';
 
 import Link from 'next/link';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import AppIcon from '@/components/ui/icons/Icon';
 
@@ -22,9 +21,7 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
   };
 
   return (
-    <div className="min-h-[100dvh] bg-gradient-to-br from-red-900/20 via-orange-900/15 to-yellow-900/15">
-      {/* Navbar */}
-      <Navbar />
+    <div className="min-h-page bg-gradient-to-br from-red-900/20 via-orange-900/15 to-yellow-900/15">
 
       <div className="container mx-auto px-4 py-12">
         <div className="max-w-2xl mx-auto text-center">

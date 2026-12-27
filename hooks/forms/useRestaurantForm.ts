@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/libs/supabase/client';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { toast } from 'react-toastify';
 import { validateAndNormalizePhoneNumbers, validatePhoneNumber } from '@/utils/formatters';
 import type { Restaurant } from '@/libs/types';
@@ -75,6 +76,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
   const [saving, setSaving] = useState(false);
 
   const supabase = createClient();
+  const afterWrite = useAfterWrite();
 
   // Load option data (cuisine types, dietary options, features)
   useEffect(() => {
@@ -230,6 +232,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
     }
 
     setSaving(true);
+    let written = false;
 
     try {
       if (isEdit && restaurantId) {
@@ -252,6 +255,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
           .eq('id', restaurantId);
 
         if (updateError) throw updateError;
+        written = true;
 
         // Update relations
         await updateRelations(restaurantId);
@@ -279,6 +283,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
           .single();
 
         if (error) throw error;
+        written = true;
 
         // Create relations
         if (data?.id) {
@@ -306,9 +311,10 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       onError?.(error as Error);
       return null;
     } finally {
+      if (written) void afterWrite('restaurant');
       setSaving(false);
     }
-  }, [formData, restaurantId, validate, onError]);
+  }, [formData, restaurantId, validate, onError, afterWrite]);
 
   // Helper to create relations
   const createRelations = async (restaurantId: string) => {

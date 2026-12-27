@@ -5,7 +5,7 @@ import { getClient } from '@/libs/supabase/client';
 import { toast } from 'react-toastify';
 import { AuthUser, VerificationStatus } from '@/libs/types';
 import { authLogger } from '@/utils/auth';
-import { clearUserData, purgeForeignUserData } from '@/utils/userDataStorage';
+import { clearUserData, onSessionExpired, purgeForeignUserData } from '@/utils/userDataStorage';
 import { checkVerificationStatus, sendVerificationEmail } from '@/libs/verification';
 
 interface AuthContextValue {
@@ -42,6 +42,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setVerificationStatus(null);
     }
   }, [user?.id]);
+
+  useEffect(() => onSessionExpired(() => {
+    previousUserRef.current = null;
+    setUser(null);
+  }), []);
 
   useEffect(() => {
     let subscription: any = null;

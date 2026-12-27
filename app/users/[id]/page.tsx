@@ -1,13 +1,17 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import { useRouter, useParams, useSearchParams } from "next/navigation";
+import { useRouter, useParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useUserData } from "@/hooks/data/useUserData";
+import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
+import { useAfterWrite } from "@/hooks/data/useAfterWrite";
+import { useFollow } from "@/hooks/users/useFollow";
+import { useMealsCount } from "@/hooks/users/useMealsCount";
+import { useProfileRestaurants } from "@/hooks/users/useProfileRestaurants";
+import { useUserProfile } from "@/hooks/users/useUserProfile";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/contexts";
-import Navbar from "@/components/ui/navigation/Navbar";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import UserProfileHeader from "@/components/ui/profile/UserProfileHeader";
 import ReportButton from "@/components/ui/common/ReportButton";
@@ -20,6 +24,9 @@ import ScheduledMealsSection from "@/components/ui/profile/sections/meals/Schedu
 import UserLoadingPage from "./loading";
 import Icon from '@/components/ui/icons/Icon';
 
+const TABS = ["reviews", "lists", "restaurants", "meals", "activity"] as const;
+const viewSchema = { tab: choiceField("tab", TABS, "reviews") };
+
 const UserProfilePage = () => {
   const { t } = useLanguage();
   const { user, loading: authLoading } = useAuthUser();
@@ -27,71 +34,18 @@ const UserProfilePage = () => {
   const params = useParams();
   const userId = params.id as string;
 
-  const [activeTab, setActiveTab] = useState<"reviews" | "lists" | "restaurants" | "meals" | "activity">("reviews");
+  const [{ tab: activeTab }, setView] = useUrlState(viewSchema);
   const [copySuccess, setCopySuccess] = useState(false);
   const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
-  const [totalMeals, setTotalMeals] = useState(0);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followCount, setFollowCount] = useState(0);
-  const [isTogglingFollow, setIsTogglingFollow] = useState(false);
+  const afterWrite = useAfterWrite();
+  const totalMeals = useMealsCount();
 
-  const searchParams = useSearchParams();
-
-  const {
-    profile, restaurants, loading, loadingStates, error,
-    fetchUserRestaurants, refreshProfile
-  } = useUserData({
-    userId, enableReviews: true, enableLists: true, enableRestaurants: true,
-    autoFetch: true, cacheTTL: 5 * 60 * 1000,
-  });
+  const { profile, loading, error } = useUserProfile(userId);
+  useProfileRestaurants(userId);
 
   usePageTitle(profile?.name ? `${profile.name} - FoodLister` : t("FoodLister - Perfil"));
 
-  useEffect(() => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam && ["reviews", "lists", "restaurants", "meals", "activity"].includes(tabParam)) {
-      setActiveTab(tabParam as any);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (activeTab === "restaurants" && profile && restaurants.length === 0 && !loading) {
-      fetchUserRestaurants();
-    }
-  }, [activeTab, profile, restaurants.length, loading, fetchUserRestaurants]);
-
-  useEffect(() => {
-    const fetchMealsCount = async () => {
-      if (!userId) return;
-      try {
-        const [orgRes, partRes] = await Promise.all([
-          fetch(`/api/meals/scheduled?type=organized&page=1&limit=1`),
-          fetch(`/api/meals/scheduled?type=participating&page=1&limit=1`),
-        ]);
-        const orgTotal = orgRes.ok ? ((await orgRes.json()).total || 0) : 0;
-        const partTotal = partRes.ok ? ((await partRes.json()).total || 0) : 0;
-        setTotalMeals(orgTotal + partTotal);
-      } catch { /* silent */ }
-    };
-    fetchMealsCount();
-  }, [userId]);
-
-  const searchParamsForTab = useSearchParams();
-  useEffect(() => {
-    const tabParam = searchParamsForTab?.get("tab");
-    if (tabParam === "restaurants" && profile && restaurants.length === 0 && !loading) {
-      fetchUserRestaurants();
-    }
-  }, [profile, restaurants.length, loading, fetchUserRestaurants, searchParamsForTab]);
-
-  const handleTabChange = (tabKey: string) => {
-    setActiveTab(tabKey as any);
-    const currentPath = window.location.pathname;
-    const currentUrl = new URL(window.location.href);
-    if (tabKey === "reviews") currentUrl.searchParams.delete("tab");
-    else currentUrl.searchParams.set("tab", tabKey);
-    window.history.replaceState({}, "", `${currentPath}${currentUrl.search}`);
-  };
+  const handleTabChange = (tab: string) => setView({ tab: tab as (typeof TABS)[number] });
 
   const handleCopyProfileLink = () => {
     const url = `${window.location.origin}/users/${profile?.userIdCode || userId}`;
@@ -127,7 +81,7 @@ const UserProfilePage = () => {
       const data = await res.json();
       if (res.ok) {
         toast.success(!profile.publicProfile ? t("Perfil agora é público!") : t("Perfil agora é privado!"));
-        await refreshProfile();
+        await afterWrite("profile");
       } else { throw new Error(data.error || "Erro"); }
     } catch { toast.error(t("Erro ao atualizar privacidade")); }
     finally { setIsUpdatingPrivacy(false); }
@@ -137,39 +91,15 @@ const UserProfilePage = () => {
 
   const canFollow = !!user && !isOwnProfile && !!profile?.id;
 
-  useEffect(() => {
-    if (!canFollow || !profile?.id) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/users/${profile.id}/follow`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled) { setIsFollowing(data.following); setFollowCount(data.followers || 0); }
-      } catch { /* silent */ }
-    })();
-    return () => { cancelled = true; };
-  }, [canFollow, profile?.id]);
+  const { following: isFollowing, followers: followCount, toggling: isTogglingFollow, toggle } = useFollow(profile?.id, canFollow);
 
   const handleToggleFollow = async () => {
     if (!profile?.id || isTogglingFollow) return;
-    setIsTogglingFollow(true);
-    // optimistic
-    setIsFollowing(prev => !prev);
-    setFollowCount(prev => prev + (isFollowing ? -1 : 1));
     try {
-      const res = await fetch(`/api/users/${profile.id}/follow`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) { throw new Error(data.error || "Erro"); }
-      setIsFollowing(data.following);
-      setFollowCount(data.followers || 0);
-      toast.success(data.following ? t("A seguir {name} agora!", { name: profile.name }) : t("Deixaste de seguir."));
+      const { following } = await toggle();
+      toast.success(following ? t("A seguir {name} agora!", { name: profile.name }) : t("Deixaste de seguir."));
     } catch {
-      setIsFollowing(prev => !prev);
-      setFollowCount(prev => prev + (isFollowing ? 1 : -1));
       toast.error(t("Erro ao alterar seguimento"));
-    } finally {
-      setIsTogglingFollow(false);
     }
   };
 
@@ -179,7 +109,7 @@ const UserProfilePage = () => {
   // Error
   if (error || !profile) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400/60 mx-auto" />
           <h1 className="text-xl font-bold text-white/70 mt-4">{error || t("Perfil não encontrado")}</h1>
@@ -200,8 +130,7 @@ const UserProfilePage = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
 
       <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Header */}
@@ -255,7 +184,7 @@ const UserProfilePage = () => {
                 <UserListsSection userId={userId} initialLists={profile.recentLists || []} initialTotal={profile.stats?.totalLists ?? 0} isOwnProfile={isOwnProfile} />
               )}
               {activeTab === "restaurants" && (
-                <UserRestaurantsSection userId={userId} initialRestaurants={restaurants} initialTotal={profile.stats?.totalRestaurantsAdded ?? 0} isOwnProfile={isOwnProfile} isLoading={loading} loadingStates={loadingStates} error={error} />
+                <UserRestaurantsSection userId={userId} initialTotal={profile.stats?.totalRestaurantsAdded ?? 0} isOwnProfile={isOwnProfile} />
               )}
               {activeTab === "meals" && (
                 <ScheduledMealsSection userId={profile.id} type={isOwnProfile ? "all" : "organized"} />

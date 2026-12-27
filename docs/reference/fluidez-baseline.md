@@ -1,0 +1,114 @@
+# Fluidez: medição de base
+
+Medição reproduzível de feedback e INP da navegação, partilhada pelos SPs do programa `foodlister-fluidez-2026-12-22`.
+
+- **Data:** 2026-12-23
+- **Commit da app:** `7c90fd8` (`dev`, v0.5.0), antes de qualquer alteração de comportamento
+- **Comando:** `npm run perf:nav`
+- **Máquina:** Intel Core i7-7700HQ a 2.80 GHz, Linux, Node 26.14.0, Chromium do Playwright 1.60
+- **Condições:** build de produção, 390x844, toque, CPU 4x mais lenta, `/api` e Supabase intercetados; no feedback, respostas `_rsc` atrasadas 1500 ms
+
+## Antes
+
+Feedback: do `pointerdown` à primeira frame com o separador marcado, 10 toques por separador. Orçamento: p95 < 100 ms.
+
+| Separador | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Home | 2973 | 3672 |
+| Restaurantes | 1926 | 3129 |
+| Mapa | 2354 | 3078 |
+| Listas | 2086 | 4531 |
+
+INP por passo do percurso. Orçamento: ≤ 200 ms.
+
+| Toque | INP (ms) |
+|---|---|
+| Restaurantes | 80 |
+| Mapa | 72 |
+| Listas | 88 |
+| Restaurantes | 80 |
+| Restaurantes, já ativo | sem valor: o toque recarrega o documento |
+
+## Depois
+
+Duas corridas completas e seguidas de `npm run perf:nav`, na mesma máquina e condições, com o separador marcado no `pointerdown`. A tabela mostra o pior valor das duas.
+
+| Separador | p50 (ms) | p95 (ms) |
+|---|---|---|
+| Home | 45 | 70 |
+| Restaurantes | 45 | 47 |
+| Mapa | 45 | 46 |
+| Listas | 45 | 46 |
+
+| Toque | INP (ms) |
+|---|---|
+| Restaurantes | 80 |
+| Mapa | 40 |
+| Listas | 64 |
+| Restaurantes | 40 |
+| Restaurantes, já ativo | 40 |
+
+O instrumento mudou entre o «Antes» e o «Depois»:
+
+- `measureFeedback` acaba na apresentação do evento durante o qual o sinal aparece, e não na do `click`. Com a marcação no `click`, os dois métodos deram o mesmo valor em 16 toques.
+- O toque passou a manter o dedo pousado 80 ms (`tapWithFinger`). O «Antes» usou `touchscreen.tap`, que pousa e levanta sem intervalo; com marcação no `click`, os 80 ms somam-se ao feedback.
+- Com `touchscreen.tap`, marcar no `pointerdown` não traz ganho, porque o `click` é tratado antes da primeira frame: em 12 pares com o browser acabado de abrir, a mediana foi 92 ms antes e 100 ms depois, e Home ficou acima de 100 ms.
+
+## Voltar atrás: antes
+
+- **Data:** 2026-12-23
+- **Commit da app:** `979bc81` (`dev` `3ecbeb7` mais as correções já feitas neste ramo), antes da cache partilhada
+- **Comando:** `npx playwright test -c playwright.perf.config.ts back`
+- **Condições:** as mesmas de cima, com sessão iniciada; `/api` sem atraso à ida e com 1500 ms ao voltar e avançar; 10 amostras por ecrã, nenhuma descartada
+- **Carga:** outros processos usaram a máquina durante a medição; a pressão de CPU por amostra foi de 2 % a 69 %. Os tempos perto de 1500 ms são dominados pelo atraso da rede simulada
+
+Conteúdo: de `history.back()` à primeira frame com o cartão de origem. Avançar: de `history.forward()` ao título do detalhe. Desvio: diferença máxima, em px, da posição do cartão tocado. Orçamento: p95 < 100 ms, desvio até 4 px, 0 pedidos.
+
+| Ecrã | Conteúdo p50 (ms) | Conteúdo p95 (ms) | Avançar p95 (ms) | Desvio (px) | Pedidos ao voltar (máx.) | Ordem ou cartões visíveis diferentes |
+|---|---|---|---|---|---|---|
+| `/restaurants` | 1791 | 1911 | 2011 | perdido | 3 | 10 de 10 |
+| `/lists` | 1950 | 3110 | 2081 | 6175 | 1 | 10 de 10 |
+| `/lists/[id]` | 1726 | 2037 | 1925 | 220 | 5 | 10 de 10 |
+| `/feed` | 1548 | 1557 | 1576 | perdido | 2 | 10 de 10 |
+| `/meals` | 1607 | 1685 | 1622 | 1616 | 1 | 10 de 10 |
+| `/users/[id]`, restaurantes | 132 | 238 | 1689 | 0 | 2 | 0 de 10 |
+
+«Perdido»: em pelo menos uma amostra o cartão tocado já não estava na página ao voltar.
+
+| Passo do percurso | INP (ms), orçamento 200 |
+|---|---|
+| Abrir detalhe | 224 |
+| Abrir filtros | 136 |
+| Filtrar | 168 |
+| Abrir segundo detalhe | 80 |
+
+Antes de `979bc81`, `/lists/[id]` não era mensurável: um ciclo infinito de renders em `RestaurantFilters` impedia a navegação para o restaurante de concluir.
+
+## Voltar atrás: depois
+
+- **Data:** 2026-12-23
+- **Commit da app:** `49a8a2e`
+- **Condições:** as mesmas do «antes», 10 amostras por ecrã, nenhuma descartada; pressão de CPU por amostra de 0 % a 3 %
+- **Mudança no método:** antes de cada amostra, fora do tempo medido, o teste recolhe a memória deixada pelos `page.goto` anteriores (`collectGarbage`). Sem isso, `/restaurants` subia de 51 para 101 ms ao longo de 10 amostras. Em 12 voltas seguidas no mesmo documento os nós ficaram estáveis, por isso não é uma fuga da app. O «antes» não tinha esta recolha
+
+| Ecrã | Conteúdo p50 (ms) | Conteúdo p95 (ms) | Avançar p95 (ms) | Desvio (px) | Pedidos ao voltar (máx.) | Ordem ou cartões visíveis diferentes |
+|---|---|---|---|---|---|---|
+| `/restaurants` | 51 | 55 | 41 | 0 | 0 | 0 de 10 |
+| `/lists` | 41 | 45 | 50 | 0 | 0 | 0 de 10 |
+| `/lists/[id]` | 56 | 60 | 38 | 0 | 0 | 0 de 10 |
+| `/feed` | 32 | 34 | 36 | 0 | 0 | 0 de 10 |
+| `/meals` | 39 | 54 | 30 | 0 | 0 | 0 de 10 |
+| `/users/[id]`, restaurantes | 43 | 48 | 37 | 0 | 0 | 0 de 10 |
+
+| Passo do percurso | INP (ms), máximo de 3 execuções, orçamento 200 |
+|---|---|
+| Abrir detalhe | 80 |
+| Abrir filtros | 56 |
+| Filtrar | 64 |
+| Abrir segundo detalhe | 48 |
+
+## Reutilizar
+
+`e2e/perf/interaction.ts` exporta `mockBackend`, `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
+
+`e2e/perf/backend.ts` exporta `pagedBackend`: API paginada simulada, com registo de pedidos, atraso ajustável e troca de utilizador.

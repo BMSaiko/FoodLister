@@ -2,7 +2,7 @@
 
 ## Overview
 
-**FoodLister** (package `foodlist` v0.1.0) é uma aplicação web Next.js 15 para descobrir, organizar e partilhar listas de restaurantes. Mobile-first, multi-utilizador, com colaboração em tempo real, reviews, agendamento de refeições, pagamentos Stripe, marketing AI (OpenAI), notificações in-app/email/push e PWA. Backend em Supabase (PostgreSQL + Auth + Realtime), imagens no Cloudinary. **~95% completo, 81+ migrações (até #211), 52 test files passing (404/404), ~210+ ficheiros.**
+**FoodLister** (package `foodlist` v0.1.0) é uma aplicação web Next.js 15 para descobrir, organizar e partilhar listas de restaurantes. Mobile-first, multi-utilizador, com colaboração em tempo real, reviews, agendamento de refeições, pagamentos Stripe, marketing AI (OpenAI), notificações in-app/email/push e PWA. Backend em Supabase (PostgreSQL + Auth + Realtime), imagens no Cloudinary. **~95% completo, 81+ migrações (até #211); 123 suites Jest com 940 testes a passar (dezembro de 2026) e testes E2E em Playwright.**
 
 ## Target Users
 
@@ -71,7 +71,6 @@ next-pwa — Service Worker, offline fallback, install prompt. Web Worker para f
 
 ## Out of Scope
 
-- E2E testing com Playwright/Cypress (recomendado, não implementado).
 - Integração Google Calendar / OpenTable / Yelp import.
 - AI recommendations (pendente como feature futura).
 - Group voting para decisões de restaurante.
@@ -120,7 +119,7 @@ next-pwa — Service Worker, offline fallback, install prompt. Web Worker para f
 - **Vercel CI/CD**
 - **GitHub Actions**
 - **Storybook**
-- **Playwright** (E2E, recomendado)
+- **Playwright** (E2E, `npm run e2e`)
 
 ### Environment
 - **Node.js 18+**, npm, TypeScript 5.8.2 strict

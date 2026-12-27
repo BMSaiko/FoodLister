@@ -5,6 +5,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/libs/supabase/client';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { toast } from 'react-toastify';
 
 export interface ListFormData {
@@ -47,6 +48,7 @@ export function useListForm(options: UseListFormOptions = {}) {
   const [error, setError] = useState<string | null>(null);
 
   const supabase = createClient();
+  const afterWrite = useAfterWrite();
 
   // Fetch all restaurants for selection
   useEffect(() => {
@@ -169,6 +171,7 @@ export function useListForm(options: UseListFormOptions = {}) {
 
     setSaving(true);
     setError(null);
+    let written = false;
 
     try {
       if (isEdit && listId) {
@@ -187,6 +190,7 @@ export function useListForm(options: UseListFormOptions = {}) {
           .eq('id', listId as string);
 
         if (updateError) throw updateError;
+        written = true;
 
         // Update restaurant relations
         await updateListRestaurants(listId as string);
@@ -212,6 +216,7 @@ export function useListForm(options: UseListFormOptions = {}) {
           .select();
 
         if (listError) throw listError;
+        written = true;
 
         const newListId = listData[0].id;
 
@@ -249,9 +254,10 @@ export function useListForm(options: UseListFormOptions = {}) {
       onError?.(err as Error);
       return null;
     } finally {
+      if (written) void afterWrite('list');
       setSaving(false);
     }
-  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError]);
+  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError, afterWrite]);
 
   // Helper to update list restaurants (delete + insert)
   const updateListRestaurants = async (listId: string) => {

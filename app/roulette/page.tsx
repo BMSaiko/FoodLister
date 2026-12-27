@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect, useMemo, useCallback } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import Navbar from "@/components/ui/navigation/Navbar";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
 import RestaurantCard from "@/components/ui/RestaurantCard";
 import RestaurantFilters from "@/components/ui/Filters/RestaurantFilters";
@@ -11,6 +10,7 @@ import { useNearbyRestaurants } from "@/hooks/restaurants/useNearbyRestaurants";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface Restaurant {
   id: string;
@@ -44,9 +44,9 @@ export default function RoulettePage() {
   const [listLoading, setListLoading] = useState<string | null>(null);
   const [showRoulette, setShowRoulette] = useState(false);
   const [source, setSource] = useState<"all" | string>("all");
-  const nearby = useNearbyRestaurants();
   const [nearbyActive, setNearbyActive] = useState(false);
   const [nearbyRadius, setNearbyRadius] = useState(10);
+  const nearby = useNearbyRestaurants({ active: nearbyActive, radius: nearbyRadius });
   const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
   const [totalCount, setTotalCount] = useState(0);
 
@@ -56,7 +56,7 @@ export default function RoulettePage() {
       setLoading(true);
       try {
         const [restaurantsRes, userListsRes] = await Promise.all([
-          fetch("/api/restaurants?limit=20"),
+          fetch(withRestaurantsVersion("/api/restaurants?limit=20")),
           user ? fetch("/api/lists?limit=50") : Promise.resolve(null),
         ]);
         if (restaurantsRes.ok) {
@@ -144,8 +144,7 @@ export default function RoulettePage() {
   const handleFiltered = useCallback((f: Restaurant[]) => setFilteredRestaurants(f), []);
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-      <Navbar />
+    <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
 
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero */}
@@ -208,7 +207,7 @@ export default function RoulettePage() {
                 active={nearbyActive}
                 onToggle={() => { if (!nearbyActive) nearby.requestLocation(); setNearbyActive(v => !v); }}
                 radius={nearbyRadius}
-                onRadius={(r) => { setNearbyRadius(r); nearby.searchNearby({ radius: r }); }}
+                onRadius={setNearbyRadius}
                 loading={nearby.loading}
                 error={nearby.error}
                 locationError={nearby.locationError}

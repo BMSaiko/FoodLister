@@ -3,7 +3,7 @@
 
 import "leaflet/dist/leaflet.css";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
 import { useParams, useSearchParams } from "next/navigation";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -12,8 +12,6 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRestaurantDetail } from "@/hooks/restaurants/useRestaurantDetail";
 import { shareRestaurant } from "@/utils/shareRestaurant";
-import { logError, logWarn } from "@/utils/logger";
-import Navbar from "@/components/ui/navigation/Navbar";
 import HeroSection from "@/components/ui/RestaurantDetails/HeroSection";
 import AddToList from "@/components/ui/RestaurantDetails/AddToList";
 import InfoBento from "@/components/ui/RestaurantDetails/InfoBento";
@@ -21,7 +19,8 @@ import RestaurantInfoPanel from "@/components/ui/RestaurantDetails/RestaurantInf
 import RestaurantLocation from "@/components/ui/RestaurantDetails/RestaurantLocation";
 import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
-import { usePublicApiClient } from "@/hooks/auth/usePublicApiClient";
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
+import { useMyProfile } from "@/hooks/auth/useMyProfile";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
 const ReviewsSkeleton = () => (
@@ -37,15 +36,13 @@ const ReviewsFeed = dynamic(() => import("@/components/ui/RestaurantDetails/Revi
 const ListsSection = dynamic(() => import("@/components/ui/RestaurantDetails/ListsSection"));
 const ScheduleMealModal = dynamic(() => import("@/components/ui/RestaurantDetails/ScheduleMealModal"), { ssr: false });
 
-type UserProfile = { display_name?: string; avatar_url?: string; isAdmin?: boolean };
-
 export default function RestaurantDetails() {
   const params = useParams();
   const searchParams = useSearchParams();
   const id = Array.isArray(params.id) ? params.id[0] : params.id || '';
   const reviewId = searchParams?.get('review');
   const { user } = useAuthUser();
-  const { get } = usePublicApiClient();
+  const { navigate } = useAppNavigation();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
     onReviewSubmitted, deleteReview, deleteRestaurant,
@@ -53,31 +50,10 @@ export default function RestaurantDetails() {
 
   usePageTitle(restaurant?.name ? `${restaurant.name} - FoodLister` : "FoodLister - Restaurante");
 
-  const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
+  const userProfile = useMyProfile();
   const [isScheduleModalOpen, setIsScheduleModalOpen] = useState(false);
   const [openReviewForm, setOpenReviewForm] = useState(0);
   const reviewsSectionRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    if (!user?.id) return;
-    (async () => {
-      try {
-        const response = await get(`/api/users/me`);
-        if (response.ok) {
-          const profile = await response.json();
-          setUserProfile({
-            display_name: profile.display_name || undefined,
-            avatar_url: profile.avatar_url || undefined,
-            isAdmin: profile.isAdmin ?? false,
-          });
-        } else if (response.status === 401) {
-          logWarn('User not authenticated for profile access');
-        }
-      } catch (error) {
-        logError('Error fetching user profile', error);
-      }
-    })();
-  }, [user?.id, get]);
 
   const handleShare = async () => {
     const result = await shareRestaurant(restaurant?.name || 'Restaurante', window.location.href);
@@ -86,17 +62,15 @@ export default function RestaurantDetails() {
   };
 
   const handleDeleteRestaurant = async () => {
-    if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
     if (await deleteRestaurant()) {
       toast.success('Restaurante eliminado com sucesso!');
-      window.location.href = '/restaurants';
+      navigate('/restaurants', { replace: true });
     } else {
       toast.error('Não foi possível eliminar o restaurante.');
     }
   };
 
   const handleDeleteReview = async (targetId: string) => {
-    if (!confirm('Tem certeza que deseja eliminar esta avaliação?')) return;
     if (await deleteReview(targetId)) toast.success('Avaliação eliminada com sucesso!');
     else toast.error('Erro ao eliminar avaliação. Tente novamente.');
   };
@@ -108,8 +82,7 @@ export default function RestaurantDetails() {
 
   if (status === 'loading') {
     return (
-      <div className="min-h-[100dvh]" style={{ backgroundColor: 'var(--background)' }}>
-        <Navbar />
+      <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="container mx-auto px-4 py-8">
           <div className="animate-pulse rounded-xl h-96 mb-6" style={{ backgroundColor: 'var(--card-bg)' }}></div>
           <div className="animate-pulse p-6 rounded-lg h-24 mb-6" style={{ backgroundColor: 'var(--card-bg)' }}></div>
@@ -120,8 +93,7 @@ export default function RestaurantDetails() {
 
   if (status !== 'ready' || !restaurant) {
     return (
-      <div className="min-h-[100dvh]" style={{ backgroundColor: 'var(--background)' }}>
-        <Navbar />
+      <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="container mx-auto px-4 py-8 text-center">
           <h2 className="text-2xl font-bold text-white/90">
             {status === 'error' ? 'Não foi possível carregar o restaurante' : 'Restaurante não encontrado'}
@@ -144,8 +116,7 @@ export default function RestaurantDetails() {
   );
 
   return (
-    <div className="min-h-[100dvh]" style={{ backgroundColor: 'var(--background)' }}>
-      <Navbar />
+    <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
 
       <HeroSection
         restaurant={restaurant}
@@ -154,7 +125,7 @@ export default function RestaurantDetails() {
         onShare={handleShare}
         onSchedule={() => setIsScheduleModalOpen(true)}
         onReview={user ? () => setOpenReviewForm(n => n + 1) : undefined}
-        onEdit={canManage ? () => { window.location.href = `/restaurants/${restaurant.id}/edit`; } : undefined}
+        onEdit={canManage ? () => navigate(`/restaurants/${restaurant.id}/edit`) : undefined}
         isOwner={canManage}
         onDelete={userProfile?.isAdmin ? handleDeleteRestaurant : undefined}
         canDelete={!!userProfile?.isAdmin}

@@ -2,7 +2,6 @@
 
 import React from 'react';
 import { useNotificationPreferences } from '@/hooks/data/useNotificationPreferences';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -54,8 +53,7 @@ export default function NotificationPreferencesPage() {
   const { preferences, loading, togglePreference } = useNotificationPreferences();
 
   return (
-    <div className="min-h-[100dvh] bg-[#050505]">
-      <Navbar />
+    <div className="min-h-page bg-[#050505]">
       <Container variant="narrow" className="py-6 sm:py-8">
         <PageHeader
           title={t("Preferências de Notificações")}

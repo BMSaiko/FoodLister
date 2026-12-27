@@ -310,7 +310,7 @@ export const EN: Record<string, string> = {
   "A carregar detalhes da refeição...": "Loading meal details...",
   "Refeição não encontrada": "Meal not found",
   "A refeição que procuras não existe ou foi removida.": "The meal you're looking for doesn't exist or was removed.",
-  "Voltar ao perfil": "Back to profile",
+  "Voltar às refeições": "Back to meals",
   "Voltar": "Back",
   "Organizador": "Organizer",
   "Editar refeição": "Edit meal",

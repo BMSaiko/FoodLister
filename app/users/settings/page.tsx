@@ -4,10 +4,10 @@ import React, { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRouter } from "next/navigation";
+import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import { useSettings } from "@/hooks/data/useSettings";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import Navbar from "@/components/ui/navigation/Navbar";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import FormSection from "@/components/ui/common/FormSection";
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -53,6 +53,9 @@ export default function ProfileSettingsPage() {
   const { user, loading: authLoading } = useAuthUser();
   const router = useRouter();
   const { profile, loading: profileLoading, error, saveProfile, uploadImage, refreshProfile } = useSettings();
+  const { navigateBack } = useSmartBackNavigation({
+    fallbackRoute: profile?.userIdCode ? `/users/${profile.userIdCode}` : '/restaurants',
+  });
 
   const [currentStep, setCurrentStep] = useState(1);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
@@ -131,7 +134,7 @@ export default function ProfileSettingsPage() {
   // Só no carregamento inicial: guardar/carregar imagem não pode desmontar o formulário
   if (authLoading || (profileLoading && !profile)) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center">
         <div className="text-center">
           <ToviLoader size="md" rotateMessages />
         </div>
@@ -143,7 +146,7 @@ export default function ProfileSettingsPage() {
 
   if (error) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-bold text-white/80 mt-4">{t("Erro ao carregar perfil")}</h1>
@@ -158,7 +161,7 @@ export default function ProfileSettingsPage() {
 
   if (!profile) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-bold text-white/80 mt-4">{t("Perfil não encontrado")}</h1>
@@ -171,8 +174,7 @@ export default function ProfileSettingsPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] pb-24 md:pb-8">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)] pb-24 md:pb-8">
 
       <div className="container mx-auto px-4 py-6 pb-48 md:pb-28 max-w-4xl">
         {/* Header */}
@@ -482,7 +484,7 @@ export default function ProfileSettingsPage() {
               <div role="group" aria-label={t("Ações do formulário")} className="pointer-events-auto inline-flex items-center gap-1.5 p-1.5 rounded-full bg-[#151515]/90 backdrop-blur-xl border border-white/[0.12] shadow-2xl shadow-black/50">
                 <button
                   type="button"
-                  onClick={() => router.back()}
+                  onClick={navigateBack}
                   className="px-4 text-sm font-medium text-white/60 hover:text-white/90 hover:bg-white/[0.06] rounded-full transition-colors min-h-[44px]"
                 >
                   {t("Cancelar")}

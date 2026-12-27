@@ -1,5 +1,7 @@
 {
+  "review": false,
   "docs": { "nivel": "padrao" },
   "test": { "cmd": "npm test" },
+  "desenvolvimento": { "ramo_principal": "dev" },
   "gate": { "docs": true, "full": ["npm run check", "npm run build"] }
 }

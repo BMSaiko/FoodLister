@@ -2,6 +2,7 @@
 'use client';
 
 import React from 'react';
+import { usePathname } from 'next/navigation';
 import { AuthProvider, FiltersProvider, LanguageProvider } from "@/contexts";
 
 import { ModalProvider } from "@/contexts/ModalContext";
@@ -9,16 +10,22 @@ import { TooltipProvider } from "@/components/ui/Tooltip";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import MapSelectorModal from '@/components/ui/RestaurantManagement/MapSelectorModal';
+import QueryProvider from '@/components/layouts/QueryProvider';
+import Navbar from '@/components/ui/navigation/Navbar';
+import { showsNavbar } from '@/components/ui/navigation/showsNavbar';
 import GlobalSearch from '@/components/ui/GlobalSearch';
 import ReleasePopup from '@/components/releases/ReleasePopup';
 
 export default function ClientLayout({ children }) {
+  const pathname = usePathname();
   return (
     <LanguageProvider>
     <AuthProvider>
+      <QueryProvider>
       <FiltersProvider>
         <ModalProvider>
           <TooltipProvider>
+          {showsNavbar(pathname) && <Navbar />}
           {children}
           <GlobalSearch />
           <ReleasePopup />
@@ -40,6 +47,7 @@ export default function ClientLayout({ children }) {
           </TooltipProvider>
         </ModalProvider>
       </FiltersProvider>
+      </QueryProvider>
     </AuthProvider>
     </LanguageProvider>
   );

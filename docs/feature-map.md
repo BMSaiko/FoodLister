@@ -6,7 +6,7 @@
 | .storybook | wip | `.storybook/` | `.gitattributes` | - | - | - | - |
 | __tests__ | wip | `__tests__/` | `__tests__/MOC.md` | - | - | - | - |
 | app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/components/navigation/navbarPendingRender.test.tsx`, `e2e/perf/navigation.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22 |
 | contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | docs | wip | `docs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
@@ -14,10 +14,11 @@
 | hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
 | jest.config | wip | `jest.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | jest.setup | wip | `jest.setup.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| libs | wip | `libs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| libs | wip | `libs/` | `__tests__/libs/query/query.test.ts` | - | - | - | - |
 | middleware | wip | `middleware.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | next.config | wip | `next.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | playwright.config | wip | `playwright.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| playwright.perf.config | wip | `playwright.perf.config.ts` | `e2e/perf/navigation.spec.ts`, `e2e/perf/press.spec.ts`, `e2e/perf/session.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22 |
 | postcss.config | wip | `postcss.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | public | wip | `public/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | scripts | wip | `scripts/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |

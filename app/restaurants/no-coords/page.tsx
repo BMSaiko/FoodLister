@@ -1,10 +1,10 @@
 "use client";
 
 import React from "react";
-import Navbar from "@/components/ui/navigation/Navbar";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 interface NoCoordsRestaurant {
   id: string;
@@ -21,7 +21,7 @@ export default function NoCoordsPage() {
   const [error, setError] = React.useState<string | null>(null);
 
   React.useEffect(() => {
-    fetch("/api/restaurants/no-coords")
+    fetch(withRestaurantsVersion("/api/restaurants/no-coords"))
       .then((r) => r.json())
       .then((data) => {
         setRestaurants(data.restaurants || []);
@@ -34,8 +34,7 @@ export default function NoCoordsPage() {
   }, []);
 
   return (
-    <main className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <main className="min-h-page bg-[var(--background)]">
       <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
         <h1 className="text-2xl font-bold text-white/90 mb-2">
           Restaurantes sem coordenadas

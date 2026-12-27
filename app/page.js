@@ -1,10 +1,9 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React from 'react';
 import Link from 'next/link';
 import { m as motion, useReducedMotion, useScroll, useSpring } from 'motion/react';
 import Ico from '@/components/ui/icons/Ico';
-import Navbar from '@/components/ui/navigation/Navbar';
 import { Container } from '@/components/ui/Container';
 import RoletaDeck from '@/components/landing/RoletaDeck';
 import dynamic from 'next/dynamic';
@@ -13,6 +12,7 @@ const TasteProfile = dynamic(() => import('@/components/landing/TasteProfile'));
 const FAQSection = dynamic(() => import('@/components/ui/common/FAQSection'));
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useHomeStats } from '@/hooks/data/useHomeStats';
 
 // ponytail: generic rounded counts, no exact numbers
 function formatCount(n) {
@@ -94,19 +94,7 @@ export default function Home() {
   const scaleX = reduceMotion ? scrollYProgress : spring;
   const { user } = useAuthUser();
 
-  const [home, setHome] = useState(null);
-  const [status, setStatus] = useState('loading'); // loading | ok | error
-  useEffect(() => {
-    let off = false;
-    fetch('/api/home/stats')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((d) => {
-        if (off) return;
-        if (d?.data) { setHome(d.data); setStatus('ok'); } else setStatus('error');
-      })
-      .catch(() => !off && setStatus('error'));
-    return () => { off = true; };
-  }, []);
+  const { home, status } = useHomeStats();
 
   const cta = user ? (
     <Link href="/restaurants" className={btnPrimary}>
@@ -119,13 +107,12 @@ export default function Home() {
   );
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] relative overflow-x-clip pb-28 md:pb-0">
+    <div className="min-h-page bg-[var(--background)] relative overflow-x-clip pb-28 md:pb-0">
       <motion.div
         style={{ scaleX }}
         className="fixed top-0 left-0 right-0 h-[2px] bg-[var(--primary)] origin-left z-[100]"
       />
 
-      <Navbar />
 
       <section className="relative isolate">
         <div

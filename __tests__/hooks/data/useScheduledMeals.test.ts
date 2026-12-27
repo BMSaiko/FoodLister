@@ -1,5 +1,9 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useScheduledMeals } from '@/hooks/data/useScheduledMeals';
+import { createTestClient, withClient } from '../../helpers/queryWrapper';
+
+jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'user-123' }));
+jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
@@ -42,7 +46,7 @@ describe('useScheduledMeals', () => {
   });
 
   it('starts with loading false and empty meals', () => {
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
     expect(result.current.meals).toEqual([]);
     expect(result.current.loading).toBe(false);
   });
@@ -59,7 +63,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -74,7 +78,7 @@ describe('useScheduledMeals', () => {
   it('handles fetch error', async () => {
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -84,7 +88,7 @@ describe('useScheduledMeals', () => {
   });
 
   it('does not fetch when disabled', () => {
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -100,16 +104,15 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() =>
-      useScheduledMeals({ enabled: true, type: 'organized' })
-    );
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true, type: 'organized' }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
     });
 
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('type=organized')
+      expect.stringContaining('type=organized'),
+      expect.anything()
     );
   });
 
@@ -125,16 +128,15 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() =>
-      useScheduledMeals({ enabled: true, type: 'participating' })
-    );
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true, type: 'participating' }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
     });
 
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('type=participating')
+      expect.stringContaining('type=participating'),
+      expect.anything()
     );
   });
 
@@ -150,7 +152,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -190,7 +192,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -221,7 +223,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -271,7 +273,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -288,7 +290,7 @@ describe('useScheduledMeals', () => {
       await result.current.addParticipants('meal-1', ['user-456']);
     });
 
-    expect(result.current.meals[0].participants).toHaveLength(1);
+    await waitFor(() => expect(result.current.meals[0].participants).toHaveLength(1));
   });
 
   it('updateParticipantStatus patches and updates state', async () => {
@@ -307,7 +309,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -324,7 +326,7 @@ describe('useScheduledMeals', () => {
       await result.current.updateParticipantStatus('meal-1', 'accepted');
     });
 
-    expect(result.current.meals[0].participantStatus).toBe('accepted');
+    await waitFor(() => expect(result.current.meals[0].participantStatus).toBe('accepted'));
   });
 
   it('searchUsers fetches users', async () => {
@@ -335,7 +337,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
 
     let searchResult: any;
     await act(async () => {
@@ -347,7 +349,7 @@ describe('useScheduledMeals', () => {
   });
 
   it('searchUsers returns empty for empty query', async () => {
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
 
     let searchResult: any;
     await act(async () => {
@@ -362,7 +364,7 @@ describe('useScheduledMeals', () => {
     const mockOpen = jest.fn();
     global.open = mockOpen;
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
 
     act(() => {
       result.current.downloadIcs('meal-1');
@@ -370,5 +372,36 @@ describe('useScheduledMeals', () => {
 
     expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics', '_blank');
   });
-});
 
+  const page = (data: unknown[], extra = {}) => ({
+    ok: true, status: 200, json: async () => ({ data, total: data.length, hasMore: false, ...extra }),
+  });
+
+  it('comes back from the cache without a loading state or a request', async () => {
+    mockFetch.mockResolvedValueOnce(page(mockMeals));
+    const wrapper = withClient(createTestClient());
+    const first = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper });
+    await waitFor(() => expect(first.result.current.meals).toHaveLength(1));
+    first.unmount();
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper });
+    expect(result.current.meals).toHaveLength(1);
+    expect(result.current.loading).toBe(false);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the meals on screen while a new filter loads, but not for another user', async () => {
+    mockFetch.mockResolvedValueOnce(page(mockMeals)).mockReturnValue(new Promise(() => {}));
+    const { result, rerender } = renderHook(
+      (options: { searchQuery?: string; userId?: string }) => useScheduledMeals(options),
+      { wrapper: withClient(createTestClient()), initialProps: {} },
+    );
+    await waitFor(() => expect(result.current.meals).toHaveLength(1));
+    rerender({ searchQuery: 'tasca' });
+    expect(result.current.meals).toHaveLength(1);
+    expect(result.current.loading).toBe(true);
+    rerender({ userId: 'someone-else' });
+    expect(result.current.meals).toEqual([]);
+    expect(result.current.loading).toBe(true);
+    mockFetch.mockReset();
+  });
+});

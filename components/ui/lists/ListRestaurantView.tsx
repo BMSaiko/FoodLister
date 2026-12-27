@@ -5,6 +5,8 @@ import Link from "next/link";
 import { MapPin, Star, Trash2, List as ListIcon, LayoutGrid } from "./MockIcons";
 import { toviSrc } from "@/utils/toviPlaceholder";
 import SmartImage from "@/components/ui/common/SmartImage";
+import DraftInput from "@/components/ui/Filters/DraftInput";
+import { choiceField, textField, useUrlState } from "@/hooks/navigation/useUrlState";
 
 interface ListRestaurantViewProps {
   restaurants: any[];
@@ -13,8 +15,16 @@ interface ListRestaurantViewProps {
   onRemove?: (restaurantId: string) => Promise<void> | void;
 }
 
-type Layout = "list" | "tiles";
-type Sort = "ord" | "nome" | "preco" | "rating";
+const LAYOUTS = ["list", "tiles"] as const;
+const SORTS = ["ord", "nome", "preco", "rating"] as const;
+type Sort = (typeof SORTS)[number];
+
+const viewSchema = {
+  cuisine: textField("cuisine"),
+  layout: choiceField("view", LAYOUTS, "list"),
+  query: textField("search"),
+  sort: choiceField("sort", SORTS, "ord"),
+};
 
 const chipBase = "inline-flex min-h-[36px] flex-shrink-0 items-center rounded-full border px-3.5 text-[13px] transition-colors";
 const field = "min-h-[44px] rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3.5 text-inherit";
@@ -45,10 +55,8 @@ function Thumb({ r }: { r: any }) {
 }
 
 export default function ListRestaurantView({ restaurants, totalCount, canRemove = false, onRemove }: ListRestaurantViewProps) {
-  const [cuisine, setCuisine] = useState<string | null>(null);
-  const [layout, setLayout] = useState<Layout>("list");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<Sort>("ord");
+  const [{ cuisine, layout, query, sort }, setView] = useUrlState(viewSchema);
+  const [searchVersion, setSearchVersion] = useState(0);
 
   const cuisines = useMemo(() => {
     const map = new Map<string, number>();
@@ -107,7 +115,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
       {cuisines.length > 0 && (
         <div className="mb-3.5 flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           <button
-            onClick={() => setCuisine(null)}
+            onClick={() => setView({ cuisine: "" })}
             className={`${chipBase} ${!cuisine ? "border-amber-500/40 bg-amber-500/15 text-amber-300" : "border-white/[0.08] text-white/50"}`}
           >
             Todas
@@ -115,7 +123,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
           {cuisines.map(([name, count]) => (
             <button
               key={name}
-              onClick={() => setCuisine(cuisine === name ? null : name)}
+              onClick={() => setView({ cuisine: cuisine === name ? "" : name })}
               className={`${chipBase} ${cuisine === name ? "border-amber-500/40 bg-amber-500/15 text-amber-300" : "border-white/[0.08] text-white/50"}`}
             >
               {name} <span className="ml-1.5 text-white/30">{count}</span>
@@ -125,15 +133,16 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
       )}
 
       <div className="mb-2.5 flex flex-wrap items-center gap-2.5">
-        <input
+        <DraftInput
+          key={searchVersion}
           type="search"
           value={query}
-          onChange={(e) => setQuery(e.target.value)}
+          onCommit={(text) => setView({ query: text })}
           placeholder="Pesquisar por nome ou morada"
           aria-label="Pesquisar restaurantes"
           className={`${field} min-w-[180px] flex-1`}
         />
-        <select aria-label="Ordenar" value={sort} onChange={(e) => setSort(e.target.value as Sort)} className={`${field} bg-[#111]`}>
+        <select aria-label="Ordenar" value={sort} onChange={(e) => setView({ sort: e.target.value as Sort })} className={`${field} bg-[#111]`}>
           <option value="ord">Ordem da lista</option>
           <option value="nome">Nome</option>
           <option value="preco">Preço</option>
@@ -145,7 +154,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
               key={k}
               aria-label={label}
               aria-pressed={layout === k}
-              onClick={() => setLayout(k)}
+              onClick={() => setView({ layout: k })}
               className={`grid min-h-[44px] min-w-[44px] place-items-center ${layout === k ? "bg-amber-500/15 text-amber-300" : "text-white/50"}`}
             >
               <Icon className="h-[18px] w-[18px]" />
@@ -166,7 +175,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
           Tenta outro nome, morada ou cozinha.
           <div className="mt-4">
             <button
-              onClick={() => { setQuery(""); setCuisine(null); }}
+              onClick={() => { setSearchVersion((version) => version + 1); setView({ query: "", cuisine: "" }); }}
               className="min-h-[44px] rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-4 text-sm hover:bg-white/[0.07]"
             >
               Limpar pesquisa

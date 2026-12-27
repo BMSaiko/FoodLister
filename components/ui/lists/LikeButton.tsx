@@ -1,28 +1,25 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
+import { useListPart } from '@/hooks/lists/useListPart';
 import Icon from '@/components/ui/icons/Icon';
+
+interface Like {
+  count: number;
+  liked: boolean;
+}
 
 // ponytail: like-only popularity. Toggle via /api/lists/[id]/like. No downvote.
 export default function LikeButton({ listId }: { listId: string }) {
   const { user } = useAuthUser();
-  const [count, setCount] = useState(0);
-  const [liked, setLiked] = useState(false);
-
-  const load = useCallback(async () => {
-    try {
-      const res = await fetch(`/api/lists/${listId}/like`, { credentials: 'include' });
-      if (res.ok) { const d = await res.json(); setCount(d.count); setLiked(!!d.liked); }
-    } catch { /* ignore */ }
-  }, [listId]);
-
-  useEffect(() => { load(); }, [load]);
+  const { data, update } = useListPart<Like>(listId, 'like');
+  const count = data?.count ?? 0;
+  const liked = data?.liked ?? false;
 
   const toggle = async () => {
     if (!user) return;
     const res = await fetch(`/api/lists/${listId}/like`, { method: 'POST', credentials: 'include' });
-    if (res.ok) { const d = await res.json(); setCount(d.count); setLiked(!!d.liked); }
+    if (res.ok) { const next: Like = await res.json(); await update(() => next); }
   };
 
   return (
