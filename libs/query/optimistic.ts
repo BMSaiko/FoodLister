@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import { ActionTimeoutError, classifyActionError, type ActionErrorInfo } from '@/libs/errors/actionError';
 import { dismissActionToast, showActionToast } from '@/components/ui/common/actionToast';
@@ -98,6 +98,8 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
     if (mountedRef.current) setIsPending(pendingRef.current > 0);
   }, []);
 
+  const [, forceRender] = useReducer((count: number) => count + 1, 0);
+
   const previewRef = useRef<{ epoch: number; variables: TVariables; context: TContext } | null>(null);
 
   const cancelPreview = useCallback(() => {
@@ -107,12 +109,14 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
     if (pending.epoch === currentSessionEpoch()) {
       optionsRef.current.revert(client, pending.variables, pending.context);
     }
+    forceRender();
   }, [client]);
 
   const preview = useCallback((variables: TVariables) => {
     if (previewRef.current !== null) return;
     const context = optionsRef.current.apply(client, variables);
     previewRef.current = { epoch: currentSessionEpoch(), variables, context };
+    forceRender();
   }, [client]);
 
   useEffect(() => () => {
