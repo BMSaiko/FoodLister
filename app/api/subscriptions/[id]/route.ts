@@ -1,11 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient } from '@/libs/supabase/server';
+import { createAdminClient } from '@/libs/supabase/admin';
 import { cancelSubscriptionAtPeriodEnd, cancelSubscriptionImmediately } from '@/libs/stripe';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 
 // PUT - Cancel subscription at period end
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -36,12 +38,18 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
       return NextResponse.json({ error: 'Subscription not found', code: errorType }, { status: 404 });
     }
 
+    const admin = createAdminClient() as any;
+    if (!admin) {
+      const errorType = 'INTERNAL_ERROR' as ApiErrorType;
+      return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
+    }
+
     if (subscription.stripe_subscription_id) {
       await cancelSubscriptionAtPeriodEnd(subscription.stripe_subscription_id);
     }
 
     // Update local record
-    const { data: updated, error: updateError } = await supabase
+    const { data: updated, error: updateError } = await admin
       .from('user_subscriptions')
       .update({
         cancel_at_period_end: true,
@@ -66,7 +74,7 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
 }
 
 // DELETE - Cancel subscription immediately
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function DELETEHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -97,12 +105,18 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
       return NextResponse.json({ error: 'Subscription not found', code: errorType }, { status: 404 });
     }
 
+    const admin = createAdminClient() as any;
+    if (!admin) {
+      const errorType = 'INTERNAL_ERROR' as ApiErrorType;
+      return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
+    }
+
     if (subscription.stripe_subscription_id) {
       await cancelSubscriptionImmediately(subscription.stripe_subscription_id);
     }
 
     // Update local record
-    const { error: updateError } = await supabase
+    const { error: updateError } = await admin
       .from('user_subscriptions')
       .update({
         status: 'canceled',
@@ -117,7 +131,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
 
     // Downgrade user to free tier
-    await supabase
+    await admin
       .from('profiles')
       .update({
         subscription_tier: 'free',
@@ -132,3 +146,7 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
   }
 }
+
+export const PUT = withCachePolicy(privateNoStore, PUTHandler);
+
+export const DELETE = withCachePolicy(privateNoStore, DELETEHandler);

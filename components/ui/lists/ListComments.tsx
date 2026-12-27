@@ -1,14 +1,16 @@
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import Link from "next/link";
 import { TooltipFast } from "@/components/ui/Tooltip";
-import { Send, Trash2, Pencil, Check, X } from "lucide-react";
 import { toast } from "react-toastify";
 import MentionText from "@/components/ui/common/MentionText";
 import MentionInput from "@/components/ui/common/MentionInput";
 import ToviSpinner from '@/components/loading/ToviSpinner';
+import Icon from '@/components/ui/icons/Icon';
+import { formatTimeAgo } from "@/utils/formatters";
+import { LIST_COMMENT_MAX } from '@/libs/text-limits';
 
 interface Comment {
   id: string;
@@ -39,7 +41,6 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
   const editRef = useRef<HTMLTextAreaElement>(null);
   const commentRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
-  useEffect(() => { fetchComments(); }, [listId]);
 
   useEffect(() => {
     if (highlightCommentId && commentRefs.current[highlightCommentId]) {
@@ -53,13 +54,15 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
     }
   }, [editingId]);
 
-  const fetchComments = async () => {
+  const fetchComments = useCallback(async () => {
     try {
       const res = await fetch(`/api/lists/${listId}/comments`);
       if (res.ok) setComments((await res.json()).comments || []);
     } catch (e) { console.error("Error fetching comments:", e); }
     finally { setLoading(false); }
-  };
+  }, [listId]);
+
+  useEffect(() => { fetchComments(); }, [fetchComments]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -121,18 +124,6 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
       }
     } catch { toast.error("Erro ao editar comentario"); }
     finally { setSaving(false); }
-  };
-
-  const formatDate = (dateString: string) => {
-    const diff = Date.now() - new Date(dateString).getTime();
-    const mins = Math.floor(diff / 60000);
-    if (mins < 1) return "Agora mesmo";
-    if (mins < 60) return `há ${mins}min`;
-    const hours = Math.floor(diff / 3600000);
-    if (hours < 24) return `há ${hours}h`;
-    const days = Math.floor(diff / 86400000);
-    if (days < 7) return `há ${days}d`;
-    return new Date(dateString).toLocaleDateString("pt-PT");
   };
 
   const wasEdited = (comment: Comment) => {
@@ -203,6 +194,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                       onChange={e => setEditText(e.target.value)}
                       className="w-full resize-none rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white/85 focus:border-amber-500/40 focus:outline-none"
                       rows={2}
+                      maxLength={LIST_COMMENT_MAX}
                       disabled={saving}
                     />
                     <div className="flex items-center justify-end gap-2">
@@ -213,7 +205,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                           className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/50 hover:bg-white/[0.06]"
                           aria-label="Cancelar"
                         >
-                          <X className="h-4 w-4" />
+                          <Icon name="fechar" className="h-4 w-4" />
                         </button>
                       </TooltipFast>
                       <TooltipFast content="Guardar">
@@ -223,7 +215,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                           className="flex h-11 w-11 items-center justify-center rounded-[10px] text-amber-300 hover:bg-amber-500/10 disabled:opacity-30"
                           aria-label="Guardar"
                         >
-                          {saving ? <ToviSpinner className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+                          {saving ? <ToviSpinner className="h-4 w-4" /> : <Icon name="visto" className="h-4 w-4" />}
                         </button>
                       </TooltipFast>
                     </div>
@@ -235,7 +227,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                         <Link href={`/users/${comment.profiles?.user_id_code || comment.user_id}`} className="truncate font-semibold hover:text-amber-300">
                           {comment.profiles?.display_name || "Utilizador"}
                         </Link>
-                        <span className="flex-shrink-0 text-xs text-white/50">{formatDate(comment.created_at)}</span>
+                        <span className="flex-shrink-0 text-xs text-white/50">{formatTimeAgo(comment.created_at)}</span>
                         {wasEdited(comment) && (
                           <span className="flex-shrink-0 text-xs italic text-white/30">(editado)</span>
                         )}
@@ -248,7 +240,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                               className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/40 hover:bg-amber-500/10 hover:text-amber-300"
                               aria-label="Editar comentário"
                             >
-                              <Pencil className="h-4 w-4" />
+                              <Icon name="editar" className="h-4 w-4" />
                             </button>
                           </TooltipFast>
                         )}
@@ -259,7 +251,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                               className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/40 hover:bg-red-500/10 hover:text-red-400"
                               aria-label="Eliminar comentário"
                             >
-                              <Trash2 className="h-4 w-4" />
+                              <Icon name="apagar" className="h-4 w-4" />
                             </button>
                           </TooltipFast>
                         )}
@@ -278,6 +270,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
         <form onSubmit={handleSubmit} className="mt-2 flex gap-2">
           <MentionInput
             wrapperClassName="flex-1"
+            maxLength={LIST_COMMENT_MAX}
             value={newComment}
             onChange={setNewComment}
             placeholder="Escrever comentário… @ para mencionar"
@@ -289,7 +282,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
             disabled={submitting || !newComment.trim()}
             className="flex min-h-[44px] items-center gap-2 rounded-[10px] bg-amber-500 px-4 text-sm font-semibold text-[#111] transition-colors hover:bg-amber-400 disabled:opacity-40"
           >
-            {submitting ? <ToviSpinner className="h-4 w-4" /> : <Send className="h-4 w-4" />}
+            {submitting ? <ToviSpinner className="h-4 w-4" /> : <Icon name="enviar" className="h-4 w-4" />}
             Enviar
           </button>
         </form>

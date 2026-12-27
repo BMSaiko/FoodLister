@@ -1,11 +1,12 @@
 'use client';
 
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { getClient } from '@/libs/supabase/client';
 import { toast } from 'react-toastify';
 import { AuthUser, VerificationStatus } from '@/libs/types';
 import { authLogger } from '@/utils/auth';
-import { checkVerificationStatus, sendVerificationEmail, resetLoginAttempts } from '@/libs/verification';
+import { clearUserData, purgeForeignUserData } from '@/utils/userDataStorage';
+import { checkVerificationStatus, sendVerificationEmail } from '@/libs/verification';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -51,6 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { user: validatedUser } } = await supabase.auth.getUser();
       const initialUser = (validatedUser as AuthUser | null) ?? null;
       setIsValidating(false);
+      purgeForeignUserData(initialUser?.id);
       setUser(initialUser);
       previousUserRef.current = initialUser;
 
@@ -76,6 +78,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const { data: { subscription: sub } } = supabase.auth.onAuthStateChange(
         async (event, session) => {
           if (event === 'SIGNED_OUT') {
+            clearUserData();
             setUser(null);
             previousUserRef.current = null;
             setLoading(false);
@@ -85,6 +88,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           // Calling getUser() here races the init getUser() below (both hit the
           // lib's session lock) and throws AbortError "signal is aborted".
           const newUser = (session?.user as AuthUser | null) ?? null;
+          if (previousUserRef.current?.id !== newUser?.id) {
+            clearUserData();
+          }
           setUser(newUser);
           previousUserRef.current = newUser;
           setLoading(false);
@@ -157,7 +163,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           if (profileError && profileError.code !== '23505') {
             // Don't throw here as the auth signup was successful
           }
-        } catch (profileCreateError) {
+        } catch {
           // Don't throw here as the auth signup was successful
         }
       }
@@ -184,12 +190,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (error) {
         throw error;
       }
-
-      // Reset login attempts on success
-      if (data.user) {
-        await resetLoginAttempts(data.user.id);
-      }
-
       return { data, session: data.session, user: data.user, error: null };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
@@ -202,14 +202,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const { error } = await supabase.auth.signOut();
       if (error) throw error;
-      if (typeof window !== 'undefined') {
+      try {
         sessionStorage.removeItem('loginToastShown');
-      }
+      } catch {}
       return { error: null };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
       toast.error(errorMessage);
       return { error };
+    } finally {
+      clearUserData();
     }
   };
 
@@ -247,14 +249,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
-  const getAccessToken = async () => {
+  // Identidade estável: useApiClient e consumidores dependem desta função
+  const getAccessToken = useCallback(async () => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
       return session?.access_token || null;
-    } catch (error) {
+    } catch {
       return null;
     }
-  };
+  }, [supabase]);
 
   const checkVerification = async () => {
     if (user?.id) {

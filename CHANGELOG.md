@@ -7,9 +7,61 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-22
+
+### Fixed
+
+- clear cached user data on sign out and identity change, keeping preferences
+
+## [0.4.2] - 2026-12-22
+
+### Fixed
+
+- lock server-only profile columns and anon default grants
+
+## [0.4.1] - 2026-12-21
+
+### Fixed
+
+- security hardening for database grants and unauthenticated routes (#418)
+- protected-guard falha so em modificacao/remocao; criacao de ficheiro protegido novo passa
+
+## [0.4.0] - 2026-11-28
+
 ### Added
+
+- workflow que abre PR de bump de versão e CHANGELOG para dev
+
+### Fixed
+
+- bump gera o CHANGELOG dos commits e usa a base (sem passo manual)
+
+## [0.3.0] - 2026-11-28
+
+### Added
+
+- Roleta reformulada com roda de fatias (#409).
+- Caixa de entrada em /notifications reformulada (#408).
+- /meals e /meals/[id] reformulados (agenda e ficha).
+
+## [0.2.2] - 2026-11-27
+
+### Fixed
+- **Ordem das novidades** — `/novidades` mostra a release mais recente primeiro; releases do mesmo dia desempatam por versão (0.2.1 antes de 0.2.0) e o aviso usa o mesmo critério
+
+## [0.2.1] - 2026-11-27
+
+### Changed
+- **Publicação de novidades** — as notas de versões anteriores passam a aparecer em `/novidades` e só a versão mais recente gera aviso; a publicação passa a falhar de forma visível
+
+## [0.2.0] - 2026-11-27
+
+### Added
+- **Aviso de novidades** — trigger `notify_release` em `release_notes` avisa todos os utilizadores (tipo `release`, respeita `system_updates`, idempotente por utilizador e versão), popup «Há novidades» e badge «Novo» no link «Novidades» (hook `useUnseenRelease`; visto em `localStorage` e na notificação lida)
+- **Novidades** — `/novidades` e `/novidades/[version]` com as notas de release como newsletter (filtros por tipo, estado vazio com Tovi, markdown inline seguro), `GET /api/releases` público e paginado, link na navegação
 - **Workflow git** — ramos `feat|fix|docs|chore/<slug>` → `dev` (squash) → `main` (merge commit), proteção de ramos e CI em PR para `dev` e `main` (#281-#282)
 - **Supabase local** — baseline por timestamp (histórico em `migrations_legacy/`), MCP local, scripts `db:*` de backup, restauro e promoção, portas 553xx (#283-#287)
+- **Cursor personalizado** — 8 cursores SVG 24 px (claro e escuro) em `public/cursors/`, tokens `--cursor-*` com fallback nativo e só com `pointer: fine`; estados grab/grabbing no mapa e `spin` na roleta
 - **Marca** — logo cloche, mascote Tovi com 6 emotes, `ToviLoader`, favicon e ícones PWA (#286)
 - **UX mobile** — E1 transversal (#288), admin em gaveta (#289), `EmptyState` com Tovi (#290), mapa mobile (#291), detalhe do restaurante (#292), wizard de formulários (#293), `/auth/*` (#294) e `/subscribe/*` (#295)
 - **Global Search (Cmd+K)** — Real-time search across restaurants and public lists with keyboard shortcut

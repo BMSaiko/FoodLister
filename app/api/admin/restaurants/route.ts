@@ -1,14 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
 import { createAdminClient } from '@/libs/supabase/admin';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
   try {
     const auth = await requireAdmin(request, new NextResponse());
     if (!auth.ok) return auth.response;
 
     const admin = createAdminClient();
-    if (!admin) return NextResponse.json({ error: 'Service role key not configured. Add SUPABASE_SERVICE_ROLE_KEY to .env.local' }, { status: 500 });
+    if (!admin) return serverError('SUPABASE_SERVICE_ROLE_KEY is not configured');
 
     const { searchParams } = new URL(request.url);
     const page = Number(searchParams.get('page') || '1');
@@ -16,8 +18,6 @@ export async function GET(request: NextRequest) {
     const from = (page - 1) * limit;
     const to = from + limit - 1;
     const search = searchParams.get('search') || '';
-
-    console.log('Restaurant search:', { search, hasSearch: !!search });
 
     let query = admin.from('restaurants').select('id, slug, name, description, images, display_image_index, price_per_person, rating, location, creator_name, created_at, review_count', { count: 'exact' });
     if (search) {
@@ -39,13 +39,13 @@ export async function GET(request: NextRequest) {
     }
 
     if (error) {
-      console.error('Admin restaurants - query error:', error.message || error);
-      return NextResponse.json({ error: error.message || 'Database error' }, { status: 500 });
+      return serverError('Admin restaurants - query error:', error);
     }
 
     return NextResponse.json({ data: restaurants, total: count, page, limit });
   } catch (error: any) {
-    console.error('Admin restaurants - catch error:', error.message || error, error.stack);
-    return NextResponse.json({ error: error.message || 'Internal server error' }, { status: 500 });
+    return serverError('Admin restaurants - catch error:', error);
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);

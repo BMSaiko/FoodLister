@@ -3,8 +3,9 @@ import { getServerClient } from '@/libs/supabase/server';
 import { validateProfileAccess, getUserProfileData, getUserReviewsData, getUserListsData } from '@/libs/auth';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -118,7 +119,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+async function PUTHandler(request: NextRequest) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -185,7 +186,6 @@ export async function PUT(request: NextRequest) {
       .eq('user_id', user.id)
       .single();
 
-    let profileData;
     let profileError;
 
     if (checkError && checkError.code !== 'PGRST116') {
@@ -197,7 +197,7 @@ export async function PUT(request: NextRequest) {
       );
     } else if (!existingProfile) {
       // Profile doesn't exist, insert it
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .insert({
           user_id: user.id,
@@ -208,15 +208,12 @@ export async function PUT(request: NextRequest) {
           website: body.website || null,
           location: body.location || null,
           public_profile: body.public_profile !== undefined ? body.public_profile : true
-        })
-        .select()
-        .single();
+        });
 
-      profileData = data;
       profileError = error;
     } else {
       // Profile exists, update it (preserve existing values for fields not provided)
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .update({
           display_name: body.display_name !== undefined ? body.display_name : existingProfile.display_name,
@@ -228,11 +225,8 @@ export async function PUT(request: NextRequest) {
           public_profile: body.public_profile !== undefined ? body.public_profile : existingProfile.public_profile,
           updated_at: new Date().toISOString()
         })
-        .eq('user_id', user.id)
-        .select()
-        .single();
+        .eq('user_id', user.id);
 
-      profileData = data;
       profileError = error;
     }
 
@@ -330,3 +324,7 @@ export async function PUT(request: NextRequest) {
     );
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const PUT = withCachePolicy(privateNoStore, PUTHandler);

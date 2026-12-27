@@ -4,7 +4,9 @@ import { requireAdmin } from '@/libs/supabase/server';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import { cacheInvalidatePrefix } from '@/libs/cache';
-import { normName, isDuplicate } from './utils';
+import { isDuplicate } from './utils';
+import { isValidCoordinates } from '@/libs/search';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 
 interface BatchRestaurant {
   name: string;
@@ -17,20 +19,7 @@ interface BatchRestaurant {
   place_id?: string;
 }
 
-function isValidCoordinates(latitude: number, longitude: number): boolean {
-  return (
-    typeof latitude === 'number' &&
-    typeof longitude === 'number' &&
-    !isNaN(latitude) &&
-    !isNaN(longitude) &&
-    latitude >= -90 &&
-    latitude <= 90 &&
-    longitude >= -180 &&
-    longitude <= 180
-  );
-}
-
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
   const response = NextResponse.next();
   try {
     const auth = await requireAdmin(request, response);
@@ -184,3 +173,5 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const POST = withCachePolicy(privateNoStore, POSTHandler);

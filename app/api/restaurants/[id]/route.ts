@@ -6,21 +6,10 @@ import type { ApiErrorType } from '@/types/api';
 
 import { attachCreatorCodes } from '@/libs/creatorCodes';
 import { isUuid } from '@/libs/slug';
+import { isValidCoordinates } from '@/libs/search';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 // Valida se as coordenadas são válidas
-function isValidCoordinates(latitude: number, longitude: number): boolean {
-  return (
-    typeof latitude === 'number' &&
-    typeof longitude === 'number' &&
-    !isNaN(latitude) &&
-    !isNaN(longitude) &&
-    latitude >= -90 &&
-    latitude <= 90 &&
-    longitude >= -180 &&
-    longitude <= 180
-  );
-}
-
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
 
@@ -95,8 +84,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         const errorType = 'DATABASE_ERROR' as ApiErrorType;
         return NextResponse.json({
           error: getErrorMessage(errorType),
-          code: errorType,
-          details: 'Execute supabase/migrations/000_create_core_tables.sql in your Supabase SQL Editor'
+          code: errorType
         }, { status: 500 });
       }
       const errorType = 'DATABASE_ERROR' as ApiErrorType;
@@ -142,7 +130,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
 }
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PATCHHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const response = NextResponse.next();
     const supabase = await getServerClient(request, response);
@@ -169,7 +157,6 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     // Admin-only access for restaurant updates
     const auth = await requireAdmin(request, new NextResponse());
     if (!auth.ok) return auth.response;
-    const user = auth.user;
 
     // Prepare update data
     const updateData: any = {};
@@ -260,7 +247,7 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     }
 }
 
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function DELETEHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const response = NextResponse.next();
     const supabase = await getServerClient(request, response);
@@ -286,7 +273,6 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     // Admin-only access for restaurant deletion
     const auth = await requireAdmin(request, new NextResponse());
     if (!auth.ok) return auth.response;
-    const user = auth.user;
 
     // Delete the restaurant
     const { error } = await supabase
@@ -313,3 +299,9 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     );
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const PATCH = withCachePolicy(privateNoStore, PATCHHandler);
+
+export const DELETE = withCachePolicy(privateNoStore, DELETEHandler);

@@ -58,42 +58,6 @@ export function isValidCoordinates(
 }
 
 /**
- * Sort restaurants by distance from a reference point.
- */
-export function sortByDistance<T extends { latitude?: number | null; longitude?: number | null }>(
-  items: T[],
-  refLat: number,
-  refLng: number
-): Array<T & { distance: number }> {
-  return items
-    .filter(
-      (item) =>
-        item.latitude != null &&
-        item.longitude != null &&
-        isValidCoordinates(item.latitude, item.longitude)
-    )
-    .map((item) => ({
-      ...item,
-      distance: haversineDistance(refLat, refLng, item.latitude!, item.longitude!),
-    }))
-    .sort((a, b) => a.distance - b.distance);
-}
-
-/**
- * Filter restaurants within a given radius from a reference point.
- */
-export function filterByRadius<T extends { latitude?: number | null; longitude?: number | null }>(
-  items: T[],
-  refLat: number,
-  refLng: number,
-  radiusKm: number
-): Array<T & { distance: number }> {
-  return sortByDistance(items, refLat, refLng).filter(
-    (item) => item.distance <= radiusKm
-  );
-}
-
-/**
  * Supported sort options for restaurant search.
  */
 export type RestaurantSortBy = 'rating' | 'distance' | 'price' | 'name' | 'popularity';
@@ -106,33 +70,6 @@ export interface NearbySearchParams {
   radius?: number; // in km, default 10
   sortBy?: RestaurantSortBy;
   sortDirection?: SortDirection;
-}
-
-export function parseNearbySearchParams(searchParams: URLSearchParams): NearbySearchParams | null {
-  const lat = parseFloat(searchParams.get('lat') || '');
-  const lng = parseFloat(searchParams.get('lng') || '');
-
-  if (isNaN(lat) || isNaN(lng) || !isValidCoordinates(lat, lng)) {
-    return null;
-  }
-
-  const radius = parseFloat(searchParams.get('radius') || '10');
-  const sortBy = (searchParams.get('sort_by') || 'distance') as RestaurantSortBy;
-  const sortDirection = (searchParams.get('sort_direction') || 'asc') as SortDirection;
-
-  return {
-    lat,
-    lng,
-    radius: isNaN(radius) ? 10 : radius,
-    sortBy: ['rating', 'distance', 'price', 'name'].includes(sortBy) ? sortBy : 'distance',
-    sortDirection: ['asc', 'desc'].includes(sortDirection) ? sortDirection : 'asc',
-  };
-}
-
-export interface SearchTermFilter {
-  term: string;
-  field: 'name' | 'location';
-  pattern: string;
 }
 
 export function parseSearchTerms(query: string): string[] {
@@ -150,16 +87,6 @@ export function parseSearchTerms(query: string): string[] {
 
 export function escapePostgrestPattern(term: string): string {
   return term.replace(/[%_]/g, '\\$&');
-}
-
-export function buildSearchFilters(query: string): SearchTermFilter[] {
-  const terms = parseSearchTerms(query);
-
-  return terms.map(term => ({
-    term,
-    field: 'name' as const,
-    pattern: `%${escapePostgrestPattern(term)}%`
-  }));
 }
 
 export function normalizeAccents(text: string): string {
@@ -181,4 +108,3 @@ export function buildAccentInsensitivePatterns(term: string): string[] {
 
   return patterns;
 }
-

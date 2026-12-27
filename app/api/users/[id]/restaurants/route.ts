@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerClient, getPublicServerClient } from '@/libs/supabase/server';
+import { getServerClient, getPublicServerClient, getAuthUserResult } from '@/libs/supabase/server';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 
 // Helper function to handle public requests (unauthenticated)
 async function handlePublicRequest(request: NextRequest, supabase: any, params: { id: string }) {
@@ -205,7 +206,7 @@ async function handlePublicRequest(request: NextRequest, supabase: any, params: 
 
     return NextResponse.json({
       data: restaurants,
-      total: total,
+      total,
       page,
       limit,
       hasMore,
@@ -227,7 +228,7 @@ async function handlePublicRequest(request: NextRequest, supabase: any, params: 
   }
 }
 
-export async function GET(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function GETHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -250,7 +251,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     let authError = null;
     
     try {
-      const authResult = await supabase.auth.getUser();
+      const authResult = await getAuthUserResult(supabase);
       user = authResult.data?.user;
       authError = authResult.error;
     } catch (error) {
@@ -432,7 +433,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
         timestamp: new Date().toISOString()
       }, {
         headers: {
-          'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+          'Cache-Control': user ? 'private, no-store' : 'public, max-age=300, stale-while-revalidate=600'
         }
       });
     }
@@ -464,7 +465,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
 
     return NextResponse.json({
       data: restaurants,
-      total: total,
+      total,
       page,
       limit,
       hasMore,
@@ -473,7 +474,7 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
       timestamp: new Date().toISOString()
     }, {
       headers: {
-        'Cache-Control': 'public, max-age=300, stale-while-revalidate=600' // Cache for 5 minutes
+        'Cache-Control': user ? 'private, no-store' : 'public, max-age=300, stale-while-revalidate=600'
       }
     });
 
@@ -485,3 +486,5 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     );
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);

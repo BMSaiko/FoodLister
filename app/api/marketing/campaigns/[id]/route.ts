@@ -2,11 +2,13 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient } from '@/libs/supabase/server';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
 export const dynamic = 'force-dynamic';
 
 // PUT - Update a campaign (owner only)
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PUTHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const response = new NextResponse();
@@ -45,13 +47,12 @@ export async function PUT(request: NextRequest, { params }: { params: Promise<{ 
     }
     return NextResponse.json({ data, message: 'Campaign updated successfully' });
   } catch (error: any) {
-    console.error('Campaign update error:', error?.message || error);
-    return NextResponse.json({ error: error.message || 'Internal server error', code: 'INTERNAL_ERROR' }, { status: 500 });
+    return serverError('Campaign update error:', error, 'INTERNAL_ERROR');
   }
 }
 
 // DELETE - Delete a campaign (owner only)
-export async function DELETE(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function DELETEHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
     const response = new NextResponse();
@@ -76,7 +77,10 @@ export async function DELETE(request: NextRequest, { params }: { params: Promise
     }
     return NextResponse.json({ message: 'Campaign deleted successfully' });
   } catch (error: any) {
-    console.error('Campaign delete error:', error?.message || error);
-    return NextResponse.json({ error: error.message || 'Internal server error', code: 'INTERNAL_ERROR' }, { status: 500 });
+    return serverError('Campaign delete error:', error, 'INTERNAL_ERROR');
   }
 }
+
+export const PUT = withCachePolicy(privateNoStore, PUTHandler);
+
+export const DELETE = withCachePolicy(privateNoStore, DELETEHandler);

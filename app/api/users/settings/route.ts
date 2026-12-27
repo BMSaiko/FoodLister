@@ -2,8 +2,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient } from '@/libs/supabase/server';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -32,12 +33,10 @@ export async function GET(request: NextRequest) {
 
     // Get profile data
     const { data: profile, error: profileError } = await supabase
-      .from('profiles')
-      .select('*')
-      .eq('user_id', user.id)
-      .single();
+      .rpc('get_own_profile')
+      .maybeSingle();
 
-    if (profileError && profileError.code !== 'PGRST116') {
+    if (profileError) {
       console.error('Error fetching profile:', profileError);
       const errorType = 'DATABASE_ERROR' as ApiErrorType;
       return NextResponse.json(
@@ -95,7 +94,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+async function PUTHandler(request: NextRequest) {
   try {
     const response = new NextResponse();
     const supabase = await getServerClient(request, response) as any;
@@ -162,7 +161,6 @@ export async function PUT(request: NextRequest) {
       .eq('user_id', user.id)
       .single();
 
-    let profileData;
     let profileError;
 
     if (checkError && checkError.code !== 'PGRST116') {
@@ -174,7 +172,7 @@ export async function PUT(request: NextRequest) {
       );
     } else if (!existingProfile) {
       // Profile doesn't exist, insert it
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .insert({
           user_id: user.id,
@@ -185,15 +183,12 @@ export async function PUT(request: NextRequest) {
           website: body.website || null,
           location: body.location || null,
           public_profile: body.public_profile !== undefined ? body.public_profile : true
-        })
-        .select()
-        .single();
+        });
 
-      profileData = data;
       profileError = error;
     } else {
       // Profile exists, update it
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('profiles')
         .update({
           display_name: body.display_name !== undefined ? body.display_name : existingProfile.display_name,
@@ -205,11 +200,8 @@ export async function PUT(request: NextRequest) {
           public_profile: body.public_profile !== undefined ? body.public_profile : existingProfile.public_profile,
           updated_at: new Date().toISOString()
         })
-        .eq('user_id', user.id)
-        .select()
-        .single();
+        .eq('user_id', user.id);
 
-      profileData = data;
       profileError = error;
     }
 
@@ -244,6 +236,19 @@ export async function PUT(request: NextRequest) {
       }
     });
 
+    const { data: profileData, error: readError } = await supabase
+      .rpc('get_own_profile')
+      .maybeSingle();
+
+    if (readError || !profileData) {
+      console.error('Error reading updated profile:', readError);
+      const errorType = 'DATABASE_ERROR' as ApiErrorType;
+      return NextResponse.json(
+        { error: getErrorMessage(errorType), code: errorType },
+        { status: 500 }
+      );
+    }
+
     return NextResponse.json({
       message: 'Profile updated successfully',
       profile: {
@@ -273,3 +278,7 @@ export async function PUT(request: NextRequest) {
     );
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const PUT = withCachePolicy(privateNoStore, PUTHandler);
