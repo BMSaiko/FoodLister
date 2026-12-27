@@ -1,8 +1,8 @@
 {
  "slug": "foodlister-roleta-pesquisa-2026-12-26",
- "fase": "verificar",
- "passo": "gates",
- "ts": "2026-12-27T16:19:15.731+00:00",
- "pid": 1138557,
+ "fase": "ship",
+ "passo": "commit",
+ "ts": "2026-12-27T16:23:55.131+00:00",
+ "pid": 1144888,
  "interrompido": false
 }
