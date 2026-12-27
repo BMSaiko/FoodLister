@@ -62,7 +62,6 @@ export default function RestaurantDetails() {
   };
 
   const handleDeleteRestaurant = async () => {
-    if (!confirm('Tem certeza que deseja eliminar este restaurante?')) return;
     if (await deleteRestaurant()) {
       toast.success('Restaurante eliminado com sucesso!');
       navigate('/restaurants', { replace: true });
@@ -72,7 +71,6 @@ export default function RestaurantDetails() {
   };
 
   const handleDeleteReview = async (targetId: string) => {
-    if (!confirm('Tem certeza que deseja eliminar esta avaliação?')) return;
     if (await deleteReview(targetId)) toast.success('Avaliação eliminada com sucesso!');
     else toast.error('Erro ao eliminar avaliação. Tente novamente.');
   };
