@@ -91,6 +91,13 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     }
     if (restaurantError) {
       console.error('Error fetching restaurant:', restaurantError);
+      if (restaurantError.code === 'PGRST116') {
+        const errorType = 'NOT_FOUND' as ApiErrorType;
+        return NextResponse.json(
+          { error: getErrorMessage(errorType), code: errorType },
+          { status: 404 }
+        );
+      }
       if (restaurantError.code === '42P01') {
         const errorType = 'DATABASE_ERROR' as ApiErrorType;
         return NextResponse.json({
