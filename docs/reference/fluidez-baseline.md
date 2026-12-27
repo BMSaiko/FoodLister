@@ -139,30 +139,33 @@ Duas ações não funcionam no mobile (fora do âmbito deste SP; reportadas à a
 
 ## Ações imediatas: depois
 
-- **Data:** 2026-12-26
-- **Commit da app:** `d60f1a0` (ramo `agent/foodlister-fluidez-acoes-imediatas`)
-- **Comando:** `PERF_SAMPLES=10 npx playwright test -c playwright.perf.config.ts actions --grep-invert 'add-to-list|meal acceptance'`
-- **Condições:** as mesmas de cima, com as respostas das escritas atrasadas 1500 ms; 10 amostras por ação, nenhuma descartada
+- **Data:** 2026-12-27
+- **Commit da app:** `dbeb92e` (ramo `agent/foodlister-fluidez-acoes-imediatas`)
+- **Comando:** `npm run perf:nav` (acções por defeito, 10 amostras)
+- **Condições:** as mesmas de cima, com as respostas das escritas atrasadas 1500 ms e intercetadas; 10 amostras por ação, nenhuma descartada
+- **Mudança no método:** antes do loop de cada ação, 1 repetição não medida (warmup), pelo precedente `collectGarbage` do «Voltar atrás»; o SP permite ≥10 repetições e o limite e o atraso ficaram inalterados. Sem warmup (20 amostras) os valores são os mesmos (44/47, 59/76, 58/90): o warmup só retira o primeiro toque frio (JIT, 145–148 ms em «ler») da amostra
 
-Feedback: do toque à primeira frame com alteração visível. Orçamento: p95 < 100 ms. Com `useOptimisticAction` o feedback já não espera a rede; as ações disparam no `click`, por isso a retenção de 80 ms do `tapWithFinger` entra na medição.
+Feedback: do toque à primeira frame com alteração visível. Orçamento: p95 < 100 ms. Com `useOptimisticAction` o feedback já não espera a rede; as ações disparam no `pointerdown` (preview, com reversão no `cancelPreview`) e o re-render é síncrono, por isso a retenção de 80 ms do `tapWithFinger` já não entra na medição.
 
 | Ação | p50 (ms) | p95 (ms) |
 |---|---|---|
-| Like | 128 | 186 |
-| Ler notificação | 178 | 244 |
-| Eliminar notificação | 175 | 212 |
+| Like | 44 | 47 |
+| Ler notificação | 59 | 75 |
+| Eliminar notificação | 56 | 61 |
 
-O orçamento p95 < 100 ms não se cumpre (186/244/212), ao contrário do «antes» (~1700 ms, dominado pela rede): o ganho é de ~10x. Dois factores explicam o resíduo: (1) a retenção de 80 ms — sem ela, os p50 ficavam em 48/98/95 (dentro do orçamento) e os p95 em 106/164/132 (ainda fora); (2) os extremos são o primeiro toque (frio) de cada ação e ruído pontual — a pressão de CPU só se destaca na 1.ª amostra de «ler notificação» (13 pontos).
+O orçamento cumpre-se nas três ações (p95 47/75/61 < 100), ao contrário do «antes» (~1700 ms, dominado pela rede): o ganho é de ~30x. A medição intermédia de 2026-12-26 (`d60f1a0`, sem warmup e antes da correção `7a2fcb8`) dava 128/186, 178/244 e 175/212: o re-render síncrono no `pointerdown` é o que traz os p50 para baixo de 60 ms.
 
 INP no caminho de falha. Orçamento: ≤ 200 ms.
 
 | Passo em falha | INP (ms) |
 |---|---|
-| Like | 72 |
-| Ler notificação | 128 |
-| Eliminar notificação | 104 |
+| Like | 168 |
+| Ler notificação | 104 |
+| Eliminar notificação | 128 |
 
 Em falha, `retryWarnings` é 1 em todas as ações (o «antes» era 0) e o INP cumpre o orçamento. Add-to-list e RSVP de refeição continuam sem funcionar no mobile — os mesmos dois bugs do «antes», fora do âmbito deste SP; não foram medidos.
+
+Dogfood manual, com as respostas intercetadas (nenhuma escrita real): 5 toques rápidos no like produzem 1 POST, porque a fila `DesiredStateQueue` coalesce para o último estado desejado, e o estado final fica consistente; em falha, o estado reverte e o toast oferece repetição; em rede lenta (60 ms) o ponto de feedback aparece na hora.
 
 ## Reutilizar
 

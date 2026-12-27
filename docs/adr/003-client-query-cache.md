@@ -18,6 +18,14 @@ Every screen fetched its data again on mount. Going back showed a skeleton, shra
 - Every write calls `invalidateAfter(client, event)`. It also changes the `v` parameter, so the next request skips copies kept by the browser or the CDN.
 - Unused data leaves memory after 30 minutes.
 
+## Writes
+
+- `useOptimisticAction` (`libs/query/optimistic.ts`) applies the change to the shared cache on tap (`apply`), sends the write with a 15 s timeout and, on failure, restores the previous state (`revert`), classifies the error (`classifyActionError`) and shows a retry toast (`showActionToast`). `preview`/`cancelPreview` let a pointerdown show the state before the click and revert when the gesture is cancelled.
+- `DesiredStateQueue` (`libs/query/desiredState.ts`) coalesces rapid changes to the same resource: only the last desired state is sent, and callers waiting on a superseded intent resolve when it lands.
+- Forms go through `useSubmitGuard` (`hooks/forms/useSubmitGuard.ts`): a synchronous in-flight guard with a stable submission id, so a double tap cannot send the same form twice.
+- `useFormDraft` (`hooks/forms/useFormDraft.ts`) keeps per-viewer drafts in viewer-suffixed storage, surviving session expiry; `discard` clears them.
+- `useStableClientId` (`hooks/forms/useStableClientId.ts`) gives each write a client id that survives retries; the API uses it as the insert key and returns the existing row on conflict, so a repeated write cannot duplicate.
+
 ## Alternatives
 - SWR: smaller, but infinite lists and targeted invalidation need more code of our own.
 - Next.js Router Cache: does not hold data fetched by client components.
