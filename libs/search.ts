@@ -162,3 +162,23 @@ export function buildSearchFilters(query: string): SearchTermFilter[] {
   }));
 }
 
+export function normalizeAccents(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function buildAccentInsensitivePatterns(term: string): string[] {
+  const normalized = normalizeAccents(term);
+  const escaped = escapePostgrestPattern(term);
+  const escapedNormalized = escapePostgrestPattern(normalized);
+
+  const patterns = [`%${escaped}%`];
+
+  if (normalized !== term) {
+    patterns.push(`%${escapedNormalized}%`);
+  }
+
+  return patterns;
+}
+

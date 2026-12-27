@@ -6,7 +6,7 @@ import type { ApiErrorType } from '@/types/api';
 import { cacheOrSet, cacheInvalidatePrefix } from '@/libs/cache';
 import type { Database } from '@/types/database';
 import type { RestaurantSortBy, SortDirection } from '@/libs/search';
-import { parseSearchTerms, escapePostgrestPattern } from '@/libs/search';
+import { parseSearchTerms, escapePostgrestPattern, buildAccentInsensitivePatterns } from '@/libs/search';
 import { parsePaginationFromRequest, isRandomSort } from '@/libs/utils/pagination';
 import { attachCreatorCodes } from '@/libs/creatorCodes';
 
@@ -131,11 +131,15 @@ export async function GET(request: NextRequest) {
       if (search && search.trim()) {
         const terms = parseSearchTerms(search);
         if (terms.length > 0) {
-          const orConditions = terms.map(term => {
-            const pattern = `%${escapePostgrestPattern(term)}%`;
-            return `name.ilike.${pattern},location.ilike.${pattern}`;
-          }).join(',');
-          q = q.or(orConditions);
+          const orConditions: string[] = [];
+          for (const term of terms) {
+            const patterns = buildAccentInsensitivePatterns(term);
+            for (const pattern of patterns) {
+              orConditions.push(`name.ilike.${pattern}`);
+              orConditions.push(`location.ilike.${pattern}`);
+            }
+          }
+          q = q.or(orConditions.join(','));
         }
       }
       if (priceMin !== null) { const v = parseFloat(priceMin); if (!isNaN(v)) q = q.gte('price_per_person', v); }
