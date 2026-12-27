@@ -28,7 +28,7 @@ const selects: string[] = [];
 // Query builder que regista as chamadas e resolve como um pedido Supabase
 function makeQuery(result: { data: unknown[]; count: number }) {
   const q: Record<string, unknown> = {};
-  const chainMethods = ['ilike', 'gte', 'lte', 'eq', 'in', 'order', 'range', 'not'];
+  const chainMethods = ['ilike', 'gte', 'lte', 'eq', 'in', 'order', 'range', 'not', 'or', 'and'];
   for (const m of chainMethods) {
     q[m] = (...args: unknown[]) => {
       calls.push({ method: m, args });
@@ -122,5 +122,34 @@ describe('GET /api/restaurants — filtros no servidor', () => {
     expect(calls.length).toBe(afterFirst); // cache hit
     await GET(new NextRequest(url(4)));
     expect(calls.length).toBeGreaterThan(afterFirst); // filtro diferente = nova consulta
+  });
+});
+
+describe('GET /api/restaurants — pesquisa AND no nome e localização', () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  it('um termo usa or() sobre name e location', async () => {
+    await get('limit=21&search=pizza');
+    const orCalls = callsOf('or');
+    expect(orCalls.length).toBeGreaterThan(0);
+    expect(callsOf('and')).toHaveLength(0);
+    expect(orCalls.every((c) => c.args[0] === 'name.ilike.%pizza%,location.ilike.%pizza%')).toBe(true);
+  });
+
+  it('vários termos combinam com and(or(...),or(...))', async () => {
+    await get('limit=21&search=pizza porto');
+    const andCalls = callsOf('and');
+    expect(andCalls.length).toBeGreaterThan(0);
+    expect(callsOf('or')).toHaveLength(0);
+    const expected = 'or(name.ilike.%pizza%,location.ilike.%pizza%),or(name.ilike.%porto%,location.ilike.%porto%)';
+    expect(andCalls.every((c) => c.args[0] === expected)).toBe(true);
+  });
+
+  it('sem search não emite or/and', async () => {
+    await get('limit=21');
+    expect(callsOf('or')).toHaveLength(0);
+    expect(callsOf('and')).toHaveLength(0);
   });
 });
