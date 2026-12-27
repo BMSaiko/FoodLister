@@ -26,6 +26,10 @@ interface UseNotificationsReturn {
   markAsRead: (notificationId: string) => Promise<void>;
   markAllAsRead: () => Promise<void>;
   deleteNotification: (notificationId: string) => Promise<void>;
+  previewMarkAsRead: (notificationId: string) => void;
+  cancelReadPreview: () => void;
+  previewDelete: (notificationId: string) => void;
+  cancelDeletePreview: () => void;
   hasMore: boolean;
   loadMore: () => Promise<void>;
 }
@@ -195,7 +199,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     };
   }, [user, polling, pollingInterval]);
 
-  const { mutate: mutateRead } = useOptimisticAction<{ id: string }, boolean | undefined>({
+  const { mutate: mutateRead, preview: previewRead, cancelPreview: cancelReadPreview } = useOptimisticAction<{ id: string }, boolean | undefined>({
     mutationFn: async ({ id }, signal) => {
       await queue.current.run(`read:${id}`, true, () => sendNotificationWrite('PATCH', { notificationId: id, read: true }, signal));
     },
@@ -244,7 +248,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     resourceKey: () => 'all',
   });
 
-  const { mutate: mutateDelete } = useOptimisticAction<{ id: string }, { item: Notification; index: number; wasUnread: boolean } | undefined>({
+  const { mutate: mutateDelete, preview: previewDeleteAction, cancelPreview: cancelDeletePreviewAction } = useOptimisticAction<{ id: string }, { item: Notification; index: number; wasUnread: boolean } | undefined>({
     mutationFn: async ({ id }, signal) => {
       try {
         await queue.current.run(`delete:${id}`, true, () => sendNotificationWrite('DELETE', { notificationId: id }, signal));
@@ -293,6 +297,14 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     mutateDelete({ id: notificationId });
   }, [mutateDelete]);
 
+  const previewMarkAsRead = useCallback((notificationId: string) => {
+    previewRead({ id: notificationId });
+  }, [previewRead]);
+
+  const previewDelete = useCallback((notificationId: string) => {
+    previewDeleteAction({ id: notificationId });
+  }, [previewDeleteAction]);
+
   return {
     notifications,
     unreadCount,
@@ -302,6 +314,10 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     markAsRead,
     markAllAsRead,
     deleteNotification,
+    previewMarkAsRead,
+    cancelReadPreview,
+    previewDelete,
+    cancelDeletePreview: cancelDeletePreviewAction,
     hasMore,
     loadMore,
   };

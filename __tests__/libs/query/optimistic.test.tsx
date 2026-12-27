@@ -50,6 +50,7 @@ function renderLike(overrides: Partial<OptimisticActionOptions<LikeVars, void>> 
         apply: (cache, { listId, liked }) => {
           cache.setQueryData(listKey(viewer, listId), current => {
             const data = current as ListData | undefined;
+            if (data?.liked === liked) return data;
             return { liked, count: (data?.count ?? 0) + (liked ? 1 : -1) };
           });
         },
@@ -243,6 +244,105 @@ describe('useOptimisticAction', () => {
     });
     expect(client.getQueryData(key)).toMatchObject({ liked: false, count: 12 });
     expect(toastMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('previews the optimistic state and cancels back to the previous one', async () => {
+    const { client, result } = renderLike();
+    const key = listKey('A', 'a');
+    client.setQueryData(key, { liked: false, count: 12 });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: true });
+    });
+    expect(client.getQueryData(key)).toMatchObject({ liked: true, count: 13 });
+    await act(async () => {
+      result.current.cancelPreview();
+    });
+    expect(client.getQueryData(key)).toMatchObject({ liked: false, count: 12 });
+  });
+
+  it('ignores a second preview while one is active', async () => {
+    const { client, result } = renderLike();
+    const key = listKey('A', 'a');
+    client.setQueryData(key, { liked: false, count: 12 });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: true });
+    });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: false });
+    });
+    expect(client.getQueryData(key)).toMatchObject({ liked: true, count: 13 });
+    await act(async () => {
+      result.current.cancelPreview();
+    });
+    expect(client.getQueryData(key)).toMatchObject({ liked: false, count: 12 });
+  });
+
+  it('commits a previewed action once and reverts to the pre-preview state on failure', async () => {
+    let rejectFn!: (reason?: unknown) => void;
+    const { client, result } = renderLike({
+      mutationFn: () => new Promise((_resolve, reject) => { rejectFn = reject; }),
+    });
+    const key = listKey('A', 'a');
+    client.setQueryData(key, { liked: false, count: 12 });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: true });
+    });
+    await act(async () => {
+      result.current.mutate({ listId: 'a', liked: true });
+    });
+    await waitFor(() => {
+      expect(client.getQueryData(key)).toMatchObject({ liked: true, count: 13 });
+    });
+    await act(async () => {
+      rejectFn(new HttpError(500));
+    });
+    expect(client.getQueryData(key)).toMatchObject({ liked: false, count: 12 });
+    expect(toastMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('reverts a stale preview when committing different variables', async () => {
+    const { client, result } = renderLike();
+    client.setQueryData(listKey('A', 'a'), { liked: false, count: 12 });
+    client.setQueryData(listKey('A', 'b'), { liked: false, count: 5 });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: true });
+    });
+    await act(async () => {
+      result.current.mutate({ listId: 'b', liked: true });
+    });
+    await waitFor(() => {
+      expect(client.getQueryData(listKey('A', 'b'))).toMatchObject({ liked: true, count: 6 });
+    });
+    expect(client.getQueryData(listKey('A', 'a'))).toMatchObject({ liked: false, count: 12 });
+  });
+
+  it('discards the preview revert when the session changed', async () => {
+    const { client, result } = renderLike();
+    const key = listKey('A', 'a');
+    client.setQueryData(key, { liked: false, count: 12 });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: true });
+    });
+    await act(async () => {
+      resetForViewer(client, 'B');
+    });
+    await act(async () => {
+      result.current.cancelPreview();
+    });
+    expect(client.getQueryData(key)).toBeUndefined();
+  });
+
+  it('reverts an active preview when the component unmounts', async () => {
+    const { client, result, unmount } = renderLike();
+    const key = listKey('A', 'a');
+    client.setQueryData(key, { liked: false, count: 12 });
+    await act(async () => {
+      result.current.preview({ listId: 'a', liked: true });
+    });
+    await act(async () => {
+      unmount();
+    });
+    expect(client.getQueryData(key)).toMatchObject({ liked: false, count: 12 });
   });
 
   it('reports pending while a write is in flight', async () => {

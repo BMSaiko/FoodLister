@@ -25,6 +25,17 @@ export interface OptimisticActionResult<TVariables> {
   mutate: (variables: TVariables) => void;
   mutateAsync: (variables: TVariables) => Promise<void>;
   isPending: boolean;
+  preview: (variables: TVariables) => void;
+  cancelPreview: () => void;
+}
+
+function sameVariables<T>(first: T, second: T): boolean {
+  if (Object.is(first, second)) return true;
+  if (typeof first !== 'object' || first === null || typeof second !== 'object' || second === null) return false;
+  const firstKeys = Object.keys(first);
+  const secondKeys = Object.keys(second);
+  if (firstKeys.length !== secondKeys.length) return false;
+  return firstKeys.every(key => Object.is((first as Record<string, unknown>)[key], (second as Record<string, unknown>)[key]));
 }
 
 const pendingByClient = new WeakMap<QueryClient, Map<string, number>>();
@@ -87,6 +98,31 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
     if (mountedRef.current) setIsPending(pendingRef.current > 0);
   }, []);
 
+  const previewRef = useRef<{ epoch: number; variables: TVariables; context: TContext } | null>(null);
+
+  const cancelPreview = useCallback(() => {
+    const pending = previewRef.current;
+    if (pending === null) return;
+    previewRef.current = null;
+    if (pending.epoch === currentSessionEpoch()) {
+      optionsRef.current.revert(client, pending.variables, pending.context);
+    }
+  }, [client]);
+
+  const preview = useCallback((variables: TVariables) => {
+    if (previewRef.current !== null) return;
+    const context = optionsRef.current.apply(client, variables);
+    previewRef.current = { epoch: currentSessionEpoch(), variables, context };
+  }, [client]);
+
+  useEffect(() => () => {
+    const pending = previewRef.current;
+    previewRef.current = null;
+    if (pending !== null && pending.epoch === currentSessionEpoch()) {
+      optionsRef.current.revert(client, pending.variables, pending.context);
+    }
+  }, [client]);
+
   const mutateRef = useRef<(variables: TVariables) => void>(() => {});
 
   const mutateAsync = useCallback(async (variables: TVariables): Promise<void> => {
@@ -101,11 +137,24 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
     const controller = new AbortController();
     let timedOut = false;
     let context: TContext | undefined;
+    let revertTarget: TContext | undefined;
+    let hasRevertTarget = false;
     let applied = false;
     let succeeded = false;
     try {
+      const pending = previewRef.current;
+      previewRef.current = null;
+      if (pending !== null && pending.epoch === epoch) {
+        if (sameVariables(pending.variables, variables)) {
+          revertTarget = pending.context;
+          hasRevertTarget = true;
+        } else {
+          current.revert(client, pending.variables, pending.context);
+        }
+      }
       context = current.apply(client, variables);
       applied = true;
+      if (!hasRevertTarget) revertTarget = context;
       await withTimeout(
         current.mutationFn(variables, controller.signal),
         current.timeoutMs ?? ACTION_TIMEOUT_MS,
@@ -118,7 +167,7 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
       succeeded = true;
     } catch (error) {
       if (currentSessionEpoch() !== epoch) return;
-      if (applied) current.revert(client, variables, context as TContext);
+      if (applied) current.revert(client, variables, revertTarget as TContext);
       const failure = timedOut ? classifyActionError(new ActionTimeoutError()) : classifyActionError(error);
       showActionToast(toastId, {
         messageKey: failure.messageKey,
@@ -147,5 +196,5 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
     mutateRef.current(variables);
   }, []);
 
-  return { mutate, mutateAsync, isPending };
+  return { mutate, mutateAsync, isPending, preview, cancelPreview };
 }

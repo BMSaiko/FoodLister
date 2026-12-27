@@ -10,7 +10,7 @@ export interface LikeState {
   liked: boolean;
 }
 
-interface LikeVars {
+export interface LikeVars {
   listId: string;
   liked: boolean;
 }
@@ -20,7 +20,7 @@ export function useListLike(listId: string, initialData?: LikeState) {
   const queue = useRef(new DesiredStateQueue<boolean>());
   const { data, queryKey } = useListPart<LikeState>(listId, 'like', initialData);
 
-  const { mutate, isPending } = useOptimisticAction<LikeVars, LikeState | undefined>({
+  const { mutate, isPending, preview, cancelPreview } = useOptimisticAction<LikeVars, LikeState | undefined>({
     mutationFn: async ({ listId: id, liked: target }, signal) => {
       await queue.current.run(`list:${id}`, target, async intent => {
         const res = await fetch(`/api/lists/${id}/like`, {
@@ -59,9 +59,13 @@ export function useListLike(listId: string, initialData?: LikeState) {
     resourceKey: ({ listId: id }) => `list:${id}`,
   });
 
-  const toggle = () => {
-    mutate({ listId, liked: !(data?.liked ?? false) });
+  const toggle = (variables?: LikeVars) => {
+    mutate(variables ?? { listId, liked: !(data?.liked ?? false) });
   };
 
-  return { data, count: data?.count ?? 0, liked: data?.liked ?? false, toggle, isPending };
+  const previewToggle = (variables?: LikeVars) => {
+    preview(variables ?? { listId, liked: !(data?.liked ?? false) });
+  };
+
+  return { data, count: data?.count ?? 0, liked: data?.liked ?? false, toggle, previewToggle, cancelPreview, isPending };
 }
