@@ -4,3 +4,4 @@
 {"ts": "2026-12-27T16:00:31.856+00:00", "pid": 1118016, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true}
 {"ts": "2026-12-27T16:04:29.616+00:00", "pid": 1122237, "fase": "verificar", "passo": "gates", "evento": "revertido", "idempotente": true}
 {"ts": "2026-12-27T16:09:20.186+00:00", "pid": 1126846, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 0564ec2893d24a330a4fde5bd961ca9013c214a3"}
+{"ts": "2026-12-27T16:13:08.729+00:00", "pid": 1133759, "fase": "verificar", "passo": "gates", "evento": "revertido", "idempotente": true}
