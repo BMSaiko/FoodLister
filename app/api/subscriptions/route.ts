@@ -6,6 +6,35 @@ import {
 } from '@/libs/stripe';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
+import type { SubscriptionPlan, UserSubscription } from '@/libs/types';
+
+function convertPlan(row: any): SubscriptionPlan {
+  return {
+    id: row.id,
+    name: row.name,
+    description: row.description,
+    priceMonthly: row.price_monthly,
+    priceYearly: row.price_yearly,
+    currency: row.currency,
+    features: row.features || [],
+    isActive: row.is_active,
+    sortOrder: row.sort_order,
+  };
+}
+
+function convertSubscription(row: any): UserSubscription {
+  return {
+    id: row.id,
+    userId: row.user_id,
+    planId: row.plan_id,
+    status: row.status,
+    stripeSubscriptionId: row.stripe_subscription_id,
+    currentPeriodStart: row.current_period_start,
+    currentPeriodEnd: row.current_period_end,
+    cancelAtPeriodEnd: row.cancel_at_period_end,
+    plan: row.plan ? convertPlan(row.plan) : undefined,
+  };
+}
 
 // GET - Get user's subscription and available plans
 export async function GET(request: NextRequest) {
@@ -43,8 +72,8 @@ export async function GET(request: NextRequest) {
       .order('sort_order', { ascending: true });
 
     return NextResponse.json({
-      subscription: subscription || null,
-      plans: plans || [],
+      subscription: subscription ? convertSubscription(subscription) : null,
+      plans: (plans || []).map(convertPlan),
     });
   } catch (error) {
     console.error('Error in subscriptions GET:', error);
