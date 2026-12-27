@@ -1,14 +1,15 @@
 // app/api/lists/route.ts
 import { NextRequest, NextResponse } from 'next/server';
-import { getServerClient } from '@/libs/supabase/server';
+import { getServerClient, getAuthUserResult } from '@/libs/supabase/server';
 import { attachCreatorCodes } from '@/libs/creatorCodes';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import type { Database } from '@/types/database';
 import { parsePaginationFromRequest } from '@/libs/utils/pagination';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 type DbList = Database['public']['Tables']['lists']['Row'];
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
   try {
     const responseObj = NextResponse.next();
     const supabase = await getServerClient(request, responseObj);
@@ -21,7 +22,7 @@ let codesClient: any = supabase;
     let currentUserId: string | null = null;
 
     if (supabase) {
-      const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+      const { data: { user } } = await getAuthUserResult(supabase);
       currentUserId = user?.id ?? null;
 
       if (user) {
@@ -63,7 +64,7 @@ let codesClient: any = supabase;
       let fallbackQuery = fallbackClient.from('lists')
         .select('id, slug, name, description, creator, creator_id, creator_name, is_public, filters, tags, cover_image_url, created_at, updated_at, like_count:list_likes(count)');
       if (supabase) {
-        const { data: { user } } = await supabase.auth.getUser().catch(() => ({ data: { user: null } }));
+        const { data: { user } } = await getAuthUserResult(supabase);
         currentUserId = user?.id ?? null;
         if (user) fallbackQuery = fallbackQuery;
         else fallbackQuery = fallbackQuery.eq('is_public', true);
@@ -90,7 +91,7 @@ let codesClient: any = supabase;
     }
 
     // Fetch collaborator role map for the current user
-    let roleMap = new Map<string, string>();
+    const roleMap = new Map<string, string>();
     if (currentUserId && listsData.length > 0) {
       const supabaseForCollab = supabase;
       if (supabaseForCollab) {
@@ -175,3 +176,5 @@ let codesClient: any = supabase;
       );
     }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);

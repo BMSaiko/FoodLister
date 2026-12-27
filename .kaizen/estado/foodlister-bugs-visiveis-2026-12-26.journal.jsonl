@@ -1,2 +1,4 @@
 {"ts": "2026-12-27T14:59:24.397+00:00", "pid": 667388, "fase": "fazer", "passo": "da", "evento": "inicio", "idempotente": true}
 {"ts": "2026-12-27T15:09:54.740+00:00", "pid": 683589, "fase": "fazer", "passo": "da", "evento": "fim", "idempotente": true}
+{"ts": "2026-12-27T15:12:14.134+00:00", "pid": 685535, "fase": "verificar", "passo": "gates", "evento": "inicio", "idempotente": true}
+{"ts": "2026-12-27T15:12:17.357+00:00", "pid": 685655, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true}

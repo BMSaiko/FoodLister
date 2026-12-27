@@ -4,12 +4,13 @@ import { getServerClient, getPublicServerClient, requireUser } from '@/libs/supa
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import { cacheOrSet, cacheInvalidatePrefix } from '@/libs/cache';
-import type { Database } from '@/types/database';
 import type { RestaurantSortBy, SortDirection } from '@/libs/search';
 import { parsePaginationFromRequest, isRandomSort } from '@/libs/utils/pagination';
 import { attachCreatorCodes } from '@/libs/creatorCodes';
+import { isUuid } from '@/libs/slug';
+import { isValidCoordinates } from '@/libs/search';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
 
-type DbRestaurant = Database['public']['Tables']['restaurants']['Row'];
 
 interface Restaurant {
   id: string;
@@ -37,19 +38,6 @@ interface Restaurant {
   opening_hours?: string | null;
 }
 
-function isValidCoordinates(latitude: number, longitude: number): boolean {
-  return (
-    typeof latitude === 'number' &&
-    typeof longitude === 'number' &&
-    !isNaN(latitude) &&
-    !isNaN(longitude) &&
-    latitude >= -90 &&
-    latitude <= 90 &&
-    longitude >= -180 &&
-    longitude <= 180
-  );
-}
-
 function isCurrentlyOpen(openingHours: string | null): boolean | null {
   if (!openingHours) return null;
   try {
@@ -69,7 +57,7 @@ function isCurrentlyOpen(openingHours: string | null): boolean | null {
   } catch { return null; }
 }
 
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
   const response = NextResponse.next();
   try {
     const supabase = await getServerClient(request, response);
@@ -81,8 +69,7 @@ export async function GET(request: NextRequest) {
     const ratingMin = searchParams.get('rating_min');
     const locationParam = searchParams.get('location');
     const cuisineList = (searchParams.get('cuisines') || '').split(',').map((c) => c.trim()).filter(Boolean);
-    const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-    const cuisinesAreIds = cuisineList.length > 0 && cuisineList.every((c) => UUID_RE.test(c));
+    const cuisinesAreIds = cuisineList.length > 0 && cuisineList.every((c) => isUuid(c));
     // junção !inner só para filtrar (alias próprio: não altera o array cuisine_types devolvido)
     const cuisineFilterEmbed = cuisineList.length
       ? ', cuisine_filter:restaurant_cuisine_types!inner(cuisine_type:cuisine_types!inner(id, name))'
@@ -92,7 +79,7 @@ export async function GET(request: NextRequest) {
     const randomParam = isRandomSort(request);
     const { page, limit, from, to, all: isAll } = parsePaginationFromRequest(request, { defaultLimit: 25 });
     let client = supabase;
-    let isPublicRequest = !supabase;
+    const isPublicRequest = !supabase;
     if (!supabase) {
       const publicClient = await getPublicServerClient();
       if (!publicClient) {
@@ -163,7 +150,7 @@ export async function GET(request: NextRequest) {
     };
 
     // Fetch + map + filter — cached by full query params (300s TTL)
-    const cacheKey = `restaurants:${search||''}:${openNowParam||''}:${priceMin||''}:${priceMax||''}:${ratingMin||''}:${locationParam||''}:${cuisineList.join('|')}:${sortByParam}:${sortDirectionParam}:${randomParam?'r':''}:${isAll?'all':page}:${limit}`;
+    const cacheKey = `restaurants:${search||''}:${openNowParam||''}:${priceMin||''}:${priceMax||''}:${ratingMin||''}:${locationParam||''}:${cuisineList.join('|')}:${sortByParam}:${sortDirectionParam}:${randomParam?'r':''}:${isAll?'all':page}:${limit}:${isPublicRequest?'pub':'auth'}`;
     const { restaurants, pagination, meta } = await cacheOrSet(cacheKey, async () => {
       // Fetch all rows using offset loop (handles >1000 rows from Supabase REST)
       let allRestaurants: any[] = [];
@@ -202,8 +189,9 @@ export async function GET(request: NextRequest) {
         }
       }
 
-      let restaurantsData = allRestaurants;
-      let restaurantsError: any = null;
+      const fetchedRows = allRestaurants.length; // antes do filtro open_now
+      const restaurantsData = allRestaurants;
+      const restaurantsError: any = null;
 
       if (restaurantsError) {
         console.error('Error fetching restaurants:', restaurantsError);
@@ -238,9 +226,15 @@ export async function GET(request: NextRequest) {
       // ponytail: real total for feed (api counts rows); all/popularity already hold the full set
       let realTotal = restaurants.length;
       if (!isAll && !isPopularity) {
+        const startOffset = (page - 1) * limit;
+        if (fetchedRows < limit && (fetchedRows > 0 || page === 1)) {
+          // página incompleta: o total exato é conhecido sem 2.ª consulta
+          realTotal = startOffset + fetchedRows;
+        } else {
         const cq = client.from('restaurants').select('id' + cuisineFilterEmbed, { count: 'exact', head: true });
         const { count } = await applyFilters(cq);
         if (typeof count === 'number') realTotal = count;
+        }
       }
       // popularity ordena o conjunto completo no servidor mas devolve só a página pedida
       if (isPopularity && !isAll) restaurants = restaurants.slice((page - 1) * limit, page * limit);
@@ -297,7 +291,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
   const response = NextResponse.next();
   try {
     const auth = await requireUser(request, response);
@@ -350,3 +344,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const POST = withCachePolicy(privateNoStore, POSTHandler);

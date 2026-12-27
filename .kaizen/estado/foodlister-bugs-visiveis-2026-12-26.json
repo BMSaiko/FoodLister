@@ -1,8 +1,8 @@
 {
  "slug": "foodlister-bugs-visiveis-2026-12-26",
- "fase": "fazer",
- "passo": "da",
- "ts": "2026-12-27T15:09:54.751+00:00",
- "pid": 683589,
+ "fase": "verificar",
+ "passo": "gates",
+ "ts": "2026-12-27T15:12:17.367+00:00",
+ "pid": 685655,
  "interrompido": false
 }

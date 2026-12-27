@@ -1,8 +1,10 @@
 // T48 — PATCH /api/admin/reports/[id] : resolve/dismiss (admin).
 import { NextRequest, NextResponse } from 'next/server';
 import { requireAdmin } from '@/libs/supabase/server';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { serverError } from '@/libs/api-error';
 
-export async function PATCH(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function PATCHHandler(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdmin(request, new NextResponse());
   if (!auth.ok) return auth.response;
 
@@ -20,8 +22,9 @@ export async function PATCH(request: NextRequest, { params }: { params: Promise<
     .eq('id', id);
 
   if (error) {
-    console.error('Admin report update error:', error.message || error);
-    return NextResponse.json({ error: error.message || 'Database error' }, { status: 500 });
+    return serverError('Admin report update error:', error);
   }
   return NextResponse.json({ success: true });
 }
+
+export const PATCH = withCachePolicy(privateNoStore, PATCHHandler);

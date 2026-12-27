@@ -48,7 +48,11 @@ function escapeIcsText(text: string): string {
     .replace(/\\/g, '\\\\')
     .replace(/;/g, '\\;')
     .replace(/,/g, '\\,')
-    .replace(/\n/g, '\\n');
+    .replace(/\r\n|\r|\n/g, '\\n');
+}
+
+function stripLineBreaks(value: string): string {
+  return value.replace(/[\r\n]/g, '');
 }
 
 /**
@@ -85,14 +89,14 @@ export function generateIcsContent(event: IcsEvent): string {
 
   // Add organizer
   if (event.organizer) {
-    lines.push(`ORGANIZER;CN=${escapeIcsText(event.organizer.name)}:mailto:${event.organizer.email}`);
+    lines.push(`ORGANIZER;CN=${escapeIcsText(event.organizer.name)}:mailto:${stripLineBreaks(event.organizer.email)}`);
   }
 
   // Add attendees
   if (event.attendees && event.attendees.length > 0) {
     event.attendees.forEach((attendee, index) => {
       const role = index === 0 ? 'REQ-PARTICIPANT' : 'OPT-PARTICIPANT';
-      lines.push(`ATTENDEE;ROLE=${role};RSVP=TRUE;CN=${escapeIcsText(attendee.name)}:mailto:${attendee.email}`);
+      lines.push(`ATTENDEE;ROLE=${role};RSVP=TRUE;CN=${escapeIcsText(attendee.name)}:mailto:${stripLineBreaks(attendee.email)}`);
     });
   }
 
@@ -119,21 +123,6 @@ export function generateIcsContent(event: IcsEvent): string {
 export function generateIcsBlob(event: IcsEvent): Blob {
   const content = generateIcsContent(event);
   return new Blob([content], { type: 'text/calendar;charset=utf-8' });
-}
-
-/**
- * Download ICS file in the browser
- */
-export function downloadIcsFile(event: IcsEvent, filename?: string): void {
-  const blob = generateIcsBlob(event);
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename || `refeição-${event.title.toLowerCase().replace(/\s+/g, '-')}.ics`;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
 }
 
 /**

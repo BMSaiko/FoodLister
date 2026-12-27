@@ -5,15 +5,16 @@ import { getServerClient, getPublicServerClient, requireUser } from '@/libs/supa
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import { cacheInvalidatePrefix } from '@/libs/cache';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import type { Database } from '@/libs/supabase/types';
 import { checkRateLimit } from '@/libs/rate-limit';
 import { createNotification } from '@/libs/notifications/service';
 import { notifyMentionedUsers } from '@/libs/mentions';
 import { parsePaginationFromRequest } from '@/libs/utils/pagination';
 import { isUuid, resolveRestaurantId } from '@/libs/slug';
+import { updateRestaurantRating } from '@/libs/restaurantRating';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, REVIEW_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
-type DbClient = SupabaseClient<Database>;
 // Database type is incomplete — use explicit query types
 type ReviewRow = any;
 type ProfileRow = any;
@@ -27,41 +28,7 @@ interface ProcessedReview extends ReviewRow {
   };
 }
 
-// Helper function to update restaurant rating based on reviews
-async function updateRestaurantRating(restaurantId: string) {
-  const supabase = getClient();
-
-  try {
-    const { data: reviews, error: reviewsError } = await supabase
-      .from('reviews')
-      .select('rating')
-      .eq('restaurant_id', restaurantId) as any;
-
-    if (reviewsError) {
-      console.error('Error fetching reviews for rating calculation:', reviewsError);
-      return;
-    }
-
-    let averageRating = 0;
-    if (reviews && reviews.length > 0) {
-      const totalRating = reviews.reduce((sum: number, review: any) => sum + review.rating, 0);
-      averageRating = totalRating / reviews.length;
-    }
-
-    const { error: updateError } = await (supabase as any)
-      .from('restaurants')
-      .update({ rating: averageRating })
-      .eq('id', restaurantId);
-
-    if (updateError) {
-      console.error('Error updating restaurant rating:', updateError);
-    }
-  } catch (error) {
-    console.error('Error in updateRestaurantRating:', error);
-  }
-}
-
-export async function GET(request: NextRequest) {
+async function GETHandler(request: NextRequest) {
   // Rate limiting
   const ip = request.headers.get('x-forwarded-for') || 'unknown';
   const { allowed, remaining } = checkRateLimit(`reviews-get-${ip}`, 30, 60_000);
@@ -113,8 +80,7 @@ export async function GET(request: NextRequest) {
         const errorType = 'DATABASE_ERROR' as ApiErrorType;
         return NextResponse.json({
           error: getErrorMessage(errorType),
-          code: errorType,
-          details: 'Execute supabase/migrations/003_add_reviews.sql in your Supabase SQL Editor'
+          code: errorType
         }, { status: 500 });
       }
 
@@ -190,18 +156,21 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function POST(request: NextRequest) {
-  // Rate limiting
-  const ip = request.headers.get('x-forwarded-for') || 'unknown';
-  const rateLimitResult = checkRateLimit(`reviews-post-${ip}`, 10, 60_000);
-  if (!rateLimitResult.allowed) {
-    return NextResponse.json(
-      { error: 'Too many requests', code: 'RATE_LIMITED' },
-      { status: 429, headers: { 'X-RateLimit-Remaining': String(rateLimitResult.remaining) } }
-    );
-  }
+async function POSTHandler(request: NextRequest) {
   try {
     const response = NextResponse.next();
+    const auth = await requireUser(request, response);
+    if (!auth.ok) return auth.response;
+    const user = auth.user;
+
+    const rateLimitResult = checkRateLimit(`reviews-post-${user.id}`, 10, 60_000);
+    if (!rateLimitResult.allowed) {
+      return NextResponse.json(
+        { error: 'Too many requests', code: 'RATE_LIMITED' },
+        { status: 429, headers: { 'X-RateLimit-Remaining': String(rateLimitResult.remaining) } }
+      );
+    }
+
     const supabase = await getServerClient(request, response);
     const body: Record<string, unknown> = await request.json();
     const restaurant_id = body.restaurant_id as string | undefined;
@@ -209,6 +178,10 @@ export async function POST(request: NextRequest) {
     const comment = body.comment as string | undefined;
     const amount_spent = body.amount_spent as number | undefined;
     const images = Array.isArray(body.images) ? body.images.slice(0, 5) : [];
+
+    if (isTooLong(comment, REVIEW_COMMENT_MAX)) {
+      return textTooLongResponse(REVIEW_COMMENT_MAX);
+    }
 
     if (!restaurant_id || !rating) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
@@ -251,11 +224,6 @@ export async function POST(request: NextRequest) {
         { status: 500 }
       );
     }
-
-    // Any authenticated user can create their own review
-    const auth = await requireUser(request, response);
-    if (!auth.ok) return auth.response;
-    const user = auth.user;
 
     const { data: existingReview, error: checkError } = await supabase
       .from('reviews')
@@ -317,7 +285,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    await updateRestaurantRating(resolvedRestaurantId);
+    await updateRestaurantRating(getClient(), resolvedRestaurantId);
 
     // ponytail: notify the restaurant owner that a review was posted
     const { data: reviewRestaurant } = await supabase
@@ -367,3 +335,7 @@ export async function POST(request: NextRequest) {
     );
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const POST = withCachePolicy(privateNoStore, POSTHandler);

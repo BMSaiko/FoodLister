@@ -1,6 +1,5 @@
 import EmptyState from "@/components/ui/EmptyState";
 import React, { useState, useEffect, forwardRef, useRef } from "react";
-import { Star, Edit, Trash2 } from "lucide-react";
 import { Review } from "@/libs/types";
 import { formatDate, formatPrice } from "@/utils/formatters";
 import { toast } from "react-toastify";
@@ -8,6 +7,8 @@ import Link from "next/link";
 import ReviewForm from "./ReviewForm";
 import TruncateText from "@/components/ui/common/TruncateText";
 import ReportButton from "@/components/ui/common/ReportButton";
+import Icon from '@/components/ui/icons/Icon';
+import SmartImage from "@/components/ui/common/SmartImage";
 
 interface ReviewsFeedProps {
   restaurantId: string;
@@ -72,7 +73,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
         </h2>
         {user && !showForm && (
           <button onClick={() => setShowForm(true)} className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-black rounded-full hover:bg-amber-400 transition-all duration-200 text-sm font-semibold min-h-[44px] hover:scale-105">
-            <Star className="h-4 w-4 fill-current" /><span>Avaliar</span>
+            <Icon name="estrela" className="h-4 w-4 fill-current" /><span>Avaliar</span>
           </button>
         )}
       </div>
@@ -86,7 +87,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
               <div className="leading-none"><span className="text-5xl font-light tracking-[-0.04em] text-white">{(restaurantRating || 0).toFixed(1)}</span><span className="ml-1.5 text-sm text-white/35">/ 5</span></div>
               <div className="flex items-center gap-0.5 mt-2">
                 {Array(5).fill(0).map((_, i) => (
-                  <Star key={i} className={"h-4 w-4 " + (i < Math.round(restaurantRating || 0) ? "text-amber-400 fill-current" : "text-white/15")} />
+                  <Icon name="estrela" key={i} className={"h-4 w-4 " + (i < Math.round(restaurantRating || 0) ? "text-amber-400 fill-current" : "text-white/15")} />
                 ))}
               </div>
             </div>
@@ -131,7 +132,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
           className="rounded-3xl bg-white/[0.02] border border-white/[0.04]"
           action={user && !showForm ? (
             <button onClick={() => setShowForm(true)} className="inline-flex items-center px-5 bg-amber-500 text-black rounded-full hover:bg-amber-400 transition-colors text-sm font-semibold">
-              <Star className="h-4 w-4 mr-2 fill-current" />Fazer avaliação
+              <Icon name="estrela" className="h-4 w-4 mr-2 fill-current" />Fazer avaliação
             </button>
           ) : undefined}
         />
@@ -141,7 +142,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
             <div key={review.id + "-" + i} id={"review-" + review.id} className="group p-[18px] rounded-2xl bg-white/[0.03] border border-white/[0.08] hover:border-white/[0.14] transition-colors duration-300">
               <div className="flex items-start gap-3">
                 {review.user.profileImage ? (
-                  <img src={review.user.profileImage} alt={review.user.name} className="w-10 h-10 rounded-full object-cover ring-2 ring-white/[0.06] flex-shrink-0" />
+                  <span className="relative block w-10 h-10 rounded-full overflow-hidden ring-2 ring-white/[0.06] flex-shrink-0"><SmartImage src={review.user.profileImage} alt={review.user.name} sizes="40px" className="object-cover" /></span>
                 ) : (
                   <div className="w-10 h-10 bg-amber-500/10 rounded-full flex items-center justify-center ring-1 ring-amber-500/15 flex-shrink-0">
                     <span className="text-amber-400 font-semibold text-sm">{review.user.name.charAt(0).toUpperCase()}</span>
@@ -154,7 +155,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
                       <div className="text-xs text-white/35 mt-0.5">{formatDate(review.created_at)}</div>
                     </div>
                     <div className="flex items-center gap-0.5 flex-shrink-0">
-                      {Array(5).fill(0).map((_, si) => (<Star key={si} className={"h-3.5 w-3.5 " + (si < review.rating ? "text-amber-400 fill-current" : "text-white/15")} />))}
+                      {Array(5).fill(0).map((_, si) => (<Icon name="estrela" key={si} className={"h-3.5 w-3.5 " + (si < review.rating ? "text-amber-400 fill-current" : "text-white/15")} />))}
                     </div>
                   </div>
                   {review.comment && <TruncateText text={review.comment} maxLength={150} highlightMentions className="text-sm text-white/50 leading-relaxed" />}
@@ -162,8 +163,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
                   {review.images && review.images.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {review.images.map((img, ii) => (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img key={img + ii} src={img} alt="" className="h-[84px] w-[84px] rounded-[10px] object-cover" />
+                        <span key={img + ii} className="relative block h-[84px] w-[84px] rounded-[10px] overflow-hidden"><SmartImage src={img} alt="" sizes="84px" className="object-cover" /></span>
                       ))}
                     </div>
                   )}
@@ -171,8 +171,8 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
                     {user && <ReportButton targetType="review" targetId={review.id} label="Denunciar" />}
                     {user && (review.user_id === user.id || userProfile?.isAdmin) && (
                       <>
-                        <button onClick={() => { setEditing(review); setShowForm(true); }} className="flex items-center gap-1.5 min-h-[32px] text-white/55 hover:text-amber-400 transition-colors"><Edit className="h-3.5 w-3.5" />Editar</button>
-                        <button onClick={() => handleDelete(review.id)} className="flex items-center gap-1.5 min-h-[32px] text-red-400 hover:text-red-300 transition-colors"><Trash2 className="h-3.5 w-3.5" />Eliminar</button>
+                        <button onClick={() => { setEditing(review); setShowForm(true); }} className="flex items-center gap-1.5 min-h-[32px] text-white/55 hover:text-amber-400 transition-colors"><Icon name="editar" className="h-3.5 w-3.5" />Editar</button>
+                        <button onClick={() => handleDelete(review.id)} className="flex items-center gap-1.5 min-h-[32px] text-red-400 hover:text-red-300 transition-colors"><Icon name="apagar" className="h-3.5 w-3.5" />Eliminar</button>
                       </>
                     )}
                   </div>

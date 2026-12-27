@@ -3,6 +3,9 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient, requireUser } from '@/libs/supabase/server';
 import { ensureUserProfileExists } from '@/libs/auth';
 import type { SupabaseClient } from '@supabase/supabase-js';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, REVIEW_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
 type ReviewRow = any;
 type ProfileRow = any;
@@ -34,23 +37,17 @@ async function getUserProfileData(supabase: SupabaseClient | null, userId: strin
       .eq('id', userId)
       .single();
 
-    const displayName = (!profileError && profileData !== null)
-      ? (profileData as ProfileRow).display_name
-      : null;
-
-    const avatarUrl = (!profileError && profileData !== null)
-      ? (profileData as ProfileRow).avatar_url
-      : null;
-
-    const email = (!userError && userData !== null)
+    const profile = !profileError ? (profileData as ProfileRow | null) : null;
+    const email = !userError && userData !== null
       ? (userData as { email: string }).email
       : null;
 
-    const userIdCode = (!profileError && profileData !== null)
-      ? (profileData as ProfileRow).user_id_code
-      : null;
-
-    return { displayName, avatarUrl, email, userIdCode };
+    return {
+      displayName: profile ? profile.display_name : null,
+      avatarUrl: profile ? profile.avatar_url : null,
+      email,
+      userIdCode: profile ? profile.user_id_code : null
+    };
   } catch (error) {
     console.error(`Error fetching profile for user ${userId}:`, error);
     return { displayName: null, avatarUrl: null, email: null, userIdCode: null };
@@ -72,12 +69,12 @@ function transformReviewData(review: ReviewRow, userProfile: UserProfileData) {
       id: review.user_id,
       name: displayName || review.user_name || emailName || 'Anonymous User',
       profileImage: avatarUrl,
-      userIdCode: userIdCode
+      userIdCode
     }
   };
 }
 
-export async function GET(
+async function GETHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -144,7 +141,7 @@ export async function GET(
   }
 }
 
-export async function PUT(
+async function PUTHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -161,6 +158,10 @@ export async function PUT(
     const comment = body.comment as string | undefined;
     const amount_spent = body.amount_spent as number | undefined;
     const images = Array.isArray(body.images) ? body.images.slice(0, 5) : undefined;
+
+    if (isTooLong(comment, REVIEW_COMMENT_MAX)) {
+      return textTooLongResponse(REVIEW_COMMENT_MAX);
+    }
 
     if (!rating) {
       return NextResponse.json({ error: 'Rating is required' }, { status: 400 });
@@ -224,7 +225,7 @@ export async function PUT(
   }
 }
 
-export async function DELETE(
+async function DELETEHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -255,3 +256,9 @@ export async function DELETE(
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const PUT = withCachePolicy(privateNoStore, PUTHandler);
+
+export const DELETE = withCachePolicy(privateNoStore, DELETEHandler);

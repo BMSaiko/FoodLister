@@ -1,0 +1,106 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [Deploy]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Só mostra versão e notas; não cria tag, Release nem escreve na BD'
+        type: boolean
+        default: true
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: Tag, Release e notas
+    runs-on: ubuntu-latest
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    env:
+      DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Ler versão e notas
+        id: versao
+        run: |
+          VERSION=$(node -p "require('./package.json').version")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[" v "\\]" { dentro=1; next }
+            dentro && /^## \[/ { exit }
+            dentro { print }
+          ' CHANGELOG.md > release-notes.md
+          if [ ! -s release-notes.md ]; then
+            echo "CHANGELOG.md sem secção [$VERSION]" >&2
+            exit 1
+          fi
+          echo "Versão: v$VERSION"
+          cat release-notes.md
+
+      - name: Criar tag e Release (se não existirem)
+        if: env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.versao.outputs.version }}
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "Release v$VERSION já existe; nada a fazer"
+          else
+            gh release create "v$VERSION" --target "$(git rev-parse HEAD)" \
+              --title "v$VERSION" --notes-file release-notes.md
+          fi
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      # Só leitura: bloqueia a publicação se houver migrations por aplicar em prod.
+      # Sem o segredo SUPABASE_DB_URL fica um aviso visível (não bloqueia).
+      - name: Verificar migrations em prod (só leitura)
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/release/check-migrations.mjs
+
+      - name: Publicar notas em release_notes (backfill)
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ "$DRY_RUN" = 'true' ]; then
+            npx tsx scripts/release/publish-notes.ts --dry-run
+          else
+            npx tsx scripts/release/publish-notes.ts
+          fi
+
+      - name: Abrir issue se a Release falhar
+        if: failure() && env.DRY_RUN != 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          echo "::error::Release falhou: ver $RUN_URL"
+          gh issue create --title "Release falhou (${{ steps.versao.outputs.version }})" \
+            --body "O workflow Release falhou: $RUN_URL. Runbook: docs/guides/release-guide.md"

@@ -5,9 +5,12 @@ import { resolveListId } from '@/libs/slug';
 import type { ApiErrorType } from '@/types/api';
 import { createNotification } from '@/libs/notifications/service';
 import { notifyMentionedUsers } from '@/libs/mentions';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { isTooLong, LIST_COMMENT_MAX } from '@/libs/text-limits';
+import { textTooLongResponse } from '@/libs/text-too-long';
 
 // GET - Fetch all comments for a list
-export async function GET(
+async function GETHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -44,14 +47,14 @@ export async function GET(
     }
 
     return NextResponse.json({ comments: comments || [] });
-  } catch (_error: unknown) {
+  } catch {
     const errorType = 'INTERNAL_ERROR' as ApiErrorType;
     return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
   }
 }
 
 // POST - Create a new comment
-export async function POST(
+async function POSTHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -82,6 +85,10 @@ export async function POST(
     if (!comment || comment.trim().length === 0) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
       return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
+    }
+
+    if (isTooLong(comment, LIST_COMMENT_MAX)) {
+      return textTooLongResponse(LIST_COMMENT_MAX);
     }
 
     // Get user's display name
@@ -141,14 +148,14 @@ export async function POST(
         }
       }
     });
-  } catch (_error: unknown) {
+  } catch {
     const errorType = 'INTERNAL_ERROR' as ApiErrorType;
     return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
   }
 }
 
 // DELETE - Delete a comment
-export async function DELETE(
+async function DELETEHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -210,14 +217,14 @@ export async function DELETE(
     }
 
     return NextResponse.json({ success: true, message: 'Comment deleted successfully' });
-  } catch (_error: unknown) {
+  } catch {
     const errorType = 'INTERNAL_ERROR' as ApiErrorType;
     return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
   }
 }
 
 // PUT - Edit a comment
-export async function PUT(
+async function PUTHandler(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
@@ -248,6 +255,10 @@ export async function PUT(
     if (!commentId || !newText || newText.trim().length === 0) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
       return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
+    }
+
+    if (isTooLong(newText, LIST_COMMENT_MAX)) {
+      return textTooLongResponse(LIST_COMMENT_MAX);
     }
 
     // Check if user owns the comment
@@ -288,8 +299,16 @@ export async function PUT(
     }
 
     return NextResponse.json({ comment: updated });
-  } catch (_error: unknown) {
+  } catch {
     const errorType = 'INTERNAL_ERROR' as ApiErrorType;
     return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });
   }
 }
+
+export const GET = withCachePolicy(privateNoStore, GETHandler);
+
+export const POST = withCachePolicy(privateNoStore, POSTHandler);
+
+export const DELETE = withCachePolicy(privateNoStore, DELETEHandler);
+
+export const PUT = withCachePolicy(privateNoStore, PUTHandler);

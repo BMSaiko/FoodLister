@@ -1,16 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { checkRateLimit } from '@/libs/rate-limit';
+import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { requireUser } from '@/libs/supabase/server';
 
 /**
  * API endpoint for image upload to Cloudinary
  * Complete reimplementation from scratch
  */
-export async function POST(request: NextRequest) {
+async function POSTHandler(request: NextRequest) {
   try {
+    const auth = await requireUser(request, new NextResponse());
+    if (!auth.ok) return auth.response;
+
     // ponytail T51: cooldown on a heavy, paid (Cloudinary) endpoint. Shared guard at
     // the route covers every upload caller. Reuses checkRateLimit like reviews/meals.
-    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
-    const { allowed } = checkRateLimit(`upload-post-${ip}`, 10, 60_000);
+    const { allowed } = checkRateLimit(`upload-post-${auth.user.id}`, 10, 60_000);
     if (!allowed) {
       return NextResponse.json(
         { error: 'Too many requests', code: 'RATE_LIMITED' },
@@ -187,3 +191,5 @@ function generateCloudinarySignature(params: Record<string, any>, apiSecret: str
     .update(sortedParams + apiSecret)
     .digest('hex');
 }
+
+export const POST = withCachePolicy(privateNoStore, POSTHandler);
