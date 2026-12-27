@@ -129,3 +129,36 @@ export function parseNearbySearchParams(searchParams: URLSearchParams): NearbySe
   };
 }
 
+export interface SearchTermFilter {
+  term: string;
+  field: 'name' | 'location';
+  pattern: string;
+}
+
+export function parseSearchTerms(query: string): string[] {
+  if (!query || !query.trim()) return [];
+
+  const terms = query
+    .trim()
+    .split(/\s+/)
+    .filter(t => t.length > 0);
+
+  const unique = Array.from(new Set(terms));
+
+  return unique.slice(0, 6);
+}
+
+export function escapePostgrestPattern(term: string): string {
+  return term.replace(/[%_]/g, '\\$&');
+}
+
+export function buildSearchFilters(query: string): SearchTermFilter[] {
+  const terms = parseSearchTerms(query);
+
+  return terms.map(term => ({
+    term,
+    field: 'name' as const,
+    pattern: `%${escapePostgrestPattern(term)}%`
+  }));
+}
+
