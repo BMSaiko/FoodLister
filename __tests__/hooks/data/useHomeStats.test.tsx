@@ -15,12 +15,12 @@ describe('useHomeStats', () => {
     mockResponse(200, { data: stats });
     const wrapper = withClient(createTestClient());
     const first = renderHook(() => useHomeStats(), { wrapper });
-    expect(first.result.current).toEqual({ home: null, status: 'loading' });
-    await waitFor(() => expect(first.result.current).toEqual({ home: stats, status: 'ok' }));
+    expect(first.result.current).toEqual({ home: null, status: 'loading', reload: expect.any(Function) });
+    await waitFor(() => expect(first.result.current).toEqual({ home: stats, status: 'ok', reload: expect.any(Function) }));
     first.unmount();
 
     const second = renderHook(() => useHomeStats(), { wrapper });
-    expect(second.result.current).toEqual({ home: stats, status: 'ok' });
+    expect(second.result.current).toEqual({ home: stats, status: 'ok', reload: expect.any(Function) });
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 
@@ -30,6 +30,6 @@ describe('useHomeStats', () => {
   ])('reports an error when %s', async (_, status, body) => {
     mockResponse(status, body);
     const { result } = renderHook(() => useHomeStats(), { wrapper: withClient(createTestClient()) });
-    await waitFor(() => expect(result.current).toEqual({ home: null, status: 'error' }));
+    await waitFor(() => expect(result.current).toEqual({ home: null, status: 'error', reload: expect.any(Function) }));
   });
 });

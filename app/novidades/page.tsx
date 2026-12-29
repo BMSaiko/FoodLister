@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Container } from '@/components/ui/Container';
 import ReleaseFeed from '@/components/releases/ReleaseFeed';
+import NovidadesError from '@/components/releases/NovidadesError';
 import { getPublicServerClient } from '@/libs/supabase/server';
 import { cacheOrSet } from '@/libs/cache';
 import { DEFAULT_LIMIT, listReleases, type ReleasePage } from '@/libs/releases/server';
@@ -12,20 +13,20 @@ export const metadata: Metadata = {
   description: 'O que mudou no FoodLister, versão a versão.',
 };
 
-async function load(): Promise<ReleasePage> {
+async function load(): Promise<ReleasePage & { failed: boolean }> {
   const empty: ReleasePage = { releases: [], page: 1, hasMore: false };
   try {
     const client = await getPublicServerClient();
-    if (!client) return empty;
-    return await cacheOrSet(`releases:1:${DEFAULT_LIMIT}`, () => listReleases(client, 1, DEFAULT_LIMIT), 300);
+    if (!client) return { ...empty, failed: false };
+    return { ...(await cacheOrSet(`releases:1:${DEFAULT_LIMIT}`, () => listReleases(client, 1, DEFAULT_LIMIT), 300)), failed: false };
   } catch (error) {
     console.error('Error loading releases:', error);
-    return empty;
+    return { ...empty, failed: true };
   }
 }
 
 export default async function NovidadesPage() {
-  const { releases, hasMore } = await load();
+  const { releases, hasMore, failed } = await load();
   return (
     <>
       <Container>
@@ -38,7 +39,7 @@ export default async function NovidadesPage() {
               <p className="text-[var(--gray-500)]">O que mudou no FoodLister, versão a versão.</p>
             </div>
           </div>
-          <ReleaseFeed releases={releases} hasMore={hasMore} />
+          {failed ? <NovidadesError /> : <ReleaseFeed releases={releases} hasMore={hasMore} />}
         </main>
       </Container>
     </>

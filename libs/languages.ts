@@ -460,6 +460,8 @@ export const EN: Record<string, string> = {
   "Image uploaded successfully!": "Image uploaded successfully!",
   "Tentar de novo": "Try again",
   "Não conseguimos carregar a refeição": "We couldn't load the meal",
+  "Não conseguimos carregar o perfil": "We couldn't load the profile",
+  "Este perfil não existe ou está privado.": "This profile doesn't exist or is private.",
   "Verifica a ligação e tenta de novo.": "Check your connection and try again.",
   "Sem ligação. Verifica a tua rede e tenta de novo.": "No connection. Check your network and try again.",
   "O pedido demorou demasiado tempo. Tenta de novo.": "The request took too long. Try again.",

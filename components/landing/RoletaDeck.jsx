@@ -31,7 +31,7 @@ function sample(list, n, avoid) {
  * Roleta da home: baralho de 5 cartas sorteadas dos restaurantes recebidos
  * (top por rating). "Girar" baralha e revela outra no centro.
  */
-export default function RoletaDeck({ restaurants = [], loading = false, error = false, anon = true, onPick, children }) {
+export default function RoletaDeck({ restaurants = [], loading = false, error = false, anon = true, onPick, onRetry, children }) {
   const [cards, setCards] = useState([]);
   const [phase, setPhase] = useState('idle'); // idle | hide | stack | riff | reveal
   const [tovi, setTovi] = useState(0);
@@ -92,10 +92,21 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
     return (
       <div className="roleta">
         <div className="roleta-fb">
-          <p>
-            A roleta precisa de restaurantes.<br />
-            <Link href="/restaurants/create" className="roleta-link">Sugere o primeiro</Link>
-          </p>
+          {error ? (
+            <>
+              <p>Não conseguimos carregar os restaurantes.</p>
+              {onRetry && (
+                <button type="button" onClick={onRetry} className="roleta-link">
+                  Tentar de novo
+                </button>
+              )}
+            </>
+          ) : (
+            <p>
+              A roleta precisa de restaurantes.<br />
+              <Link href="/restaurants/create" className="roleta-link">Sugere o primeiro</Link>
+            </p>
+          )}
         </div>
         <div className="roleta-pick" />
         <div className="roleta-ctas">

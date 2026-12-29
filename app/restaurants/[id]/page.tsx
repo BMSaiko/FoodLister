@@ -23,6 +23,8 @@ import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { useMyProfile } from "@/hooks/auth/useMyProfile";
 import RestaurantDetailSkeleton from "@/components/skeletons/RestaurantDetailSkeleton";
+import ErrorState from "@/components/ui/ErrorState";
+import EmptyState from "@/components/ui/EmptyState";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
 const ReviewsSkeleton = () => (
@@ -47,7 +49,7 @@ export default function RestaurantDetails() {
   const { navigate } = useAppNavigation();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
-    onReviewSubmitted, deleteReview,
+    onReviewSubmitted, deleteReview, reload,
   } = useRestaurantDetail(id);
   const { deleteRestaurant } = useDeleteRestaurant();
 
@@ -68,17 +70,36 @@ export default function RestaurantDetails() {
     return <RestaurantDetailSkeleton />;
   }
 
+  if (status === 'error') {
+    return (
+      <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
+        <ErrorState
+          title="Não conseguimos carregar o restaurante"
+          description="Verifica a tua ligação e tenta de novo."
+          onRetry={reload}
+          backHref="/restaurants"
+          backLabel="Ver restaurantes"
+        />
+      </div>
+    );
+  }
+
   if (status !== 'ready' || !restaurant) {
     return (
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
-        <div className="container mx-auto px-4 py-8 text-center">
-          <h2 className="text-2xl font-bold text-white/90">
-            {status === 'error' ? 'Não foi possível carregar o restaurante' : 'Restaurante não encontrado'}
-          </h2>
-          <Link href="/restaurants" className="mt-4 inline-block text-amber-600 hover:underline">
-            Voltar para a página de restaurantes
-          </Link>
-        </div>
+        <EmptyState
+          mascot="triste"
+          title="Restaurante não encontrado"
+          description="Este restaurante não existe ou foi removido."
+          action={
+            <Link
+              href="/restaurants"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition-colors"
+            >
+              Ver restaurantes
+            </Link>
+          }
+        />
       </div>
     );
   }

@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useApiClient } from '@/hooks/auth/useApiClient';
-import { fetchJson } from '@/libs/query/fetcher';
+import { fetchJson, HttpError } from '@/libs/query/fetcher';
 import { queryKeys } from '@/libs/query/keys';
 import { useProfileViewer } from './useProfileViewer';
 
@@ -43,6 +43,7 @@ export function useUserProfile(userId: string) {
     profile: data ?? null,
     loading: Boolean(userId) && !signedOut && !data && (!error || isFetching),
     error: error && !data ? error.message : null,
+    notFound: !data && error instanceof HttpError && error.status === 404,
     refetch,
   };
 }
