@@ -64,7 +64,7 @@ export type MealStatus = 'loading' | 'ready' | 'notFound' | 'error';
 
 function mealStatus(data: MealDetail | null | undefined, error: unknown): MealStatus {
   if (data) return 'ready';
-  if (error) return error instanceof HttpError && error.status === 404 ? 'notFound' : 'error';
+  if (error) return error instanceof HttpError && [401, 403, 404].includes(error.status) ? 'notFound' : 'error';
   if (data === null) return 'notFound';
   return 'loading';
 }

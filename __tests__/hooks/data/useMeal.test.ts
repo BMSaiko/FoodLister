@@ -65,6 +65,24 @@ describe('useMeal', () => {
     expect(result.current.status).toBe('error');
   });
 
+  it('reports a forbidden meal as not found, not as error', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith('/api/meals/scheduled') ? reply(200, { data: [] }) : reply(403, {})
+    );
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.meal).toBeNull();
+    expect(result.current.status).toBe('notFound');
+  });
+
+  it('reports an expired session as not found', async () => {
+    fetchMock.mockResolvedValue(reply(401, {}));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.meal).toBeNull();
+    expect(result.current.status).toBe('notFound');
+  });
+
   it('reports a network failure as error', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
     const { result } = setup();
