@@ -8,9 +8,11 @@ import ListForm from "components/lists/ListForm";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { toast } from "react-toastify";
 import ToviLoader from "@/components/loading/ToviLoader";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function CreateList() {
   const router = useRouter();
+  const { t } = useLanguage();
   const { navigate } = useAppNavigation();
   const { user, loading: authLoading } = useAuthUser();
 
@@ -31,18 +33,18 @@ export default function CreateList() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error("Precisa de estar autenticado para criar listas.", {
+      toast.error(t("Precisa de estar autenticado para criar listas."), {
         position: "top-center",
         autoClose: 3000,
         theme: "dark"
       });
       router.push("/auth/signin");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, t]);
 
   const handleSubmit = async () => {
     if (!user) {
-      toast.error("Precisa de estar autenticado para criar uma lista.", {
+      toast.error(t("Precisa de estar autenticado para criar uma lista."), {
         position: "top-center",
         autoClose: 4000,
         theme: "dark"

@@ -2,6 +2,7 @@
 
 import React, { useState, KeyboardEvent } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ListTagsInputProps {
   tags: string[];
@@ -18,7 +19,8 @@ const TAG_COLORS = [
   { bg: 'bg-[var(--pink-100)]', text: 'text-[var(--pink-800)]', border: 'border-[var(--pink-200)]' },
 ];
 
-export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar tag...' }: ListTagsInputProps) {
+export default function ListTagsInput({ tags, onChange, placeholder }: ListTagsInputProps) {
+  const { t } = useLanguage();
   const [inputValue, setInputValue] = useState('');
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -43,7 +45,7 @@ export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar
     <div className="space-y-2">
       <div className="flex items-center gap-2 text-sm text-[var(--gray-600)]">
         <Icon name="etiqueta" className="h-4 w-4" />
-        <span>Tags</span>
+        <span>{t("Tags")}</span>
       </div>
       
       <div className="flex flex-wrap gap-2 p-2 border border-[var(--gray-200)] rounded-lg bg-[var(--card-bg)]">
@@ -59,7 +61,7 @@ export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar
                 type="button"
                 onClick={() => removeTag(tag)}
                 className="hover:opacity-70 transition-opacity"
-                aria-label={`Remover tag ${tag}`}
+                aria-label={t("Remover tag {tag}", { tag })}
               >
                 <Icon name="fechar" className="h-3 w-3" />
               </button>
@@ -71,13 +73,13 @@ export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("Adicionar tag...")}
           className="flex-1 min-w-[120px] text-sm border-0 focus:ring-0 focus:outline-none bg-transparent"
         />
       </div>
       
       <p className="text-xs text-[var(--gray-500)]">
-        Pressione Enter para adicionar, Backspace para remover
+        {t("Pressione Enter para adicionar, Backspace para remover")}
       </p>
     </div>
   );

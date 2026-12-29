@@ -2,6 +2,11 @@ import { useSyncExternalStore } from 'react';
 import { act, fireEvent, render, screen } from '@testing-library/react';
 import ListRestaurantView from '@/components/ui/lists/ListRestaurantView';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('next/navigation', () => ({
   useSearchParams: () => {
     const search = useSyncExternalStore(

@@ -5,6 +5,11 @@ import UserReviewsSection from '@/components/ui/profile/sections/reviews/UserRev
 import { createTestClient, withClient } from '../../helpers/queryWrapper';
 import { queryKeys } from '@/libs/query/keys';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'viewer' }));
 const mockNavigate = jest.fn();
 jest.mock('@/hooks/navigation/useAppNavigation', () => ({ __esModule: true, default: () => ({ navigate: mockNavigate }) }));

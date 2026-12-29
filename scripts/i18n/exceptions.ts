@@ -7,4 +7,10 @@ export const EXCEPTIONS: Exception[] = [
   { text: 'Apple Maps', reason: 'brand name, identical in EN' },
   { text: 'Ctrl K', reason: 'keyboard shortcut' },
   { text: '⌘K', reason: 'keyboard shortcut' },
+  { text: 'text-[var(--amber-800)]', reason: 'CSS class name, not translatable' },
+  { text: 'text-[var(--orange-800)]', reason: 'CSS class name, not translatable' },
+  { text: 'text-[var(--green-800)]', reason: 'CSS class name, not translatable' },
+  { text: 'text-[var(--blue-800)]', reason: 'CSS class name, not translatable' },
+  { text: 'text-[var(--purple-800)]', reason: 'CSS class name, not translatable' },
+  { text: 'text-[var(--pink-800)]', reason: 'CSS class name, not translatable' },
 ];

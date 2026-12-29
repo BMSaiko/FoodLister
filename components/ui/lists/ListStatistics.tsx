@@ -72,14 +72,14 @@ export default function ListStatistics({ restaurants }: ListStatisticsProps) {
         </div>
         <div className={box}>
           <b className="block text-xl font-semibold">{stats.uniqueLocations}</b>
-          <span className="text-xs text-white/50">locais · {stats.totalRestaurants} restaurantes</span>
+          <span className="text-xs text-white/50">{t("locais")} · {stats.totalRestaurants} {t("restaurantes")}</span>
         </div>
       </div>
 
       <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2">
         {stats.cuisineData.length > 0 && (
           <div>
-            <div className="mb-2 text-xs text-white/50">Culinárias</div>
+            <div className="mb-2 text-xs text-white/50">{t("Culinárias")}</div>
             <div className="flex items-center gap-4">
               <div className="h-28 w-28 flex-shrink-0">
                 <ResponsiveContainer width="100%" height="100%">

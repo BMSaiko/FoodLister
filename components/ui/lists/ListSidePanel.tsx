@@ -58,7 +58,7 @@ export default function ListSidePanel({
   avgRating, avgPrice, uniqueLocations, showComments, hasFilters, applyingFilters,
   onShare, onRoulette, onDuplicate, onDelete, onApplyFilters, likeSlot,
 }: ListSidePanelProps) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const hasItems = restaurants.length > 0;
   const total = restaurants.length;
   const ratedCount = restaurants.filter((r) => r.rating != null && (r.review_count ?? 0) > 0).length;
@@ -91,9 +91,9 @@ export default function ListSidePanel({
         <div className="mt-3.5 mb-3 flex flex-wrap items-center gap-2.5 text-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-500/35 bg-amber-500/10 px-2.5 py-0.5 text-amber-300">
             {isPublic ? <Icon name="globo" className="h-3 w-3" /> : <Icon name="privado" className="h-3 w-3" />}
-            {isPublic ? "Pública" : "Privada"}
+            {isPublic ? t("Pública") : t("Privada")}
           </span>
-          <span className="text-white/50">{restaurants.length} restaurante{restaurants.length !== 1 ? "s" : ""}</span>
+          <span className="text-white/50">{restaurants.length} {restaurants.length !== 1 ? t("restaurantes") : t("restaurante")}</span>
         </div>
 
         <h1 className="text-[26px] lg:text-3xl font-semibold leading-[1.05] tracking-tight text-balance break-words">{list.name}</h1>
@@ -107,7 +107,7 @@ export default function ListSidePanel({
         )}
         {creator && (
           <p className="mt-3 text-[13px] text-white/50">
-            Criada por <span className="text-amber-300"><CreatorLink creatorId={creatorId} name={creator} /></span>
+            {t("Criada por")} <span className="text-amber-300"><CreatorLink creatorId={creatorId} name={creator} /></span>
             <br />
             {new Date(createdAt).toLocaleDateString(localeForLang(lang), { day: "numeric", month: "long", year: "numeric" })}
           </p>
@@ -119,11 +119,11 @@ export default function ListSidePanel({
             disabled={!hasItems}
             className="flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-[10px] bg-amber-500 px-4 text-sm font-semibold text-[#111] transition-colors hover:bg-amber-400 disabled:opacity-50"
           >
-            <Shuffle className="h-4 w-4" /> Roleta
+            <Shuffle className="h-4 w-4" /> {t("Roleta")}
           </button>
           {isOwner && (
             <details className="relative">
-              <summary className={`${iconBtn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} aria-label="Mais ações">
+              <summary className={`${iconBtn} cursor-pointer list-none [&::-webkit-details-marker]:hidden`} aria-label={t("Mais ações")}>
                 <MoreHorizontal className="h-[18px] w-[18px]" />
               </summary>
               <div className="absolute right-0 top-12 z-20 min-w-[250px] rounded-xl border border-white/[0.08] bg-[#111] p-1.5 shadow-[0_12px_30px_rgba(0,0,0,.5)]">
@@ -132,7 +132,7 @@ export default function ListSidePanel({
                   disabled={duplicating}
                   className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm hover:bg-white/[0.06] disabled:opacity-50"
                 >
-                  {duplicating ? <ToviSpinner className="h-4 w-4" /> : <Copy className="h-4 w-4" />} Duplicar lista
+                  {duplicating ? <ToviSpinner className="h-4 w-4" /> : <Copy className="h-4 w-4" />} {t("Duplicar lista")}
                 </button>
                 <hr className="my-1 border-white/[0.08]" />
                 <button
@@ -140,7 +140,7 @@ export default function ListSidePanel({
                   disabled={deleting}
                   className="flex min-h-[44px] w-full items-center gap-2.5 rounded-lg px-3 text-left text-sm text-red-400 hover:bg-white/[0.06] disabled:opacity-50"
                 >
-                  {deleting ? <ToviSpinner className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />} Eliminar lista
+                  {deleting ? <ToviSpinner className="h-4 w-4" /> : <Trash2 className="h-4 w-4" />} {t("Eliminar lista")}
                 </button>
               </div>
             </details>
@@ -149,40 +149,40 @@ export default function ListSidePanel({
 
         <div className="mt-2.5 flex items-center gap-2.5">
           {likeSlot}
-          <button onClick={onShare} aria-label="Partilhar" className={iconBtn}>
+          <button onClick={onShare} aria-label={t("Partilhar")} className={iconBtn}>
             <Share2 className="h-[18px] w-[18px]" />
           </button>
           {canEdit && (
-            <Link href={`/lists/${list.id}/edit`} aria-label="Editar" className={iconBtn}>
+            <Link href={`/lists/${list.id}/edit`} aria-label={t("Editar")} className={iconBtn}>
               <Edit className="h-[18px] w-[18px]" />
             </Link>
           )}
         </div>
 
-        <nav aria-label="Ir para secção" className="mt-2.5 flex items-center gap-2.5">
+        <nav aria-label={t("Ir para secção")} className="mt-2.5 flex items-center gap-2.5">
           {showComments && (
             <a href="#comentarios" onClick={goTo("comentarios")} className={navBtn}>
-              <Icon name="mensagem-q" className="h-4 w-4" /> Comentários
+              <Icon name="mensagem-q" className="h-4 w-4" /> {t("Comentários")}
             </a>
           )}
           <a href="#atividade" onClick={goTo("atividade")} className={navBtn}>
-            <Icon name="atividade" className="h-4 w-4" /> Atividade
+            <Icon name="atividade" className="h-4 w-4" /> {t("Atividade")}
           </a>
         </nav>
       </div>
 
       {hasItems && (
       <div className="rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-5">
-        <h2 className="mb-3 text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">Estatísticas</h2>
+        <h2 className="mb-3 text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">{t("Estatísticas")}</h2>
         <div className="grid grid-cols-2 gap-2.5">
-          {stat(avgRating ? avgRating.toFixed(1) : "—", `rating médio · ${ratedCount} com rating`)}
-          {stat(avgPrice ? `${avgPrice.toFixed(1)} €` : "—", `preço médio · ${pricedCount} com preço`)}
-          {stat(uniqueLocations ?? "—", "locais únicos")}
-          {stat(noImg, "sem imagem")}
+          {stat(avgRating ? avgRating.toFixed(1) : "—", t("rating médio · {count} com rating", { count: ratedCount }))}
+          {stat(avgPrice ? `${avgPrice.toFixed(1)} €` : "—", t("preço médio · {count} com preço", { count: pricedCount }))}
+          {stat(uniqueLocations ?? "—", t("locais únicos"))}
+          {stat(noImg, t("sem imagem"))}
         </div>
         <div className="mt-3.5">
-          {bar("Com preço", pricedCount)}
-          {bar("Com imagem", total - noImg)}
+          {bar(t("Com preço"), pricedCount)}
+          {bar(t("Com imagem"), total - noImg)}
         </div>
         {hasFilters && (
           <button
@@ -190,7 +190,7 @@ export default function ListSidePanel({
             disabled={applyingFilters}
             className="mt-3 flex min-h-[44px] w-full items-center justify-center gap-2 rounded-[10px] border border-white/[0.08] bg-white/[0.03] text-sm hover:bg-white/[0.07] disabled:opacity-50"
           >
-            {applyingFilters ? <ToviSpinner className="h-4 w-4" /> : <Filter className="h-4 w-4" />} Aplicar filtros da lista
+            {applyingFilters ? <ToviSpinner className="h-4 w-4" /> : <Filter className="h-4 w-4" />} {t("Aplicar filtros da lista")}
           </button>
         )}
       </div>
