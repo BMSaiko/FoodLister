@@ -11,7 +11,7 @@ interface SkeletonProps {
 
 function RestaurantCardSkeleton() {
   return (
-    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl overflow-hidden animate-pulse">
+    <div aria-hidden="true" className="bg-white/[0.03] border border-white/[0.06] rounded-xl overflow-hidden animate-pulse">
       {/* Image placeholder */}
       <div className="aspect-[3/2] bg-white/[0.06]" />
       <div className="p-4 space-y-3">
@@ -40,7 +40,7 @@ function RestaurantCardSkeleton() {
 
 function ListCardSkeleton() {
   return (
-    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 sm:p-5 animate-pulse">
+    <div aria-hidden="true" className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 sm:p-5 animate-pulse">
       <div className="flex items-start gap-4">
         {/* Icon */}
         <div className="h-12 w-12 bg-white/[0.06] rounded-lg flex-shrink-0" />
@@ -53,7 +53,7 @@ function ListCardSkeleton() {
         </div>
       </div>
       {/* Footer */}
-      <div className="flex items-center justify-between mt-4 pt-3 border-t border-gray-100">
+      <div className="flex items-center justify-between mt-4 pt-3 border-t border-white/[0.06]">
         <div className="h-4 bg-white/[0.06] rounded w-24" />
         <div className="h-4 bg-white/[0.06] rounded w-16" />
       </div>
@@ -63,7 +63,7 @@ function ListCardSkeleton() {
 
 function ReviewSkeleton() {
   return (
-    <div className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 sm:p-5 animate-pulse">
+    <div aria-hidden="true" className="bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 sm:p-5 animate-pulse">
       <div className="flex items-start gap-4">
         {/* Avatar */}
         <div className="h-10 w-10 bg-white/[0.06] rounded-full flex-shrink-0" />
@@ -80,7 +80,7 @@ function ReviewSkeleton() {
         </div>
       </div>
       {/* Footer */}
-      <div className="flex items-center gap-4 mt-4 pt-3 border-t border-gray-100">
+      <div className="flex items-center gap-4 mt-4 pt-3 border-t border-white/[0.06]">
         <div className="h-3 bg-white/[0.06] rounded w-20" />
         <div className="h-3 bg-white/[0.06] rounded w-24" />
       </div>
