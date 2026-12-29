@@ -7,9 +7,11 @@ import { logError } from '@/utils/logger';
 import { useModal } from '@/contexts/ModalContext';
 import Modal from '@/components/ui/Modal';
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export default function MapSelectorModal() {
   const { isMapModalOpen, mapModalData, closeMapModal } = useModal();
+  const { t } = useLanguage();
   const initialFocusRef = useRef<HTMLButtonElement>(null);
 
   // Always run useEffect to maintain hook order
@@ -89,19 +91,19 @@ export default function MapSelectorModal() {
   };
 
   return (
-    <Modal isOpen={isMapModalOpen} onClose={closeMapModal} size="md" ariaLabel="Abrir localização em">
+    <Modal isOpen={isMapModalOpen} onClose={closeMapModal} size="md" ariaLabel={t("Abrir localização em")}>
         {/* Header */}
         <div className="flex justify-between items-center p-3 sm:p-4 border-b border-white/[0.08]">
           <div className="flex items-center">
             <AppIcon name="pin" className="h-5 w-5 mr-2 text-white/60" />
-            <h2 id="map-modal-title" className="text-lg font-semibold text-white/80">Abrir localização em</h2>
+            <h2 id="map-modal-title" className="text-lg font-semibold text-white/80">{t("Abrir localização em")}</h2>
           </div>
-          <TooltipFast content="Fechar">
+          <TooltipFast content={t("Fechar")}>
 <button
             ref={initialFocusRef}
             onClick={closeMapModal}
             className="text-white/40 hover:text-white/60 p-1 rounded-md hover:bg-[var(--gray-100)] transition-colors"
-            aria-label="Fechar"
+            aria-label={t("Fechar")}
           >
             <AppIcon name="fechar" className="h-5 w-5" />
           </button>
@@ -119,7 +121,7 @@ export default function MapSelectorModal() {
           )}
 
           <p className="text-sm text-white/60 mb-3 sm:mb-4 text-center">
-            Escolha o aplicativo de mapas:
+            {t("Escolha o aplicativo de mapas:")}
           </p>
 
           {/* Data validation warnings */}
@@ -127,13 +129,13 @@ export default function MapSelectorModal() {
             <div className="bg-[var(--yellow-50)] border border-[var(--yellow-200)] rounded-lg p-3 mb-3 sm:mb-4">
               <div className="text-[var(--yellow-600)] text-sm">
                 {!validLocation && !hasValidCoords && (
-                  <p>• Localização e coordenadas inválidas - abrindo mapas gerais</p>
+                  <p>{t("• Localização e coordenadas inválidas - abrindo mapas gerais")}</p>
                 )}
                 {!validLocation && hasValidCoords && (
-                  <p>• Localização inválida - usando apenas coordenadas</p>
+                  <p>{t("• Localização inválida - usando apenas coordenadas")}</p>
                 )}
                 {validLocation && !hasValidCoords && (
-                  <p>• Coordenadas inválidas - usando apenas localização</p>
+                  <p>{t("• Coordenadas inválidas - usando apenas localização")}</p>
                 )}
               </div>
             </div>
@@ -160,7 +162,7 @@ export default function MapSelectorModal() {
               onClick={closeMapModal}
               className="w-full flex items-center justify-center px-4 py-3 min-h-[48px] rounded-lg border border-[var(--gray-300)] text-white/70 hover:bg-white/[0.03] transition-all duration-200 font-medium text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-[var(--gray-500)]"
             >
-              Cancelar
+              {t("Cancelar")}
             </button>
           </div>
 
@@ -168,7 +170,7 @@ export default function MapSelectorModal() {
           <div className="mt-3 sm:mt-4 text-center">
             {hasValidCoords && (
               <div className="text-xs text-[var(--blue-600)] font-mono bg-[var(--blue-50)] rounded-lg p-2 border border-[var(--blue-100)]">
-                <div className="font-medium text-[var(--blue-800)] mb-1">Coordenadas precisas:</div>
+                <div className="font-medium text-[var(--blue-800)] mb-1">{t("Coordenadas precisas:")}</div>
                 <div className="text-sm">{latitude.toFixed(6)}, {longitude.toFixed(6)}</div>
               </div>
             )}

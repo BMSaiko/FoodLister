@@ -5,7 +5,13 @@ import ListCard from '@/components/ui/RestaurantManagement/ListCard';
 import { queryKeys } from '@/libs/query/keys';
 import { createTestClient, withClient } from '../../helpers/queryWrapper';
 
-jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'A' }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
+jest.mock('@/hooks/auth/useViewerId',() => ({ useViewerId: () => 'A' }));
 jest.mock('@/hooks/data/useAfterWrite', () => ({ useAfterWrite: () => jest.fn(() => Promise.resolve()) }));
 jest.mock('@/components/ui/icons/Icon', () => ({ __esModule: true, default: () => <i /> }));
 jest.mock('@/components/ui/lists/ListCardCover', () => ({ __esModule: true, default: () => <div /> }));

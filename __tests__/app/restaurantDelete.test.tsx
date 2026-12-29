@@ -1,6 +1,10 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import RestaurantDetails from '@/app/restaurants/[id]/page';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
 const mockNavigate = jest.fn();
 const mockDeleteRestaurant = jest.fn();
 const mockUser = { id: 'u1' };

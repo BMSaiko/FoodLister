@@ -73,11 +73,11 @@ export default function ReviewForm({
     const newErrors: Record<string, string> = {};
 
     if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
-      newErrors.rating = 'Por favor, selecione uma classificação de 1 a 5 estrelas';
+      newErrors.rating = t('Por favor, selecione uma classificação de 1 a 5 estrelas');
     }
 
     if (formData.amount_spent !== undefined && formData.amount_spent !== null && (formData.amount_spent <= 0 || isNaN(formData.amount_spent))) {
-      newErrors.amount_spent = 'O valor gasto deve ser maior que 0';
+      newErrors.amount_spent = t('O valor gasto deve ser maior que 0');
     }
 
     setErrors(newErrors);
@@ -186,7 +186,7 @@ export default function ReviewForm({
     <div className="rounded-2xl p-5 border border-amber-500/35 bg-white/[0.03]">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-[var(--gray-800)]">
-          {isEditing ? 'Editar Avaliação' : 'Avaliar Restaurante'}
+          {isEditing ? t('Editar Avaliação') : t('Avaliar Restaurante')}
         </h3>
         <button
           onClick={handleCancel}
@@ -201,7 +201,7 @@ export default function ReviewForm({
         {/* Rating Field */}
         <div>
           <label className="block text-sm font-medium text-[var(--gray-700)] mb-3">
-            Classificação <span className="text-[var(--red-500)]">*</span>
+            {t("Classificação")} <span className="text-[var(--red-500)]">*</span>
           </label>
           <div className="flex items-center gap-2">
             {Array.
@@ -219,7 +219,7 @@ export default function ReviewForm({
                       ? 'text-[var(--amber-400)] hover:text-[var(--amber-500)]' 
                       : 'text-[var(--gray-300)] hover:text-[var(--amber-300)]'
                   }`}
-                  title={`Classificar ${starValue} estrela${starValue > 1 ? 's' : ''}`}
+                  title={starValue > 1 ? t("Classificar {n} estrelas", { n: starValue }) : t("Classificar {n} estrela", { n: starValue })}
                 >
                   <Icon name="estrela" 
                     className={`h-8 w-8 sm:h-10 w-10 ${
@@ -230,7 +230,7 @@ export default function ReviewForm({
               );
             })}
             <span className="ml-4 text-sm text-[var(--gray-600)] font-medium">
-              {formData.rating > 0 ? `${formData.rating}/5` : 'Selecione uma classificação'}
+              {formData.rating > 0 ? `${formData.rating}/5` : t('Selecione uma classificação')}
             </span>
           </div>
           {errors.rating && (
@@ -239,7 +239,7 @@ export default function ReviewForm({
         </div>
 
         {/* Comment Field */}
-        <label className="block text-sm font-medium text-[var(--gray-300)] mb-1">Comentário</label>
+        <label className="block text-sm font-medium text-[var(--gray-300)] mb-1">{t("Comentário")}</label>
         <MentionInput
           value={formData.comment || ''}
           onChange={(v: string) => setFormData(prev => ({ ...prev, comment: v }))}
@@ -268,7 +268,7 @@ export default function ReviewForm({
         {/* Images (T42): up to 5 experience photos */}
         <div>
           <label className="block text-sm font-medium text-[var(--gray-700)] mb-3">
-            Fotos da experiancia <span className="text-[var(--gray-500)] font-normal">(ate 5, opcional)</span>
+            {t("Fotos da experiancia")} <span className="text-[var(--gray-500)] font-normal">{t("(ate 5, opcional)")}</span>
           </label>
           <RestaurantImageManager
             images={formData.images || []}

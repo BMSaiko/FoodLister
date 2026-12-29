@@ -28,7 +28,7 @@ interface ReviewsFeedProps {
 
 const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) => {
   const { restaurantId, reviews, reviewCount, user, userProfile, loading, onReviewSubmitted, onEditReview, onDeleteReview, restaurantRating, highlightReviewId, openFormSignal = 0 } = props;
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Review | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -54,7 +54,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
 
   const handleSubmitted = (r: Review) => { onReviewSubmitted(r); setShowForm(false); setEditing(null); };
   const handleDelete = (id: string) => {
-    if (!confirm("Tem certeza que deseja eliminar esta avaliação?")) return;
+    if (!confirm(t("Tem certeza que deseja eliminar esta avaliação?"))) return;
     onDeleteReview(id);
   };
 
@@ -69,12 +69,12 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
       {/* Header */}
       <div className="flex items-center justify-between mb-6">
         <h2 className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.14em] text-white/45">
-          Avaliações
+          {t("Avaliações")}
           <span className="rounded-full bg-white/[0.06] px-2 py-0.5 text-[11px] tracking-normal text-white/50">{reviewCount}</span>
         </h2>
         {user && !showForm && (
           <button onClick={() => setShowForm(true)} className="flex items-center gap-2 px-5 py-2.5 bg-amber-500 text-black rounded-full hover:bg-amber-400 transition-all duration-200 text-sm font-semibold min-h-[44px] hover:scale-105">
-            <Icon name="estrela" className="h-4 w-4 fill-current" /><span>Avaliar</span>
+            <Icon name="estrela" className="h-4 w-4 fill-current" /><span>{t("Avaliar")}</span>
           </button>
         )}
       </div>
@@ -128,12 +128,12 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
       ) : reviews.length === 0 ? (
         <EmptyState
           mascot="a-dormir"
-          title="Ainda sem avaliações"
+          title={t("Ainda sem avaliações")}
           description="Seja o primeiro a partilhar a sua experiência."
           className="rounded-3xl bg-white/[0.02] border border-white/[0.04]"
           action={user && !showForm ? (
             <button onClick={() => setShowForm(true)} className="inline-flex items-center px-5 bg-amber-500 text-black rounded-full hover:bg-amber-400 transition-colors text-sm font-semibold">
-              <Icon name="estrela" className="h-4 w-4 mr-2 fill-current" />Fazer avaliação
+              <Icon name="estrela" className="h-4 w-4 mr-2 fill-current" />{t("Fazer avaliação")}
             </button>
           ) : undefined}
         />
@@ -160,7 +160,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
                     </div>
                   </div>
                   {review.comment && <TruncateText text={review.comment} maxLength={150} highlightMentions className="text-sm text-white/50 leading-relaxed" />}
-                  {review.amount_spent != null && <p className="mt-2.5 text-[13px] text-white/35">Gastou {formatPrice(review.amount_spent)}</p>}
+                  {review.amount_spent != null && <p className="mt-2.5 text-[13px] text-white/35">{t("Gastou {price}", { price: formatPrice(review.amount_spent) })}</p>}
                   {review.images && review.images.length > 0 && (
                     <div className="mt-3 flex flex-wrap gap-2">
                       {review.images.map((img, ii) => (
@@ -172,8 +172,8 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
                     {user && <ReportButton targetType="review" targetId={review.id} label="Denunciar" />}
                     {user && (review.user_id === user.id || userProfile?.isAdmin) && (
                       <>
-                        <button onClick={() => { setEditing(review); setShowForm(true); }} className="flex items-center gap-1.5 min-h-[32px] text-white/55 hover:text-amber-400 transition-colors"><Icon name="editar" className="h-3.5 w-3.5" />Editar</button>
-                        <button onClick={() => handleDelete(review.id)} className="flex items-center gap-1.5 min-h-[32px] text-red-400 hover:text-red-300 transition-colors"><Icon name="apagar" className="h-3.5 w-3.5" />Eliminar</button>
+                        <button onClick={() => { setEditing(review); setShowForm(true); }} className="flex items-center gap-1.5 min-h-[32px] text-white/55 hover:text-amber-400 transition-colors"><Icon name="editar" className="h-3.5 w-3.5" />{t("Editar")}</button>
+                        <button onClick={() => handleDelete(review.id)} className="flex items-center gap-1.5 min-h-[32px] text-red-400 hover:text-red-300 transition-colors"><Icon name="apagar" className="h-3.5 w-3.5" />{t("Eliminar")}</button>
                       </>
                     )}
                   </div>

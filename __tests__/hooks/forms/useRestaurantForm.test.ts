@@ -2,7 +2,13 @@ import { renderHook as render, waitFor, act } from '@testing-library/react';
 import { useRestaurantForm } from '@/hooks/forms/useRestaurantForm';
 import { toast } from 'react-toastify';
 
-const chains: Array<{ table: string; log: Array<[string, any[]]> }> = [];
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
+const chains:Array<{ table: string; log: Array<[string, any[]]> }> = [];
 
 const restaurantRow = {
   id: 'r1', name: 'Tasca', description: 'd', images: [], display_image_index: -1,

@@ -4,6 +4,7 @@ import { m as motion, AnimatePresence } from 'motion/react';
 import Link from 'next/link';
 import { useEffect, useState } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface RestaurantFormCelebrationProps {
   show: boolean;
@@ -13,6 +14,7 @@ interface RestaurantFormCelebrationProps {
 }
 
 export default function RestaurantFormCelebration({ show, restaurantId, restaurantName, onClose }: RestaurantFormCelebrationProps) {
+  const { t } = useLanguage();
   const [particles, setParticles] = useState<Array<{ id: number; x: number; y: number; color: string; size: number }>>([]);
 
   useEffect(() => {
@@ -81,7 +83,7 @@ export default function RestaurantFormCelebration({ show, restaurantId, restaura
               transition={{ delay: 0.6 }}
               className="text-2xl font-bold text-[var(--foreground)] mb-2"
             >
-              Restaurante Criado!
+              {t("Restaurante Criado!")}
             </motion.h2>
 
             <motion.p
@@ -90,7 +92,7 @@ export default function RestaurantFormCelebration({ show, restaurantId, restaura
               transition={{ delay: 0.7 }}
               className="text-[var(--foreground-secondary)] mb-6"
             >
-              &ldquo;{restaurantName}&rdquo; foi adicionado com sucesso.
+              {t("&ldquo;{name}&rdquo; foi adicionado com sucesso.", { name: restaurantName })}
             </motion.p>
 
             <motion.div
@@ -104,13 +106,13 @@ export default function RestaurantFormCelebration({ show, restaurantId, restaura
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors"
               >
                 <Icon name="faiscas" className="w-4 h-4" />
-                Ver Restaurante
+                {t("Ver Restaurante")}
               </Link>
               <Link
                 href="/restaurants"
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors"
               >
-                Explorar
+                {t("Explorar")}
                 <Icon name="seta-dir" className="w-4 h-4" />
               </Link>
             </motion.div>

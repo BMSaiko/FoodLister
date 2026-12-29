@@ -4,7 +4,12 @@ import { toast } from 'react-toastify';
 import ReviewForm from '@/components/ui/RestaurantDetails/ReviewForm';
 
 jest.mock('@/contexts/LanguageContext', () => ({
-  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+  useLanguage: () => ({
+    t: (key: string, params?: Record<string, string | number>) =>
+      params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key,
+    lang: 'pt',
+    setLang: jest.fn(),
+  }),
 }));
 
 jest.mock('@/components/ui/icons/Icon', () => ({

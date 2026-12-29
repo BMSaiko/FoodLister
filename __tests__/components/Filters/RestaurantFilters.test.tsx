@@ -3,6 +3,10 @@ import { act, render, screen, fireEvent } from '@testing-library/react';
 import RestaurantFilters from '@/components/ui/Filters/RestaurantFilters';
 import { DEFAULT_RESTAURANT_FILTERS as base } from '@/hooks/restaurants/restaurantFilterState';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
 const onFilters = jest.fn();
 
 function Controlled({ initial = base, cuisines = [] as string[] }) {

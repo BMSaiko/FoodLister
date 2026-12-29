@@ -3,6 +3,7 @@
 import React from "react";
 import { MealType } from "@/hooks/forms/useMealScheduling";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface MealDetailsStepProps {
   date: string;
@@ -21,11 +22,12 @@ export default function MealDetailsStep({
   mealTypes,
   onChange,
 }: MealDetailsStepProps) {
+  const { t } = useLanguage();
   return (
     <div className="space-y-5">
       <div>
         <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
-          Data
+          {t("Data")}
         </label>
         <div className="relative">
           <Icon name="calendario" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
@@ -40,7 +42,7 @@ export default function MealDetailsStep({
 
       <div>
         <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
-          Hora
+          {t("Hora")}
         </label>
         <div className="relative">
           <Icon name="horario" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30" />
@@ -55,7 +57,7 @@ export default function MealDetailsStep({
 
       <div>
         <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
-          Tipo de refeição
+          {t("Tipo de refeição")}
         </label>
         <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
           {mealTypes.map((type) => (
@@ -75,7 +77,7 @@ export default function MealDetailsStep({
 
       <div>
         <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
-          Duracao (min)
+          {t("Duracao (min)")}
         </label>
         <div className="flex gap-2">
           {[30, 60, 90, 120, 180].map((d) => (
