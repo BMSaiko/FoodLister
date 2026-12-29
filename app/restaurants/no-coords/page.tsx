@@ -3,8 +3,10 @@
 import React from "react";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import ErrorState from '@/components/ui/ErrorState';
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
+import { logError } from '@/utils/logger';
 
 interface NoCoordsRestaurant {
   id: string;
@@ -19,19 +21,29 @@ export default function NoCoordsPage() {
   const [restaurants, setRestaurants] = React.useState<NoCoordsRestaurant[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
 
   React.useEffect(() => {
+    let cancelled = false;
     fetch(withRestaurantsVersion("/api/restaurants/no-coords"))
-      .then((r) => r.json())
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
+        if (cancelled) return;
         setRestaurants(data.restaurants || []);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         setError(err.message);
+        logError('No-coords load failed', err);
         setLoading(false);
       });
-  }, []);
+    return () => { cancelled = true; };
+  }, [reloadKey]);
 
   return (
     <main className="min-h-page bg-[var(--background)]">
@@ -53,7 +65,11 @@ export default function NoCoordsPage() {
         )}
 
         {error && (
-          <p className="text-red-400 text-sm">Erro ao carregar: {error}</p>
+          <ErrorState
+            title="Não conseguimos carregar os restaurantes"
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
         )}
 
         {!loading && !error && restaurants.length === 0 && (

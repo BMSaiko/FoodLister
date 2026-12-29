@@ -1,8 +1,10 @@
 'use client';
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect } from 'react';
 import Link from 'next/link';
 import { FiltersProvider } from '@/contexts';
+import ErrorState from '@/components/ui/ErrorState';
+import { logError } from '@/utils/logger';
 import { RANDOM_SORT, usePaginatedRestaurants } from '@/hooks/restaurants/usePaginatedRestaurants';
 import { useCuisineOptions } from '@/hooks/restaurants/useCuisineOptions';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
@@ -50,12 +52,16 @@ function RestaurantsContent() {
   });
   const { user } = useAuthUser();
   const [sortBy, sortDirection] = sort.split(':');
-  const { restaurants, loading, error, hasNext, total, loadingMore, loadMore, reshuffle } = usePaginatedRestaurants({
+  const { restaurants, loading, error, hasNext, total, loadingMore, loadMore, reshuffle, reload } = usePaginatedRestaurants({
     searchQuery,
     filters,
     sortBy,
     sortDirection,
   });
+
+  useEffect(() => {
+    if (error) logError('Restaurants load failed', error);
+  }, [error]);
   const handleSortChange = (next) => {
     if (next.startsWith(RANDOM_SORT) && sortBy !== RANDOM_SORT) reshuffle();
     setSort({ sort: next });
@@ -126,9 +132,15 @@ function RestaurantsContent() {
                 {total} restaurantes
               </p>
             </>
+          ) : error ? (
+            <ErrorState
+              title="Não conseguimos carregar os restaurantes"
+              description="Verifica a tua ligação e tenta de novo."
+              onRetry={reload}
+            />
           ) : (
             <div className="text-center py-12 text-white/40">
-              {error ? `Erro: ${error}` : 'Nenhum restaurante encontrado.'}
+              Nenhum restaurante encontrado.
             </div>
           )}
         </div>

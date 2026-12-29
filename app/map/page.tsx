@@ -15,6 +15,8 @@ import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { thumbFor, toviFor } from "@/utils/restaurantThumb";
+import ErrorState from "@/components/ui/ErrorState";
+import { logError } from "@/utils/logger";
 
 const RestaurantMap = dynamic(() => import("@/components/ui/RestaurantMap/RestaurantMap"), {
   ssr: false,
@@ -31,6 +33,10 @@ const searchSchema = { search: textField("search") };
 function MapContent() {
   usePageTitle("Mapa - FoodLister");
   const { restaurants, loading, error, refetch } = useAllRestaurants();
+
+  useEffect(() => {
+    if (error) logError('Map load failed', error);
+  }, [error]);
   const [sheet, setSheet] = useState<Sheet>(1);
   const [{ search: searchQuery }, setSearch] = useUrlState(searchSchema);
   const [searchVersion, setSearchVersion] = useState(0);
@@ -109,9 +115,12 @@ function MapContent() {
           {loading ? (
             <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />
           ) : error ? (
-            <div className="h-full flex flex-col items-center justify-center gap-3" role="alert">
-              <p className="text-red-400 text-sm">Erro ao carregar mapa: {error}</p>
-              <button onClick={refetch} className={retryBtn}>Tentar novamente</button>
+            <div className="h-full flex items-center justify-center">
+              <ErrorState
+                title="Não conseguimos carregar o mapa"
+                description="Verifica a tua ligação e tenta de novo."
+                onRetry={refetch}
+              />
             </div>
           ) : (
             <RestaurantMap
@@ -198,8 +207,8 @@ function MapContent() {
                 ))
               ) : error ? (
                 <div className="p-2" role="alert">
-                  <p className="text-sm text-red-400 mb-2">Erro: {error}</p>
-                  <button onClick={refetch} className={retryBtn}>Tentar novamente</button>
+                  <p className="text-sm text-white/60 mb-2">Não foi possível carregar os restaurantes.</p>
+                  <button onClick={refetch} className={retryBtn}>Tentar de novo</button>
                 </div>
               ) : nearbyStatus ? (
                 <p className="text-sm text-white/60 p-2">{nearby.loading ? "A localizar..." : nearby.error}</p>

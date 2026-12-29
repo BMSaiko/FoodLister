@@ -13,8 +13,10 @@ import { useCuisineOptions } from "@/hooks/restaurants/useCuisineOptions";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import { RouletteGridPlaceholder } from '@/components/skeletons/RouletteSkeleton';
+import ErrorState from '@/components/ui/ErrorState';
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
+import { logError } from '@/utils/logger';
 
 interface Restaurant {
   id: string;
@@ -45,6 +47,8 @@ export default function RoulettePage() {
   const [userLists, setUserLists] = useState<UserList[]>([]);
   const [listCache, setListCache] = useState<Record<string, Restaurant[]>>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [listLoading, setListLoading] = useState<string | null>(null);
   const [showRoulette, setShowRoulette] = useState(false);
   const [source, setSource] = useState<"all" | string>("all");
@@ -68,7 +72,7 @@ export default function RoulettePage() {
           const data = await res.json();
           setUserLists(data.lists || []);
         }
-      } catch (e) { console.error("Error fetching lists:", e); }
+      } catch (e) { logError('Roulette lists fetch failed', e); }
     }
     fetchLists();
     return () => { cancelled = true; };
@@ -88,13 +92,22 @@ export default function RoulettePage() {
           const data = await res.json();
           setAllRestaurants(data.restaurants || []);
           setTotalCount(data.pagination?.total || 0);
+          setLoadError(false);
+        } else {
+          setLoadError(true);
+          logError('Roulette restaurants fetch failed', new Error(`HTTP ${res.status}`));
         }
-      } catch (e) { console.error("Error fetching data:", e); }
+      } catch (e) {
+        if (!cancelled) {
+          setLoadError(true);
+          logError('Roulette restaurants fetch failed', e);
+        }
+      }
       finally { if (!cancelled) setLoading(false); }
     }
     fetchRestaurants();
     return () => { cancelled = true; };
-  }, [serverMode, filters]);
+  }, [serverMode, filters, reloadKey]);
 
   // Fetch restaurants for a specific list when selected
   const fetchListRestaurants = useCallback(async (listId: string) => {
@@ -266,6 +279,12 @@ export default function RoulettePage() {
         {/* Restaurant preview grid */}
         {loading ? (
           <RouletteGridPlaceholder />
+        ) : loadError ? (
+          <ErrorState
+            title="Não conseguimos carregar os restaurantes"
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
         ) : poolRestaurants.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🎰</div>
