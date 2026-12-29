@@ -19,6 +19,7 @@ import { useNearbyView } from '@/hooks/restaurants/useNearbyView';
 
 import Skeleton from '@/components/ui/Skeleton';
 import Icon from '@/components/ui/icons/Icon';
+import RestaurantsSkeleton from '@/components/skeletons/RestaurantsSkeleton';
 
 const HeroRestaurantCard = dynamic(() => import('@/components/ui/RestaurantList/HeroRestaurantCard'));
 const RestaurantFilters = dynamic(() => import('@/components/ui/Filters/RestaurantFilters'));
@@ -63,80 +64,75 @@ function RestaurantsContent() {
 
   return (
     <main className="min-h-page bg-[var(--background)]">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-        <h1 className="sr-only">Restaurantes</h1>
-        {/* Hero Card */}
-        {!loading && <HeroRestaurantCard />}
+      {loading ? (
+        <RestaurantsSkeleton />
+      ) : (
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
+          <h1 className="sr-only">Restaurantes</h1>
+          <HeroRestaurantCard />
 
-        {/* Filters */}
-        <div className="mb-6 md:mb-8 space-y-3">
-          <RestaurantFilters
-            cuisineOptions={cuisineOptions.map((c) => c.name)}
-            totalRestaurants={total}
-            filters={filters}
-            sort={sort}
-            onFiltersChange={handleFiltersChange}
-            onSortChange={handleSortChange}
-            rightSlot={
-              <>
-                <NearbyBar
-                  active={nearby.active}
-                  onToggle={nearby.toggle}
-                  radius={nearby.radius}
-                  onRadius={nearby.changeRadius}
-                  loading={nearby.loading}
-                  error={nearby.error}
-                  locationError={nearby.locationError}
-                />
-                {nearby.active && nearby.meta && (
-                  <span className="text-xs text-white/40">{nearby.meta.count} restaurantes a {nearby.meta.radius_km} km</span>
-                )}
-              </>
-            }
-          />
-        </div>
-
-        {/* Grid */}
-        {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {Array.from({ length: 12 }).map((_, i) => (
-              <Skeleton key={i} variant="restaurant-card" />
-            ))}
-          </div>
-        ) : (nearby.active && (nearby.restaurants?.length || nearby.error)) ? (
-          <div className="space-y-6">
-            {nearby.loading ? (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                {Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} variant="restaurant-card" />)}
-              </div>
-            ) : nearby.error ? (
-              <div className="text-center py-12 text-white/40">{nearby.error}</div>
-            ) : (
-              <>
-                <RestaurantGrid restaurants={nearby.restaurants} searchQuery={searchQuery} />
-                <p className="text-center text-sm text-white/30 py-6">{nearby.restaurants.length} restaurantes</p>
-              </>
-            )}
-          </div>
-        ) : restaurants.length > 0 ? (
-          <>
-            <RestaurantGrid
-              restaurants={restaurants}
-              searchQuery={searchQuery}
-              hasMore={hasNext}
-              loadingMore={loadingMore}
-              onLoadMore={loadMore}
+          <div className="mb-6 md:mb-8 space-y-3">
+            <RestaurantFilters
+              cuisineOptions={cuisineOptions.map((c) => c.name)}
+              totalRestaurants={total}
+              filters={filters}
+              sort={sort}
+              onFiltersChange={handleFiltersChange}
+              onSortChange={handleSortChange}
+              rightSlot={
+                <>
+                  <NearbyBar
+                    active={nearby.active}
+                    onToggle={nearby.toggle}
+                    radius={nearby.radius}
+                    onRadius={nearby.changeRadius}
+                    loading={nearby.loading}
+                    error={nearby.error}
+                    locationError={nearby.locationError}
+                  />
+                  {nearby.active && nearby.meta && (
+                    <span className="text-xs text-white/40">{nearby.meta.count} restaurantes a {nearby.meta.radius_km} km</span>
+                  )}
+                </>
+              }
             />
-            <p className="text-center text-sm text-white/30 py-6">
-              {total} restaurantes
-            </p>
-          </>
-        ) : (
-          <div className="text-center py-12 text-white/40">
-            {error ? `Erro: ${error}` : 'Nenhum restaurante encontrado.'}
           </div>
-        )}
-      </div>
+
+          {(nearby.active && (nearby.restaurants?.length || nearby.error)) ? (
+            <div className="space-y-6">
+              {nearby.loading ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
+                  {Array.from({ length: 12 }).map((_, i) => <Skeleton key={i} variant="restaurant-card" />)}
+                </div>
+              ) : nearby.error ? (
+                <div className="text-center py-12 text-white/40">{nearby.error}</div>
+              ) : (
+                <>
+                  <RestaurantGrid restaurants={nearby.restaurants} searchQuery={searchQuery} />
+                  <p className="text-center text-sm text-white/30 py-6">{nearby.restaurants.length} restaurantes</p>
+                </>
+              )}
+            </div>
+          ) : restaurants.length > 0 ? (
+            <>
+              <RestaurantGrid
+                restaurants={restaurants}
+                searchQuery={searchQuery}
+                hasMore={hasNext}
+                loadingMore={loadingMore}
+                onLoadMore={loadMore}
+              />
+              <p className="text-center text-sm text-white/30 py-6">
+                {total} restaurantes
+              </p>
+            </>
+          ) : (
+            <div className="text-center py-12 text-white/40">
+              {error ? `Erro: ${error}` : 'Nenhum restaurante encontrado.'}
+            </div>
+          )}
+        </div>
+      )}
 
       {/* Floating Action Button */}
       {user && (
@@ -157,7 +153,7 @@ function RestaurantsContent() {
 export default function RestaurantsPage() {
   return (
     <FiltersProvider>
-      <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+      <Suspense fallback={<div className="min-h-page bg-[var(--background)]"><RestaurantsSkeleton /></div>}>
         <RestaurantsContent />
       </Suspense>
     </FiltersProvider>

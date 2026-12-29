@@ -17,10 +17,15 @@ interface SingleRestaurantPage {
   pagination?: { total?: number };
 }
 
-export function useHeroRestaurant(): RestaurantWithDetails | null {
+export interface UseHeroRestaurantResult {
+  hero: RestaurantWithDetails | null;
+  isLoading: boolean;
+}
+
+export function useHeroRestaurant(): UseHeroRestaurantResult {
   const client = useQueryClient();
   const queryKey = queryKeys.public('hero');
-  const { data } = useQuery({
+  const { data, isPending } = useQuery({
     queryKey,
     staleTime: STALE_TIME.reference,
     queryFn: async ({ signal }): Promise<HeroPick> => {
@@ -38,5 +43,5 @@ export function useHeroRestaurant(): RestaurantWithDetails | null {
       return { page, restaurant: body.restaurants?.[0] ?? null };
     },
   });
-  return data?.restaurant ?? null;
+  return { hero: data?.restaurant ?? null, isLoading: isPending };
 }
