@@ -9,6 +9,7 @@ import { thumbFor, toviFor } from "@/utils/restaurantThumb";
 import L from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
+import { useLanguage } from "@/contexts";
 
 // Custom map pin — SVG da iconografia (pin garfo; pin estrela, maior, quando ativo)
 // No image files; inline SVG + divIcon. Cores do acento âmbar da marca.
@@ -216,13 +217,14 @@ function ZoomOutOnClose({ selectedRestaurant }: { selectedRestaurant: Restaurant
 // Reset zoom button — returns map to city-level zoom (10)
 function ResetZoomButton() {
   const map = useMap();
+  const { t } = useLanguage();
   return (
     <div className="absolute top-[108px] right-[10px] z-[1000]">
       <button
         onClick={() => { map.flyTo(map.getCenter(), 10, { duration: 1.5 }); }}
         className="w-11 h-11 rounded-xl bg-black/80 border border-white/10 flex items-center justify-center text-white/70 hover:text-amber-400 hover:bg-black transition-colors shadow-lg"
-        title="Reset zoom"
-        aria-label="Reset map zoom"
+        title={t("Reset zoom")}
+        aria-label={t("Reset map zoom")}
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
       </button>
@@ -287,6 +289,7 @@ export default function RestaurantMap({
   focusZoom = 13,
   userLocation,
 }: RestaurantMapProps) {
+  const { t } = useLanguage();
   const markers = useMemo(
     () => restaurants.filter(isValidCoords),
     [restaurants]
@@ -336,7 +339,7 @@ export default function RestaurantMap({
       {markers.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center bg-[var(--background-secondary)] rounded-xl">
           <p className="text-white/30 text-sm">
-            Nenhum restaurante com coordenadas para mostrar.
+            {t("Nenhum restaurante com coordenadas para mostrar.")}
           </p>
         </div>
       )}

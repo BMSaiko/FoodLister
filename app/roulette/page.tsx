@@ -14,6 +14,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
+import { useLanguage } from "@/contexts";
 
 interface Restaurant {
   id: string;
@@ -38,6 +39,7 @@ interface UserList {
 }
 
 export default function RoulettePage() {
+  const { t } = useLanguage();
   usePageTitle("Roleta - FoodLister");
   const { user } = useAuthUser();
   const [allRestaurants, setAllRestaurants] = useState<Restaurant[]>([]);
@@ -161,12 +163,12 @@ export default function RoulettePage() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         {/* Hero */}
         <div className="text-center mb-8">
-          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-500">Roleta</span>
+          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-500">{t("Roleta")}</span>
           <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight mt-1 mb-3">
-            Onde vamos comer?
+            {t("Onde vamos comer?")}
           </h1>
           <p className="text-base text-white/40 max-w-xl mx-auto">
-            Não consegue decidir? Deixe a roleta escolher o restaurante por si.
+            {t("Não consegue decidir? Deixe a roleta escolher o restaurante por si.")}
           </p>
         </div>
 
@@ -174,7 +176,7 @@ export default function RoulettePage() {
         <div className="p-4 rounded-3xl bg-white/[0.02] border border-white/[0.06] mb-8 space-y-4">
           {/* Source selector */}
           <div>
-            <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">Fonte</span>
+            <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">{t("Fonte")}</span>
             <div className="flex flex-wrap gap-2">
               <button
                 onClick={() => handleSourceChange("all")}
@@ -184,7 +186,7 @@ export default function RoulettePage() {
                     : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"
                 }`}
               >
-                Todos ({totalCount})
+                {t("Todos ({count})", { count: totalCount })}
               </button>
               {userLists.map(list => (
                 <button
@@ -234,7 +236,7 @@ export default function RoulettePage() {
                 locationError={nearby.locationError}
               />
               {nearbyActive && nearby.meta && (
-                <span className="text-xs text-white/40">{nearby.meta.count} restaurantes a {nearby.meta.radius_km} km</span>
+                <span className="text-xs text-white/40">{t("{count} restaurantes a {radius} km", { count: nearby.meta.count, radius: nearby.meta.radius_km })}</span>
               )}
             </div>
           </div>
@@ -242,9 +244,9 @@ export default function RoulettePage() {
           {/* Spin button */}
           <div className="flex items-center justify-between pt-2">
             <p className="text-sm text-white/30">
-              {poolCount} restaurante{poolCount !== 1 ? "s" : ""} disponível{poolCount !== 1 ? "s" : ""}
+              {poolCount === 1 ? t("1 restaurante disponível") : t("{count} restaurantes disponíveis", { count: poolCount })}
               {!serverMode && (nearbyActive ? nearby.restaurants.length : sourceRestaurants.length) > 0 && (
-                <span className="text-white/30"> (filtrados de {nearbyActive ? nearby.restaurants.length : sourceRestaurants.length})</span>
+                <span className="text-white/30"> {t("(filtrados de {count})", { count: nearbyActive ? nearby.restaurants.length : sourceRestaurants.length })}</span>
               )}
             </p>
             <button
@@ -257,7 +259,7 @@ export default function RoulettePage() {
               }`}
             >
               <Icon name="baralhar" className="h-5 w-5" />
-              <span>Girar roleta</span>
+              <span>{t("Girar roleta")}</span>
             </button>
           </div>
         </div>
@@ -273,24 +275,24 @@ export default function RoulettePage() {
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🎰</div>
             <h3 className="text-xl font-bold text-white/50 mb-2">
-              {serverMode || sourceRestaurants.length > 0 ? "Sem resultados" : "Sem restaurantes"}
+              {serverMode || sourceRestaurants.length > 0 ? t("Sem resultados") : t("Sem restaurantes")}
             </h3>
             <p className="text-white/30">
               {serverMode || sourceRestaurants.length > 0
-                ? "Ajuste os filtros para encontrar restaurantes."
-                : "Selecione uma lista com restaurantes ou use todos."}
+                ? t("Ajuste os filtros para encontrar restaurantes.")
+                : t("Selecione uma lista com restaurantes ou use todos.")}
             </p>
           </div>
         ) : (
           <div>
-            <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-white/40 mb-3">Na roleta</h2>
+            <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-white/40 mb-3">{t("Na roleta")}</h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               {poolRestaurants.slice(0, 9).map(r => (
                 <RestaurantCard key={r.id} restaurant={r as any} />
               ))}
             </div>
             {poolCount > 9 && (
-              <p className="text-center text-sm text-white/20 mt-4">+{poolCount - 9} mais</p>
+              <p className="text-center text-sm text-white/20 mt-4">{t("+{n} mais", { n: poolCount - 9 })}</p>
             )}
           </div>
         )}

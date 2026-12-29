@@ -13,12 +13,13 @@ import { formatTimeAgo } from "@/utils/formatters";
 import { useLanguage } from "@/contexts";
 
 const TYPE_META = {
-  review: { label: "Review", icon: "estrela" },
-  list: { label: "Nova lista", icon: "lista-mais" },
-  follow: { label: "Novo seguidor", icon: "utilizador-mais" },
+  review: { icon: "estrela" },
+  list: { icon: "lista-mais" },
+  follow: { icon: "utilizador-mais" },
 } as const;
 
 function Avatar({ actor }: { actor: FeedItem["actor"] }) {
+  const { t } = useLanguage();
   const inner = actor.avatar ? (
     <SmartImage src={actor.avatar} alt={actor.name} sizes="40px" className="object-cover" />
   ) : (
@@ -27,7 +28,7 @@ function Avatar({ actor }: { actor: FeedItem["actor"] }) {
   const cls = "relative z-10 flex h-10 w-10 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[var(--primary-light)]";
   // Link irmão do link esticado do cartão (sem <a> dentro de <a>)
   return actor.user_id_code ? (
-    <Link href={`/users/${actor.user_id_code}`} aria-label={`Perfil de ${actor.name}`} className={`${cls} hover:ring-2 hover:ring-[var(--primary)]`}>
+    <Link href={`/users/${actor.user_id_code}`} aria-label={t("Perfil de {name}", { name: actor.name })} className={`${cls} hover:ring-2 hover:ring-[var(--primary)]`}>
       {inner}
     </Link>
   ) : (
@@ -36,8 +37,14 @@ function Avatar({ actor }: { actor: FeedItem["actor"] }) {
 }
 
 function FeedCard({ item }: { item: FeedItem }) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const meta = TYPE_META[item.type];
+  const label = item.type === "review" ? t("Review") : item.type === "list" ? t("Nova lista") : t("Novo seguidor");
+  const text = item.type === "review"
+    ? t("fez um review em {name}", { name: item.targetName || t("um restaurante") })
+    : item.type === "list"
+      ? t("criou a lista {name}", { name: item.targetName })
+      : t("começou a seguir {name}", { name: item.targetName || t("outro utilizador") });
   return (
     <article className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[var(--card-bg)] shadow-[var(--card-shadow)] transition-colors hover:border-[var(--primary)]/40">
       <header className="flex items-start gap-3 px-4 py-3.5">
@@ -45,13 +52,13 @@ function FeedCard({ item }: { item: FeedItem }) {
         <div className="min-w-0 flex-1 break-words">
           <p className="text-[15px] text-[var(--gray-600)]">
             <span className="font-semibold text-[var(--gray-900)]">{item.actor.name}</span>{" "}
-            {item.text}
+            {text}
           </p>
           <time dateTime={item.createdAt} className="text-xs text-[var(--gray-400)]">{formatTimeAgo(item.createdAt, lang)}</time>
         </div>
         <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] font-medium uppercase tracking-wider text-[var(--primary)]">
           <Icon name={meta.icon} className="h-3.5 w-3.5" />
-          <span className="hidden sm:inline">{meta.label}</span>
+          <span className="hidden sm:inline">{label}</span>
         </span>
       </header>
 
@@ -80,7 +87,7 @@ function FeedCard({ item }: { item: FeedItem }) {
         </div>
       )}
 
-      <Link href={item.link} aria-label={`${item.actor.name}: abrir ${meta.label.toLowerCase()}`} className="absolute inset-0 z-[1] rounded-2xl" />
+      <Link href={item.link} aria-label={t("{name}: abrir {label}", { name: item.actor.name, label: label.toLowerCase() })} className="absolute inset-0 z-[1] rounded-2xl" />
     </article>
   );
 }
@@ -101,6 +108,7 @@ function CardSkeleton({ media }: { media?: boolean }) {
 }
 
 export default function FeedPage() {
+  const { t } = useLanguage();
   usePageTitle("Feed");
   const { items, loading, loadingMore, error, hasMore, loadMore, reload } = useFeed();
 
@@ -121,28 +129,28 @@ export default function FeedPage() {
         <div className="mb-6 flex items-center gap-2.5">
           <Icon name="atividade" className="h-6 w-6 text-[var(--primary)]" />
           <div>
-            <h1 className="text-2xl font-semibold text-[var(--gray-900)]">Feed</h1>
-            <p className="text-sm text-[var(--gray-500)]">O que anda a acontecer à tua volta</p>
+            <h1 className="text-2xl font-semibold text-[var(--gray-900)]">{t("Feed")}</h1>
+            <p className="text-sm text-[var(--gray-500)]">{t("O que anda a acontecer à tua volta")}</p>
           </div>
         </div>
 
         {fatal ? (
           <EmptyState
             mascot="triste"
-            title="Não conseguimos carregar o feed"
-            description={`Erro ao carregar atividade: ${error}`}
-            action={<button onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">Tentar novamente</button>}
+            title={t("Não conseguimos carregar o feed")}
+            description={t("Erro ao carregar atividade: {error}", { error: error ?? "" })}
+            action={<button onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">{t("Tentar novamente")}</button>}
           />
         ) : loading && items.length === 0 ? (
-          <div className="flex items-center justify-center py-12" role="status" aria-label="A carregar">
+          <div className="flex items-center justify-center py-12" role="status" aria-label={t("A carregar")}>
             <ToviLoader size="sm" />
           </div>
         ) : items.length === 0 ? (
           <EmptyState
             mascot="a-dormir"
-            title="Ainda sem atividade"
-            description="Segue amigos e restaurantes para ver aqui as novidades."
-            action={<Link href="/restaurants" className="inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">Explorar restaurantes</Link>}
+            title={t("Ainda sem atividade")}
+            description={t("Segue amigos e restaurantes para ver aqui as novidades.")}
+            action={<Link href="/restaurants" className="inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">{t("Explorar restaurantes")}</Link>}
           />
         ) : (
           <>
@@ -163,16 +171,16 @@ export default function FeedPage() {
 
             {error && (
               <div role="alert" className="mt-4 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10 p-3 text-center text-sm text-[var(--error)]">
-                Erro ao carregar atividade: {error}
+                {t("Erro ao carregar atividade: {error}", { error })}
                 <button onClick={loadMore} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-white/[0.08] text-[var(--primary)] hover:border-[var(--primary)]/50">
-                  Tentar novamente
+                  {t("Tentar novamente")}
                 </button>
               </div>
             )}
 
             {!hasMore && !error && (
               <p className="py-7 text-center text-[13px] text-[var(--gray-400)]">
-                Chegaste ao fim. Segue mais gente para ver mais atividade.
+                {t("Chegaste ao fim. Segue mais gente para ver mais atividade.")}
               </p>
             )}
           </>

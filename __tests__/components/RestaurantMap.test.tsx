@@ -14,6 +14,11 @@ jest.mock('react-leaflet', () => ({
 jest.mock('react-leaflet-cluster', () => ({ __esModule: true, default: ({ children }: any) => <div>{children}</div> }));
 jest.mock('react-leaflet-cluster/dist/assets/MarkerCluster.css', () => ({}), { virtual: true });
 jest.mock('react-leaflet-cluster/dist/assets/MarkerCluster.Default.css', () => ({}), { virtual: true });
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 
 import RestaurantMap from '@/components/ui/RestaurantMap/RestaurantMap';
 

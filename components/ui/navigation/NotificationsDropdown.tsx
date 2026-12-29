@@ -71,7 +71,7 @@ interface NotificationsDropdownProps {
 }
 
 export default function NotificationsDropdown({ mobile = false }: NotificationsDropdownProps) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
   const { navigate } = useAppNavigation();
   const pathname = usePathname();
   const { notifications, unreadCount, loading, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, hasMore, loadMore } = useNotifications({ polling: false });
@@ -170,7 +170,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
       <Link
         href="/notifications"
         className="relative flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[10px] text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors"
-        aria-label={`Notificações${unreadCount > 0 ? `, ${unreadCount} não lidas` : ''}`}
+        aria-label={`${t("Notificações")}${unreadCount > 0 ? `, ${unreadCount} ${t("não lidas")}` : ''}`}
       >
         <Ico name="bell" />
         {unreadCount > 0 && (
@@ -189,7 +189,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
         ref={bellButtonRef}
         onClick={toggleDropdown}
         className="relative flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[10px] text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors"
-        aria-label={`Notificações${unreadCount > 0 ? `, ${unreadCount} não lidas` : ''}`}
+        aria-label={`${t("Notificações")}${unreadCount > 0 ? `, ${unreadCount} ${t("não lidas")}` : ''}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
@@ -206,12 +206,12 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
         <div
           ref={menuRef}
           role="menu"
-          aria-label="Notificações"
+          aria-label={t("Notificações")}
           className="absolute right-0 top-full mt-2 w-[340px] sm:w-[380px] rounded-2xl bg-[#0a0a0a] border border-white/[0.08] shadow-2xl overflow-hidden z-50 animate-[dropdown-in_0.2s_ease-out]"
         >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-              <h3 className="text-sm font-semibold text-[var(--foreground)]">Notificações</h3>
+              <h3 className="text-sm font-semibold text-[var(--foreground)]">{t("Notificações")}</h3>
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllRead}
@@ -219,7 +219,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                   role="menuitem"
                 >
                   <AppIcon name="visto" className="h-3 w-3" />
-                  Marcar todas
+                  {t("Marcar todas")}
                 </button>
               )}
             </div>
@@ -235,7 +235,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                   <div className="w-10 h-10 rounded-xl bg-white/[0.03] flex items-center justify-center mb-3">
                     <AppIcon name="sino" className="h-5 w-5 text-white/20" />
                   </div>
-                  <p className="text-sm text-white/30">Sem notificações</p>
+                  <p className="text-sm text-white/30">{t("Sem notificações")}</p>
                 </div>
               ) : (
                 grouped.map((group) => (
@@ -298,11 +298,11 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                           </div>
 
                           {/* Delete */}
-                          <TooltipFast content="Apagar notificação">
+                          <TooltipFast content={t("Apagar notificação")}>
 <button
                             onClick={(e) => handleDelete(e, notification.id)}
                             className="flex-shrink-0 p-1.5 rounded-lg text-white/15 hover:text-[var(--error)] hover:bg-white/[0.04] transition-all opacity-0 group-hover/item:opacity-100"
-                            aria-label="Apagar notificação"
+                            aria-label={t("Apagar notificação")}
                           >
                             <AppIcon name="apagar" className="h-3.5 w-3.5" />
                           </button>
@@ -325,7 +325,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                 onClick={() => setIsOpen(false)}
                 className="flex items-center justify-center text-xs text-[var(--primary)] hover:text-[var(--primary-hover)] font-medium transition-colors"
               >
-                Ver todas as notificações
+                {t("Ver todas as notificações")}
               </Link>
             </div>
         </div>
