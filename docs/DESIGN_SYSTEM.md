@@ -201,7 +201,7 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 - **A11y:** `aria-hidden="true"` + `inert` no `<main>` quando aberto, focus trap nativo
 
 ### `<common/>
-- **Description:** 15+ helpers — FAQSection, EmptyState, PerformanceDashboard, PriceLevelDisplay, ReportButton, ScrollToTopButton, TruncateText, MentionInput/Text, MultiplePhoneInput, CreatorLink, FormActions, FormSection, ErrorBoundary
+- **Description:** 15+ helpers — FAQSection, EmptyState, PriceLevelDisplay, ReportButton, ScrollToTopButton, TruncateText, MentionInput/Text, MultiplePhoneInput, CreatorLink, FormActions, FormSection, ErrorBoundary
 
 ### `<Button>`
 - **Description:** Botão primário/secondary com `min-height: 44px`, magnetic-hover (translateY -1px), glass variants.
@@ -211,11 +211,6 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 ### `<Input>`
 - **Description:** Input field com label, validation states, CSS variable borders.
 - **Props:** `label`, `error`, `disabled`, `placeholder`
-
-### `<FeatureGate>`
-- **Description:** Componente de gating de features baseado em tier (free < premium < pro).
-- **Props:** `feature` (string key), `children`, `fallback`
-- **Usage:** `<FeatureGate feature="ai_marketing"><MarketingDashboard /></FeatureGate>`
 
 ### `<RestaurantCard>`
 - **Description:** Card de restaurante decomposto em 6 sub-componentes (Header, Footer, Categories, Actions, ImagePlaceholder). Composition > monolith.
@@ -300,7 +295,6 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 - **Naming:** PascalCase components (.tsx), camelCase hooks/libs, kebab-case tipos
 - **Composition > monolith** — RestaurantCard/RestaurantDetails decompostos
 - **Re-exports via index** — `components/index.ts` barrel
-- **Feature gates** — `<FeatureGate feature="key">` com tier hierarchy
 - **Types** — `libs/types.ts` (domínio), `types/database.ts` (Supabase gerados)
 
 ## Claude Design (design system para mockups)
