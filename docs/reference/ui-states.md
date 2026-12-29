@@ -16,7 +16,7 @@ Herança de `loading.tsx`: o `loading.tsx` de um segmento envolve a página dess
 
 | rota | loading atual | vazio | erro | não encontrado | alvo skeleton |
 |---|---|---|---|---|---|
-| `/` | herda raiz (`app/loading.tsx`, PageLoader ecrã inteiro) + `status === 'loading'` inline | n/a — casa estática | `status === 'error'` → `return null` (ecrã vazio) | n/a | skeleton da home |
+| `/` | `loading.tsx` próprio no grupo `(home)`: HomeSkeleton + `status === 'loading'` inline | n/a — casa estática | `status === 'error'` → `return null` (ecrã vazio) | n/a | skeleton da home (HomeSkeleton) |
 | `/admin` | `loading.tsx`: ToviLoader centrado | n/a — dashboard | ErrorBoundary + `Erro: ${error}` | n/a | skeleton do dashboard |
 | `/admin/lists` | herda `/admin` (Tovi) | n/a — tabela | `Erro: ${error}` (texto vermelho) | n/a | skeleton de tabela |
 | `/admin/marketing` | herda `/admin` (Tovi) | n/a — analytics | ErrorBoundary | n/a | skeleton de analytics |
@@ -53,7 +53,7 @@ Herança de `loading.tsx`: o `loading.tsx` de um segmento envolve a página dess
 | `/restaurants/[id]` | `loading.tsx`: ToviLoader centrado | n/a — detalhe | `useRestaurantDetail`: resposta não-ok → `notFound` | confundido com erro | skeleton do detalhe |
 | `/restaurants/[id]/edit` | `loading.tsx`: ToviLoader centrado | n/a — formulário | ToviLoader (EditRestaurant) | n/a | nenhum — formulário |
 | `/restaurants/no-coords` | herda `/restaurants` (skeleton) | escrito à mão (`length === 0`) | `Erro ao carregar: ${error}` (vermelho) | n/a | skeleton da grelha |
-| `/roulette` | `loading.tsx`: ToviLoader centrado | escrito à mão «Sem restaurantes»/«Sem resultados» | só consola → fica «Sem restaurantes» | n/a | skeleton da roleta |
+| `/roulette` | `loading.tsx`: RouletteSkeleton, partilhado com o estado `loading` da página (`RouletteGridPlaceholder`) | escrito à mão «Sem restaurantes»/«Sem resultados» | só consola → fica «Sem restaurantes» | n/a | skeleton da roleta (RouletteSkeleton) |
 | `/subscribe/canceled` | herda raiz (PageLoader) | n/a — estática | ícone de erro estático (pagamento cancelado) | n/a | nenhum — estática |
 | `/subscribe/success` | herda raiz (PageLoader) | n/a — estática | n/a | n/a | nenhum — estática |
 | `/unauthorized` | herda raiz (PageLoader) | n/a — estática | n/a | n/a | nenhum — estática |

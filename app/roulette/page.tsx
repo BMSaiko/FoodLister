@@ -12,6 +12,7 @@ import { DEFAULT_RESTAURANT_FILTERS, type RestaurantFilterState } from "@/hooks/
 import { useCuisineOptions } from "@/hooks/restaurants/useCuisineOptions";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
+import { RouletteGridPlaceholder } from '@/components/skeletons/RouletteSkeleton';
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
@@ -264,11 +265,7 @@ export default function RoulettePage() {
 
         {/* Restaurant preview grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="animate-pulse h-64 rounded-2xl bg-white/[0.04]" />
-            ))}
-          </div>
+          <RouletteGridPlaceholder />
         ) : poolRestaurants.length === 0 ? (
           <div className="text-center py-20">
             <div className="text-6xl mb-4">🎰</div>

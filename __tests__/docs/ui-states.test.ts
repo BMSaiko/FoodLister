@@ -21,7 +21,8 @@ function toRel(file: string) {
 
 function toRoute(rel: string) {
   const dir = rel.replace(/^app\//, '').replace(/(^|\/)page\.(tsx|ts|jsx|js)$/, '');
-  return dir === '' ? '/' : `/${dir}`;
+  const route = dir.split('/').filter(seg => !/^\(.*\)$/.test(seg)).join('/');
+  return route === '' ? '/' : `/${route}`;
 }
 
 function pageRoutes() {

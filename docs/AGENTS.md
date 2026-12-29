@@ -282,7 +282,7 @@ git push origin main
 | Email notifications | Requer Resend/SendGrid integração | External service |
 | Push notifications | Requer VAPID key generation | Not configured by default |
 | `prefers-reduced-motion` | Só respeitado em loaders | Gap de a11y |
-| Landing page `app/page.js` | É `.js` (NÃO `.tsx`) — manter assim | Do NOT rename |
+| Landing page `app/(home)/page.js` | É `.js` (NÃO `.tsx`) — manter assim; grupo de rotas `(home)` isola o `loading.tsx` da Home | Do NOT rename |
 | Next.js 15 depreca `next lint` | Usar `eslint .` diretamente | Configurado em next.config.mjs |
 | `next lint` crash no Next 16 | `eslint.ignoreDuringBuilds: true` | Já fixado |
 
