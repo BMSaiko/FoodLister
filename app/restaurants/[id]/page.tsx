@@ -22,6 +22,7 @@ import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { useMyProfile } from "@/hooks/auth/useMyProfile";
+import RestaurantDetailSkeleton from "@/components/skeletons/RestaurantDetailSkeleton";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
 const ReviewsSkeleton = () => (
@@ -64,14 +65,7 @@ export default function RestaurantDetails() {
   };
 
   if (status === 'loading') {
-    return (
-      <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
-        <div className="container mx-auto px-4 py-8">
-          <div className="animate-pulse rounded-xl h-96 mb-6" style={{ backgroundColor: 'var(--card-bg)' }}></div>
-          <div className="animate-pulse p-6 rounded-lg h-24 mb-6" style={{ backgroundColor: 'var(--card-bg)' }}></div>
-        </div>
-      </div>
-    );
+    return <RestaurantDetailSkeleton />;
   }
 
   if (status !== 'ready' || !restaurant) {

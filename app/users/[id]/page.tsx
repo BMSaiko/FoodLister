@@ -24,7 +24,7 @@ import UserReviewsSection from "@/components/ui/profile/sections/reviews/UserRev
 import UserListsSection from "@/components/ui/profile/sections/lists/UserListsSection";
 import UserRestaurantsSection from "@/components/ui/profile/sections/restaurants/UserRestaurantsSection";
 import ScheduledMealsSection from "@/components/ui/profile/sections/meals/ScheduledMealsSection";
-import UserLoadingPage from "./loading";
+import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 
 const TABS = ["reviews", "lists", "restaurants", "meals", "activity"] as const;
@@ -119,7 +119,7 @@ const UserProfilePage = () => {
   };
 
   // Loading
-  if (authLoading || (loading && !profile)) return <UserLoadingPage />;
+  if (authLoading || (loading && !profile)) return <ProfileSkeleton />;
 
   // Error
   if (error || !profile) {

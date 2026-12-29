@@ -219,6 +219,7 @@ export const EN: Record<string, string> = {
   "Erro ao carregar perfil": "Error loading profile",
   "Tentar Novamente": "Try Again",
   "Perfil não encontrado": "Profile not found",
+  "A carregar perfil...": "Loading profile...",
   "Celebração": "Celebration",
   "Perfil Atualizado!": "Profile Updated!",
   "As suas informacoes foram salvas com sucesso.": "Your information was saved successfully.",
