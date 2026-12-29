@@ -1,4 +1,4 @@
-import { ActionTimeoutError, classifyActionError } from '@/libs/errors/actionError';
+import { ACTION_ERROR_MESSAGES, ActionTimeoutError, classifyActionError } from '@/libs/errors/actionError';
 import { HttpError } from '@/libs/query/fetcher';
 
 describe('classifyActionError', () => {
@@ -16,7 +16,7 @@ describe('classifyActionError', () => {
     expect(info.retryable).toBe(retryable);
     expect(info.signIn).toBe(signIn);
     expect(info.status).toBe(status);
-    expect(info.messageKey.length).toBeGreaterThan(0);
+    expect(ACTION_ERROR_MESSAGES[info.kind].length).toBeGreaterThan(0);
   });
 
   it('classifies the action limit and the fetcher timeout the same way', () => {
@@ -25,7 +25,7 @@ describe('classifyActionError', () => {
     expect(fromAction.kind).toBe('timeout');
     expect(fromFetcher.kind).toBe('timeout');
     expect(fromAction.retryable).toBe(true);
-    expect(fromAction.messageKey).toBe(fromFetcher.messageKey);
+    expect(ACTION_ERROR_MESSAGES[fromAction.kind]).toBe(ACTION_ERROR_MESSAGES[fromFetcher.kind]);
   });
 
   it('classifies network failures as retryable', () => {
@@ -40,11 +40,9 @@ describe('classifyActionError', () => {
     expect(info.retryable).toBe(true);
   });
 
-  it('gives every kind its own message key', () => {
-    const keys = [401, 403, 404, 409, 429, 500]
-      .map(status => classifyActionError(new HttpError(status)).messageKey);
-    keys.push(classifyActionError(new TypeError('x')).messageKey);
-    keys.push(classifyActionError(new ActionTimeoutError()).messageKey);
-    expect(new Set(keys).size).toBe(keys.length);
+  it('gives every kind its own message', () => {
+    const messages = Object.values(ACTION_ERROR_MESSAGES);
+    expect(new Set(messages).size).toBe(messages.length);
+    expect(messages.length).toBe(Object.keys(ACTION_ERROR_MESSAGES).length);
   });
 });

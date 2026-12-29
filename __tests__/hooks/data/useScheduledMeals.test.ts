@@ -477,7 +477,7 @@ describe('useScheduledMeals', () => {
       result.current.downloadIcs('meal-1');
     });
 
-    expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics', '_blank');
+    expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics?lang=pt', '_blank');
   });
 
   const page = (data: unknown[], extra = {}) => ({

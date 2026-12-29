@@ -2,15 +2,11 @@ import type { ReleaseCategory, ReleaseNote } from '@/libs/releases/types';
 import type { LanguageCode } from '@/libs/languages';
 import { localeForLang } from '@/libs/languages';
 
-export const CATEGORIES: { key: ReleaseCategory; label: string }[] = [
-  { key: 'novo', label: 'Novo' },
-  { key: 'melhorado', label: 'Melhorado' },
-  { key: 'corrigido', label: 'Corrigido' },
-];
+export const CATEGORY_ORDER: ReleaseCategory[] = ['novo', 'melhorado', 'corrigido'];
 
 /** Resumo sem migração: 1.º item de Novo, senão Melhorado, senão Corrigido. */
 export function releaseSummary(note: ReleaseNote): string {
-  for (const { key } of CATEGORIES) {
+  for (const key of CATEGORY_ORDER) {
     if (note.items[key].length > 0) return note.items[key][0];
   }
   return '';

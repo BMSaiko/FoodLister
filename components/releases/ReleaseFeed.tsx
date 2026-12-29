@@ -4,9 +4,7 @@ import React, { useState } from 'react';
 import EmptyState from '@/components/ui/EmptyState';
 import type { ReleaseCategory, ReleaseNote } from '@/libs/releases/types';
 import ReleaseCard from './ReleaseCard';
-import { CATEGORIES } from './helpers';
-
-const FILTERS: { key: ReleaseCategory | null; label: string }[] = [{ key: null, label: 'Tudo' }, ...CATEGORIES];
+import { useLanguage } from '@/contexts';
 
 interface Props {
   releases: ReleaseNote[];
@@ -14,6 +12,13 @@ interface Props {
 }
 
 export default function ReleaseFeed({ releases: initial, hasMore: initialHasMore = false }: Props) {
+  const { t } = useLanguage();
+  const filters: { key: ReleaseCategory | null; label: string }[] = [
+    { key: null, label: t('Tudo') },
+    { key: 'novo', label: t('Novo') },
+    { key: 'melhorado', label: t('Melhorado') },
+    { key: 'corrigido', label: t('Corrigido') },
+  ];
   const [releases, setReleases] = useState(initial);
   const [hasMore, setHasMore] = useState(initialHasMore);
   const [page, setPage] = useState(1);
@@ -25,8 +30,8 @@ export default function ReleaseFeed({ releases: initial, hasMore: initialHasMore
     return (
       <EmptyState
         mascot="a-dormir"
-        title="Ainda não há novidades"
-        description="Quando houver uma nova versão, aparece aqui."
+        title={t("Ainda não há novidades")}
+        description={t("Quando houver uma nova versão, aparece aqui.")}
       />
     );
   }
@@ -52,8 +57,8 @@ export default function ReleaseFeed({ releases: initial, hasMore: initialHasMore
 
   return (
     <div>
-      <div role="group" aria-label="Filtrar por categoria" className="mb-6 flex flex-wrap gap-2">
-        {FILTERS.map(({ key, label }) => (
+      <div role="group" aria-label={t("Filtrar por categoria")} className="mb-6 flex flex-wrap gap-2">
+        {filters.map(({ key, label }) => (
           <button
             key={label}
             type="button"
@@ -76,7 +81,7 @@ export default function ReleaseFeed({ releases: initial, hasMore: initialHasMore
       </div>
       {error && (
         <p role="alert" className="mt-4 text-sm text-[var(--gray-500)]">
-          Não foi possível carregar mais. Tenta outra vez.
+          {t("Não foi possível carregar mais. Tenta outra vez.")}
         </p>
       )}
       {hasMore && (
@@ -87,7 +92,7 @@ export default function ReleaseFeed({ releases: initial, hasMore: initialHasMore
             disabled={loading}
             className="min-h-[44px] rounded-full border border-[var(--card-border)] px-6 text-sm font-medium text-[var(--foreground)] disabled:opacity-60"
           >
-            {loading ? 'A carregar…' : 'Carregar mais'}
+            {loading ? t('A carregar…') : t('Carregar mais')}
           </button>
         </div>
       )}

@@ -92,7 +92,7 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
     restaurantName = ''
   } = options;
 
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
 
   const client = useQueryClient();
   const { viewer, ready, signedOut } = useProfileViewer();
@@ -307,8 +307,8 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
 
   // Download ICS file for a meal
   const downloadIcs = useCallback((mealId: string) => {
-    window.open(`/api/meals/${mealId}/ics`, '_blank');
-  }, []);
+    window.open(`/api/meals/${mealId}/ics?lang=${lang}`, '_blank');
+  }, [lang]);
 
   const loadMore = () => {
     if (!hasNextPage) return;

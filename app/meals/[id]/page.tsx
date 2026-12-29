@@ -119,7 +119,7 @@ export default function MealDetailsPage() {
   });
 
   const handleDownloadIcs = () => {
-    window.open(`/api/meals/${mealId}/ics`, '_blank');
+    window.open(`/api/meals/${mealId}/ics?lang=${lang}`, '_blank');
   };
 
   const handleGoogleCalendar = () => {

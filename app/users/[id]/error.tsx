@@ -3,8 +3,10 @@
 import Link from 'next/link';
 import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) => {
+  const { t } = useLanguage();
 
   // Smart back navigation
   const { navigateBack } = useSmartBackNavigation({
@@ -34,11 +36,11 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
 
           {/* Main Content */}
           <h1 className="text-4xl sm:text-5xl font-bold text-gray-800 mb-4">
-            Erro ao Carregar Perfil
+            {t("Erro ao Carregar Perfil")}
           </h1>
-          
+
           <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-            Ocorreu um erro inesperado ao tentar carregar este perfil. Isso pode ser causado por:
+            {t("Ocorreu um erro inesperado ao tentar carregar este perfil. Isso pode ser causado por:")}
           </p>
 
           {/* Error Reasons */}
@@ -47,19 +49,19 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
               <li className="flex items-start gap-3">
                 <AppIcon name="alerta" className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
                 <span className="text-gray-700">
-                  <strong>Problemas de conexão:</strong> Verifique sua conexão com a internet
+                  <strong>{t("Problemas de conexão:")}</strong> {t("Verifique sua conexão com a internet")}
                 </span>
               </li>
               <li className="flex items-start gap-3">
                 <AppIcon name="alerta" className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
                 <span className="text-gray-700">
-                  <strong>Erro no servidor:</strong> Tente novamente em alguns minutos
+                  <strong>{t("Erro no servidor:")}</strong> {t("Tente novamente em alguns minutos")}
                 </span>
               </li>
               <li className="flex items-start gap-3">
                 <AppIcon name="alerta" className="h-5 w-5 text-yellow-500 mt-0.5 flex-shrink-0" />
                 <span className="text-gray-700">
-                  <strong>Dados corrompidos:</strong> Ocorreu um erro ao processar os dados
+                  <strong>{t("Dados corrompidos:")}</strong> {t("Ocorreu um erro ao processar os dados")}
                 </span>
               </li>
             </ul>
@@ -68,7 +70,7 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
           {/* Error Details */}
           {process.env.NODE_ENV === 'development' && error && (
             <div className="bg-red-50 border border-red-200 rounded-lg p-4 mb-8 text-left">
-              <h3 className="text-sm font-semibold text-red-800 mb-2">Detalhes do Erro (Desenvolvimento):</h3>
+              <h3 className="text-sm font-semibold text-red-800 mb-2">{t("Detalhes do Erro (Desenvolvimento):")}</h3>
               <p className="text-sm text-red-700 font-mono">{error.message}</p>
             </div>
           )}
@@ -80,7 +82,7 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
               className="flex items-center gap-2 px-6 py-3 bg-red-500 text-white rounded-lg hover:bg-red-600 transition-colors"
             >
               <AppIcon name="atualizar" className="h-4 w-4" />
-              <span>Tentar Novamente</span>
+              <span>{t("Tentar Novamente")}</span>
             </button>
             
             <button
@@ -88,7 +90,7 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
               className="flex items-center gap-2 px-6 py-3 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition-colors"
             >
               <AppIcon name="seta-esq" className="h-4 w-4" />
-              <span>Voltar</span>
+              <span>{t("Voltar")}</span>
             </button>
             
             <Link
@@ -96,15 +98,14 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
               className="flex items-center gap-2 px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors"
             >
               <AppIcon name="inicio" className="h-4 w-4" />
-              <span>Explorar Restaurantes</span>
+              <span>{t("Explorar Restaurantes")}</span>
             </Link>
           </div>
 
           {/* Additional Info */}
           <div className="mt-8 text-sm text-gray-500">
             <p>
-              Se o problema persistir, por favor entre em contato com o suporte técnico 
-              ou tente acessar o perfil mais tarde.
+              {t("Se o problema persistir, por favor entre em contato com o suporte técnico ou tente acessar o perfil mais tarde.")}
             </p>
           </div>
         </div>

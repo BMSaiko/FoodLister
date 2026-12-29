@@ -284,7 +284,7 @@ export default function ReviewForm({
         <FormActions
           onCancel={handleCancel}
           onSubmit={handleSubmit}
-          submitText={isEditing ? "Atualizar Avaliação" : "Enviar Avaliação"}
+          submitText={isEditing ? t('Atualizar Avaliação') : t('Enviar Avaliação')}
           cancelText={t('Cancelar')}
           loading={guard.isSubmitting}
         />

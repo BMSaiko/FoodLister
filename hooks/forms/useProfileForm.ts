@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ProfileFormData {
   name: string;
@@ -34,6 +35,7 @@ interface FormErrors {
 }
 
 export const useProfileForm = (options: UseProfileFormOptions) => {
+  const { t } = useLanguage();
   const {
     initialData = {},
     validationRules = {
@@ -126,12 +128,12 @@ export const useProfileForm = (options: UseProfileFormOptions) => {
     }
 
     if (!validateForm()) {
-      toast.error('Por favor, corrija os erros no formulário');
+      toast.error(t('Por favor, corrija os erros no formulário'));
       return false;
     }
 
     if (!onSave) {
-      toast.error('Função de salvamento não configurada');
+      toast.error(t('Função de salvamento não configurada'));
       return false;
     }
 
@@ -140,17 +142,17 @@ export const useProfileForm = (options: UseProfileFormOptions) => {
     try {
       const success = await onSave(formData);
       if (success) {
-        toast.success('Perfil atualizado com sucesso!');
+        toast.success(t('Perfil atualizado com sucesso!'));
       }
       return success;
     } catch (error) {
       console.error('Error saving profile:', error);
-      toast.error('Erro ao salvar perfil');
+      toast.error(t('Erro ao salvar perfil'));
       return false;
     } finally {
       setIsSubmitting(false);
     }
-  }, [formData, validateForm, onSave]);
+  }, [formData, validateForm, onSave, t]);
 
   const resetForm = useCallback((data?: Partial<ProfileFormData>) => {
     setFormData({

@@ -32,7 +32,7 @@ export default function UserProfileHeader({
   isPublic, isOwnProfile, onCopyLink, onShare, onPrivacyToggle, copySuccess, isUpdatingPrivacy,
   canFollow, isFollowing, followCount, onToggleFollow
 }: UserProfileHeaderProps) {
-  const { lang } = useLanguage();
+  const { t, lang } = useLanguage();
   // Generate gradient from name hash
   const getGradient = (str: string) => {
     let hash = 0;
@@ -86,11 +86,11 @@ export default function UserProfileHeader({
               )}
               {website && (
                 <a href={website} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 text-purple-400/70 hover:text-purple-400 transition-colors">
-                  <Icon name="globo" className="h-3.5 w-3.5" />Website
+                  <Icon name="globo" className="h-3.5 w-3.5" />{t('Website')}
                 </a>
               )}
               {joinedDate && (
-                <span className="flex items-center gap-1"><Icon name="calendario" className="h-3.5 w-3.5" />Membro desde {new Date(joinedDate).toLocaleDateString(localeForLang(lang), { month: "short", year: "numeric" })}</span>
+                <span className="flex items-center gap-1"><Icon name="calendario" className="h-3.5 w-3.5" />{t('Membro desde {date}', { date: new Date(joinedDate).toLocaleDateString(localeForLang(lang), { month: "short", year: "numeric" }) })}</span>
               )}
             </div>
           </div>
@@ -99,14 +99,14 @@ export default function UserProfileHeader({
           <div className="flex items-center gap-2 flex-shrink-0">
             {isOwnProfile && (
               <Link href="/users/settings" className="flex items-center gap-2 px-4 py-2.5 bg-purple-500/15 text-purple-400 rounded-xl hover:bg-purple-500/25 transition-all text-sm font-medium min-h-[44px]">
-                <Icon name="editar" className="h-4 w-4" /><span className="hidden sm:inline">Editar</span>
+                <Icon name="editar" className="h-4 w-4" /><span className="hidden sm:inline">{t('Editar')}</span>
               </Link>
             )}
             <button onClick={onCopyLink} className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] text-white/55 rounded-xl hover:bg-white/[0.08] transition-all text-sm font-medium min-h-[44px]">
-              <Icon name="copiar" className="h-4 w-4" /><span className="hidden sm:inline">{copySuccess ? "Copiado!" : "Copiar"}</span>
+              <Icon name="copiar" className="h-4 w-4" /><span className="hidden sm:inline">{copySuccess ? t('Copiado!') : t('Copiar')}</span>
             </button>
             <button onClick={onShare} className="flex items-center gap-2 px-4 py-2.5 bg-white/[0.04] border border-white/[0.08] text-white/55 rounded-xl hover:bg-white/[0.08] transition-all text-sm font-medium min-h-[44px]">
-              <Icon name="partilhar" className="h-4 w-4" /><span className="hidden sm:inline">Partilhar</span>
+              <Icon name="partilhar" className="h-4 w-4" /><span className="hidden sm:inline">{t('Partilhar')}</span>
             </button>
           </div>
         </div>
@@ -128,7 +128,7 @@ export default function UserProfileHeader({
             } disabled:opacity-50`}
           >
             {isPublic ? <Icon name="olho" className="h-3 w-3" /> : <Icon name="olho-off" className="h-3 w-3" />}
-            {isPublic ? "Perfil Público" : "Perfil Privado"}
+            {isPublic ? t('Perfil Público') : t('Perfil Privado')}
           </button>
         )}
 
@@ -144,7 +144,7 @@ export default function UserProfileHeader({
               }`}
             >
               {isFollowing ? <Icon name="utilizador-ok" className="h-4 w-4" /> : <Icon name="utilizador-mais" className="h-4 w-4" />}
-              <span className="hidden sm:inline">{isFollowing ? "A Seguir" : "Seguir"}</span>
+              <span className="hidden sm:inline">{isFollowing ? t('A Seguir') : t('Seguir')}</span>
               {followCount !== undefined && <span className="text-white/40 text-xs">({followCount})</span>}
             </button>
           </div>

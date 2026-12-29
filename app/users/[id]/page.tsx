@@ -97,7 +97,7 @@ const UserProfilePage = () => {
   const handleShareProfile = async () => {
     const url = `${window.location.origin}/users/${profile?.userIdCode || userId}`;
     if (navigator.share) {
-      try { await navigator.share({ title: `${profile?.name} - FoodLister`, text: t("Ve o perfil de {name}", { name: profile?.name || "" }), url }); } catch { /* cancelled */ }
+      try { await navigator.share({ title: t('{name} - FoodLister', { name: profile?.name || '' }), text: t("Ve o perfil de {name}", { name: profile?.name || "" }), url }); } catch { /* cancelled */ }
     } else {
       handleCopyProfileLink();
     }

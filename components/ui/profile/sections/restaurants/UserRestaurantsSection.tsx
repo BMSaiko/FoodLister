@@ -8,6 +8,7 @@ import RestaurantSkeletonLoader from './RestaurantSkeletonLoader';
 import { useScrollLock } from '@/utils/scrollLock';
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
+import { useLanguage } from '@/contexts';
 
 interface UserRestaurantsSectionProps {
   userId: string;
@@ -33,17 +34,18 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   const { deleteRestaurant } = useDeleteRestaurant();
   const { share } = useShare();
   const { navigate } = useAppNavigation();
+  const { t } = useLanguage();
 
   const handleShareRestaurant = async (restaurantId: string, restaurantName: string) => {
     await share({
       title: restaurantName,
-      text: `Vê o restaurante "${restaurantName}" no FoodLister!`,
+      text: t('Vê o restaurante "{name}" no FoodLister!', { name: restaurantName }),
       url: `/restaurants/${restaurantId}`,
     });
   };
 
   const handleDeleteRestaurant = (restaurantId: string, restaurantName: string) => {
-    if (!confirm(`Tem certeza que deseja eliminar o restaurante "${restaurantName}"? Esta ação não pode ser desfeita.`)) {
+    if (!confirm(t('Tem certeza que deseja eliminar o restaurante "{name}"? Esta ação não pode ser desfeita.', { name: restaurantName }))) {
       return;
     }
     deleteRestaurant(restaurantId);
@@ -108,7 +110,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
       <RestaurantSkeletonLoader
         count={total || 12}
         showProgress={true}
-        message="Carregando todos os restaurantes..."
+        message={t('Carregando todos os restaurantes...')}
       />
     );
   }
@@ -152,7 +154,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
         {/* Total Count - Always show if we have a total count */}
         {total > 0 && (
         <div className="text-center text-[var(--gray-500)] text-sm ios-safe-padding-top">
-          Mostrando {restaurants.length} de {total} restaurantes
+          {t('Mostrando {shown} de {total} restaurantes', { shown: restaurants.length, total })}
           </div>
         )}
       </div>
@@ -164,13 +166,13 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
     return (
       <EmptyState
         icon={<Icon name="restaurantes" className="h-8 w-8 text-[var(--gray-400)]" />}
-        title="Nenhum restaurante encontrado"
-        description={isOwnProfile 
-          ? 'Você ainda não adicionou nenhum restaurante. Comece a explorar e adicionar seus restaurantes favoritos!'
-          : 'Este usuário ainda não adicionou nenhum restaurante.'
+        title={t('Nenhum restaurante encontrado')}
+        description={isOwnProfile
+          ? t('Você ainda não adicionou nenhum restaurante. Comece a explorar e adicionar seus restaurantes favoritos!')
+          : t('Este usuário ainda não adicionou nenhum restaurante.')
         }
         action={isOwnProfile ? {
-          label: 'Explorar restaurantes',
+          label: t('Explorar restaurantes'),
           onClick: () => navigate('/restaurants'),
           icon: <Icon name="restaurantes" className="h-4 w-4" />
         } : undefined}
@@ -181,13 +183,13 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   return (
     <div className="text-center py-8">
       <div className="text-6xl mb-4">⚠️</div>
-      <h3 className="text-lg font-semibold text-[var(--gray-800)] mb-2">Erro ao carregar restaurantes</h3>
+      <h3 className="text-lg font-semibold text-[var(--gray-800)] mb-2">{t('Erro ao carregar restaurantes')}</h3>
       <p className="text-[var(--gray-600)] mb-4">{error}</p>
       <button
         onClick={() => void loadAll()}
         className="bg-[var(--amber-500)] text-white px-6 py-2 rounded-lg hover:bg-[var(--amber-600)] transition-colors"
       >
-        Tentar Novamente
+        {t('Tentar Novamente')}
       </button>
     </div>
   );

@@ -330,7 +330,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/80 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${
                           formErrors.website ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder="https://o-seu-site.com"
+                        placeholder={t('https://o-seu-site.com')}
                       />
                       {formErrors.website && <p id="settings-website-error" role="alert" className="text-red-400 text-xs mt-1">{formErrors.website}</p>}
                     </div>

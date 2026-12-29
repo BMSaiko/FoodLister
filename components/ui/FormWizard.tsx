@@ -2,6 +2,7 @@
 
 import type { IconName } from '@/components/ui/icons/names';
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 export interface WizardStep {
   id: number;
@@ -16,12 +17,13 @@ interface FormStepperProps {
 }
 
 export function FormStepper({ steps, currentStep, onStepClick }: FormStepperProps) {
+  const { t } = useLanguage();
   const current = steps.find((s) => s.id === currentStep);
 
   return (
     <div className="mb-6">
       <p className="text-sm font-medium text-[var(--foreground)] mb-3" aria-live="polite">
-        {`Passo ${currentStep} de ${steps.length} · ${current?.label ?? ''}`}
+        {t('Passo {step} de {total} · {label}', { step: currentStep, total: steps.length, label: current?.label ?? '' })}
       </p>
       <div className="h-1 bg-white/[0.06] rounded-full mb-3 overflow-hidden" aria-hidden="true">
         <div
@@ -46,7 +48,7 @@ export function FormStepper({ steps, currentStep, onStepClick }: FormStepperProp
               type="button"
               onClick={() => onStepClick(step.id)}
               aria-current={isActive ? 'step' : undefined}
-              aria-label={`Passo ${step.id}: ${step.label}`}
+              aria-label={t('Passo {step}: {label}', { step: step.id, label: step.label })}
               className="min-h-[44px] min-w-[44px] flex items-center justify-center"
             >
               <span className={`w-10 h-10 rounded-full flex items-center justify-center transition-colors ${tone}`}>
@@ -78,6 +80,7 @@ interface WizardNavProps {
 
 /** Barra de ações fixa acima da barra inferior em mobile; inline em md+. */
 export function WizardNav({ currentStep, totalSteps, onPrevious, onNext, onCancel, submitLabel, saving }: WizardNavProps) {
+  const { t } = useLanguage();
   const isLast = currentStep === totalSteps;
   const ghost =
     'inline-flex items-center justify-center gap-2 min-h-[44px] px-4 text-sm font-medium text-[var(--foreground-secondary)] hover:text-[var(--foreground)] disabled:opacity-30 disabled:cursor-not-allowed transition-colors';
@@ -90,23 +93,23 @@ export function WizardNav({ currentStep, totalSteps, onPrevious, onNext, onCance
         <div className="flex items-center">
           {onCancel && (
             <button type="button" onClick={onCancel} className={ghost}>
-              Cancelar
+              {t('Cancelar')}
             </button>
           )}
           <button type="button" onClick={onPrevious} disabled={currentStep === 1} className={ghost}>
             <AppIcon name="chevron-esq" className="w-4 h-4" />
-            Anterior
+            {t('Anterior')}
           </button>
         </div>
         {/* keys distintas: sem elas o React reaproveita o nó e o clique em «Seguinte» submete */}
         {isLast ? (
           <button key="submit" type="submit" disabled={saving} className={primary}>
             <AppIcon name="guardar" className="w-4 h-4" />
-            {saving ? 'A guardar...' : submitLabel}
+            {saving ? t('A guardar...') : submitLabel}
           </button>
         ) : (
           <button key="next" type="button" onClick={onNext} className={primary}>
-            Seguinte
+            {t('Seguinte')}
             <AppIcon name="chevron-dir" className="w-4 h-4" />
           </button>
         )}
