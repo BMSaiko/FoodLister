@@ -1,9 +1,5 @@
-import Skeleton from "@/components/ui/Skeleton";
+import ListsSkeleton from "@/components/skeletons/ListsSkeleton";
 
 export default function Loading() {
-  return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <Skeleton variant="list-card" count={6} />
-    </div>
-  );
+  return <ListsSkeleton />;
 }

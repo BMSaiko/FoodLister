@@ -13,6 +13,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
 import { useOffScreenCards } from '@/hooks/ui/useOffScreenCards';
 import { choiceField, textField, useUrlState } from '@/hooks/navigation/useUrlState';
+import ListsSkeleton, { ListsGridSkeleton } from '@/components/skeletons/ListsSkeleton';
 
 const likesOf = (l) => {
   const lc = l.like_count;
@@ -185,16 +186,7 @@ function ListsContent() {
 
             {/* Grid */}
             {loading ? (
-              <div className={GRID_CLASS} aria-busy="true">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="grid gap-3.5 animate-pulse">
-                    <div className="aspect-[16/10] rounded-2xl bg-white/[0.06]" />
-                    <div className="h-3.5 w-[30%] rounded bg-white/[0.06]" />
-                    <div className="h-5 w-3/4 rounded bg-white/[0.06]" />
-                    <div className="h-3 w-[55%] rounded bg-white/[0.06]" />
-                  </div>
-                ))}
-              </div>
+              <ListsGridSkeleton />
             ) : error ? (
               <div className="text-center py-20" role="alert">
                 <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">Não foi possível carregar as listas</h2>
@@ -260,7 +252,7 @@ function ListsContent() {
 export default function ListsPage() {
   usePageTitle("Listas - FoodLister");
   return (
-    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+    <Suspense fallback={<ListsSkeleton />}>
       <ListsContent />
     </Suspense>
   );

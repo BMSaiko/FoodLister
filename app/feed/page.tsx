@@ -7,8 +7,8 @@ import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useFeed, type FeedItem } from "@/hooks/data/useFeed";
 import { useInfiniteScroll } from "@/hooks/ui/useInfiniteScroll";
-import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from "@/components/ui/icons/Icon";
+import FeedSkeleton, { FeedCardSkeleton } from "@/components/skeletons/FeedSkeleton";
 import { formatTimeAgo } from "@/utils/formatters";
 
 const TYPE_META = {
@@ -83,21 +83,6 @@ function FeedCard({ item }: { item: FeedItem }) {
   );
 }
 
-function CardSkeleton({ media }: { media?: boolean }) {
-  return (
-    <div className="animate-pulse rounded-2xl border border-white/[0.08] bg-[var(--card-bg)] px-4 py-3.5" aria-hidden="true">
-      <div className="flex gap-3">
-        <div className="h-10 w-10 rounded-full bg-white/[0.06]" />
-        <div className="flex-1 space-y-2 pt-1">
-          <div className="h-3 rounded bg-white/[0.06]" />
-          <div className="h-3 w-2/5 rounded bg-white/[0.06]" />
-        </div>
-      </div>
-      {media && <div className="mt-3 h-40 rounded-xl bg-white/[0.05]" />}
-    </div>
-  );
-}
-
 export default function FeedPage() {
   usePageTitle("Feed");
   const { items, loading, loadingMore, error, hasMore, loadMore, reload } = useFeed();
@@ -112,6 +97,10 @@ export default function FeedPage() {
   });
 
   const fatal = !!error && !loading && items.length === 0;
+
+  if (loading && items.length === 0) {
+    return <FeedSkeleton />;
+  }
 
   return (
     <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
@@ -131,10 +120,6 @@ export default function FeedPage() {
             description={`Erro ao carregar atividade: ${error}`}
             action={<button onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">Tentar novamente</button>}
           />
-        ) : loading && items.length === 0 ? (
-          <div className="flex items-center justify-center py-12" role="status" aria-label="A carregar">
-            <ToviLoader size="sm" />
-          </div>
         ) : items.length === 0 ? (
           <EmptyState
             mascot="a-dormir"
@@ -154,8 +139,8 @@ export default function FeedPage() {
 
             {loadingMore && (
               <div className="mt-3.5 grid gap-3.5">
-                <CardSkeleton />
-                <CardSkeleton media />
+                <FeedCardSkeleton />
+                <FeedCardSkeleton media />
               </div>
             )}
 
