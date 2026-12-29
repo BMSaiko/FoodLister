@@ -11,12 +11,12 @@ interface ListTagsInputProps {
 }
 
 const TAG_COLORS = [
-  { bg: 'bg-[var(--amber-100)]', text: 'text-[var(--amber-800)]', border: 'border-[var(--amber-200)]' },
-  { bg: 'bg-[var(--orange-100)]', text: 'text-[var(--orange-800)]', border: 'border-[var(--orange-200)]' },
-  { bg: 'bg-[var(--green-100)]', text: 'text-[var(--green-800)]', border: 'border-[var(--green-200)]' },
-  { bg: 'bg-[var(--blue-100)]', text: 'text-[var(--blue-800)]', border: 'border-[var(--blue-200)]' },
-  { bg: 'bg-[var(--purple-100)]', text: 'text-[var(--purple-800)]', border: 'border-[var(--purple-200)]' },
-  { bg: 'bg-[var(--pink-100)]', text: 'text-[var(--pink-800)]', border: 'border-[var(--pink-200)]' },
+  { bgClass: 'bg-[var(--amber-100)]', textClass: 'text-[var(--amber-800)]', borderClass: 'border-[var(--amber-200)]' },
+  { bgClass: 'bg-[var(--orange-100)]', textClass: 'text-[var(--orange-800)]', borderClass: 'border-[var(--orange-200)]' },
+  { bgClass: 'bg-[var(--green-100)]', textClass: 'text-[var(--green-800)]', borderClass: 'border-[var(--green-200)]' },
+  { bgClass: 'bg-[var(--blue-100)]', textClass: 'text-[var(--blue-800)]', borderClass: 'border-[var(--blue-200)]' },
+  { bgClass: 'bg-[var(--purple-100)]', textClass: 'text-[var(--purple-800)]', borderClass: 'border-[var(--purple-200)]' },
+  { bgClass: 'bg-[var(--pink-100)]', textClass: 'text-[var(--pink-800)]', borderClass: 'border-[var(--pink-200)]' },
 ];
 
 export default function ListTagsInput({ tags, onChange, placeholder }: ListTagsInputProps) {
@@ -54,7 +54,7 @@ export default function ListTagsInput({ tags, onChange, placeholder }: ListTagsI
           return (
             <span
               key={tag}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${color.bg} ${color.text} border ${color.border}`}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${color.bgClass} ${color.textClass} border ${color.borderClass}`}
             >
               {tag}
               <button
