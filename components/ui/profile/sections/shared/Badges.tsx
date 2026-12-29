@@ -1,10 +1,17 @@
-import React from "react";
+'use client';
 
-export const DateBadge = ({ date, prefix = "" }: { date: string; prefix?: string }) => (
-  <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white/[0.04] text-white/40 border border-white/[0.06]">
-    {prefix}{new Date(date).toLocaleDateString("pt-PT")}
-  </span>
-);
+import React from "react";
+import { useLanguage } from '@/contexts';
+import { localeForLang } from '@/libs/languages';
+
+export const DateBadge = ({ date, prefix = "" }: { date: string; prefix?: string }) => {
+  const { lang } = useLanguage();
+  return (
+    <span className="inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium bg-white/[0.04] text-white/40 border border-white/[0.06]">
+      {prefix}{new Date(date).toLocaleDateString(localeForLang(lang))}
+    </span>
+  );
+};
 
 
 export const ListIconBadge = ({ count }: { count: number }) => (

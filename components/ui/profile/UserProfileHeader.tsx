@@ -3,6 +3,8 @@
 import React from "react";
 import Link from "next/link";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang } from '@/libs/languages';
 
 interface UserProfileHeaderProps {
   name: string;
@@ -30,6 +32,7 @@ export default function UserProfileHeader({
   isPublic, isOwnProfile, onCopyLink, onShare, onPrivacyToggle, copySuccess, isUpdatingPrivacy,
   canFollow, isFollowing, followCount, onToggleFollow
 }: UserProfileHeaderProps) {
+  const { lang } = useLanguage();
   // Generate gradient from name hash
   const getGradient = (str: string) => {
     let hash = 0;
@@ -87,7 +90,7 @@ export default function UserProfileHeader({
                 </a>
               )}
               {joinedDate && (
-                <span className="flex items-center gap-1"><Icon name="calendario" className="h-3.5 w-3.5" />Membro desde {new Date(joinedDate).toLocaleDateString("pt-PT", { month: "short", year: "numeric" })}</span>
+                <span className="flex items-center gap-1"><Icon name="calendario" className="h-3.5 w-3.5" />Membro desde {new Date(joinedDate).toLocaleDateString(localeForLang(lang), { month: "short", year: "numeric" })}</span>
               )}
             </div>
           </div>

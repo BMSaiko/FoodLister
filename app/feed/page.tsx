@@ -10,6 +10,7 @@ import { useInfiniteScroll } from "@/hooks/ui/useInfiniteScroll";
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from "@/components/ui/icons/Icon";
 import { formatTimeAgo } from "@/utils/formatters";
+import { useLanguage } from "@/contexts";
 
 const TYPE_META = {
   review: { label: "Review", icon: "estrela" },
@@ -35,6 +36,7 @@ function Avatar({ actor }: { actor: FeedItem["actor"] }) {
 }
 
 function FeedCard({ item }: { item: FeedItem }) {
+  const { lang } = useLanguage();
   const meta = TYPE_META[item.type];
   return (
     <article className="relative overflow-hidden rounded-2xl border border-white/[0.08] bg-[var(--card-bg)] shadow-[var(--card-shadow)] transition-colors hover:border-[var(--primary)]/40">
@@ -45,7 +47,7 @@ function FeedCard({ item }: { item: FeedItem }) {
             <span className="font-semibold text-[var(--gray-900)]">{item.actor.name}</span>{" "}
             {item.text}
           </p>
-          <time dateTime={item.createdAt} className="text-xs text-[var(--gray-400)]">{formatTimeAgo(item.createdAt)}</time>
+          <time dateTime={item.createdAt} className="text-xs text-[var(--gray-400)]">{formatTimeAgo(item.createdAt, lang)}</time>
         </div>
         <span className="flex shrink-0 items-center gap-1.5 pt-0.5 text-[11px] font-medium uppercase tracking-wider text-[var(--primary)]">
           <Icon name={meta.icon} className="h-3.5 w-3.5" />

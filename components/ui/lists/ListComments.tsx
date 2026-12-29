@@ -41,7 +41,7 @@ const NO_COMMENTS: Comment[] = [];
 
 export default function ListComments({ listId, isOwner, highlightCommentId }: ListCommentsProps) {
   const { user } = useAuthUser();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { data, loading, queryKey } = useListPart<CommentsCache>(listId, 'comments');
   const comments = data?.comments ?? NO_COMMENTS;
   const [newComment, setNewComment] = useState("");
@@ -388,7 +388,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                         <Link href={`/users/${comment.profiles?.user_id_code || comment.user_id}`} className="truncate font-semibold hover:text-amber-300">
                           {comment.profiles?.display_name || "Utilizador"}
                         </Link>
-                        <span className="flex-shrink-0 text-xs text-white/50">{formatTimeAgo(comment.created_at)}</span>
+                        <span className="flex-shrink-0 text-xs text-white/50">{formatTimeAgo(comment.created_at, lang)}</span>
                         {pendingIds.has(comment.id) && (
                           <span className="flex-shrink-0 text-xs text-amber-400/70">{t('a enviar...')}</span>
                         )}

@@ -8,6 +8,7 @@ import TruncateText from "@/components/ui/common/TruncateText";
 import ReportButton from "@/components/ui/common/ReportButton";
 import Icon from '@/components/ui/icons/Icon';
 import SmartImage from "@/components/ui/common/SmartImage";
+import { useLanguage } from "@/contexts";
 
 interface ReviewsFeedProps {
   restaurantId: string;
@@ -27,6 +28,7 @@ interface ReviewsFeedProps {
 
 const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) => {
   const { restaurantId, reviews, reviewCount, user, userProfile, loading, onReviewSubmitted, onEditReview, onDeleteReview, restaurantRating, highlightReviewId, openFormSignal = 0 } = props;
+  const { lang } = useLanguage();
   const [showForm, setShowForm] = useState(false);
   const [editing, setEditing] = useState<Review | null>(null);
   const formRef = useRef<HTMLDivElement>(null);
@@ -151,7 +153,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
                   <div className="flex items-start justify-between gap-2 mb-1.5">
                     <div className="min-w-0">
                       <Link href={"/users/" + (review.user.userIdCode || review.user_id)} className="font-semibold text-white/90 text-sm hover:text-amber-400 transition-colors duration-150">{review.user.name}</Link>
-                      <div className="text-xs text-white/35 mt-0.5">{formatDate(review.created_at)}</div>
+                      <div className="text-xs text-white/35 mt-0.5">{formatDate(review.created_at, lang)}</div>
                     </div>
                     <div className="flex items-center gap-0.5 flex-shrink-0">
                       {Array(5).fill(0).map((_, si) => (<Icon name="estrela" key={si} className={"h-3.5 w-3.5 " + (si < review.rating ? "text-amber-400 fill-current" : "text-white/15")} />))}

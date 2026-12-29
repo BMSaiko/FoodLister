@@ -14,6 +14,8 @@ import type { Notification } from '@/types/notification';
 import { NOTIFICATION_TYPE_CONFIG } from '@/types/notification';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 const ITEM_VARIANTS = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } };
 const ITEM_TRANSITION = { duration: 0.25, ease: [0.16, 1, 0.3, 1] as const };
@@ -38,7 +40,7 @@ function getNotificationIcon(type: string, size: 'sm' | 'md' = 'md') {
   }
 }
 
-function formatTimeAgo(dateString: string): string {
+function formatTimeAgo(dateString: string, lang: LanguageCode): string {
   const date = new Date(dateString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -50,10 +52,10 @@ function formatTimeAgo(dateString: string): string {
   if (diffMins < 60) return `${diffMins} min atrás`;
   if (diffHours < 24) return `${diffHours}h atrás`;
   if (diffDays < 7) return `${diffDays}d atrás`;
-  return date.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(localeForLang(lang), { day: 'numeric', month: 'short' });
 }
 
-function groupByDate(notifications: Notification[]): { label: string; items: Notification[] }[] {
+function groupByDate(notifications: Notification[], lang: LanguageCode): { label: string; items: Notification[] }[] {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
@@ -65,7 +67,7 @@ function groupByDate(notifications: Notification[]): { label: string; items: Not
     let label: string;
     if (dayStart.getTime() === today.getTime()) label = 'Hoje';
     else if (dayStart.getTime() === yesterday.getTime()) label = 'Ontem';
-    else label = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+    else label = d.toLocaleDateString(localeForLang(lang), { weekday: 'long', day: 'numeric', month: 'long' });
     if (!groups[label]) groups[label] = [];
     groups[label].push(n);
   }
@@ -161,6 +163,7 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
   press: NotificationPress;
 }) {
   const router = useRouter();
+  const { lang } = useLanguage();
   const readPressRef = useRef<string | null>(null);
   const typeConfig = NOTIFICATION_TYPE_CONFIG[notification.type as keyof typeof NOTIFICATION_TYPE_CONFIG];
   const accentColor = typeConfig?.color || 'rgba(255,255,255,0.5)';
@@ -213,7 +216,7 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
           <span className={`flex-1 min-w-0 truncate text-[15px] leading-snug ${
             notification.read ? 'text-white/55 font-medium' : 'text-white font-semibold'
           }`}>{notification.title}</span>
-          <span className="flex-none text-xs text-white/40 whitespace-nowrap">{formatTimeAgo(notification.created_at)}</span>
+          <span className="flex-none text-xs text-white/40 whitespace-nowrap">{formatTimeAgo(notification.created_at, lang)}</span>
         </div>
         <p className={`text-sm line-clamp-2 break-words ${notification.read ? 'text-white/40' : 'text-white/65'}`}>
           {notification.message}
@@ -248,6 +251,7 @@ function SkeletonItem() {
 
 export default function NotificationsPage() {
   usePageTitle("Notificações - FoodLister");
+  const { lang } = useLanguage();
   const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
 
@@ -262,7 +266,7 @@ export default function NotificationsPage() {
     cancelDeletePreview,
   }), [previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview]);
 
-  const grouped = groupByDate(displayNotifications);
+  const grouped = groupByDate(displayNotifications, lang);
 
   const settingsLink = (
     <Link

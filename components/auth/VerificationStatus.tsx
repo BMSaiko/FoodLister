@@ -2,6 +2,7 @@
 
 import { useVerification } from '@/hooks/auth/useVerification';
 import { useLanguage } from '@/contexts';
+import { localeForLang } from '@/libs/languages';
 import type { VerificationStatus as VerificationStatusType } from '@/libs/types';
 
 interface VerificationStatusProps {
@@ -16,7 +17,7 @@ export default function VerificationStatus({
   email,
 }: VerificationStatusProps) {
   const { status: hookStatus, loading } = useVerification();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const status = propStatus ?? hookStatus;
 
   if (loading) {
@@ -47,7 +48,7 @@ export default function VerificationStatus({
           </p>
           {isVerified && status.verifiedAt && (
             <p className="text-sm text-[var(--green-700)] mt-1">
-              {t("Verificado em: {date}", { date: new Date(status.verifiedAt).toLocaleDateString('pt-PT') })}
+              {t("Verificado em: {date}", { date: new Date(status.verifiedAt).toLocaleDateString(localeForLang(lang)) })}
             </p>
           )}
           {!isVerified && showResendButton && (

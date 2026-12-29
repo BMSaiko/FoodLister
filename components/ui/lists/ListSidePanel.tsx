@@ -7,6 +7,8 @@ import { CreatorLink } from "@/components/ui/common/CreatorLink";
 import ToviSpinner from "@/components/loading/ToviSpinner";
 import { hashString, toviSrc } from "@/utils/toviPlaceholder";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang } from '@/libs/languages';
 
 interface ListSidePanelProps {
   list: { id: string; name: string; description?: string };
@@ -56,6 +58,7 @@ export default function ListSidePanel({
   avgRating, avgPrice, uniqueLocations, showComments, hasFilters, applyingFilters,
   onShare, onRoulette, onDuplicate, onDelete, onApplyFilters, likeSlot,
 }: ListSidePanelProps) {
+  const { lang } = useLanguage();
   const hasItems = restaurants.length > 0;
   const total = restaurants.length;
   const ratedCount = restaurants.filter((r) => r.rating != null && (r.review_count ?? 0) > 0).length;
@@ -106,7 +109,7 @@ export default function ListSidePanel({
           <p className="mt-3 text-[13px] text-white/50">
             Criada por <span className="text-amber-300"><CreatorLink creatorId={creatorId} name={creator} /></span>
             <br />
-            {new Date(createdAt).toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" })}
+            {new Date(createdAt).toLocaleDateString(localeForLang(lang), { day: "numeric", month: "long", year: "numeric" })}
           </p>
         )}
 

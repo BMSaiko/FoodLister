@@ -9,6 +9,7 @@ import { useMeal, type MealAnswer, type MealDetail } from '@/hooks/data/useMeal'
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { toast } from 'react-toastify';
 import { useLanguage } from "@/contexts";
+import { localeForLang } from "@/libs/languages";
 import Modal from '@/components/ui/Modal';
 import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from '@/components/ui/icons/Icon';
@@ -29,7 +30,7 @@ const mealTypeLabels: Record<string, string> = {
 };
 
 export default function MealDetailsPage() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const params = useParams();
   const router = useRouter();
   const { navigateBack } = useSmartBackNavigation({ fallbackRoute: '/meals' });
@@ -180,7 +181,7 @@ export default function MealDetailsPage() {
 
   const formatDate = (dateStr: string) => {
     const date = new Date(dateStr + 'T00:00:00');
-    return date.toLocaleDateString('pt-BR', {
+    return date.toLocaleDateString(localeForLang(lang), {
       weekday: 'long',
       year: 'numeric',
       month: 'long',

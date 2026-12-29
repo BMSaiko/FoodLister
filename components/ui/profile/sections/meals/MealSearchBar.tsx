@@ -2,6 +2,8 @@
 
 import React, { useState, useEffect } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang } from '@/libs/languages';
 
 interface MealSearchBarProps {
   onSearch: (filters: MealFilters) => void;
@@ -27,6 +29,7 @@ const MEAL_TYPES = [
 ];
 
 export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }: MealSearchBarProps) {
+  const { lang } = useLanguage();
   const [filters, setFilters] = useState<MealFilters>({
     searchQuery: '',
     dateFrom: '',
@@ -194,7 +197,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           )}
           {filters.dateFrom && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--blue-100)] text-[var(--blue-800)]">
-              Desde: {new Date(filters.dateFrom).toLocaleDateString('pt-PT')}
+              Desde: {new Date(filters.dateFrom).toLocaleDateString(localeForLang(lang))}
               <button
                 onClick={() => handleInputChange('dateFrom', '')}
                 className="p-0.5 rounded-full hover:bg-[var(--blue-200)]"
@@ -205,7 +208,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           )}
           {filters.dateTo && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--blue-100)] text-[var(--blue-800)]">
-              Até: {new Date(filters.dateTo).toLocaleDateString('pt-PT')}
+              Até: {new Date(filters.dateTo).toLocaleDateString(localeForLang(lang))}
               <button
                 onClick={() => handleInputChange('dateTo', '')}
                 className="p-0.5 rounded-full hover:bg-[var(--blue-200)]"

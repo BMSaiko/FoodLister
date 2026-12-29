@@ -4,6 +4,10 @@ import type { QueryClient } from '@tanstack/react-query';
 import FeedPage from '@/app/feed/page';
 import { createTestClient, withClient } from '../helpers/queryWrapper';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
 let reachEnd: () => void;
 jest.mock('@/hooks/ui/useInfiniteScroll', () => ({
   useInfiniteScroll: ({ onLoadMore }: { onLoadMore: () => void }) => {

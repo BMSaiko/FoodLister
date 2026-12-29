@@ -3,6 +3,8 @@
 import { TooltipFast } from "@/components/ui/Tooltip";
 import React from "react";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 interface ConfirmStepProps {
   restaurantName: string;
@@ -15,10 +17,10 @@ interface ConfirmStepProps {
   onToggleCalendar: () => void;
 }
 
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, lang: LanguageCode): string {
   if (!dateStr) return "Data não definida";
   const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString(localeForLang(lang), { day: "numeric", month: "long", year: "numeric" });
 }
 
 function formatDuration(mins: number): string {
@@ -40,6 +42,7 @@ export default function ConfirmStep({
   googleCalendar,
   onToggleCalendar,
 }: ConfirmStepProps) {
+  const { lang } = useLanguage();
   return (
     <div className="space-y-5">
       <div>
@@ -53,7 +56,7 @@ export default function ConfirmStep({
 
           <div className="flex items-center gap-3">
             <Icon name="calendario" className="h-4 w-4 text-white/30 flex-shrink-0" />
-            <span className="text-sm text-white/70">{formatDate(date)}</span>
+            <span className="text-sm text-white/70">{formatDate(date, lang)}</span>
           </div>
 
           <div className="flex items-center gap-3">

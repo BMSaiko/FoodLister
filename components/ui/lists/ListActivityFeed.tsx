@@ -7,6 +7,7 @@ import ToviLoader from "@/components/loading/ToviLoader";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { formatTimeAgo } from "@/utils/formatters";
+import { useLanguage } from "@/contexts";
 
 interface ListActivityFeedProps {
   listId: string;
@@ -21,6 +22,7 @@ const ACTION_LABELS: Record<ListActivityAction, string> = {
   list_duplicated: "duplicou a lista" };
 
 export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
+  const { lang } = useLanguage();
   const { activities, total, isLoading, error, hasMore, loadMore } = useListActivities(listId);
 
   const panel = "rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-5";
@@ -75,7 +77,7 @@ export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
                     <> <b className="font-semibold">{activity.details.restaurant_name}</b></>
                   )}
                 </div>
-                <div className="text-xs text-white/50">{formatTimeAgo(activity.created_at)}</div>
+                <div className="text-xs text-white/50">{formatTimeAgo(activity.created_at, lang)}</div>
               </div>
             </div>
           ))}

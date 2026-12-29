@@ -11,6 +11,10 @@ export const LANGUAGES: Language[] = [
   { code: 'en', name: 'English', flag: '🇺🇸' },
 ];
 
+export function localeForLang(lang: LanguageCode): string {
+  return lang === 'en' ? 'en-GB' : 'pt-PT';
+}
+
 // PT is the source of truth (keys). EN overrides. Missing key => falls back to PT.
 export const EN: Record<string, string> = {
   Restaurantes: 'Restaurants',

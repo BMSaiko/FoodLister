@@ -2,10 +2,12 @@
 import React, { useState } from 'react';
 import type { RestaurantDetail } from '@/hooks/restaurants/useRestaurantDetail';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 const NOT_SET = <span className="text-white/35 italic">Não indicado</span>;
 
-const formatDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-PT') : '');
+const formatDate = (iso?: string, lang: LanguageCode = 'pt') => (iso ? new Date(iso).toLocaleDateString(localeForLang(lang)) : '');
 const bareUrl = (url: string) => url.replace(/^https?:\/\//, '');
 
 function Row({ label, children }: { label: string; children?: React.ReactNode }) {
@@ -45,6 +47,7 @@ const NEUTRAL = 'bg-white/[0.04] text-white/60 border-white/[0.06]';
 
 /** Secção «Informações»: linhas principais sempre visíveis, restantes atrás de «Ver mais informações». */
 export default function RestaurantInfoPanel({ restaurant }: { restaurant: RestaurantDetail }) {
+  const { lang } = useLanguage();
   const [more, setMore] = useState(false);
   const r = restaurant;
   const hasRating = r.rating != null && (r.review_count ?? 0) > 0;
@@ -84,8 +87,8 @@ export default function RestaurantInfoPanel({ restaurant }: { restaurant: Restau
             <Row label="Menu online"><ExternalLink href={r.menu_url} /></Row>
             <Row label="Coordenadas">{r.latitude != null && r.longitude != null && `${r.latitude}, ${r.longitude}`}</Row>
             <Row label="Adicionado por">{r.creator_name || r.creator}</Row>
-            <Row label="Adicionado em">{formatDate(r.created_at)}</Row>
-            <Row label="Atualizado em">{formatDate(r.updated_at)}</Row>
+            <Row label="Adicionado em">{formatDate(r.created_at, lang)}</Row>
+            <Row label="Atualizado em">{formatDate(r.updated_at, lang)}</Row>
           </div>
         </div>
       </dl>

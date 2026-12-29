@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { InlineMarkdown } from '@/libs/releases/inline-markdown';
 import type { ReleaseCategory, ReleaseNote } from '@/libs/releases/types';
-import { CATEGORIES, formatReleaseDate, releaseSummary } from './helpers';
+import { CATEGORIES, releaseSummary } from './helpers';
+import { ReleaseDate } from './ReleaseDate';
 
 const TONE: Record<ReleaseCategory, string> = {
   novo: 'border-l-4 border-[var(--success,#16a34a)]',
@@ -40,7 +41,6 @@ export function ReleaseCategories({ note, filter = null }: { note: ReleaseNote; 
 }
 
 export default function ReleaseCard({ note, latest = false, filter = null, detail = false }: Props) {
-  const date = formatReleaseDate(note.releasedAt);
   const summary = releaseSummary(note);
   return (
     <Card as="article" className="p-5 sm:p-6">
@@ -64,8 +64,7 @@ export default function ReleaseCard({ note, latest = false, filter = null, detai
           )}
         </div>
         <p className="mt-1 text-sm text-[var(--gray-500)]">
-          {date && <time dateTime={note.releasedAt ?? undefined}>{date}</time>}
-          {date && ' · '}v{note.version}
+          <ReleaseDate iso={note.releasedAt} version={note.version} />
         </p>
         {!detail && !filter && summary && (
           <p className="mt-3 max-w-[62ch] text-[17px] leading-[1.7] text-[var(--foreground)]">

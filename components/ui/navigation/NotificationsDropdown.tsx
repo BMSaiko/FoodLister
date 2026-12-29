@@ -11,6 +11,8 @@ import type { Notification } from '@/types/notification';
 import { NOTIFICATION_TYPE_CONFIG } from '@/types/notification';
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 function getNotificationIcon(type: string) {
   const iconClass = 'h-4 w-4';
@@ -26,7 +28,7 @@ function getNotificationIcon(type: string) {
   }
 }
 
-function formatTimeAgo(dateString: string): string {
+function formatTimeAgo(dateString: string, lang: LanguageCode): string {
   const date = new Date(dateString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -38,10 +40,10 @@ function formatTimeAgo(dateString: string): string {
   if (diffMins < 60) return `${diffMins}min`;
   if (diffHours < 24) return `${diffHours}h`;
   if (diffDays < 7) return `${diffDays}d`;
-  return date.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
+  return date.toLocaleDateString(localeForLang(lang), { day: '2-digit', month: '2-digit' });
 }
 
-function groupByDate(notifications: Notification[]): { label: string; items: Notification[] }[] {
+function groupByDate(notifications: Notification[], lang: LanguageCode): { label: string; items: Notification[] }[] {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
@@ -55,7 +57,7 @@ function groupByDate(notifications: Notification[]): { label: string; items: Not
 
     if (dayStart.getTime() === today.getTime()) label = 'Hoje';
     else if (dayStart.getTime() === yesterday.getTime()) label = 'Ontem';
-    else label = d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' });
+    else label = d.toLocaleDateString(localeForLang(lang), { day: '2-digit', month: 'short' });
 
     if (!groups[label]) groups[label] = [];
     groups[label].push(n);
@@ -69,6 +71,7 @@ interface NotificationsDropdownProps {
 }
 
 export default function NotificationsDropdown({ mobile = false }: NotificationsDropdownProps) {
+  const { lang } = useLanguage();
   const { navigate } = useAppNavigation();
   const pathname = usePathname();
   const { notifications, unreadCount, loading, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, hasMore, loadMore } = useNotifications({ polling: false });
@@ -159,7 +162,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
     return () => observer.disconnect();
   }, [isOpen, hasMore, loading]);
 
-  const grouped = groupByDate(notifications);
+  const grouped = groupByDate(notifications, lang);
 
   // Mobile: simple bell icon that links to notifications page
   if (mobile) {
@@ -290,7 +293,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                               {notification.message}
                             </p>
                             <p className="text-[10px] text-white/20 mt-1">
-                              {formatTimeAgo(notification.created_at)}
+                              {formatTimeAgo(notification.created_at, lang)}
                             </p>
                           </div>
 

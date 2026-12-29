@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 interface MealCardProps {
   meal: {
@@ -56,9 +58,9 @@ const MEAL_LABELS: Record<string, string> = {
   'ceia': 'Ceia'
 };
 
-function formatDatePT(dateStr: string): string {
+function formatDatePT(dateStr: string, lang: LanguageCode): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('pt-PT', {
+  return date.toLocaleDateString(localeForLang(lang), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -78,6 +80,7 @@ export default function MealCard({
   onOpenGoogleCalendar,
   onViewDetails
 }: MealCardProps) {
+  const { lang } = useLanguage();
   const mealIcon = MEAL_ICONS[meal.mealType] || '🍴';
   const mealLabel = MEAL_LABELS[meal.mealType] || meal.mealType;
 
@@ -131,7 +134,7 @@ export default function MealCard({
         <div className="flex items-center space-x-4 text-sm text-[var(--gray-400)]">
           <div className="flex items-center space-x-2">
             <Icon name="calendario" className="h-4 w-4 text-[var(--amber-500)]" />
-            <span className="capitalize">{formatDatePT(meal.mealDate)}</span>
+            <span className="capitalize">{formatDatePT(meal.mealDate, lang)}</span>
           </div>
           <div className="flex items-center space-x-2">
             <Icon name="horario" className="h-4 w-4 text-[var(--amber-500)]" />
