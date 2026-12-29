@@ -28,10 +28,10 @@ a.roleta-card:hover{border-color:rgba(245,158,11,.5)}
 .roleta-ctas{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
 .roleta-spin{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 24px;border-radius:9999px;border:1px solid rgba(255,255,255,.1);background:none;color:var(--foreground);font-weight:600;cursor:pointer;transition:background .15s}
 .roleta-spin:hover{background:rgba(255,255,255,.05)}.roleta-spin:disabled{opacity:.6;cursor:default}
-.roleta-fb{display:grid;gap:16px;place-items:center;text-align:center;border:1px dashed rgba(255,255,255,.1);border-radius:16px;min-height:224px;width:min(360px,100%);color:rgba(255,255,255,.55);padding:16px}
+.roleta-fb{display:grid;gap:16px;place-items:center;text-align:center;border:1px dashed rgba(255,255,255,.1);border-radius:16px;min-height:240px;width:min(360px,100%);color:rgba(255,255,255,.55);padding:16px}
 .roleta-link{color:var(--primary);display:inline-flex;min-height:44px;align-items:center}
 @media(max-width:820px){
- .roleta-deck{height:220px}.roleta-card{width:140px;height:196px}
+ .roleta-deck{height:220px}.roleta-fb{min-height:220px}.roleta-card{width:140px;height:196px}
  .roleta-card:nth-child(1){transform:translateX(-110px) rotate(-9deg) scale(.85)}
  .roleta-card:nth-child(2){transform:translateX(-56px) rotate(-4deg) scale(.92)}
  .roleta-card:nth-child(4){transform:translateX(56px) rotate(4deg) scale(.92)}

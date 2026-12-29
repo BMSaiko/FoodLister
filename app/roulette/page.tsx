@@ -176,10 +176,10 @@ export default function RoulettePage() {
           {/* Source selector */}
           <div>
             <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">Fonte</span>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
               <button
                 onClick={() => handleSourceChange("all")}
-                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
+                className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
                   source === "all"
                     ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/25"
                     : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"
@@ -192,7 +192,7 @@ export default function RoulettePage() {
                   key={list.id}
                   onClick={() => handleSourceChange(list.id)}
                   disabled={listLoading === list.id}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
+                  className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
                     source === list.id
                       ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/25"
                       : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"

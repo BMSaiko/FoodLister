@@ -90,12 +90,20 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
   }
   if (error || restaurants.length === 0) {
     return (
-      <div className="roleta-fb">
-        <p>
-          A roleta precisa de restaurantes.<br />
-          <Link href="/restaurants/create" className="roleta-link">Sugere o primeiro</Link>
-        </p>
-        <div className="roleta-ctas">{children}</div>
+      <div className="roleta">
+        <div className="roleta-fb">
+          <p>
+            A roleta precisa de restaurantes.<br />
+            <Link href="/restaurants/create" className="roleta-link">Sugere o primeiro</Link>
+          </p>
+        </div>
+        <div className="roleta-pick" />
+        <div className="roleta-ctas">
+          <button type="button" className="roleta-spin" disabled>
+            <Ico name="dice" /> Girar
+          </button>
+          {children}
+        </div>
       </div>
     );
   }
