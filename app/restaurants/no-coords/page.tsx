@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 import { logError } from '@/utils/logger';
@@ -73,9 +74,16 @@ export default function NoCoordsPage() {
         )}
 
         {!loading && !error && restaurants.length === 0 && (
-          <div className="text-center py-12 text-white/30">
-            Todos os restaurantes têm coordenadas! 🎉
-          </div>
+          <EmptyState
+            mascot="a-celebrar"
+            title="Todos os restaurantes têm coordenadas"
+            description="Não há restaurantes por aqui — volta mais tarde."
+            action={
+              <Link href="/restaurants" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
+                Ver restaurantes
+              </Link>
+            }
+          />
         )}
 
         {!loading && !error && restaurants.length > 0 && (

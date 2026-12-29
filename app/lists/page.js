@@ -14,6 +14,7 @@ import Icon from '@/components/ui/icons/Icon';
 import { useOffScreenCards } from '@/hooks/ui/useOffScreenCards';
 import { choiceField, textField, useUrlState } from '@/hooks/navigation/useUrlState';
 import ListsSkeleton, { ListsGridSkeleton } from '@/components/skeletons/ListsSkeleton';
+import EmptyState from '@/components/ui/EmptyState';
 
 const likesOf = (l) => {
   const lc = l.like_count;
@@ -203,33 +204,23 @@ function ListsContent() {
             ) : filteredLists.length > 0 ? (
               <ListGrid lists={filteredLists} restored={restored} userId={user?.id} onDelete={removeList} />
             ) : (
-              <div className="text-center py-20">
-                <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-6 empty-state-icon">
-                  {searchQuery ? (
-                    <Icon name="pesquisa" className="w-8 h-8 text-amber-400" />
-                  ) : (
-                    <Icon name="lista-ok" className="w-8 h-8 text-amber-400" />
-                  )}
-                </div>
-                <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">
-                  {searchQuery ? 'Sem resultados' : 'Nenhuma lista criada'}
-                </h2>
-                <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">
-                  {searchQuery
-                    ? `Não encontramos listas que correspondam a "${searchQuery}".`
-                    : 'Cria a tua primeira lista para organizar os teus restaurantes favoritos.'}
-                </p>
-                {searchQuery ? (
+              <EmptyState
+                mascot={searchQuery ? 'a-pensar' : 'a-dormir'}
+                title={searchQuery ? t('Sem resultados') : t('Ainda não tens listas')}
+                description={searchQuery
+                  ? t('Não encontramos listas que correspondam a "{q}".', { q: searchQuery })
+                  : t('Cria a tua primeira lista para organizar os teus restaurantes favoritos.')}
+                action={searchQuery ? (
                   <Link href="/lists" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
-                    Limpar pesquisa
+                    {t('Limpar pesquisa')}
                   </Link>
                 ) : (
                   <Link href="/lists/create" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
                     <Icon name="mais" className="w-4 h-4" />
-                    Criar Nova Lista
+                    {t('Criar lista')}
                   </Link>
                 )}
-              </div>
+              />
             )}
           </section>
         </div>

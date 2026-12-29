@@ -472,4 +472,11 @@ export const EN: Record<string, string> = {
   "Demasiados pedidos. Tenta mais tarde.": "Too many requests. Try again later.",
   "Ocorreu um erro no servidor. Tenta de novo.": "A server error occurred. Try again.",
   "Não deu para concluir a ação. Tenta de novo.": "Couldn't complete the action. Try again.",
+  "Sem resultados": "No results",
+  "Não encontramos listas que correspondam a \"{q}\".": "We couldn't find lists matching \"{q}\".",
+  "Ainda não tens listas": "You haven't created any lists yet",
+  "Cria a tua primeira lista para organizar os teus restaurantes favoritos.": "Create your first list to organise your favourite restaurants.",
+  "Sem resultados com estes filtros": "No results with these filters",
+  "Nenhuma refeição corresponde ao filtro escolhido.": "No meal matches the chosen filter.",
+  "Ver todas": "View all",
 };

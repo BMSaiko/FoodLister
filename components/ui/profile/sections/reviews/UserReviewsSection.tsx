@@ -2,7 +2,8 @@ import React from "react";
 
 import { useProfilePages } from "@/hooks/users/useProfilePages";
 
-import {  EmptyState, TouchButton } from "../shared";
+import { TouchButton } from "../shared";
+import EmptyState from "@/components/ui/EmptyState";
 import { toast } from "react-toastify";
 import ReviewCard from "./ReviewCard";
 import Icon from '@/components/ui/icons/Icon';
@@ -62,17 +63,16 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   if (reviews.length === 0) {
     return (
       <EmptyState
-        icon={<Icon name="estrela" className="h-8 w-8 text-gray-400" />}
-        title="Nenhuma avaliação encontrada"
-        description={isOwnProfile 
-          ? "Você ainda não avaliou nenhum restaurante. Comece a explorar e compartilhar suas experiências!"
-          : "Este usuário ainda não avaliou nenhum restaurante."
+        title={isOwnProfile ? "Ainda não escreveste nenhuma avaliação" : "Este utilizador ainda não escreveu nenhuma avaliação"}
+        description={isOwnProfile
+          ? "Começa a explorar e partilha as tuas experiências."
+          : "As avaliações escritas por este utilizador aparecem aqui."}
+        action={
+          <button type="button" onClick={() => navigate("/restaurants")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+            <Icon name="restaurantes" className="h-4 w-4" />
+            Explorar restaurantes
+          </button>
         }
-        action={isOwnProfile ? {
-          label: "Explorar restaurantes",
-          onClick: () => navigate("/restaurants"),
-          icon: <Icon name="restaurantes" className="h-4 w-4" />
-        } : undefined}
       />
     );
   }

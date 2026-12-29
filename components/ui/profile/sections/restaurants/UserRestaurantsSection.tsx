@@ -2,7 +2,8 @@ import React, { useEffect, useRef, useCallback } from 'react';
 import { useProfileRestaurants } from '@/hooks/users/useProfileRestaurants';
 import { useDeleteRestaurant } from '@/hooks/restaurants/useDeleteRestaurant';
 import { useShare } from '@/hooks/utilities/useShare';
-import { EmptyState } from '../shared';
+import EmptyState from '@/components/ui/EmptyState';
+import ErrorState from '@/components/ui/ErrorState';
 import RestaurantCard from './RestaurantCard';
 import Skeleton from '@/components/ui/Skeleton';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
@@ -158,33 +159,26 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   if (!error) {
     return (
       <EmptyState
-        icon={<Icon name="restaurantes" className="h-8 w-8 text-[var(--gray-400)]" />}
-        title="Nenhum restaurante encontrado"
-        description={isOwnProfile 
-          ? 'Você ainda não adicionou nenhum restaurante. Comece a explorar e adicionar seus restaurantes favoritos!'
-          : 'Este usuário ainda não adicionou nenhum restaurante.'
+        title={isOwnProfile ? 'Ainda não adicionaste restaurantes' : 'Este utilizador ainda não adicionou restaurantes'}
+        description={isOwnProfile
+          ? 'Começa a explorar e adiciona os teus restaurantes favoritos.'
+          : 'Os restaurantes adicionados por este utilizador aparecem aqui.'}
+        action={
+          <button type="button" onClick={() => navigate('/restaurants')} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+            <Icon name="restaurantes" className="h-4 w-4" />
+            Explorar restaurantes
+          </button>
         }
-        action={isOwnProfile ? {
-          label: 'Explorar restaurantes',
-          onClick: () => navigate('/restaurants'),
-          icon: <Icon name="restaurantes" className="h-4 w-4" />
-        } : undefined}
       />
     );
   }
 
   return (
-    <div className="text-center py-8">
-      <div className="text-6xl mb-4">⚠️</div>
-      <h3 className="text-lg font-semibold text-[var(--gray-800)] mb-2">Erro ao carregar restaurantes</h3>
-      <p className="text-[var(--gray-600)] mb-4">{error}</p>
-      <button
-        onClick={() => void loadAll()}
-        className="bg-[var(--amber-500)] text-white px-6 py-2 rounded-lg hover:bg-[var(--amber-600)] transition-colors"
-      >
-        Tentar Novamente
-      </button>
-    </div>
+    <ErrorState
+      title="Não conseguimos carregar os restaurantes"
+      description="Verifica a tua ligação e tenta de novo."
+      onRetry={() => void loadAll()}
+    />
   );
 };
 

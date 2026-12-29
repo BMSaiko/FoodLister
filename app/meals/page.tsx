@@ -191,12 +191,16 @@ function MealsContent() {
             </div>
 
             {groups.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 py-12 text-center">
-                <p className="text-white/50 text-sm">{t("Nenhuma refeição nesta vista.")}</p>
-                <button type="button" onClick={() => setView({ role: "all" })} className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">
-                  {t("Ver todas")}
-                </button>
-              </div>
+              <EmptyState
+                mascot="a-pensar"
+                title={t("Sem resultados com estes filtros")}
+                description={t("Nenhuma refeição corresponde ao filtro escolhido.")}
+                action={
+                  <button type="button" onClick={() => setView({ role: "all" })} className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">
+                    {t("Ver todas")}
+                  </button>
+                }
+              />
             ) : (
               groups.map((g) => (
                 <section key={g.key}>

@@ -14,6 +14,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import { RouletteGridPlaceholder } from '@/components/skeletons/RouletteSkeleton';
 import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
+import Link from "next/link";
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 import { logError } from '@/utils/logger';
@@ -162,6 +164,7 @@ export default function RoulettePage() {
     if (source === "all") return allRestaurants;
     return listCache[source] || [];
   }, [source, allRestaurants, listCache]);
+  const hasSourceData = serverMode || sourceRestaurants.length > 0;
 
   // ponytail: "all" filters on the server; lists/nearby keep the client-mode RestaurantFilters
   const baseForFilter = nearbyActive ? (nearby.restaurants as unknown as Restaurant[]) : sourceRestaurants;
@@ -286,17 +289,26 @@ export default function RoulettePage() {
             onRetry={() => setReloadKey((key) => key + 1)}
           />
         ) : poolRestaurants.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">🎰</div>
-            <h3 className="text-xl font-bold text-white/50 mb-2">
-              {serverMode || sourceRestaurants.length > 0 ? "Sem resultados" : "Sem restaurantes"}
-            </h3>
-            <p className="text-white/30">
-              {serverMode || sourceRestaurants.length > 0
-                ? "Ajuste os filtros para encontrar restaurantes."
-                : "Selecione uma lista com restaurantes ou use todos."}
-            </p>
-          </div>
+          <EmptyState
+            mascot={hasSourceData ? "a-pensar" : "a-dormir"}
+            title={hasSourceData ? "Sem resultados" : "Ainda não há restaurantes"}
+            description={hasSourceData
+              ? "Ajuste os filtros para encontrar restaurantes."
+              : "Selecione uma lista com restaurantes ou use todos."}
+            action={hasSourceData ? (
+              <button
+                type="button"
+                onClick={() => { setSource("all"); setFilters(DEFAULT_RESTAURANT_FILTERS); }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors"
+              >
+                Limpar filtros
+              </button>
+            ) : (
+              <Link href="/lists" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+                Ver listas
+              </Link>
+            )}
+          />
         ) : (
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-white/40 mb-3">Na roleta</h2>

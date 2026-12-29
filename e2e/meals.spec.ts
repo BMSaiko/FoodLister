@@ -26,7 +26,7 @@ test.describe('Refeições', () => {
     const participo = page.getByRole('button', { name: 'Participo' });
     await participo.click();
     await expect(participo).toHaveAttribute('aria-pressed', 'true');
-    await expect(page.getByText('Nenhuma refeição nesta vista.').or(rows.first())).toBeVisible();
+    await expect(page.getByText('Sem resultados com estes filtros').or(rows.first())).toBeVisible();
     await page.getByRole('button', { name: 'Todas', exact: true }).click();
     await expect(rows).toHaveCount(todas);
 
