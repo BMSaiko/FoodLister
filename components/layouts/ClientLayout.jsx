@@ -15,6 +15,7 @@ import Navbar from '@/components/ui/navigation/Navbar';
 import { showsNavbar } from '@/components/ui/navigation/showsNavbar';
 import GlobalSearch from '@/components/ui/GlobalSearch';
 import ReleasePopup from '@/components/releases/ReleasePopup';
+import PageEntrance from '@/components/transitions/PageEntrance';
 
 export default function ClientLayout({ children }) {
   const pathname = usePathname();
@@ -26,7 +27,7 @@ export default function ClientLayout({ children }) {
         <ModalProvider>
           <TooltipProvider>
           {showsNavbar(pathname) && <Navbar />}
-          {children}
+          <PageEntrance>{children}</PageEntrance>
           <GlobalSearch />
           <ReleasePopup />
           <MapSelectorModal />
