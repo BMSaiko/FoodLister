@@ -134,6 +134,7 @@ function buildModule(filePath: string, content: string): ModuleInfo {
 }
 
 function resolveModulePath(specifier: string, fromFile: string): string | null {
+  if (specifier.startsWith('@/')) return specifier.slice(2);
   if (!specifier.startsWith('.')) return null;
   const base = path.posix.normalize(path.posix.join(path.posix.dirname(fromFile), specifier));
   return base;

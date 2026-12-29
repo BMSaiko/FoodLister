@@ -61,6 +61,13 @@ describe('check-i18n bad cases', () => {
     );
     expect(rules).toContain('dynamic-t');
   });
+
+  it('flags dynamic t() over bare package imports', () => {
+    const loader: FileLoader = (p) => (p === 'some-pkg.ts' ? `export const LABELS = { a: 'Alpha' };` : null);
+    const source = `import { LABELS } from 'some-pkg'; function f(v) { return t(LABELS[v]); }`;
+    const rules = rulesOf(source, 'app/page.tsx', EN, loader);
+    expect(rules).toContain('dynamic-t');
+  });
 });
 
 describe('check-i18n good cases', () => {
@@ -118,6 +125,16 @@ describe('check-i18n good cases', () => {
     const rules = rulesOf(source, 'app/feed.tsx', EN, loader);
     expect(rules).toContain('missing-en');
     expect(rules.filter((r) => r === 'config-object')).toHaveLength(0);
+  });
+
+  it('resolves @/ alias imports across files', () => {
+    const loader: FileLoader = (p) => {
+      if (p === 'libs/messages.ts') return `export const LABELS = { a: 'Alpha' };`;
+      return null;
+    };
+    const source = `import { LABELS } from '@/libs/messages'; function f(v) { return t(LABELS[v]); }`;
+    const rules = rulesOf(source, 'app/page.tsx', EN, loader);
+    expect(rules).toHaveLength(0);
   });
 
   it('applies exceptions with reasons', () => {
