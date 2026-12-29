@@ -6,11 +6,13 @@ import { m as motion, AnimatePresence } from 'motion/react';
 import { FILTER_GROUPS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
 import Link from 'next/link';
 import EmptyState from '@/components/ui/EmptyState';
+import ErrorState from '@/components/ui/ErrorState';
 import { Container } from '@/components/ui/Container';
 import { NotificationsListSkeleton } from '@/components/skeletons/NotificationsFeedSkeleton';
 import { PageHeader } from '@/components/ui/PageHeader';
 import useNotifications from '@/hooks/data/useNotifications';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
+import { logError } from '@/utils/logger';
 import type { Notification } from '@/types/notification';
 import { NOTIFICATION_TYPE_CONFIG } from '@/types/notification';
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -237,8 +239,12 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
 
 export default function NotificationsPage() {
   usePageTitle("Notificações - FoodLister");
-  const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
+  const { notifications, unreadCount, loading, error, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+
+  useEffect(() => {
+    if (error) logError('Notifications load failed', error);
+  }, [error]);
 
   const displayNotifications = notifications.filter((n) => matchesFilter(n, activeFilter));
 
@@ -318,7 +324,13 @@ export default function NotificationsPage() {
             </nav>
 
             <div>
-              {loading && displayNotifications.length === 0 ? (
+              {error && displayNotifications.length === 0 ? (
+                <ErrorState
+                  title="Não conseguimos carregar as notificações"
+                  description="Verifica a tua ligação e tenta de novo."
+                  onRetry={() => { void fetchNotifications(); }}
+                />
+              ) : loading && displayNotifications.length === 0 ? (
                 <NotificationsListSkeleton />
               ) : displayNotifications.length === 0 ? (
                 <EmptyState

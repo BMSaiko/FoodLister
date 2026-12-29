@@ -1,15 +1,17 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import SmartImage from "@/components/ui/common/SmartImage";
 import EmptyState from "@/components/ui/EmptyState";
+import ErrorState from "@/components/ui/ErrorState";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useFeed, type FeedItem } from "@/hooks/data/useFeed";
 import { useInfiniteScroll } from "@/hooks/ui/useInfiniteScroll";
 import Icon from "@/components/ui/icons/Icon";
 import FeedSkeleton, { FeedCardSkeleton } from "@/components/skeletons/FeedSkeleton";
 import { formatTimeAgo } from "@/utils/formatters";
+import { logError } from "@/utils/logger";
 
 const TYPE_META = {
   review: { label: "Review", icon: "estrela" },
@@ -98,6 +100,10 @@ export default function FeedPage() {
 
   const fatal = !!error && !loading && items.length === 0;
 
+  useEffect(() => {
+    if (error) logError('Feed load failed', error);
+  }, [error]);
+
   if (loading && items.length === 0) {
     return <FeedSkeleton />;
   }
@@ -114,11 +120,10 @@ export default function FeedPage() {
         </div>
 
         {fatal ? (
-          <EmptyState
-            mascot="triste"
+          <ErrorState
             title="Não conseguimos carregar o feed"
-            description={`Erro ao carregar atividade: ${error}`}
-            action={<button onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">Tentar novamente</button>}
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={reload}
           />
         ) : items.length === 0 ? (
           <EmptyState
@@ -146,7 +151,7 @@ export default function FeedPage() {
 
             {error && (
               <div role="alert" className="mt-4 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10 p-3 text-center text-sm text-[var(--error)]">
-                Erro ao carregar atividade: {error}
+                Não foi possível carregar mais atividade.
                 <button onClick={loadMore} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-white/[0.08] text-[var(--primary)] hover:border-[var(--primary)]/50">
                   Tentar novamente
                 </button>

@@ -31,7 +31,7 @@ describe('useFeed', () => {
     await waitFor(() => expect(result.current.items).toHaveLength(1));
 
     act(() => result.current.loadMore());
-    await waitFor(() => expect(result.current.error).toBe('API 500'));
+    await waitFor(() => expect(result.current.error).toBeInstanceOf(Error));
     expect(result.current.items).toHaveLength(1);
     expect(requested).toEqual([1, 2]);
 

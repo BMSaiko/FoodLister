@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useViewerId } from '@/hooks/auth/useViewerId';
-import { fetchJson, HttpError } from '@/libs/query/fetcher';
+import { fetchJson } from '@/libs/query/fetcher';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 
 export interface FeedItem {
@@ -20,8 +20,6 @@ interface FeedPage {
 }
 
 const PAGE_SIZE = 15;
-
-const messageOf = (error: Error) => (error instanceof HttpError ? `API ${error.status}` : error.message);
 
 export function useFeed() {
   const viewerId = useViewerId();
@@ -55,7 +53,7 @@ export function useFeed() {
     items,
     loading: !data && (!error || isFetching),
     loadingMore: isFetchingNextPage,
-    error: error && (!data || isFetchNextPageError) ? messageOf(error) : null,
+    error: error && (!data || isFetchNextPageError) ? error : null,
     hasMore: hasNextPage,
     loadMore,
     reload,

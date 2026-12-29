@@ -63,7 +63,7 @@ describe('FeedPage', () => {
   it('recovers from a failed first load', async () => {
     failing = true;
     render();
-    const retry = await screen.findByRole('button', { name: 'Tentar novamente' });
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
     failing = false;
     fireEvent.click(retry);
     expect(await screen.findByText('Actor a')).toBeTruthy();
