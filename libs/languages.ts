@@ -459,6 +459,8 @@ export const EN: Record<string, string> = {
   "Profile updated successfully!": "Profile updated successfully!",
   "Image uploaded successfully!": "Image uploaded successfully!",
   "Tentar de novo": "Try again",
+  "Não conseguimos carregar a refeição": "We couldn't load the meal",
+  "Verifica a ligação e tenta de novo.": "Check your connection and try again.",
   "Sem ligação. Verifica a tua rede e tenta de novo.": "No connection. Check your network and try again.",
   "O pedido demorou demasiado tempo. Tenta de novo.": "The request took too long. Try again.",
   "Sessão expirada. Entra de novo para continuar.": "Session expired. Sign in again to continue.",

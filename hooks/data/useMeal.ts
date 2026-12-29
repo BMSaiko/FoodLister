@@ -53,8 +53,20 @@ async function fetchMeal(id: string, signal?: AbortSignal): Promise<MealDetail |
   } catch (failure) {
     if (!(failure instanceof HttpError)) throw failure;
     const { data } = await fetchJson<{ data?: MealDetail[] }>('/api/meals/scheduled', { signal });
-    return data?.find(meal => meal.id === id) ?? null;
+    const found = data?.find(meal => meal.id === id);
+    if (found) return found;
+    if (failure.status === 404) return null;
+    throw failure;
   }
+}
+
+export type MealStatus = 'loading' | 'ready' | 'notFound' | 'error';
+
+function mealStatus(data: MealDetail | null | undefined, error: unknown): MealStatus {
+  if (data) return 'ready';
+  if (error) return error instanceof HttpError && error.status === 404 ? 'notFound' : 'error';
+  if (data === null) return 'notFound';
+  return 'loading';
 }
 
 export function useMeal(id: string) {
@@ -63,7 +75,7 @@ export function useMeal(id: string) {
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
   const queryKey = queryKeys.viewer(viewer, 'meal', id);
 
-  const { data, error } = useQuery({
+  const { data, error, refetch } = useQuery({
     queryKey,
     enabled: Boolean(id) && viewerId !== undefined,
     queryFn: ({ signal }) => fetchMeal(id, signal),
@@ -77,5 +89,6 @@ export function useMeal(id: string) {
 
   const onEdited = useCallback((changes: Partial<MealDetail>) => update(current => ({ ...current, ...changes })), [update]);
 
-  return { meal: data ?? null, loading: data === undefined && !error, queryKey, onEdited };
+  const status = mealStatus(data, error);
+  return { meal: data ?? null, status, loading: status === 'loading', queryKey, onEdited, reload: refetch };
 }

@@ -12,6 +12,8 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import { useShare } from "@/hooks/utilities/useShare";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
+import ErrorState from "@/components/ui/ErrorState";
+import EmptyState from "@/components/ui/EmptyState";
 import ListDetailSkeleton from "@/components/skeletons/ListDetailSkeleton";
 import ListSidePanel from "@/components/ui/lists/ListSidePanel";
 import dynamic from "next/dynamic";
@@ -48,7 +50,7 @@ export default function ListDetails() {
   const searchParams = useSearchParams();
   const highlightCommentId = searchParams?.get('comment') || undefined;
   const router = useRouter();
-  const { list, restaurants: listed, userRole, loading, dropRestaurant } = useListDetail(id);
+  const { list, restaurants: listed, userRole, status, dropRestaurant, reload } = useListDetail(id);
 usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [applied, setApplied] = useState<{ listId: string; restaurants: ListRestaurant[] } | null>(null);
   const restaurants = applied?.listId === id ? applied.restaurants : listed;
@@ -182,7 +184,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     };
   }, [restaurants]);
 
-  if (loading) {
+  if (status === 'loading') {
     return (
       <ErrorBoundary pageName="ListDetails">
         <ListDetailSkeleton />
@@ -190,16 +192,40 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     );
   }
 
-  if (!list) {
+  if (status === 'error') {
     return (
       <ErrorBoundary pageName="ListDetails">
         <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
-          <div className="min-h-[60dvh] flex items-center justify-center">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-white/60 mb-4">Lista não encontrada</h2>
-              <Link href="/lists" className="text-amber-400 hover:text-amber-300 transition-colors">Voltar as listas</Link>
-            </div>
-          </div>
+          <ErrorState
+            title="Não conseguimos carregar a lista"
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={reload}
+            backHref="/lists"
+            backLabel="Voltar às listas"
+          />
+        </div>
+      </ErrorBoundary>
+    );
+  }
+
+  if (status === 'notFound' || !list) {
+    return (
+      <ErrorBoundary pageName="ListDetails">
+        <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
+          <EmptyState
+            mascot="triste"
+            title="Lista não encontrada"
+            description="Esta lista não existe ou foi removida."
+            action={
+              <Link
+                href="/lists"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-colors"
+              >
+                <Icon name="seta-esq" className="h-4 w-4" />
+                Voltar às listas
+              </Link>
+            }
+          />
         </div>
       </ErrorBoundary>
     );
