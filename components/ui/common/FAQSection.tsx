@@ -1,4 +1,8 @@
+'use client';
+
 // FAQSection — reusable accordion FAQ (native <details>/<summary>, zero deps)
+import { useLanguage } from '@/contexts/LanguageContext';
+
 interface FAQItem {
   q: string;
   a: string;
@@ -15,12 +19,13 @@ export default function FAQSection({
   subtitle,
   items,
 }: FAQSectionProps) {
+  const { t } = useLanguage();
   return (
     <section className="py-20 md:py-28 relative">
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-12">
           <span className="text-xs uppercase tracking-[0.2em] text-[var(--primary)] font-mono mb-4 block">
-            Duvidas
+            {t("Duvidas")}
           </span>
           <h2 className="text-3xl md:text-5xl font-bold text-[var(--foreground)] tracking-tighter">
             {title}

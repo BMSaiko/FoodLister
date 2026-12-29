@@ -293,14 +293,14 @@ export default function Navbar() {
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
-                          <Icon name="perfil" className="w-4 h-4" /> Meu Perfil
+                          <Icon name="perfil" className="w-4 h-4" /> {t("Meu Perfil")}
                         </NavLink>
                         <NavLink
                           href="/users/settings"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
-                          <Icon name="definicoes" className="w-4 h-4" /> Configurações
+                          <Icon name="definicoes" className="w-4 h-4" /> {t("Configurações")}
                         </NavLink>
                         {userProfile?.is_admin && (
                           <NavLink
@@ -309,7 +309,7 @@ export default function Navbar() {
                             onClick={() => setUserMenuOpen(false)}
                             className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                           >
-                            <Icon name="escudo" className="w-4 h-4" /> Admin
+                            <Icon name="escudo" className="w-4 h-4" /> {t("Admin")}
                           </NavLink>
                         )}
                         <NavLink
@@ -317,21 +317,21 @@ export default function Navbar() {
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
-                          <Icon name="calendario" className="w-4 h-4" /> Refeições
+                          <Icon name="calendario" className="w-4 h-4" /> {t("Refeições")}
                         </NavLink>
                         <NavLink
                           href="/novidades"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
-                          <Icon name="faiscas" className="w-4 h-4" /> Novidades
+                          <Icon name="faiscas" className="w-4 h-4" /> {t("Novidades")}
                         </NavLink>
                         <NavLink
                           href="/pricing"
                           onClick={() => setUserMenuOpen(false)}
                           className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                         >
-                          <Icon name="faiscas" className="w-4 h-4" /> Premium
+                          <Icon name="faiscas" className="w-4 h-4" /> {t("Premium")}
                         </NavLink>
                         {userProfile?.is_admin && (
                           <NavLink
@@ -339,7 +339,7 @@ export default function Navbar() {
                             onClick={() => setUserMenuOpen(false)}
                             className="magnetic-hover flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--foreground-secondary)] hover:bg-white/[0.03] hover:text-[var(--foreground)]"
                           >
-                            <Icon name="marketing" className="w-4 h-4" /> Marketing
+                            <Icon name="marketing" className="w-4 h-4" /> {t("Marketing")}
                           </NavLink>
                         )}
                         <div className="border-t border-white/[0.06] my-1" />
@@ -359,7 +359,7 @@ export default function Navbar() {
                 href="/auth/signin"
                 className="px-4 min-h-[44px] inline-flex items-center rounded-xl border border-white/[0.08] text-sm font-semibold text-[var(--foreground)] hover:bg-white/5 transition-colors"
               >
-                Entrar
+                {t("Entrar")}
               </NavLink>
             )}
 

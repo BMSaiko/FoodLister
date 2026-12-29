@@ -1,4 +1,7 @@
+'use client';
+
 import React from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface PageHeaderProps {
   title: string;
@@ -15,6 +18,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
   className = '',
   backLink,
 }) => {
+  const { t } = useLanguage();
   return (
     <div className={`page-header ${className}`}>
       <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-3">
@@ -24,7 +28,7 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
               <a
                 href={backLink}
                 className="text-foreground-secondary hover:text-primary transition-colors p-1 -ml-1 rounded-md"
-                aria-label="Voltar"
+                aria-label={t("Voltar")}
               >
                 <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                   <path d="m15 18-6-6 6-6"/>

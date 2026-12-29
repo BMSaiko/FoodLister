@@ -13,6 +13,7 @@ const FAQSection = dynamic(() => import('@/components/ui/common/FAQSection'));
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useHomeStats } from '@/hooks/data/useHomeStats';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // ponytail: generic rounded counts, no exact numbers
 function formatCount(n) {
@@ -60,6 +61,7 @@ const btnPrimary =
   'inline-flex items-center justify-center gap-2 px-8 py-4 bg-[var(--primary)] text-black font-semibold rounded-full min-h-[52px] hover:bg-[var(--primary-hover)] transition-colors duration-150';
 
 function Stats({ home, status }) {
+  const { t } = useLanguage();
   if (status === 'error') return null;
   const items = [
     { value: home && formatCount(home.restaurants), label: 'Restaurantes' },
@@ -77,7 +79,7 @@ function Stats({ home, status }) {
               ) : (
                 <div className="text-3xl font-semibold tracking-tight tabular-nums text-[var(--foreground)]">{s.value}</div>
               )}
-              <div className="text-sm text-[var(--foreground-muted)]">{s.label}</div>
+              <div className="text-sm text-[var(--foreground-muted)]">{t(s.label)}</div>
             </div>
           ))}
         </div>
@@ -87,7 +89,8 @@ function Stats({ home, status }) {
 }
 
 export default function Home() {
-  usePageTitle("FoodLister - Início");
+  const { t } = useLanguage();
+  usePageTitle(t("FoodLister - Início"));
   const { scrollYProgress } = useScroll();
   const spring = useSpring(scrollYProgress, { stiffness: 100, damping: 30 });
   const reduceMotion = useReducedMotion();
@@ -98,11 +101,11 @@ export default function Home() {
 
   const cta = user ? (
     <Link href="/restaurants" className={btnPrimary}>
-      Explorar restaurantes <Ico name="arrow" />
+      {t("Explorar restaurantes")} <Ico name="arrow" />
     </Link>
   ) : (
     <Link href="/auth/signup" className={btnPrimary}>
-      Criar conta <Ico name="arrow" />
+      {t("Criar conta")} <Ico name="arrow" />
     </Link>
   );
 
@@ -122,10 +125,10 @@ export default function Home() {
         />
         <Container className="flex flex-col items-center text-center gap-7 py-10 md:py-16 md:min-h-[calc(100dvh-60px)] justify-center">
           <h1 className="text-4xl md:text-6xl lg:text-7xl font-semibold text-[var(--foreground)] tracking-tighter leading-[1.05] max-w-[14ch]">
-            Não sabes onde comer?
+            {t("Não sabes onde comer?")}
           </h1>
           <p className="text-lg md:text-xl text-[var(--foreground-secondary)] max-w-[46ch]">
-            Gira a roleta, descobre um restaurante e guarda-o no teu diário de descobertas.
+            {t("Gira a roleta, descobre um restaurante e guarda-o no teu diário de descobertas.")}
           </p>
           <RoletaDeck
             restaurants={home?.topRestaurants || []}
@@ -146,8 +149,8 @@ export default function Home() {
             <div key={title} className="border-t border-white/[0.08] py-5 md:pt-5 flex flex-col gap-3">
               <Icon className="w-7 h-7 text-[var(--primary)]" aria-hidden="true" />
               <div>
-                <h3 className="text-lg font-semibold text-[var(--foreground)]">{title}</h3>
-                <p className="mt-1.5 text-[var(--foreground-secondary)]">{text}</p>
+                <h3 className="text-lg font-semibold text-[var(--foreground)]">{t(title)}</h3>
+                <p className="mt-1.5 text-[var(--foreground-secondary)]">{t(text)}</p>
               </div>
             </div>
           ))}
@@ -161,9 +164,9 @@ export default function Home() {
       </Container>
 
       <FAQSection
-        title="Perguntas frequentes"
-        subtitle="Tudo o que precisas de saber para começar."
-        items={FAQ_ITEMS}
+        title={t("Perguntas frequentes")}
+        subtitle={t("Tudo o que precisas de saber para começar.")}
+        items={FAQ_ITEMS.map((item) => ({ q: t(item.q), a: t(item.a) }))}
       />
 
       <section className="py-16 md:py-24 text-center">
@@ -174,21 +177,21 @@ export default function Home() {
             className="w-[88px] h-[88px] mx-auto mb-5"
           />
           <h2 className="text-3xl md:text-5xl font-semibold text-[var(--foreground)] tracking-tighter">
-            Pronto para começar a tua<br />
-            <span className="text-[var(--primary)]">jornada gastronómica</span>?
+            {t("Pronto para começar a tua")}<br />
+            <span className="text-[var(--primary)]">{t("jornada gastronómica")}</span>?
           </h2>
           <div className="mt-7 flex flex-col items-center">
             {user ? (
               <Link href="/restaurants" className={btnPrimary}>
-                Explorar restaurantes <Ico name="arrow" />
+                {t("Explorar restaurantes")} <Ico name="arrow" />
               </Link>
             ) : (
               <>
                 <Link href="/auth/signup" className={btnPrimary}>
-                  Criar conta gratuita <Ico name="arrow" />
+                  {t("Criar conta gratuita")} <Ico name="arrow" />
                 </Link>
                 <p className="mt-4 text-sm text-[var(--foreground-muted)]">
-                  Grátis para sempre · Sem cartão · Começa em segundos
+                  {t("Grátis para sempre · Sem cartão · Começa em segundos")}
                 </p>
               </>
             )}
