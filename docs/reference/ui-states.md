@@ -17,17 +17,17 @@ Herança de `loading.tsx`: o `loading.tsx` de um segmento envolve a página dess
 | rota | loading atual | vazio | erro | não encontrado | alvo skeleton |
 |---|---|---|---|---|---|
 | `/` | `loading.tsx` próprio no grupo `(home)`: HomeSkeleton + `status === 'loading'` inline | n/a — casa estática | `status === 'error'` → `return null` (ecrã vazio) | n/a | skeleton da home (HomeSkeleton) |
-| `/admin` | `loading.tsx`: ToviLoader centrado | n/a — dashboard | ErrorBoundary + `Erro: ${error}` | n/a | skeleton do dashboard |
-| `/admin/lists` | herda `/admin` (Tovi) | n/a — tabela | `Erro: ${error}` (texto vermelho) | n/a | skeleton de tabela |
-| `/admin/marketing` | herda `/admin` (Tovi) | n/a — analytics | ErrorBoundary | n/a | skeleton de analytics |
-| `/admin/marketing/campaigns` | herda `/admin` (Tovi) | n/a — tabela | ErrorBoundary + loading local | n/a | skeleton de tabela |
-| `/admin/marketing/posts` | herda `/admin` (Tovi) | n/a — tabela | ErrorBoundary | n/a | skeleton de tabela |
-| `/admin/reports` | herda `/admin` (Tovi) | n/a — tabela | `Erro: ${error}` | n/a | skeleton de tabela |
-| `/admin/restaurants` | herda `/admin` (Tovi) | n/a — tabela | `Erro: ${error}` | n/a | skeleton de tabela |
-| `/admin/reviews` | `loading.tsx`: ToviLoader centrado | n/a — tabela | `Erro: ${error}` | n/a | skeleton de tabela |
-| `/admin/statistics` | `loading.tsx`: ToviLoader centrado | n/a — estatísticas | texto «A carregar estatísticas...» | n/a | skeleton de estatísticas |
-| `/admin/users` | `loading.tsx`: ToviLoader centrado | n/a — tabela | `Erro: ${error}` | n/a | skeleton de tabela |
-| `/admin/users/[id]` | `loading.tsx`: ToviLoader centrado | n/a — detalhe | ToviLoader + ErrorBoundary | n/a | skeleton de detalhe |
+| `/admin` | `loading.tsx` próprio: AdminDashboardSkeleton + early return `loading && !stats` | n/a — dashboard | ErrorBoundary + `Erro: ${error}` | n/a | skeleton do dashboard (AdminDashboardSkeleton) |
+| `/admin/lists` | `loading.tsx` próprio: AdminTableSkeleton + early return `loading` | n/a — tabela | `Erro: ${error}` (texto vermelho) | n/a | skeleton de tabela (AdminTableSkeleton) |
+| `/admin/marketing` | `loading.tsx` próprio: AdminMarketingSkeleton + early return `loading && !data` | n/a — analytics | ErrorBoundary | n/a | skeleton de analytics (AdminMarketingSkeleton) |
+| `/admin/marketing/campaigns` | `loading.tsx` próprio: AdminCampaignsSkeleton + early return `loading && campaigns.length === 0` | n/a — tabela | ErrorBoundary | n/a | skeleton de cartões (AdminCampaignsSkeleton) |
+| `/admin/marketing/posts` | `loading.tsx` próprio: AdminPostsSkeleton + early return `loading && posts.length === 0` | n/a — tabela | ErrorBoundary | n/a | skeleton de cartões (AdminPostsSkeleton) |
+| `/admin/reports` | `loading.tsx` próprio: AdminRowsSkeleton dividido + early return `loading && reports.length === 0` | n/a — tabela | `Erro: ${error}` | n/a | skeleton de linhas (AdminRowsSkeleton) |
+| `/admin/restaurants` | `loading.tsx` próprio: AdminCardsSkeleton + early return `loading` | n/a — tabela | `Erro: ${error}` | n/a | skeleton de cartões (AdminCardsSkeleton) |
+| `/admin/reviews` | `loading.tsx` próprio: AdminRowsSkeleton com imagem + early return `loading` | n/a — tabela | `Erro: ${error}` | n/a | skeleton de linhas (AdminRowsSkeleton) |
+| `/admin/statistics` | `loading.tsx` próprio: AdminStatisticsSkeleton + early return `loading` | texto «Sem dados disponíveis» | `Erro: ${error}` | n/a | skeleton de estatísticas (AdminStatisticsSkeleton) |
+| `/admin/users` | `loading.tsx` próprio: AdminTableSkeleton + early return `loading` | n/a — tabela | `Erro: ${error}` | n/a | skeleton de tabela (AdminTableSkeleton) |
+| `/admin/users/[id]` | `loading.tsx` próprio: AdminUserDetailSkeleton + early return `loading` | n/a — detalhe | ErrorBoundary + `Erro: ${error}` | n/a | skeleton de detalhe (AdminUserDetailSkeleton) |
 | `/auth/callback` | herda raiz (PageLoader) | n/a — redirect | n/a — redirect | n/a | nenhum — redirect |
 | `/auth/debug` | herda raiz (PageLoader) | n/a — ferramenta de dev | loading local | n/a | nenhum — ferramenta de dev |
 | `/auth/reset-password` | herda raiz (PageLoader) | n/a — formulário | ToviLoader (sessão) + Suspense | n/a | nenhum — formulário |

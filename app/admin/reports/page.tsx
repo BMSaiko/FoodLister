@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState, useCallback } from 'react';
 import { usePageTitle } from '@/hooks/usePageTitle';
+import { AdminRowsSkeleton } from '@/components/skeletons/AdminListSkeleton';
 
 interface Report {
   id: string;
@@ -57,13 +58,15 @@ export default function AdminReportsPage() {
     if (res.ok) load();
   };
 
+  if (loading && reports.length === 0) {
+    return <AdminRowsSkeleton title="Reports" divided />;
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-foreground">Reports</h1>
       <div className="rounded-xl border border-white/10 bg-card">
-        {loading ? (
-          <p className="p-6 text-foreground-muted">A carregar...</p>
-        ) : error ? (
+        {error ? (
           <p className="p-6 text-red-400 text-sm">Erro: {error}</p>
         ) : reports.length === 0 ? (
           <p className="p-6 text-foreground-muted">Sem reports pendentes.</p>

@@ -9,6 +9,7 @@ import { toast } from 'react-toastify';
 import type { SocialPlatform, PostType } from '@/libs/types';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { AdminPostsSkeleton } from '@/components/skeletons/AdminMarketingSkeleton';
 
 const PLATFORMS: SocialPlatform[] = ['twitter', 'instagram', 'facebook', 'linkedin', 'tiktok', 'youtube'];
 const PLATFORM_LABEL: Record<SocialPlatform, string> = {
@@ -150,6 +151,10 @@ export default function AdminPostsPage() {
 
   const monthLabel = cursor.toLocaleDateString('pt-PT', { month: 'long', year: 'numeric' });
 
+  if (loading && posts.length === 0) {
+    return <AdminPostsSkeleton />;
+  }
+
   return (
     <ErrorBoundary pageName="Posts">
       <div className="space-y-8 max-w-7xl mx-auto" style={{ animation: 'fadeUp 600ms ease forwards' }}>
@@ -184,9 +189,7 @@ export default function AdminPostsPage() {
           </div>
         </div>
 
-        {loading && posts.length === 0 ? (
-          <p className="text-white/30 text-sm">A carregar...</p>
-        ) : view === 'calendar' ? (
+        {view === 'calendar' ? (
           <div className="space-y-4">
             <div className="flex items-center justify-between">
               <h2 className="text-lg font-semibold text-white capitalize">{monthLabel}</h2>
