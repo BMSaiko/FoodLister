@@ -32,8 +32,7 @@ jest.mock('@/components/ui/profile/sections/restaurants/RestaurantCard', () => (
     </div>
   ),
 }));
-jest.mock('@/components/ui/profile/sections/restaurants/RestaurantSkeletonLoader', () => ({ __esModule: true, default: () => <div /> }));
-jest.mock('@/components/ui/profile/sections/shared', () => ({ SkeletonLoader: () => <div />, EmptyState: () => <div /> }));
+jest.mock('@/components/ui/profile/sections/shared', () => ({ EmptyState: () => <div /> }));
 
 const base = { userId: 'u1', initialTotal: 0, isOwnProfile: true };
 

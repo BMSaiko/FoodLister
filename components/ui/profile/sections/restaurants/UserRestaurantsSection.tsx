@@ -2,9 +2,10 @@ import React, { useEffect, useRef, useCallback } from 'react';
 import { useProfileRestaurants } from '@/hooks/users/useProfileRestaurants';
 import { useDeleteRestaurant } from '@/hooks/restaurants/useDeleteRestaurant';
 import { useShare } from '@/hooks/utilities/useShare';
-import { SkeletonLoader, EmptyState } from '../shared';
+import { EmptyState } from '../shared';
 import RestaurantCard from './RestaurantCard';
-import RestaurantSkeletonLoader from './RestaurantSkeletonLoader';
+import Skeleton from '@/components/ui/Skeleton';
+import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
 import { useScrollLock } from '@/utils/scrollLock';
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
@@ -103,21 +104,15 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
     return () => clearTimeout(timer);
   }, [restaurants, complete, loading, loadingAll, loadAll, scrollToRestaurant]);
 
-  if (loadingAll) {
+  if (loadingAll || loading) {
     return (
-      <RestaurantSkeletonLoader
-        count={total || 12}
-        showProgress={true}
-        message="Carregando todos os restaurantes..."
-      />
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <SkeletonLoader type="restaurant" count={4} />
-      </div>
+      <SkeletonStatus text="A carregar restaurantes...">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton key={index} variant="restaurant-card" />
+          ))}
+        </div>
+      </SkeletonStatus>
     );
   }
 

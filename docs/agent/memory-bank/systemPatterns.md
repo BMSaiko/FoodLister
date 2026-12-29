@@ -104,8 +104,7 @@ components/
 │   ├── Button.tsx
 │   ├── Input.tsx
 │   ├── Modal.tsx
-│   ├── Badge.tsx
-│   └── SkeletonLoader.tsx
+│   └── Badge.tsx
 ├── layouts/                 # Layout components
 │   ├── ClientLayout.jsx
 │   ├── Navbar.tsx
