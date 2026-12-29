@@ -14,6 +14,7 @@ interface EmptyStateProps {
   description?: string;
   action?: React.ReactNode;
   className?: string;
+  role?: 'status' | 'alert';
 }
 
 /** Estado vazio único da app: Tovi + título + texto + CTA opcional. */
@@ -23,9 +24,10 @@ const EmptyState: React.FC<EmptyStateProps> = ({
   description,
   action,
   className = '',
+  role = 'status',
 }) => (
   <div
-    role="status"
+    role={role}
     className={`flex flex-col items-center text-center gap-3 px-6 py-12 ${className}`}
   >
     {/* eslint-disable-next-line @next/next/no-img-element */}
