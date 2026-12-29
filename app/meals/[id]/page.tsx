@@ -20,17 +20,16 @@ import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import type { AgendaMeal } from '@/libs/meals/agenda';
 
-const mealTypeLabels: Record<string, string> = {
-  'pequeno-almoco': 'Pequeno Almoço',
-  'almoco': 'Almoço',
-  'brunch': 'Brunch',
-  'lanche': 'Lanche',
-  'jantar': 'Jantar',
-  'ceia': 'Ceia'
-};
-
 export default function MealDetailsPage() {
   const { t, lang } = useLanguage();
+  const mealTypeLabels: Record<string, string> = {
+    'pequeno-almoco': t("Pequeno Almoço"),
+    'almoco': t("Almoço"),
+    'brunch': t("Brunch"),
+    'lanche': t("Lanche"),
+    'jantar': t("Jantar"),
+    'ceia': t("Ceia")
+  };
   const params = useParams();
   const router = useRouter();
   const { navigateBack } = useSmartBackNavigation({ fallbackRoute: '/meals' });
@@ -319,7 +318,7 @@ export default function MealDetailsPage() {
           <div className="min-w-0">
             <div className="mb-1 flex flex-wrap items-center gap-2">
               <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-400">
-                {t(mealTypeLabels[meal.mealType] || meal.mealType)}
+                {mealTypeLabels[meal.mealType] || meal.mealType}
               </span>
               {meal.isOrganizer && (
                 <span className="rounded-full bg-amber-500/15 px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber-400">
@@ -498,7 +497,7 @@ export default function MealDetailsPage() {
                 >
                   <option value="pequeno-almoco">{t("Pequeno Almoço")}</option>
                   <option value="almoco">{t("Almoço")}</option>
-                  <option value="brunch">Brunch</option>
+                  <option value="brunch">{t("Brunch")}</option>
                   <option value="lanche">{t("Lanche")}</option>
                   <option value="jantar">{t("Jantar")}</option>
                   <option value="ceia">{t("Ceia")}</option>

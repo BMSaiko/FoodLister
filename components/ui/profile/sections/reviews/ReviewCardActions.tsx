@@ -5,6 +5,7 @@ import { TooltipFast } from "@/components/ui/Tooltip";
 import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import { useModal } from '@/contexts/ModalContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 
@@ -32,6 +33,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
   className = ''
 }) => {
   const { openMapModal } = useModal();
+  const { t } = useLanguage();
   const [isSharing, setIsSharing] = useState(false);
   const restaurant = review.restaurant || null;
 
@@ -59,31 +61,31 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
     
     try {
       const restaurantId = restaurant?.id;
-      const restaurantName = restaurant?.name || 'Restaurante';
+      const restaurantName = restaurant?.name || t("Restaurante");
       const reviewUrl = `${window.location.origin}/restaurants/${restaurantId}?review=${review.id}`;
-      
+
       if (navigator.share && !navigator.userAgent.includes('Firefox')) {
         try {
           await navigator.share({
-            title: `Avaliação de ${restaurantName} - FoodList`,
-            text: `Confira minha avaliação deste restaurante no FoodList!`,
+            title: t("Avaliação de {name} - FoodList", { name: restaurantName }),
+            text: t("Confira minha avaliação deste restaurante no FoodList!"),
             url: reviewUrl,
           });
         } catch {
           // Fallback to clipboard if share fails
           await navigator.clipboard.writeText(reviewUrl);
-          toast.success('Link da avaliação copiado!');
+          toast.success(t("Link da avaliação copiado!"));
         }
       } else {
         await navigator.clipboard.writeText(reviewUrl);
-        toast.success('Link da avaliação copiado!');
+        toast.success(t("Link da avaliação copiado!"));
       }
       
       if (onShare) {
         onShare(e);
       }
     } catch {
-      toast.error('Erro ao compartilhar avaliação');
+      toast.error(t("Erro ao compartilhar avaliação"));
     } finally {
       setIsSharing(false);
     }
@@ -93,14 +95,14 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
     <div className={`absolute top-3 right-3 flex flex-col gap-2 ${className}`}>
       {/* Map Button - Available for all users */}
       {restaurant?.location && (
-        <TooltipFast content="Abrir mapa">
+        <TooltipFast content={t("Abrir mapa")}>
 <button
           onClick={handleOpenMapModal}
           className="bg-white/[0.08] hover:bg-white/[0.12] p-2 rounded-full transition-all duration-200 hover:shadow-lg flex items-center justify-center gap-1"
-          aria-label="Abrir mapa"
+          aria-label={t("Abrir mapa")}
         >
           <Icon name="pin" className="h-4 w-4 text-gray-600" />
-          <span className="text-xs font-medium hidden sm:inline text-gray-600">Mapa</span>
+          <span className="text-xs font-medium hidden sm:inline text-gray-600">{t("Mapa")}</span>
         </button>
 </TooltipFast>
       )}
@@ -112,7 +114,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
         className={`bg-white/[0.08] hover:bg-white/[0.12] p-2 rounded-full transition-all duration-200 hover:shadow-lg flex items-center justify-center gap-1 ${
           isSharing ? 'opacity-50 cursor-not-allowed' : ''
         }`}
-        title={isSharing ? 'Compartilhando...' : 'Compartilhar avaliação'}
+        title={isSharing ? t("Compartilhando...") : t("Compartilhar avaliação")}
       >
         {isSharing ? (
           <ToviSpinner className="h-4 w-4" />
@@ -120,7 +122,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
           <Icon name="partilhar" className="h-4 w-4 text-gray-600" />
         )}
         <span className="text-xs font-medium hidden sm:inline text-gray-600">
-          {isSharing ? 'Compartilhando' : 'Compartilhar'}
+          {isSharing ? t("Compartilhando") : t("Compartilhar")}
         </span>
       </button>
     </div>

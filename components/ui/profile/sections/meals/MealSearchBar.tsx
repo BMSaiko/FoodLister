@@ -18,18 +18,17 @@ export interface MealFilters {
   mealType: string;
 }
 
-const MEAL_TYPES = [
-  { value: '', label: 'Todos os tipos' },
-  { value: 'pequeno-almoco', label: '☕ Pequeno Almoço' },
-  { value: 'almoco', label: '🍽️ Almoço' },
-  { value: 'brunch', label: '🥐 Brunch' },
-  { value: 'lanche', label: '🍪 Lanche' },
-  { value: 'jantar', label: '🍽️ Jantar' },
-  { value: 'ceia', label: '🌙 Ceia' }
-];
-
 export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }: MealSearchBarProps) {
-  const { lang } = useLanguage();
+  const { lang, t } = useLanguage();
+  const mealTypes = [
+    { value: '', label: t("Todos os tipos") },
+    { value: 'pequeno-almoco', label: `☕ ${t("Pequeno Almoço")}` },
+    { value: 'almoco', label: `🍽️ ${t("Almoço")}` },
+    { value: 'brunch', label: `🥐 ${t("Brunch")}` },
+    { value: 'lanche', label: `🍪 ${t("Lanche")}` },
+    { value: 'jantar', label: `🍽️ ${t("Jantar")}` },
+    { value: 'ceia', label: `🌙 ${t("Ceia")}` }
+  ];
   const [filters, setFilters] = useState<MealFilters>({
     searchQuery: '',
     dateFrom: '',
@@ -80,7 +79,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           <Icon name="pesquisa" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--gray-500)]" />
           <input
             type="text"
-            placeholder="Pesquisar por restaurante..."
+            placeholder={t("Pesquisar por restaurante...")}
             value={filters.searchQuery}
             onChange={(e) => handleInputChange('searchQuery', e.target.value)}
             className="w-full pl-10 pr-4 py-2.5 bg-[var(--card-bg)] border border-[var(--gray-200)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--amber-500)] focus:border-transparent placeholder-[var(--gray-400)]"
@@ -105,7 +104,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           }`}
         >
           <Icon name="filtros" className="h-4 w-4" />
-          <span className="hidden sm:inline">Filtros</span>
+          <span className="hidden sm:inline">{t("Filtros")}</span>
           {activeFiltersCount > 0 && (
             <span className="flex items-center justify-center min-w-[20px] h-5 px-1.5 bg-[var(--card-bg)] text-[var(--amber-600)] rounded-full text-xs font-bold">
               {activeFiltersCount}
@@ -122,7 +121,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-[var(--gray-500)] flex items-center gap-1.5">
                 <Icon name="calendario" className="h-3.5 w-3.5" />
-                Data início
+                {t("Data início")}
               </label>
               <input
                 type="date"
@@ -136,7 +135,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
             <div className="space-y-1.5">
               <label className="text-xs font-medium text-[var(--gray-500)] flex items-center gap-1.5">
                 <Icon name="calendario" className="h-3.5 w-3.5" />
-                Data fim
+                {t("Data fim")}
               </label>
               <input
                 type="date"
@@ -151,14 +150,14 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           <div className="space-y-1.5">
             <label className="text-xs font-medium text-[var(--gray-500)] flex items-center gap-1.5">
               <Icon name="restaurantes" className="h-3.5 w-3.5" />
-              Tipo de refeição
+              {t("Tipo de refeição")}
             </label>
             <select
               value={filters.mealType}
               onChange={(e) => handleInputChange('mealType', e.target.value)}
               className="w-full px-3 py-2 bg-[var(--card-bg)] border border-[var(--gray-200)] rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-[var(--amber-500)] focus:border-transparent"
             >
-              {MEAL_TYPES.map((type) => (
+              {mealTypes.map((type) => (
                 <option key={type.value} value={type.value}>
                   {type.label}
                 </option>
@@ -174,7 +173,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
                 className="flex items-center gap-1.5 px-3 py-1.5 text-sm text-[var(--gray-500)] hover:text-[var(--gray-200)] hover:bg-[var(--background-secondary)] rounded-lg transition-colors"
               >
                 <Icon name="fechar" className="h-3.5 w-3.5" />
-                Limpar filtros
+                {t("Limpar filtros")}
               </button>
             </div>
           )}
@@ -186,7 +185,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
         <div className="flex flex-wrap gap-2">
           {filters.searchQuery && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--amber-100)] text-[var(--amber-800)]">
-              Restaurante: {filters.searchQuery}
+              {t("Restaurante:")} {filters.searchQuery}
               <button
                 onClick={() => handleInputChange('searchQuery', '')}
                 className="p-0.5 rounded-full hover:bg-[var(--amber-200)]"
@@ -197,7 +196,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           )}
           {filters.dateFrom && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--blue-100)] text-[var(--blue-800)]">
-              Desde: {new Date(filters.dateFrom).toLocaleDateString(localeForLang(lang))}
+              {t("Desde:")} {new Date(filters.dateFrom).toLocaleDateString(localeForLang(lang))}
               <button
                 onClick={() => handleInputChange('dateFrom', '')}
                 className="p-0.5 rounded-full hover:bg-[var(--blue-200)]"
@@ -208,7 +207,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           )}
           {filters.dateTo && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--blue-100)] text-[var(--blue-800)]">
-              Até: {new Date(filters.dateTo).toLocaleDateString(localeForLang(lang))}
+              {t("Até:")} {new Date(filters.dateTo).toLocaleDateString(localeForLang(lang))}
               <button
                 onClick={() => handleInputChange('dateTo', '')}
                 className="p-0.5 rounded-full hover:bg-[var(--blue-200)]"
@@ -219,7 +218,7 @@ export default function MealSearchBar({ onSearch, onClear, activeFiltersCount }:
           )}
           {filters.mealType && (
             <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium bg-[var(--green-100)] text-[var(--green-800)]">
-              {MEAL_TYPES.find(t => t.value === filters.mealType)?.label}
+              {mealTypes.find((type) => type.value === filters.mealType)?.label}
               <button
                 onClick={() => handleInputChange('mealType', '')}
                 className="p-0.5 rounded-full hover:bg-[var(--green-200)]"

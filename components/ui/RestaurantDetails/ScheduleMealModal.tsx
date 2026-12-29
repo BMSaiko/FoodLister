@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/Modal";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import { DEFAULT_MEAL_TYPES } from "@/hooks/forms/useMealScheduling";
+import { defaultMealTypes } from "@/hooks/forms/useMealScheduling";
 import { useFormDraft } from "@/hooks/forms/useFormDraft";
 import { toast } from "react-toastify";
 import MealDetailsStep from "./steps/MealDetailsStep";
@@ -51,6 +51,8 @@ export default function ScheduleMealModal({
   // Submit state
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const mealTypes = useMemo(() => defaultMealTypes(t), [t]);
 
   const draftValue = useMemo(() => ({ step: currentStep, participants }), [currentStep, participants]);
   const { restore, discard } = useFormDraft<MealDraft>('schedule-meal', draftValue);
@@ -194,7 +196,7 @@ export default function ScheduleMealModal({
             time={time}
             duration={duration}
             mealType={mealType}
-            mealTypes={DEFAULT_MEAL_TYPES}
+            mealTypes={mealTypes}
             onChange={(field, value) => {
               if (field === "date") setDate(value as string);
               else if (field === "time") setTime(value as string);
