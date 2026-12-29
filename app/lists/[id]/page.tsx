@@ -12,7 +12,7 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import { useShare } from "@/hooks/utilities/useShare";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
-import Skeleton from "@/components/ui/Skeleton";
+import ListDetailSkeleton from "@/components/skeletons/ListDetailSkeleton";
 import ListSidePanel from "@/components/ui/lists/ListSidePanel";
 import dynamic from "next/dynamic";
 
@@ -185,15 +185,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   if (loading) {
     return (
       <ErrorBoundary pageName="ListDetails">
-        <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="animate-pulse h-[40dvh] rounded-3xl bg-white/[0.04] mb-6" />
-            <div className="animate-pulse h-20 rounded-2xl bg-white/[0.04] mb-6" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(6)].map((_, i) => <Skeleton key={i} variant="restaurant-card" />)}
-            </div>
-          </div>
-        </div>
+        <ListDetailSkeleton />
       </ErrorBoundary>
     );
   }
