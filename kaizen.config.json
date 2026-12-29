@@ -2,6 +2,7 @@
   "review": false,
   "docs": { "nivel": "padrao" },
   "test": { "cmd": "npm test" },
+  "migrationBackup": { "path": "~/Documents/code/_backups/foodlister", "command": "node scripts/db-backup.mjs pre-migration" },
   "desenvolvimento": { "ramo_principal": "dev" },
   "gate": { "docs": true, "full": ["npm run check", "npm run build"] }
 }
