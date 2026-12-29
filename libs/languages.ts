@@ -53,6 +53,7 @@ export const EN: Record<string, string> = {
   "Pr\u00f3xima imagem": "Next image",
   "Telefones para contato": "Contact phones",
   "A carregar...": "Loading...",
+  "A carregar definições...": "Loading settings...",
   "Nenhuma lista corresponde": "No matching lists",
   "Na lista": "In list",
   "a enviar...": "sending...",

@@ -6,7 +6,7 @@ import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/contexts";
-import ToviLoader from "@/components/loading/ToviLoader";
+import NotificationsSkeleton from "@/components/skeletons/NotificationsSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 
 interface PreferenceToggleProps {
@@ -52,6 +52,8 @@ export default function NotificationPreferencesPage() {
   usePageTitle(t("Definições · Notificações - FoodLister"));
   const { preferences, loading, togglePreference } = useNotificationPreferences();
 
+  if (loading && !preferences) return <NotificationsSkeleton />;
+
   return (
     <div className="min-h-page bg-[#050505]">
       <Container variant="narrow" className="py-6 sm:py-8">
@@ -61,13 +63,7 @@ export default function NotificationPreferencesPage() {
           backLink="/users/settings"
         />
 
-        {loading && !preferences ? (
-          <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-8 flex items-center justify-center">
-            <ToviLoader size="sm" />
-            <span className="ml-3 text-white/40">{t("A carregar preferencias...")}</span>
-          </div>
-        ) : (
-          <div className="space-y-6">
+        <div className="space-y-6">
             <section>
               <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
                 <Icon name="campainha-toque" className="h-5 w-5 text-amber-500" />
@@ -98,8 +94,7 @@ export default function NotificationPreferencesPage() {
                 <strong className="text-amber-400">{t("Nota:")}</strong> {t("As notificações push requerem que o teu navegador tenha permissoes de notificacao ativadas.")}
               </p>
             </div>
-          </div>
-        )}
+        </div>
       </Container>
     </div>
   );

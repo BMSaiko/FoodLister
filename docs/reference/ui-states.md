@@ -58,8 +58,8 @@ Herança de `loading.tsx`: o `loading.tsx` de um segmento envolve a página dess
 | `/subscribe/success` | herda raiz (PageLoader) | n/a — estática | n/a | n/a | nenhum — estática |
 | `/unauthorized` | herda raiz (PageLoader) | n/a — estática | n/a | n/a | nenhum — estática |
 | `/users/[id]` | `loading.tsx`: PageLoader ecrã inteiro | n/a — perfil | `error` ou «Perfil não encontrado» (erro mostrado como não encontrado) | `error.tsx` + `not-found.tsx` existem (tema claro) | skeleton do perfil |
-| `/users/settings` | `loading.tsx`: ToviLoader centrado | n/a — formulário | ToviLoader; `!user` → `return null` | n/a | nenhum — formulário |
-| `/users/settings/notifications` | herda `/users/settings` (Tovi) | n/a — formulário | ToviLoader sm | n/a | nenhum — formulário |
+| `/users/settings` | `loading.tsx`: ToviLoader centrado | n/a — formulário | ToviLoader; `!user` → `return null` | n/a | skeleton das definições (SettingsSkeleton) |
+| `/users/settings/notifications` | herda `/users/settings` (Tovi) | n/a — formulário | ToviLoader sm | n/a | skeleton das preferências (NotificationsSkeleton) + `loading.tsx` próprio |
 
 ## Resumo
 
