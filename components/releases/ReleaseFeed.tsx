@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import EmptyState from '@/components/ui/EmptyState';
 import type { ReleaseCategory, ReleaseNote } from '@/libs/releases/types';
 import ReleaseCard from './ReleaseCard';
+import ReleasesLanguageNotice from './ReleasesLanguageNotice';
 import { useLanguage } from '@/contexts';
 
 interface Props {
@@ -57,6 +58,7 @@ export default function ReleaseFeed({ releases: initial, hasMore: initialHasMore
 
   return (
     <div>
+      <ReleasesLanguageNotice />
       <div role="group" aria-label={t("Filtrar por categoria")} className="mb-6 flex flex-wrap gap-2">
         {filters.map(({ key, label }) => (
           <button

@@ -4,6 +4,7 @@ import { Container } from '@/components/ui/Container';
 import ReleaseCard from '@/components/releases/ReleaseCard';
 import MarkReleaseSeen from '@/components/releases/MarkReleaseSeen';
 import { ReleasesBackLink } from '@/components/releases/ReleasesBackLink';
+import ReleasesLanguageNotice from '@/components/releases/ReleasesLanguageNotice';
 import { getPublicServerClient } from '@/libs/supabase/server';
 import { getRelease } from '@/libs/releases/server';
 import type { ReleaseNote } from '@/libs/releases/types';
@@ -35,6 +36,7 @@ export default async function NovidadeDetailPage({ params }: Params) {
       <Container>
         <main className="mx-auto max-w-2xl py-8">
           <ReleasesBackLink />
+          <ReleasesLanguageNotice />
           <MarkReleaseSeen version={note.version} />
           <ReleaseCard note={note} detail />
         </main>

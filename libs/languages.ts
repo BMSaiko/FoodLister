@@ -1221,6 +1221,7 @@ export const EN: Record<string, string> = {
   "Erro ao criar campanha": "Error creating campaign",
   "Erro ao criar post": "Error creating post",
   "Erro ao criar workflow": "Error creating workflow",
+  "As notas de versão estão em inglês.": "Release notes are in English.",
 };
 
 export function translateKey(key: string, lang: LanguageCode, params?: Record<string, string | number>): string {
