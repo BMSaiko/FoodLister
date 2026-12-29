@@ -10,7 +10,7 @@ import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import { toast } from 'react-toastify';
 import { useLanguage } from "@/contexts";
 import Modal from '@/components/ui/Modal';
-import ToviLoader from "@/components/loading/ToviLoader";
+import MealDetailSkeleton from "@/components/skeletons/MealDetailSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 import type { IconName } from '@/components/ui/icons/names';
 import { useOptimisticAction } from '@/libs/query/optimistic';
@@ -204,14 +204,7 @@ export default function MealDetailsPage() {
   if (loading) {
     return (
       <ErrorBoundary pageName="MealDetails">
-        <div className="min-h-page bg-[var(--background)]">
-          <div className="container mx-auto px-4 py-8">
-            <div className="flex items-center justify-center py-20">
-              <ToviLoader size="sm" />
-              <span className="ml-3 text-white/50">{t("A carregar detalhes da refeição...")}</span>
-            </div>
-          </div>
-        </div>
+        <MealDetailSkeleton />
       </ErrorBoundary>
     );
   }

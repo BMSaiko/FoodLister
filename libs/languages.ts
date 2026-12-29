@@ -306,6 +306,7 @@ export const EN: Record<string, string> = {
   "Refeição atualizada com sucesso!": "Meal updated successfully!",
   "Erro ao atualizar refeição": "Error updating meal",
   "FoodLister - Refeição": "FoodLister - Meal",
+  "A carregar refeições...": "Loading meals...",
   "A carregar detalhes da refeição...": "Loading meal details...",
   "Refeição não encontrada": "Meal not found",
   "A refeição que procuras não existe ou foi removida.": "The meal you're looking for doesn't exist or was removed.",
