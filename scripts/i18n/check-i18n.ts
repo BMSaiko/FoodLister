@@ -100,7 +100,8 @@ const LOGICAL_OPS = new Set([
 ]);
 
 function scriptKind(file: string): ts.ScriptKind {
-  if (file.endsWith('.tsx') || file.endsWith('.jsx')) return ts.ScriptKind.JSX;
+  if (file.endsWith('.tsx')) return ts.ScriptKind.TSX;
+  if (file.endsWith('.jsx')) return ts.ScriptKind.JSX;
   if (file.endsWith('.ts')) return ts.ScriptKind.TS;
   return ts.ScriptKind.JS;
 }

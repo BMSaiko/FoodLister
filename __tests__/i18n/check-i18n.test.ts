@@ -139,6 +139,12 @@ describe('check-i18n good cases', () => {
     const rules = rulesOf(`const X = () => <div>{' '}{42}{' · '}</div>;`);
     expect(rules).toHaveLength(0);
   });
+
+  it('parses tsx type syntax without false positives', () => {
+    const source = `const X = React.forwardRef<React.ComponentRef<typeof P.Content>, React.ComponentPropsWithoutRef<typeof P.Content>>((props, ref) => <div title="Guarda">Guardar alterações</div>);`;
+    const failures = checkSource('components/x.tsx', source, EN, []);
+    expect(failures.map((f) => `${f.rule}:${f.text}`)).toEqual(['attribute:Guarda', 'jsx-text:Guardar alterações']);
+  });
 });
 
 describe('scope', () => {
