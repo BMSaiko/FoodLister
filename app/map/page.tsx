@@ -14,17 +14,11 @@ import { textField, useUrlState } from "@/hooks/navigation/useUrlState";
 import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import ToviLoader from "@/components/loading/ToviLoader";
 import { thumbFor, toviFor } from "@/utils/restaurantThumb";
 
 const RestaurantMap = dynamic(() => import("@/components/ui/RestaurantMap/RestaurantMap"), {
   ssr: false,
-  loading: () => (
-    <div className="h-full bg-[var(--background)] flex flex-col items-center justify-center">
-      <ToviLoader size="sm" />
-      <p className="text-[11px] text-white/50 mt-3">A carregar mapa...</p>
-    </div>
-  ),
+  loading: () => <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />,
 });
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300";
@@ -113,9 +107,7 @@ function MapContent() {
         {/* Mapa a toda a largura */}
         <div className="absolute inset-0">
           {loading ? (
-            <div className="h-full bg-[var(--background-secondary)] flex items-center justify-center">
-              <ToviLoader size="sm" />
-            </div>
+            <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />
           ) : error ? (
             <div className="h-full flex flex-col items-center justify-center gap-3" role="alert">
               <p className="text-red-400 text-sm">Erro ao carregar mapa: {error}</p>
