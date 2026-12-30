@@ -101,6 +101,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
   const phone = restaurant.phone_numbers?.[0];
   const hasRating = restaurant.rating != null && (reviewCount ?? restaurant.review_count ?? 0) > 0;
   const count = reviewCount ?? restaurant.review_count ?? 0;
+  const reviewHref = `/auth/signin?redirect=${encodeURIComponent(`/restaurants/${restaurant.id}`)}&motivo=avaliar`;
 
   return (
     <div className="lg:max-w-7xl lg:mx-auto lg:px-4 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-8 lg:items-start">
@@ -269,7 +270,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
           <RestaurantActions
             onReview={onReview ?? (() => undefined)}
             hideReview={!onReview}
-            reviewHref="/auth/signin"
+            reviewHref={reviewHref}
             onSchedule={onSchedule}
             onShare={onShare}
             onEdit={isOwner ? onEdit : undefined}

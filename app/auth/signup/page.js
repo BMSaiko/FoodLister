@@ -2,10 +2,11 @@
 
 export const dynamic = "force-dynamic";
 
-import React, { useState, Suspense } from "react";
+import React, { useState, useEffect, Suspense } from "react";
 import FadeLink from "@/components/auth/FadeLink";
 import { useRouter } from "next/navigation";
 import { useLanguage, useAuth } from "@/contexts";
+import { safeRedirect } from "@/libs/safeRedirect";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRandomToviMood } from "@/hooks/useRandomToviMood";
 import ToviLoader from "@/components/loading/ToviLoader";
@@ -48,6 +49,8 @@ function SignUpForm() {
   const [serverError, setServerError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [egg, setEgg] = useState({ n: 0, mood: null });
+  const [redirect, setRedirect] = useState("/restaurants");
+  const [motivo, setMotivo] = useState("");
   const idleMood = useRandomToviMood();
   const { signUp } = useAuth();
   const { t } = useLanguage();
@@ -56,6 +59,19 @@ function SignUpForm() {
   const level = strength(password);
   const mood = egg.mood || (serverError ? "triste" : cfBad ? "surpreendida" : isLoading || pwBad ? "a-pensar" : idleMood);
 
+  useEffect(() => {
+    const urlParams = new URLSearchParams(window.location.search);
+    setRedirect(safeRedirect(urlParams.get("redirect"), "/restaurants"));
+    if (urlParams.get("motivo") === "avaliar") setMotivo("avaliar");
+  }, []);
+
+  const signinParams = () => {
+    const params = new URLSearchParams();
+    if (redirect !== "/restaurants") params.set("redirect", redirect);
+    if (motivo) params.set("motivo", motivo);
+    const query = params.toString();
+    return query ? `/auth/signin?${query}` : "/auth/signin";
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -69,7 +85,10 @@ function SignUpForm() {
     try {
       const { error } = await signUp(email, password);
       if (error) { setServerError(t("Erro ao criar conta: {error}", { error: error.message || t("Tenta novamente") })); return; }
-      router.push("/auth/signin?message=check-email");
+      const params = new URLSearchParams({ message: "check-email" });
+      if (redirect !== "/restaurants") params.set("redirect", redirect);
+      if (motivo) params.set("motivo", motivo);
+      router.push(`/auth/signin?${params.toString()}`);
     } catch (err) {
       setServerError(t("Erro inesperado. Tenta novamente."));
     } finally { setIsLoading(false); }
@@ -152,7 +171,7 @@ function SignUpForm() {
 
           <p className="text-center text-sm mt-3">
             {t("Já tens conta?")}{" "}
-            <FadeLink href="/auth/signin" className="inline-flex items-center min-h-[44px] underline underline-offset-[3px] font-medium hover:underline-offset-[5px] transition-all">
+            <FadeLink href={signinParams()} className="inline-flex items-center min-h-[44px] underline underline-offset-[3px] font-medium hover:underline-offset-[5px] transition-all">
               {t("Inicia sessão")}
             </FadeLink>
           </p>

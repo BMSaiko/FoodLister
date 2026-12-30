@@ -7,6 +7,7 @@ import Link from "next/link";
 import FadeLink from "@/components/auth/FadeLink";
 import { useRouter } from "next/navigation";
 import {useLanguage, useAuth } from "@/contexts";
+import { safeRedirect } from "@/libs/safeRedirect";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRandomToviMood } from "@/hooks/useRandomToviMood";
 import ToviLoader from "@/components/loading/ToviLoader";
@@ -28,6 +29,8 @@ function SignInForm() {
   const [unexpected, setUnexpected] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [egg, setEgg] = useState({ n: 0, mood: null });
+  const [redirect, setRedirect] = useState("/restaurants");
+  const [motivo, setMotivo] = useState("");
   const idleMood = useRandomToviMood();
   const { signIn } = useAuth();
   const { t } = useLanguage();
@@ -36,6 +39,8 @@ function SignInForm() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("message") === "check-email") setCheckEmail(true);
+    setRedirect(safeRedirect(urlParams.get("redirect"), "/restaurants"));
+    if (urlParams.get("motivo") === "avaliar") setMotivo("avaliar");
   }, []);
 
   const handleSubmit = async (e) => {
@@ -46,7 +51,7 @@ function SignInForm() {
     try {
       const { error } = await signIn(email, password);
       if (error) { setLoginError(error.message || t("Tenta novamente")); return; }
-      router.push("/restaurants");
+      router.push(redirect);
     } catch (err) {
       setUnexpected(true);
     } finally { setIsLoading(false); }
@@ -72,6 +77,11 @@ function SignInForm() {
         </div>
 
         <div className="p-5 sm:p-7 border border-white/[0.08] rounded-2xl bg-white/[0.02] transition-colors hover:border-white/[0.14]">
+          {motivo === "avaliar" && (
+            <div role="status" className={`${banner} border-[var(--primary)]/30 bg-[var(--primary)]/[0.08] text-amber-300`}>
+              {t("Inicia sessão para avaliares este restaurante.")}
+            </div>
+          )}
           {checkEmail && (
             <div role="status" className={`${banner} border-[var(--primary)]/30 bg-[var(--primary)]/[0.08] text-amber-300`}>
               {t("Verifica o teu email e clica no link de confirmação antes de fazeres login.")}

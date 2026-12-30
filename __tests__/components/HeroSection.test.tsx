@@ -34,9 +34,9 @@ describe('HeroSection', () => {
     expect(screen.queryByRole('button', { name: /Ver as/ })).not.toBeInTheDocument();
   });
 
-  it('visitante vê «Avaliar» para /auth/signin e a nota de sessão', () => {
+  it('visitante vê «Avaliar» para o login com regresso ao restaurante e a nota de sessão', () => {
     render(<HeroSection restaurant={restaurant} {...handlers} />);
-    expect(screen.getByRole('link', { name: 'Avaliar' })).toHaveAttribute('href', '/auth/signin');
+    expect(screen.getByRole('link', { name: 'Avaliar' })).toHaveAttribute('href', '/auth/signin?redirect=%2Frestaurants%2Fr1&motivo=avaliar');
     expect(screen.getByText('Inicia sessão para avaliar e guardar em listas.')).toBeInTheDocument();
   });
 

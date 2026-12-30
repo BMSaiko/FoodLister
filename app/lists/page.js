@@ -110,6 +110,11 @@ function ListsContent() {
     return base.slice().sort(SORTS[sortKey].fn);
   }, [lists, activeTag, sortKey]);
 
+  const isMine = (l) => l.userRole === 'owner' || l.creator_id === user?.id;
+  const splitting = Boolean(user) && !searchQuery;
+  const gridLists = splitting ? filteredLists.filter(isMine) : filteredLists;
+  const othersLists = splitting ? filteredLists.filter((l) => !isMine(l)) : [];
+
   const sortSelect = (
     <select value={sortKey} onChange={(e) => setView({ sort: e.target.value })} aria-label={t('Ordenar listas')} className={toolCls}>
       {Object.entries(SORTS).map(([k, s]) => (
@@ -153,12 +158,18 @@ function ListsContent() {
             <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
               <div>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-[var(--foreground)] tracking-tighter leading-tight">
-                  {searchQuery ? t('Resultados para "{q}"', { q: searchQuery }) : t('As Tuas Listas')}
+                  {searchQuery
+                    ? t('Resultados para "{q}"', { q: searchQuery })
+                    : user
+                      ? t('As Tuas Listas')
+                      : t('Listas públicas')}
                 </h1>
                 <p className="text-[var(--foreground-secondary)] mt-1.5">
                   {searchQuery
                     ? t('{count} lista(s) encontrada(s)', { count: filteredLists.length })
-                    : t('Organiza os teus restaurantes em listas personalizadas')}
+                    : user
+                      ? t('Organiza os teus restaurantes em listas personalizadas')
+                      : t('Restaurantes organizados pela comunidade')}
                 </p>
               </div>
               <Link
@@ -214,8 +225,8 @@ function ListsContent() {
                   {t('Tentar de novo')}
                 </button>
               </div>
-            ) : filteredLists.length > 0 ? (
-              <ListGrid lists={filteredLists} restored={restored} userId={user?.id} onDelete={removeList} />
+            ) : gridLists.length > 0 ? (
+              <ListGrid lists={gridLists} restored={restored} userId={user?.id} onDelete={removeList} />
             ) : (
               <div className="text-center py-20">
                 <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-6 empty-state-icon">
@@ -226,24 +237,33 @@ function ListsContent() {
                   )}
                 </div>
                 <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">
-                  {searchQuery ? t('Sem resultados') : t('Nenhuma lista criada')}
+                  {searchQuery ? t('Sem resultados') : user ? t('Nenhuma lista criada') : t('Ainda não há listas públicas')}
                 </h2>
                 <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">
                   {searchQuery
                     ? t('Não encontramos listas que correspondam a "{q}".', { q: searchQuery })
-                    : t('Cria a tua primeira lista para organizar os teus restaurantes favoritos.')}
+                    : user
+                      ? t('Cria a tua primeira lista para organizar os teus restaurantes favoritos.')
+                      : t('Quando alguém criar uma lista pública, ela aparece aqui.')}
                 </p>
                 {searchQuery ? (
                   <Link href="/lists" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
                     {t('Limpar pesquisa')}
                   </Link>
-                ) : (
+                ) : user ? (
                   <Link href="/lists/create" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
                     <Icon name="mais" className="w-4 h-4" />
                     {t('Criar Nova Lista')}
                   </Link>
-                )}
+                ) : null}
               </div>
+            )}
+
+            {splitting && othersLists.length > 0 && (
+              <section aria-label={t('Listas públicas')} className="mt-10">
+                <h2 className="text-xl font-bold text-[var(--foreground)] mb-4">{t('Listas públicas')}</h2>
+                <ListGrid lists={othersLists} restored={restored} userId={user?.id} onDelete={removeList} />
+              </section>
             )}
           </section>
         </div>
