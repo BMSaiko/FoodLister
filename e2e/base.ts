@@ -1,8 +1,8 @@
 import { test as base, expect } from '@playwright/test';
 
 /**
- * `test` com o aviso «Há novidades» desligado: quando a BD tem releases, o modal
- * rouba foco e cliques a todos os specs. Só e2e/novidades.spec.ts usa o `test` cru.
+ * `test` com o aviso «Há novidades» desligado: quando a BD tem releases, o cartão
+ * pode aparecer e interceptar cliques. Só e2e/novidades.spec.ts usa o `test` cru.
  */
 export const test = base.extend({
   context: async ({ context }, use) => {

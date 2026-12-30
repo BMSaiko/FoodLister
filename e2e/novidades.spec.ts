@@ -34,13 +34,13 @@ test.describe('Novidades', () => {
 
   test('versão inexistente devolve 404', async ({ page }) => {
     await page.goto('/novidades/0.0.0');
-    await expect(page.getByText('This page could not be found')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', 'noindex');
   });
 
   test('versão com formato inválido devolve 404', async ({ page }) => {
     await page.goto('/novidades/abc');
-    await expect(page.getByText('This page could not be found')).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1, name: 'Página não encontrada' })).toBeVisible();
     await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute('content', 'noindex');
   });
 });
