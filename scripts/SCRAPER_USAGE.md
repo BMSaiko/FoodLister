@@ -73,7 +73,7 @@ python scripts/scrap-maps-places.py --all                      # 308 concelhos
 python scripts/scrap-maps-places.py --all --resume --delay 1500
 ```
 
-Requires the scrapling venv: `C:\Users\bruno\AppData\Local\hermes\vendors\scrapling\venv\Scripts\python.exe` (browsers já instalados com `scrapling.exe install`).
+Requires the scrapling venv (hermes vendors path, machine-specific; browsers já instalados com `scrapling install`).
 
 ### Multi-país (documentação de suporte)
 
