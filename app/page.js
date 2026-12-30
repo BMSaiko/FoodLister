@@ -14,14 +14,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useHomeStats } from '@/hooks/data/useHomeStats';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { formatCount } from '@/libs/formatCount';
 
-// ponytail: generic rounded counts, no exact numbers
-function formatCount(n) {
-  if (n >= 10000) return (n / 1000).toFixed(1) + "K+";
-  if (n >= 1000) return Math.round(n / 100) * 100 + "+";
-  if (n >= 100) return Math.floor(n / 10) * 10 + "+";
-  return String(n);
-}
 
 const FEATURES = [
   { Icon: (p) => <Ico name="pin" {...p} />, title: 'Descobre restaurantes', text: 'Uma coleção curada, de tapas a ramen. Encontra o sítio certo para cada ocasião.' },
