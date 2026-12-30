@@ -89,8 +89,7 @@ export default function MealCard({
     return mealDateTime < new Date();
   };
 
-  // Determine if user can accept/decline (organizer or participant)
-  const canRespond = meal.isOrganizer || meal.participantStatus !== null && meal.participantStatus !== undefined;
+  const canRespond = meal.participantStatus !== null && meal.participantStatus !== undefined;
 
   const getStatusBadge = () => {
     if (!meal.participantStatus || meal.isOrganizer) return null;
