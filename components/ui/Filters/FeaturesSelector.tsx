@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface RestaurantFeature {
   id: string;
@@ -21,6 +22,7 @@ export default function FeaturesSelector({
   loading?: boolean;
   className?: string;
 }) {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredFeatures = features.filter(feature =>
@@ -40,13 +42,13 @@ export default function FeaturesSelector({
     <div className={`mb-6 ${className}`}>
       <label className="flex items-center text-[var(--gray-300)] font-medium mb-3">
         <Icon name="etiqueta" className="h-4 w-4 mr-2" />
-        Características do Restaurante
+        {t("Características do Restaurante")}
       </label>
 
       <div className="relative mb-3">
         <input
           type="text"
-          placeholder="Buscar características..."
+          placeholder={t("Buscar características...")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-8 pr-3 py-2 bg-[var(--card-bg)] border border-[var(--gray-200)] rounded-lg text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors placeholder-[var(--gray-500)]"
@@ -56,7 +58,7 @@ export default function FeaturesSelector({
 
       {loading ? (
         <div className="text-center py-6 text-[var(--gray-500)] bg-[var(--card-bg)] rounded-lg border border-[var(--gray-200)]">
-          Carregando características...
+          {t("Carregando características...")}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto bg-[var(--card-bg)] p-4 rounded-lg border border-[var(--gray-200)] mb-4">
@@ -86,7 +88,7 @@ export default function FeaturesSelector({
             ))
           ) : (
             <div className="text-center py-4 text-[var(--gray-500)] col-span-full">
-              Nenhuma característica encontrada
+              {t("Nenhuma característica encontrada")}
             </div>
           )}
         </div>
@@ -94,7 +96,7 @@ export default function FeaturesSelector({
 
       <div>
         <label className="block text-sm font-medium text-[var(--gray-300)] mb-2">
-          Características Selecionadas ({selectedFeatures.length})
+          {t("Características Selecionadas")} ({selectedFeatures.length})
         </label>
 
         {selectedFeatures.length > 0 ? (
@@ -118,7 +120,7 @@ export default function FeaturesSelector({
           </div>
         ) : (
           <div className="text-sm text-[var(--gray-500)] bg-[var(--card-bg)] px-3 py-2 rounded-lg border border-[var(--gray-200)]">
-            Nenhuma característica selecionada
+            {t("Nenhuma característica selecionada")}
           </div>
         )}
       </div>

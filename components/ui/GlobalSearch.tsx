@@ -106,9 +106,9 @@ export default function GlobalSearch() {
   if (!isOpen) return null;
 
   const grouped = [
-    { type: "restaurant" as const, label: "Restaurantes", icon: 'restaurantes', items: results.filter(r => r.type === "restaurant") },
-    { type: "list" as const, label: "Listas", icon: 'lista', items: results.filter(r => r.type === "list") },
-    { type: "user" as const, label: "Utilizadores", icon: 'perfil', items: results.filter(r => r.type === "user") },
+    { type: "restaurant" as const, label: t("Restaurantes"), icon: 'restaurantes', items: results.filter(r => r.type === "restaurant") },
+    { type: "list" as const, label: t("Listas"), icon: 'lista', items: results.filter(r => r.type === "list") },
+    { type: "user" as const, label: t("Utilizadores"), icon: 'perfil', items: results.filter(r => r.type === "user") },
   ].filter(g => g.items.length > 0);
 
   let flatIndex = -1;
@@ -119,7 +119,7 @@ export default function GlobalSearch() {
       onClose={() => {
             setIsOpen(false); setQuery(""); setActiveIndex(-1); }}
       size="lg"
-      ariaLabel="Pesquisa global"
+      ariaLabel={t("Pesquisa global")}
     >
       {/* Input */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08]">
@@ -136,7 +136,7 @@ export default function GlobalSearch() {
           onKeyDown={handleKeyDown}
           placeholder={t('Pesquisar restaurantes, listas, utilizadores...')}
           className="flex-1 bg-transparent text-white/90 placeholder:text-white/30 outline-none text-base"
-          aria-label="Pesquisa global"
+          aria-label={t("Pesquisa global")}
           aria-activedescendant={activeIndex >= 0 ? `result-${activeIndex}` : undefined}
           aria-controls="search-results"
           autoComplete="off"
@@ -144,7 +144,7 @@ export default function GlobalSearch() {
         <button
           onClick={() => { setIsOpen(false); setQuery(""); setActiveIndex(-1); }}
           className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors flex-shrink-0"
-          aria-label="Fechar pesquisa"
+          aria-label={t("Fechar pesquisa")}
         >
           <Icon name="fechar" className="h-4 w-4 text-white/40" />
         </button>
@@ -157,23 +157,23 @@ export default function GlobalSearch() {
         className="overflow-y-auto overscroll-contain"
         style={{ maxHeight: "min(60vh, 400px)" }}
         role="listbox"
-        aria-label="Resultados da pesquisa"
+        aria-label={t("Resultados da pesquisa")}
         aria-live="polite"
       >
         {query.trim() && !loading && results.length === 0 && (
           <div className="px-4 py-10 text-center text-sm text-white/40">
-            Sem resultados para &apos;{query}&apos;
+            {t("Sem resultados para '{query}'", { query })}
           </div>
         )}
         {!query.trim() && results.length === 0 && (
           <div className="px-4 py-10 text-center text-sm text-white/40">
-            Escreva para pesquisar restaurantes, listas e utilizadores
+            {t("Escreva para pesquisar restaurantes, listas e utilizadores")}
           </div>
         )}
         {loading && (
           <div className="flex items-center gap-2 px-4 py-6 justify-center text-white/30 text-sm">
             <ToviSpinner className="h-4 w-4" />
-            A pesquisar...
+            {t("A pesquisar...")}
           </div>
         )}
         {grouped.map((group) => (
@@ -217,7 +217,7 @@ export default function GlobalSearch() {
                     )}
                   </div>
                   <span className="text-[10px] text-white/25 capitalize flex-shrink-0">
-                    {result.type === "restaurant" ? "Restaurante" : result.type === "list" ? "Lista" : "Utilizador"}
+                    {result.type === "restaurant" ? t("Restaurante") : result.type === "list" ? t("Lista") : t("Utilizador")}
                   </span>
                 </button>
               );
@@ -230,11 +230,11 @@ export default function GlobalSearch() {
       <div className="px-4 py-2.5 border-t border-white/[0.08] flex items-center justify-between">
         <span className="text-[10px] text-white/30">
           <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] text-white/40 font-mono text-[9px]">⌘K</kbd>
-          {" "}para pesquisar
+          {" "}{t("para pesquisar")}
         </span>
         {results.length > 0 && (
           <span className="text-[10px] text-white/30">
-            {results.length} resultado{results.length !== 1 ? "s" : ""}
+            {results.length} {results.length !== 1 ? t("resultados") : t("resultado")}
           </span>
         )}
       </div>

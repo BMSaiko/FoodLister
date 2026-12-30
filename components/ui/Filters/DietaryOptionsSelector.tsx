@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface DietaryOption {
   id: string;
@@ -23,6 +24,7 @@ export default function DietaryOptionsSelector({
   loading = false,
   className = ''
 }: DietaryOptionsSelectorProps) {
+  const { t } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
 
   const filteredDietaryOptions = dietaryOptions.filter(option =>
@@ -42,13 +44,13 @@ export default function DietaryOptionsSelector({
     <div className={`mb-6 ${className}`}>
       <label className="flex items-center text-[var(--gray-300)] font-medium mb-3">
         <Icon name="etiqueta" className="h-4 w-4 mr-2" />
-        Opções Dietéticas
+        {t("Opções Dietéticas")}
       </label>
 
       <div className="relative mb-3">
         <input
           type="text"
-          placeholder="Buscar opções dietéticas..."
+          placeholder={t("Buscar opções dietéticas...")}
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           className="w-full pl-8 pr-3 py-2 bg-[var(--card-bg)] border border-[var(--gray-200)] rounded-lg text-sm text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--primary)] focus:border-[var(--primary)] transition-colors placeholder-[var(--gray-500)]"
@@ -58,7 +60,7 @@ export default function DietaryOptionsSelector({
 
       {loading ? (
         <div className="text-center py-6 text-[var(--gray-500)] bg-[var(--card-bg)] rounded-lg border border-[var(--gray-200)]">
-          Carregando opções dietéticas...
+          {t("Carregando opções dietéticas...")}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto bg-[var(--card-bg)] p-4 rounded-lg border border-[var(--gray-200)] mb-4">
@@ -88,7 +90,7 @@ export default function DietaryOptionsSelector({
             ))
           ) : (
             <div className="text-center py-4 text-[var(--gray-500)] col-span-full">
-              Nenhuma opção dietética encontrada
+              {t("Nenhuma opção dietética encontrada")}
             </div>
           )}
         </div>
@@ -96,7 +98,7 @@ export default function DietaryOptionsSelector({
 
       <div>
         <label className="block text-sm font-medium text-[var(--gray-300)] mb-2">
-          Opções Selecionadas ({selectedDietaryOptions.length})
+          {t("Opções Selecionadas")} ({selectedDietaryOptions.length})
         </label>
 
         {selectedDietaryOptions.length > 0 ? (
@@ -120,7 +122,7 @@ export default function DietaryOptionsSelector({
           </div>
         ) : (
           <div className="text-sm text-[var(--gray-500)] bg-[var(--card-bg)] px-3 py-2 rounded-lg border border-[var(--gray-200)]">
-            Nenhuma opção dietética selecionada
+            {t("Nenhuma opção dietética selecionada")}
           </div>
         )}
       </div>

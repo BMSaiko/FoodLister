@@ -6,6 +6,11 @@ import { createTestClient, withClient } from '../helpers/queryWrapper';
 
 jest.mock('@/hooks/auth/useAuthUser', () => ({ useAuthUser: () => ({ user: null }) }));
 jest.mock('@/hooks/usePageTitle', () => ({ usePageTitle: () => undefined }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('@/hooks/restaurants/useNearbyRestaurants', () => ({
   useNearbyRestaurants: () => ({
     restaurants: [],

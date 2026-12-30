@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface DualRangeSliderProps {
   min: number;
@@ -21,6 +22,7 @@ const DualRangeSlider: React.FC<DualRangeSliderProps> = ({
   unit = '',
   className = ''
 }) => {
+  const { t } = useLanguage();
   const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   const minHandleRef = useRef<HTMLDivElement>(null);
@@ -166,7 +168,7 @@ const DualRangeSlider: React.FC<DualRangeSliderProps> = ({
               onKeyDown={(e) => handleKeyDown(e, 'min')}
               tabIndex={0}
               role="slider"
-              aria-label={`Mínimo ${label}`}
+              aria-label={`${t("Mínimo")} ${label}`}
               aria-valuemin={min}
               aria-valuemax={max}
               aria-valuenow={value.min}
@@ -192,7 +194,7 @@ const DualRangeSlider: React.FC<DualRangeSliderProps> = ({
               onKeyDown={(e) => handleKeyDown(e, 'max')}
               tabIndex={0}
               role="slider"
-              aria-label={`Máximo ${label}`}
+              aria-label={`${t("Máximo")} ${label}`}
               aria-valuemin={min}
               aria-valuemax={max}
               aria-valuenow={value.max}

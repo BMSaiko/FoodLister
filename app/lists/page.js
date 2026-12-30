@@ -27,16 +27,16 @@ const newestFirst = (a, b) => {
   return first < second ? 1 : -1;
 };
 
-const SORTS = {
-  recent: { label: 'Mais recentes', fn: newestFirst },
-  likes: { label: 'Mais gostadas', fn: (a, b) => likesOf(b) - likesOf(a) },
-  size: { label: 'Mais restaurantes', fn: (a, b) => countOf(b) - countOf(a) },
-  name: { label: 'Nome A–Z', fn: (a, b) => a.name.localeCompare(b.name, 'pt') },
+const sortFns = {
+  recent: newestFirst,
+  likes: (a, b) => likesOf(b) - likesOf(a),
+  size: (a, b) => countOf(b) - countOf(a),
+  name: (a, b) => a.name.localeCompare(b.name, 'pt'),
 };
 
 const viewSchema = {
   tag: textField('tag'),
-  sort: choiceField('sort', Object.keys(SORTS), 'recent'),
+  sort: choiceField('sort', Object.keys(sortFns), 'recent'),
 };
 
 const chipCls = (on) =>
@@ -83,6 +83,12 @@ function ListGrid({ lists, restored, userId, onDelete }) {
 function ListsContent() {
   const { user } = useAuthUser();
   const { t } = useLanguage();
+  const SORTS = {
+    recent: { label: t('Mais recentes'), fn: sortFns.recent },
+    likes: { label: t('Mais gostadas'), fn: sortFns.likes },
+    size: { label: t('Mais restaurantes'), fn: sortFns.size },
+    name: { label: t('Nome A–Z'), fn: sortFns.name },
+  };
   const [{ tag: requestedTag, sort: sortKey }, setView] = useUrlState(viewSchema);
   const [tagQuery, setTagQuery] = useState('');
   const searchParams = useSearchParams();
@@ -105,7 +111,7 @@ function ListsContent() {
   }, [lists, activeTag, sortKey]);
 
   const sortSelect = (
-    <select value={sortKey} onChange={(e) => setView({ sort: e.target.value })} aria-label="Ordenar listas" className={toolCls}>
+    <select value={sortKey} onChange={(e) => setView({ sort: e.target.value })} aria-label={t('Ordenar listas')} className={toolCls}>
       {Object.entries(SORTS).map(([k, s]) => (
         <option key={k} value={k} className="bg-[#111]">{s.label}</option>
       ))}
@@ -118,21 +124,21 @@ function ListsContent() {
         <div className="grid gap-0 grid-cols-[minmax(0,1fr)] min-[900px]:grid-cols-[220px_minmax(0,1fr)] min-[900px]:gap-12">
           {/* Sidebar (desktop) */}
           {!error && (allTags.length > 0 || lists.length > 0) && (
-            <aside aria-label="Etiquetas" className="hidden min-[900px]:block sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
+            <aside aria-label={t('Etiquetas')} className="hidden min-[900px]:block sticky top-28 self-start max-h-[calc(100vh-8rem)] overflow-y-auto">
               <div className="grid gap-2 mb-3">
                 {sortSelect}
                 <input
                   type="search"
                   value={tagQuery}
                   onChange={(e) => setTagQuery(e.target.value)}
-                  placeholder="Procurar etiqueta"
-                  aria-label="Procurar etiqueta"
+                  placeholder={t('Procurar etiqueta')}
+                  aria-label={t('Procurar etiqueta')}
                   className={toolCls}
                 />
               </div>
-              <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--foreground-muted)]">Etiquetas</h3>
+              <h3 className="mb-3 font-mono text-[11px] uppercase tracking-[0.1em] text-[var(--foreground-muted)]">{t('Etiquetas')}</h3>
               <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={sideBtnCls(!activeTag)}>
-                Todas <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
+                {t('Todas')} <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
               </button>
               {visibleTags.map((tag) => (
                 <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setView({ tag: activeTag === tag ? '' : tag })} className={sideBtnCls(activeTag === tag)}>
@@ -147,12 +153,12 @@ function ListsContent() {
             <div className="flex flex-wrap items-end justify-between gap-4 mb-5">
               <div>
                 <h1 className="text-3xl md:text-4xl font-extrabold text-[var(--foreground)] tracking-tighter leading-tight">
-                  {searchQuery ? `Resultados para "${searchQuery}"` : 'As Tuas Listas'}
+                  {searchQuery ? t('Resultados para "{q}"', { q: searchQuery }) : t('As Tuas Listas')}
                 </h1>
                 <p className="text-[var(--foreground-secondary)] mt-1.5">
                   {searchQuery
-                    ? `${filteredLists.length} lista(s) encontrada(s)`
-                    : 'Organiza os teus restaurantes em listas personalizadas'}
+                    ? t('{count} lista(s) encontrada(s)', { count: filteredLists.length })
+                    : t('Organiza os teus restaurantes em listas personalizadas')}
                 </p>
               </div>
               <Link
@@ -160,17 +166,17 @@ function ListsContent() {
                 className="hidden sm:inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors"
               >
                 <Icon name="mais" className="w-4 h-4" />
-                Nova Lista
+                {t('Nova Lista')}
               </Link>
             </div>
 
             {/* Chips (mobile) */}
             {!error && allTags.length > 0 && (
               <div className="min-[900px]:hidden mb-5 grid gap-3">
-                <div className="overflow-x-auto tag-filter-scroll pb-2 -mx-4 px-4" role="group" aria-label="Filtrar por etiqueta">
+                <div className="overflow-x-auto tag-filter-scroll pb-2 -mx-4 px-4" role="group" aria-label={t('Filtrar por etiqueta')}>
                   <div className="flex gap-2 min-w-max">
                     <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={chipCls(!activeTag)}>
-                      Todas <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
+                      {t('Todas')} <small className="font-mono text-[11px] opacity-70">{lists.length}</small>
                     </button>
                     {allTags.map((tag) => (
                       <button key={tag} type="button" aria-pressed={activeTag === tag} onClick={() => setView({ tag: activeTag === tag ? '' : tag })} className={chipCls(activeTag === tag)}>
@@ -197,15 +203,15 @@ function ListsContent() {
               </div>
             ) : error ? (
               <div className="text-center py-20" role="alert">
-                <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">Não foi possível carregar as listas</h2>
-                <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">Verifica a ligação e tenta de novo.</p>
+                <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">{t('Não foi possível carregar as listas')}</h2>
+                <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">{t('Verifica a ligação e tenta de novo.')}</p>
                 <button
                   type="button"
                   onClick={() => reload()}
                   className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors"
                 >
                   <Icon name="atualizar" className="w-4 h-4" />
-                  Tentar de novo
+                  {t('Tentar de novo')}
                 </button>
               </div>
             ) : filteredLists.length > 0 ? (
@@ -220,21 +226,21 @@ function ListsContent() {
                   )}
                 </div>
                 <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">
-                  {searchQuery ? 'Sem resultados' : 'Nenhuma lista criada'}
+                  {searchQuery ? t('Sem resultados') : t('Nenhuma lista criada')}
                 </h2>
                 <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">
                   {searchQuery
-                    ? `Não encontramos listas que correspondam a "${searchQuery}".`
-                    : 'Cria a tua primeira lista para organizar os teus restaurantes favoritos.'}
+                    ? t('Não encontramos listas que correspondam a "{q}".', { q: searchQuery })
+                    : t('Cria a tua primeira lista para organizar os teus restaurantes favoritos.')}
                 </p>
                 {searchQuery ? (
                   <Link href="/lists" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
-                    Limpar pesquisa
+                    {t('Limpar pesquisa')}
                   </Link>
                 ) : (
                   <Link href="/lists/create" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
                     <Icon name="mais" className="w-4 h-4" />
-                    Criar Nova Lista
+                    {t('Criar Nova Lista')}
                   </Link>
                 )}
               </div>

@@ -2,7 +2,13 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import HeroSection from '@/components/ui/RestaurantDetails/HeroSection';
 
-jest.mock('@/components/ui/Modal', () => ({ __esModule: true, default: ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null) }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
+jest.mock('@/components/ui/Modal',() => ({ __esModule: true, default: ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null) }));
 jest.mock('@/components/ui/common/CreatorLink', () => ({ CreatorLink: ({ name }: any) => <span>{name}</span> }));
 
 const restaurant = {

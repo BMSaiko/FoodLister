@@ -4,6 +4,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import FeedPage from '@/app/feed/page';
 import { createTestClient, withClient } from '../helpers/queryWrapper';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 let reachEnd: () => void;
 jest.mock('@/hooks/ui/useInfiniteScroll', () => ({
   useInfiniteScroll: ({ onLoadMore }: { onLoadMore: () => void }) => {
@@ -16,7 +22,7 @@ jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'u1' }));
 
 const item = (id: string) => ({
   id, type: 'follow', actor: { name: `Actor ${id}`, avatar: null, user_id_code: null },
-  text: 'began to follow', link: `/users/${id}`, images: [], createdAt: '2026-12-01T10:00:00Z',
+  targetName: `Alvo ${id}`, link: `/users/${id}`, images: [], createdAt: '2026-12-01T10:00:00Z',
 });
 
 let client: QueryClient;

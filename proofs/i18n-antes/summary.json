@@ -1,0 +1,320 @@
+[
+  {
+    "lang": "en",
+    "page": "home",
+    "route": "/",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "restaurants",
+    "route": "/restaurants",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "restaurant-detail",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "restaurant-create",
+    "route": "/restaurants/create",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "restaurant-edit",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111/edit",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "lists",
+    "route": "/lists",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "list-detail",
+    "route": "/lists/aaaaaaaa-0000-0000-0000-000000000001",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "list-create",
+    "route": "/lists/create",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "list-edit",
+    "route": "/lists/aaaaaaaa-0000-0000-0000-000000000001/edit",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "meals",
+    "route": "/meals",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "meal-detail",
+    "route": "/meals/bbbbbbbb-0000-0000-0000-000000000001",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "feed",
+    "route": "/feed",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "map",
+    "route": "/map",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "roulette",
+    "route": "/roulette",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "notifications",
+    "route": "/notifications",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "pricing",
+    "route": "/pricing",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "profile",
+    "route": "/users/a052f999-6e10-4f2b-a544-fe808089b761",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "settings",
+    "route": "/users/settings",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "settings-notifications",
+    "route": "/users/settings/notifications",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "signin",
+    "route": "/auth/signin",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "signup",
+    "route": "/auth/signup",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "novidades",
+    "route": "/novidades",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "en",
+    "page": "modal-schedule-meal",
+    "status": "button-not-found"
+  },
+  {
+    "lang": "en",
+    "page": "modal-review",
+    "status": "button-not-found"
+  },
+  {
+    "lang": "pt",
+    "page": "home",
+    "route": "/",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "restaurants",
+    "route": "/restaurants",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "restaurant-detail",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "restaurant-create",
+    "route": "/restaurants/create",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "restaurant-edit",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111/edit",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "lists",
+    "route": "/lists",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "list-detail",
+    "route": "/lists/aaaaaaaa-0000-0000-0000-000000000001",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "list-create",
+    "route": "/lists/create",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "list-edit",
+    "route": "/lists/aaaaaaaa-0000-0000-0000-000000000001/edit",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "meals",
+    "route": "/meals",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "meal-detail",
+    "route": "/meals/bbbbbbbb-0000-0000-0000-000000000001",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "feed",
+    "route": "/feed",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "map",
+    "route": "/map",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "roulette",
+    "route": "/roulette",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "notifications",
+    "route": "/notifications",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "pricing",
+    "route": "/pricing",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "profile",
+    "route": "/users/a052f999-6e10-4f2b-a544-fe808089b761",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "settings",
+    "route": "/users/settings",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "settings-notifications",
+    "route": "/users/settings/notifications",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "signin",
+    "route": "/auth/signin",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "signup",
+    "route": "/auth/signup",
+    "status": "ok",
+    "notes": []
+  },
+  {
+    "lang": "pt",
+    "page": "novidades",
+    "route": "/novidades",
+    "status": "ok",
+    "notes": []
+  }
+]

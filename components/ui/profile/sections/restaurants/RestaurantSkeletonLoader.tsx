@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import ToviLoader from "@/components/loading/ToviLoader";
+import { useLanguage } from '@/contexts';
 
 interface RestaurantSkeletonLoaderProps {
   count?: number;
@@ -10,8 +13,9 @@ interface RestaurantSkeletonLoaderProps {
 const RestaurantSkeletonLoader: React.FC<RestaurantSkeletonLoaderProps> = ({
   count = 12, // Default to loading all expected restaurants at once
   showProgress = true,
-  message = "Carregando todos os restaurantes..."
+  message
 }) => {
+  const { t } = useLanguage();
   return (
     <div className="space-y-6">
       {/* Loading message with progress indicator */}
@@ -19,10 +23,10 @@ const RestaurantSkeletonLoader: React.FC<RestaurantSkeletonLoaderProps> = ({
         <div className="text-center py-4">
           <div className="flex items-center justify-center gap-3 text-[var(--amber-600)]">
             <ToviLoader size="sm" />
-            <span className="text-lg font-medium">{message}</span>
+            <span className="text-lg font-medium">{message ?? t('Carregando todos os restaurantes...')}</span>
           </div>
           <p className="text-sm text-[var(--gray-500)] mt-2">
-            Por favor, aguarde enquanto carregamos todos os restaurantes...
+            {t('Por favor, aguarde enquanto carregamos todos os restaurantes...')}
           </p>
         </div>
       )}
@@ -67,7 +71,7 @@ const RestaurantSkeletonLoader: React.FC<RestaurantSkeletonLoaderProps> = ({
       {/* Additional loading indicators */}
       {showProgress && (
         <div className="text-center text-sm text-[var(--gray-500)]">
-          <p>Isto pode levar alguns segundos dependendo da quantidade de restaurantes...</p>
+          <p>{t('Isto pode levar alguns segundos dependendo da quantidade de restaurantes...')}</p>
         </div>
       )}
     </div>

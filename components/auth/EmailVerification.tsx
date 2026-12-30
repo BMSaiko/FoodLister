@@ -46,7 +46,7 @@ export default function EmailVerification({ email, onVerificationSent }: EmailVe
 
           <div className="mb-4">
             <label htmlFor="email" className="block text-sm font-medium text-[var(--gray-300)] mb-1">
-              Email
+              {t("Email")}
             </label>
             <input
               type="email"
@@ -54,7 +54,7 @@ export default function EmailVerification({ email, onVerificationSent }: EmailVe
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               className="w-full px-3 py-2 border border-[var(--gray-200)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-              placeholder="seu@email.com"
+              placeholder={t("seu@email.com")}
               required
               disabled={loading}
             />

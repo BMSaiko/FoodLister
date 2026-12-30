@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { toast } from 'react-toastify';
 import Modal from '@/components/ui/Modal';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export const DIRECTIONS_PREF_KEY = 'foodlister:directions-app';
 
@@ -26,12 +27,6 @@ export function directionsLinks(place: DirectionsPlace): Record<DirectionsApp, s
   };
 }
 
-const APPS: { id: DirectionsApp; label: string; hint: string; badge: string }[] = [
-  { id: 'google', label: 'Google Maps', hint: 'Abre a app ou o site', badge: 'G' },
-  { id: 'waze', label: 'Waze', hint: 'Navegação com trânsito', badge: 'W' },
-  { id: 'apple', label: 'Apple Maps', hint: 'iPhone, iPad e Mac', badge: 'M' },
-];
-
 interface DirectionsModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -39,6 +34,12 @@ interface DirectionsModalProps {
 }
 
 export default function DirectionsModal({ isOpen, onClose, place }: DirectionsModalProps) {
+  const { t } = useLanguage();
+  const APPS: { id: DirectionsApp; label: string; hint: string; badge: string }[] = [
+    { id: 'google', label: 'Google Maps', hint: t('Abre a app ou o site'), badge: 'G' },
+    { id: 'waze', label: 'Waze', hint: t('Navegação com trânsito'), badge: 'W' },
+    { id: 'apple', label: 'Apple Maps', hint: t('iPhone, iPad e Mac'), badge: 'M' },
+  ];
   const [remember, setRemember] = useState(false);
   const links = directionsLinks(place);
   const address = place.location || `${place.latitude}, ${place.longitude}`;
@@ -57,17 +58,17 @@ export default function DirectionsModal({ isOpen, onClose, place }: DirectionsMo
   const copyAddress = async () => {
     try {
       await navigator.clipboard.writeText(address);
-      toast.success('Morada copiada');
+      toast.success(t('Morada copiada'));
     } catch {
-      toast.error('Não foi possível copiar a morada.');
+      toast.error(t('Não foi possível copiar a morada.'));
     }
     onClose();
   };
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="sm" variant="bottom-sheet" ariaLabel="Como chegar">
+    <Modal isOpen={isOpen} onClose={onClose} size="sm" variant="bottom-sheet" ariaLabel={t("Como chegar")}>
       <div className="p-5">
-        <h3 className="text-lg font-bold text-white/90">Como chegar</h3>
+        <h3 className="text-lg font-bold text-white/90">{t("Como chegar")}</h3>
         <p className="mt-1 text-sm text-white/80">{place.name}</p>
         <p className="text-sm text-white/50 break-words">{address}</p>
 
@@ -96,15 +97,15 @@ export default function DirectionsModal({ isOpen, onClose, place }: DirectionsMo
           >
             <Icon name="copiar" className="h-5 w-5 text-amber-400" aria-hidden />
             <span className="flex-1">
-              <b className="block text-sm text-white/90">Copiar morada</b>
-              <small className="text-xs text-white/50">Para colar noutra app</small>
+              <b className="block text-sm text-white/90">{t("Copiar morada")}</b>
+              <small className="text-xs text-white/50">{t("Para colar noutra app")}</small>
             </span>
           </button>
         </div>
 
         <label className="mt-4 flex items-center gap-2 text-sm text-white/70">
           <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)} />
-          Lembrar a minha escolha
+          {t("Lembrar a minha escolha")}
         </label>
 
         <button
@@ -112,7 +113,7 @@ export default function DirectionsModal({ isOpen, onClose, place }: DirectionsMo
           onClick={onClose}
           className="mt-4 w-full min-h-[44px] rounded-xl border border-white/[0.08] text-sm text-white/70 hover:bg-white/[0.04]"
         >
-          Cancelar
+          {t("Cancelar")}
         </button>
       </div>
     </Modal>

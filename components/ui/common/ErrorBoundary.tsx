@@ -1,6 +1,7 @@
 "use client";
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { useLanguage } from '@/contexts';
 
 interface Props {
   children: ReactNode;
@@ -11,6 +12,31 @@ interface State {
   hasError: boolean;
   error: Error | null;
 }
+
+const ErrorFallback = ({ error, onRetry }: { error: Error | null; onRetry: () => void }) => {
+  const { t } = useLanguage();
+  return (
+    <div className="flex flex-col items-center justify-center min-h-[200px] p-8 bg-[var(--background-secondary)] rounded-[var(--radius-xl)]">
+      <div className="text-[var(--error)] text-4xl mb-4">⚠️</div>
+      <h2 className="text-xl font-bold text-[var(--foreground)] mb-2">{t('Algo correu mal')}</h2>
+      <p className="text-[var(--foreground-secondary)] text-center mb-4">
+        {t('Ocorreu um erro inesperado. Por favor, tente novamente.')}
+      </p>
+      <button
+        onClick={onRetry}
+        className="px-4 py-2 bg-[var(--primary-hover)] text-[var(--primary-foreground)] rounded-[var(--radius-lg)] hover:bg-[var(--primary-dark)] transition-colors"
+      >
+        {t('Tentar novamente')}
+      </button>
+      {process.env.NODE_ENV === 'development' && error && (
+        <pre className="mt-4 p-4 bg-[var(--gray-900)] text-[var(--error-light)] rounded-[var(--radius-lg)] text-sm overflow-auto max-w-lg">
+          {error.message}
+          {error.stack}
+        </pre>
+      )}
+    </div>
+  );
+};
 
 class ErrorBoundary extends Component<Props, State> {
   public state: State = {
@@ -33,25 +59,10 @@ class ErrorBoundary extends Component<Props, State> {
       }
 
       return (
-        <div className="flex flex-col items-center justify-center min-h-[200px] p-8 bg-[var(--background-secondary)] rounded-[var(--radius-xl)]">
-          <div className="text-[var(--error)] text-4xl mb-4">⚠️</div>
-          <h2 className="text-xl font-bold text-[var(--foreground)] mb-2">Algo correu mal</h2>
-          <p className="text-[var(--foreground-secondary)] text-center mb-4">
-            Ocorreu um erro inesperado. Por favor, tente novamente.
-          </p>
-          <button
-            onClick={() => this.setState({ hasError: false, error: null })}
-            className="px-4 py-2 bg-[var(--primary-hover)] text-[var(--primary-foreground)] rounded-[var(--radius-lg)] hover:bg-[var(--primary-dark)] transition-colors"
-          >
-            Tentar novamente
-          </button>
-          {process.env.NODE_ENV === 'development' && this.state.error && (
-            <pre className="mt-4 p-4 bg-[var(--gray-900)] text-[var(--error-light)] rounded-[var(--radius-lg)] text-sm overflow-auto max-w-lg">
-              {this.state.error.message}
-              {this.state.error.stack}
-            </pre>
-          )}
-        </div>
+        <ErrorFallback
+          error={this.state.error}
+          onRetry={() => this.setState({ hasError: false, error: null })}
+        />
       );
     }
 

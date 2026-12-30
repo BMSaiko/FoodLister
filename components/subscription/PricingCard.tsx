@@ -4,6 +4,7 @@ import React from 'react';
 import type { SubscriptionPlan } from '@/libs/types';
 import { formatPrice } from '@/libs/subscription';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 interface PricingCardProps {
   plan: SubscriptionPlan;
@@ -26,6 +27,7 @@ const TIER_COLORS: Record<string, string> = {
 };
 
 export default function PricingCard({ plan, isCurrentPlan, isPopular, onSubscribe, loading }: PricingCardProps) {
+  const { t } = useLanguage();
   const icon = TIER_ICONS[plan.name] || <Icon name="estrela" className="h-6 w-6" />;
   const gradient = TIER_COLORS[plan.name] || 'from-gray-400 to-gray-500';
 
@@ -33,7 +35,7 @@ export default function PricingCard({ plan, isCurrentPlan, isPopular, onSubscrib
     <div className={`relative card overflow-hidden transition-all duration-300 ${isPopular ? 'ring-2 ring-primary shadow-xl scale-105' : 'hover:shadow-lg'}`}>
       {isPopular && (
         <div className="absolute top-0 right-0 bg-primary text-black text-xs font-bold px-3 py-1 rounded-bl-lg">
-          Mais Popular
+          {t('Mais Popular')}
         </div>
       )}
 
@@ -54,18 +56,18 @@ export default function PricingCard({ plan, isCurrentPlan, isPopular, onSubscrib
 
         <div className="mb-6">
           {plan.priceMonthly === 0 ? (
-            <div className="text-3xl font-bold text-foreground">Grátis</div>
+            <div className="text-3xl font-bold text-foreground">{t('Grátis')}</div>
           ) : (
             <div className="flex items-baseline gap-2">
               <span className="text-3xl font-bold text-foreground">
                 {formatPrice(plan.priceMonthly)}
               </span>
-              <span className="text-foreground-secondary">/mês</span>
+              <span className="text-foreground-secondary">{t('/mês')}</span>
             </div>
           )}
           {plan.priceYearly && plan.priceYearly > 0 && (
             <p className="text-sm text-foreground-secondary mt-1">
-              ou {formatPrice(plan.priceYearly)}/ano (poupa {Math.round((1 - plan.priceYearly / (plan.priceMonthly * 12)) * 100)}%)
+              {t('ou {price}/ano (poupa {pct}%)', { price: formatPrice(plan.priceYearly), pct: Math.round((1 - plan.priceYearly / (plan.priceMonthly * 12)) * 100) })}
             </p>
           )}
         </div>
@@ -83,11 +85,11 @@ export default function PricingCard({ plan, isCurrentPlan, isPopular, onSubscrib
 
         {isCurrentPlan ? (
           <div className="w-full py-3 px-4 bg-primary-lighter text-primary-dark text-center font-semibold rounded-[var(--radius-lg)]">
-            Plano Atual
+            {t('Plano Atual')}
           </div>
         ) : plan.priceMonthly === 0 ? (
           <div className="w-full py-3 px-4 bg-gray-100 text-foreground-secondary text-center font-semibold rounded-[var(--radius-lg)]">
-            Plano Gratuito
+            {t('Plano Gratuito')}
           </div>
         ) : (
           <div className="space-y-2">
@@ -96,7 +98,7 @@ export default function PricingCard({ plan, isCurrentPlan, isPopular, onSubscrib
               disabled={loading}
               className="w-full py-3 px-4 bg-primary text-black font-semibold rounded-[var(--radius-lg)] hover:bg-primary-dark transition-colors disabled:opacity-50"
             >
-              {loading ? 'A processar...' : 'Subscrever Mensal'}
+              {loading ? t('A processar...') : t('Subscrever Mensal')}
             </button>
             {plan.priceYearly && (
               <button
@@ -104,7 +106,7 @@ export default function PricingCard({ plan, isCurrentPlan, isPopular, onSubscrib
                 disabled={loading}
                 className="w-full py-3 px-4 bg-primary-lighter text-primary-dark font-semibold rounded-[var(--radius-lg)] hover:bg-primary-light transition-colors disabled:opacity-50"
               >
-                {loading ? 'A processar...' : 'Subscrever Anual'}
+                {loading ? t('A processar...') : t('Subscrever Anual')}
               </button>
             )}
           </div>

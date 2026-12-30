@@ -8,7 +8,7 @@ export interface FeedItem {
   id: string;
   type: 'review' | 'list' | 'follow';
   actor: { name: string; avatar: string | null; user_id_code: string | null };
-  text: string;
+  targetName: string;
   link: string;
   images: string[];
   createdAt: string;

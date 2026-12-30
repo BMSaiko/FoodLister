@@ -17,7 +17,7 @@ jest.mock('@/hooks/navigation/useSmartBackNavigation', () => ({
 }));
 jest.mock('@/hooks/usePageTitle', () => ({ usePageTitle: () => undefined }));
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'user-1' }));
-jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text }) }));
+jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text, lang: 'pt', setLang: jest.fn() }) }));
 jest.mock('@/components/ui/Modal', () => ({
   __esModule: true,
   default: ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null),

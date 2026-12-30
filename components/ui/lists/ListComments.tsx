@@ -41,7 +41,7 @@ const NO_COMMENTS: Comment[] = [];
 
 export default function ListComments({ listId, isOwner, highlightCommentId }: ListCommentsProps) {
   const { user } = useAuthUser();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { data, loading, queryKey } = useListPart<CommentsCache>(listId, 'comments');
   const comments = data?.comments ?? NO_COMMENTS;
   const [newComment, setNewComment] = useState("");
@@ -190,7 +190,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
   });
 
   const handleDelete = (commentId: string) => {
-    if (!confirm("Tem certeza que deseja eliminar este comentario?")) return;
+    if (!confirm(t("Tem certeza que deseja eliminar este comentario?"))) return;
     deleteCommentMutate({ commentId });
   };
 
@@ -263,7 +263,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
   const panel = "rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-5";
   const heading = (
     <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">
-      Comentários{comments.length > 0 && <span className="normal-case tracking-normal"> ({comments.length})</span>}
+      {t("Comentários")}{comments.length > 0 && <span className="normal-case tracking-normal"> ({comments.length})</span>}
     </h3>
   );
   const initials = (name?: string | null) => (name || "U").slice(0, 2).toUpperCase();
@@ -293,7 +293,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
 
       {comments.length === 0 && failedComments.length === 0 ? (
         <p className="py-4 text-center text-sm text-white/50">
-          {user ? "Ainda não há comentários. Seja o primeiro!" : "Faça login para comentar."}
+          {user ? t("Ainda não há comentários. Seja o primeiro!") : t("Faça login para comentar.")}
         </p>
       ) : (
         <div>
@@ -305,7 +305,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
               <div className="min-w-0 flex-1 text-sm">
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex min-w-0 items-center gap-2">
-                    <span className="truncate font-semibold">{user?.user_metadata?.display_name || "Utilizador"}</span>
+                    <span className="truncate font-semibold">{user?.user_metadata?.display_name || t("Utilizador")}</span>
                     <span className="flex-shrink-0 text-xs text-red-400/80">{t('não enviado')}</span>
                   </div>
                   <div className="flex flex-shrink-0 items-center gap-2">
@@ -352,7 +352,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                   <div className="space-y-2">
                     <textarea
                       ref={editRef}
-                      aria-label="Editar comentário"
+                      aria-label={t("Editar comentário")}
                       value={editText}
                       onChange={e => setEditText(e.target.value)}
                       className="w-full resize-none rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3 py-2 text-sm text-white/85 focus:border-amber-500/40 focus:outline-none"
@@ -360,21 +360,21 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                       maxLength={LIST_COMMENT_MAX}
                     />
                     <div className="flex items-center justify-end gap-2">
-                      <TooltipFast content="Cancelar">
+                      <TooltipFast content={t("Cancelar")}>
                         <button
                           onClick={cancelEdit}
                           className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/50 hover:bg-white/[0.06]"
-                          aria-label="Cancelar"
+                          aria-label={t("Cancelar")}
                         >
                           <Icon name="fechar" className="h-4 w-4" />
                         </button>
                       </TooltipFast>
-                      <TooltipFast content="Guardar">
+                      <TooltipFast content={t("Guardar")}>
                         <button
                           onClick={() => handleEdit(comment.id)}
                           disabled={!editText.trim()}
                           className="flex h-11 w-11 items-center justify-center rounded-[10px] text-amber-300 hover:bg-amber-500/10 disabled:opacity-30"
-                          aria-label="Guardar"
+                          aria-label={t("Guardar")}
                         >
                           <Icon name="visto" className="h-4 w-4" />
                         </button>
@@ -386,14 +386,14 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-2">
                         <Link href={`/users/${comment.profiles?.user_id_code || comment.user_id}`} className="truncate font-semibold hover:text-amber-300">
-                          {comment.profiles?.display_name || "Utilizador"}
+                          {comment.profiles?.display_name || t("Utilizador")}
                         </Link>
-                        <span className="flex-shrink-0 text-xs text-white/50">{formatTimeAgo(comment.created_at)}</span>
+                        <span className="flex-shrink-0 text-xs text-white/50">{formatTimeAgo(comment.created_at, lang)}</span>
                         {pendingIds.has(comment.id) && (
                           <span className="flex-shrink-0 text-xs text-amber-400/70">{t('a enviar...')}</span>
                         )}
                         {wasEdited(comment) && (
-                          <span className="flex-shrink-0 text-xs italic text-white/30">(editado)</span>
+                          <span className="flex-shrink-0 text-xs italic text-white/30">{t("(editado)")}</span>
                         )}
                       </div>
                       <div className="flex flex-shrink-0 items-center">
@@ -402,18 +402,18 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
                             <button
                               onClick={() => startEdit(comment)}
                               className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/40 hover:bg-amber-500/10 hover:text-amber-300"
-                              aria-label="Editar comentário"
+                              aria-label={t("Editar comentário")}
                             >
                               <Icon name="editar" className="h-4 w-4" />
                             </button>
                           </TooltipFast>
                         )}
                         {(user?.id === comment.user_id || isOwner) && (
-                          <TooltipFast content="Eliminar comentário">
+                          <TooltipFast content={t("Eliminar comentário")}>
                             <button
                               onClick={() => handleDelete(comment.id)}
                               className="flex h-11 w-11 items-center justify-center rounded-[10px] text-white/40 hover:bg-red-500/10 hover:text-red-400"
-                              aria-label="Eliminar comentário"
+                              aria-label={t("Eliminar comentário")}
                             >
                               <Icon name="apagar" className="h-4 w-4" />
                             </button>
@@ -437,7 +437,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
             maxLength={LIST_COMMENT_MAX}
             value={newComment}
             onChange={setNewComment}
-            placeholder="Escrever comentário… @ para mencionar"
+            placeholder={t("Escrever comentário… @ para mencionar")}
             className="min-h-[44px] w-full rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-3.5 text-sm text-white/85 placeholder:text-white/30 focus:border-amber-500/40 focus:outline-none"
           />
           <button
@@ -446,7 +446,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
             className="flex min-h-[44px] items-center gap-2 rounded-[10px] bg-amber-500 px-4 text-sm font-semibold text-[#111] transition-colors hover:bg-amber-400 disabled:opacity-40"
           >
             <Icon name="enviar" className="h-4 w-4" />
-            Enviar
+            {t("Enviar")}
           </button>
         </form>
       )}

@@ -15,6 +15,7 @@ import { HttpError } from "@/libs/query/fetcher";
 import { ANONYMOUS_VIEWER, queryKeys } from "@/libs/query/keys";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/contexts";
+import { localeForLang } from "@/libs/languages";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import UserProfileHeader from "@/components/ui/profile/UserProfileHeader";
 import ReportButton from "@/components/ui/common/ReportButton";
@@ -31,7 +32,7 @@ const TABS = ["reviews", "lists", "restaurants", "meals", "activity"] as const;
 const viewSchema = { tab: choiceField("tab", TABS, "reviews") };
 
 const UserProfilePage = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user, loading: authLoading } = useAuthUser();
   const router = useRouter();
   const params = useParams();
@@ -96,7 +97,7 @@ const UserProfilePage = () => {
   const handleShareProfile = async () => {
     const url = `${window.location.origin}/users/${profile?.userIdCode || userId}`;
     if (navigator.share) {
-      try { await navigator.share({ title: `${profile?.name} - FoodLister`, text: t("Ve o perfil de {name}", { name: profile?.name || "" }), url }); } catch { /* cancelled */ }
+      try { await navigator.share({ title: t('{name} - FoodLister', { name: profile?.name || '' }), text: t("Ve o perfil de {name}", { name: profile?.name || "" }), url }); } catch { /* cancelled */ }
     } else {
       handleCopyProfileLink();
     }
@@ -219,7 +220,7 @@ const UserProfilePage = () => {
                                 <p className="font-medium text-white/80 text-sm">{review.restaurant?.name || t("Restaurante")}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                   <span className="text-amber-400 text-sm font-semibold">{review.rating}/5</span>
-                                  <span className="text-white/25 text-xs">{new Date(review.createdAt).toLocaleDateString("pt-PT")}</span>
+                                  <span className="text-white/25 text-xs">{new Date(review.createdAt).toLocaleDateString(localeForLang(lang))}</span>
                                 </div>
                               </div>
                               {review.restaurant?.imageUrl && (

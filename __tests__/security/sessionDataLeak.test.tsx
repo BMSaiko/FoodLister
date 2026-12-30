@@ -7,6 +7,12 @@ import { useUserProfile } from '@/hooks/users/useUserProfile';
 import { viewerOf } from '@/libs/query/keys';
 import { useApiClient } from '@/hooks/auth/useApiClient';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 let currentUser: { id: string } | null = null;
 let listener: (event: string, session: unknown) => Promise<void> | void = () => {};
 let signOutError: Error | null = null;

@@ -2,6 +2,9 @@ import React from 'react';
 import { fireEvent, render, screen } from '@testing-library/react';
 import ReviewsFeed from '@/components/ui/RestaurantDetails/ReviewsFeed';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
 jest.mock('@/components/ui/RestaurantDetails/ReviewForm', () => ({ __esModule: true, default: () => <div data-testid="review-form" /> }));
 jest.mock('next/link', () => ({
   __esModule: true,

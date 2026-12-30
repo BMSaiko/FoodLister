@@ -141,7 +141,7 @@ export default function MenuManager({
           }`}
         >
           <Icon name="globo" className="h-4 w-4 mr-2" />
-          Links Externos
+          {t("Links Externos")}
           <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
             activeTab === 'links' ? 'bg-[var(--amber-100)] text-[var(--amber-700)]' : 'bg-[var(--gray-100)] text-[var(--gray-600)]'
           }`}>
@@ -158,7 +158,7 @@ export default function MenuManager({
           }`}
         >
           <Icon name="imagem" className="h-4 w-4 mr-2" />
-          Imagens do Menu
+          {t("Imagens do Menu")}
           <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
             activeTab === 'images' ? 'bg-[var(--amber-100)] text-[var(--amber-700)]' : 'bg-[var(--gray-100)] text-[var(--gray-600)]'
           }`}>
@@ -182,7 +182,7 @@ export default function MenuManager({
                     if (linkError) setLinkError('');
                   }}
                   onKeyPress={handleLinkKeyPress}
-                  placeholder="https://exemplo.com/menu"
+                  placeholder={t("https://exemplo.com/menu")}
                   className="w-full px-4 py-3 border border-[var(--gray-300)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--amber-500)] focus:border-[var(--amber-500)] transition-all"
                   disabled={disabled || safeMenuLinks.length >= 5}
                 />
@@ -200,7 +200,7 @@ export default function MenuManager({
                 className="flex items-center justify-center px-6 py-3 bg-[var(--amber-500)] text-[var(--primary-foreground)] rounded-lg hover:bg-[var(--amber-600)] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-sm hover:shadow-md"
               >
                 <Icon name="mais" className="h-4 w-4 mr-2" />
-                Adicionar Link
+                {t("Adicionar Link")}
               </button>
             </div>
 
@@ -258,7 +258,7 @@ export default function MenuManager({
                     <div className="aspect-square relative rounded-xl overflow-hidden border border-[var(--gray-200)] shadow-sm hover:shadow-md transition-all duration-200">
                       <Image
                         src={imageUrl}
-                        alt={`Menu ${index + 1}`}
+                        alt={t("Menu {n}", { n: index + 1 })}
                         fill
                         className="object-cover"
                         sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
@@ -288,9 +288,9 @@ export default function MenuManager({
 
       {/* Summary */}
       <div className="text-xs text-[var(--gray-500)] text-center space-y-1 bg-[var(--gray-50)] p-3 rounded-lg">
-        <p>• Links externos: {safeMenuLinks.length}/5 máximo</p>
-        <p>• Imagens do menu: {localImages.length}/10 máximo</p>
-        <p>• Menus são opcionais - você pode adicionar links, imagens ou ambos</p>
+        <p>{t("• Links externos: {count}/5 máximo", { count: safeMenuLinks.length })}</p>
+        <p>{t("• Imagens do menu: {count}/10 máximo", { count: localImages.length })}</p>
+        <p>{t("• Menus são opcionais - você pode adicionar links, imagens ou ambos")}</p>
       </div>
     </div>
   );

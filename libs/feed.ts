@@ -11,7 +11,7 @@ export interface FeedItem {
   id: string;
   type: "review" | "list" | "follow";
   actor: { name: string; avatar: string | null; user_id_code: string | null };
-  text: string;
+  targetName: string;
   link: string;
   images: string[]; // review: foto do restaurante; lista: até 3 capas; follow: []
   createdAt: string;
@@ -48,7 +48,7 @@ export function buildFeedItems(
     items.push({
       id: `review-${r.id}`, type: "review",
       actor: actor(r.user_id, r.user_name),
-      text: `fez um review em ${r.restaurants?.name || "um restaurante"}`,
+      targetName: r.restaurants?.name || "",
       link: `/restaurants/${r.restaurants?.slug || r.restaurants?.id || ""}`,
       images: restaurantImage(r.restaurants),
       createdAt: r.created_at,
@@ -59,7 +59,7 @@ export function buildFeedItems(
     items.push({
       id: `list-${l.id}`, type: "list",
       actor: actor(l.creator_id, l.creator_name),
-      text: `criou a lista ${l.name || ""}`,
+      targetName: l.name || "",
       link: `/lists/${l.slug || l.id}`,
       images: (listImages[l.id] || []).slice(0, LIST_COVERS),
       createdAt: l.created_at,
@@ -71,7 +71,7 @@ export function buildFeedItems(
     items.push({
       id: `follow-${f.id}`, type: "follow",
       actor: actor(f.follower_id, ""),
-      text: `começou a seguir ${target?.display_name || "outro utilizador"}`,
+      targetName: target?.display_name || "",
       link: `/users/${target?.user_id_code || f.following_id}`,
       images: [],
       createdAt: f.created_at,

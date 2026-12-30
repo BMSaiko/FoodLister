@@ -500,13 +500,6 @@ export interface UserSubscription {
   plan?: SubscriptionPlan;
 }
 
-export interface FeatureGate {
-  feature: string;
-  requiredTier: SubscriptionTier;
-  currentTier: SubscriptionTier;
-  hasAccess: boolean;
-}
-
 // Marketing AI types
 export type MarketingCampaignStatus = 'draft' | 'active' | 'paused' | 'completed';
 export type SocialPlatform = 'twitter' | 'instagram' | 'facebook' | 'linkedin' | 'tiktok' | 'youtube';

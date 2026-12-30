@@ -6,6 +6,10 @@ import ListDetails from '@/app/lists/[id]/page';
 import { queryKeys } from '@/libs/query/keys';
 import { createTestClient, withClient } from '../helpers/queryWrapper';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
 jest.mock('next/navigation', () => ({
   useParams: () => ({ id: 'l1' }),
   useSearchParams: () => new URLSearchParams(),

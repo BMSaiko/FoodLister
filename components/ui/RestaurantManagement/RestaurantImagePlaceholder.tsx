@@ -1,4 +1,6 @@
 
+import { useLanguage } from '@/contexts';
+
 const RestaurantImagePlaceholder = ({
   className = "",
   iconSize = "48",
@@ -7,6 +9,7 @@ const RestaurantImagePlaceholder = ({
   iconColor = "text-[var(--amber-600)]",
   textColor = "text-[var(--amber-700)]"
 }) => {
+  const { t } = useLanguage();
   return (
     <div className={`w-full h-full bg-gradient-to-br from-[var(--amber-100)] to-[var(--amber-200)] flex items-center justify-center ${className}`}>
       <div className="flex flex-col items-center gap-2">
@@ -31,7 +34,7 @@ const RestaurantImagePlaceholder = ({
         {/* Texto do placeholder */}
         {showText && (
           <span className={`${textColor} font-medium ${textSize} text-center px-2`}>
-            Sem imagem
+            {t('Sem imagem')}
           </span>
         )}
       </div>

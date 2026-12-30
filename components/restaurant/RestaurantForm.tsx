@@ -30,15 +30,6 @@ export interface RestaurantFormProps {
   onSuccess?: (restaurant: { id: string; name: string } | { count: number }) => void;
 }
 
-const STEPS: WizardStep[] = [
-  { id: 1, label: 'Básico', icon: 'info' },
-  { id: 2, label: 'Categorias', icon: 'etiqueta' },
-  { id: 3, label: 'Dietética', icon: 'restaurantes' },
-  { id: 4, label: 'Características', icon: 'pin' },
-  { id: 5, label: 'Imagens', icon: 'imagem' },
-  { id: 6, label: 'Detalhes', icon: 'visto' },
-];
-
 const SECTION_ICONS = {
   basic: 'info',
   categories: 'etiqueta',
@@ -50,6 +41,14 @@ const SECTION_ICONS = {
 
 export default function RestaurantForm({ restaurantId, backUrl, backLabel, enableBatchImport, onSuccess }: RestaurantFormProps) {
   const { t } = useLanguage();
+  const steps: WizardStep[] = [
+    { id: 1, label: t('Básico'), icon: 'info' },
+    { id: 2, label: t('Categorias'), icon: 'etiqueta' },
+    { id: 3, label: t('Dietética'), icon: 'restaurantes' },
+    { id: 4, label: t('Características'), icon: 'pin' },
+    { id: 5, label: t('Imagens'), icon: 'imagem' },
+    { id: 6, label: t('Detalhes'), icon: 'visto' },
+  ];
   const { navigate } = useAppNavigation();
   const [googleMapsModalOpen, setGoogleMapsModalOpen] = useState(false);
   const [batchImportOpen, setBatchImportOpen] = useState(false);
@@ -154,16 +153,16 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
         <div className="mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-[var(--foreground)] tracking-tighter">
-              {isEdit ? 'Editar Restaurante' : 'Novo Restaurante'}
+              {isEdit ? t('Editar Restaurante') : t('Novo Restaurante')}
             </h1>
             <p className="text-[var(--foreground-secondary)] mt-2">
-              {isEdit ? 'Atualiza as informações do restaurante.' : 'Conta a história do teu restaurante.'}
+              {isEdit ? t('Atualiza as informações do restaurante.') : t('Conta a história do teu restaurante.')}
             </p>
           </div>
         </div>
 
         {/* Progress */}
-        <FormStepper steps={STEPS} currentStep={currentStep} onStepClick={goToStep} />
+        <FormStepper steps={steps} currentStep={currentStep} onStepClick={goToStep} />
 
         {/* Main content: Form + Preview */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -182,7 +181,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                           className="px-4 py-2 bg-white/[0.04] border border-white/[0.08] rounded-full text-sm text-white/60 hover:text-white/90 hover:bg-white/[0.08] transition-colors flex items-center gap-2"
                         >
                           <Icon name="pin" className="h-4 w-4" />
-                          Importar lista do Google Maps
+                          {t("Importar lista do Google Maps")}
                         </button>
                       )}
 
@@ -290,7 +289,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                         value={formData.source_url}
                         onChange={handleChange}
                         icon="globo"
-                        placeholder="https://..."
+                        placeholder={t("https://...")}
                         helperText="Link para o website do restaurante"
                       />
 
@@ -319,12 +318,12 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
 
               <WizardNav
                 currentStep={currentStep}
-                totalSteps={STEPS.length}
+                totalSteps={steps.length}
                 onPrevious={() => goToStep(currentStep - 1)}
                 onNext={() => goToStep(currentStep + 1)}
                 onCancel={() => navigate(backUrl)}
                 saving={saving}
-                submitLabel={isEdit ? 'Guardar' : 'Criar Restaurante'}
+                submitLabel={isEdit ? t('Guardar') : t('Criar Restaurante')}
               />
             </form>
           </div>

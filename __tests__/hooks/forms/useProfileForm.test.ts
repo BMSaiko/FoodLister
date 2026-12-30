@@ -6,6 +6,12 @@ import { renderHook, act } from '@testing-library/react';
 import { useProfileForm } from '@/hooks/forms/useProfileForm';
 import { toast } from 'react-toastify';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 describe('useProfileForm', () => {
   beforeEach(() => { jest.clearAllMocks(); });
 

@@ -8,6 +8,12 @@ import { useViewerId } from '@/hooks/auth/useViewerId';
 import { fetchJson } from '@/libs/query/fetcher';
 import { queryKeys } from '@/libs/query/keys';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 let currentUser: { id: string } | null = null;
 let listener: (event: string, session: unknown) => Promise<void> | void = () => {};
 const session = () => (currentUser ? { user: currentUser, access_token: `tok-${currentUser.id}` } : null);

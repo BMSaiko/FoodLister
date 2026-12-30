@@ -8,7 +8,7 @@ let viewerId: string | undefined;
 jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text }) }));
+jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text, lang: 'pt', setLang: jest.fn() }) }));
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => viewerId }));
 jest.mock('@/hooks/usePageTitle', () => ({ usePageTitle: () => undefined }));
 

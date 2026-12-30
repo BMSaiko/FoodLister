@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useCallback, useEffect, ReactNode } from 'react';
-import { LANGUAGES, EN, LanguageCode } from '@/libs/languages';
+import { LANGUAGES, translateKey, LanguageCode } from '@/libs/languages';
 
 interface LanguageContextValue {
   lang: LanguageCode;
@@ -39,11 +39,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   }, [lang]);
 
   const t = useCallback((key: string, params?: Record<string, string | number>) => {
-    let s = lang === 'en' ? EN[key] ?? key : key;
-    if (params) {
-      for (const [k, v] of Object.entries(params)) s = s.replace(`{${k}}`, String(v));
-    }
-    return s;
+    return translateKey(key, lang, params);
   }, [lang]);
 
   return (

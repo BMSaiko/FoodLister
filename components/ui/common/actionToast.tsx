@@ -2,20 +2,21 @@
 
 import { toast, type ToastOptions } from 'react-toastify';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { ACTION_ERROR_MESSAGES, type ActionErrorKind } from '@/libs/errors/actionError';
 
 export interface ActionToastContent {
-  messageKey?: string;
+  kind?: ActionErrorKind;
   message?: string;
   retryable: boolean;
   signIn?: boolean;
   onRetry?: () => void;
 }
 
-export function ActionToast({ messageKey, message, retryable, onRetry }: ActionToastContent) {
+export function ActionToast({ kind, message, retryable, onRetry }: ActionToastContent) {
   const { t } = useLanguage();
   return (
     <div className="flex items-center gap-3">
-      <span className="flex-1">{message ?? (messageKey !== undefined ? t(messageKey) : '')}</span>
+      <span className="flex-1">{message ?? (kind !== undefined ? t(ACTION_ERROR_MESSAGES[kind]) : '')}</span>
       {retryable && onRetry !== undefined && (
         <button
           type="button"

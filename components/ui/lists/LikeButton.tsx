@@ -4,9 +4,11 @@ import React, { useRef } from 'react';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useListLike, type LikeVars } from '@/hooks/lists/useListLike';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 // ponytail: like-only popularity. Toggle via /api/lists/[id]/like. No downvote.
 export default function LikeButton({ listId }: { listId: string }) {
+  const { t } = useLanguage();
   const { user } = useAuthUser();
   const { count, liked, toggle, previewToggle, cancelPreview } = useListLike(listId);
   const pressRef = useRef<LikeVars | null>(null);
@@ -44,7 +46,7 @@ export default function LikeButton({ listId }: { listId: string }) {
       className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-sm font-medium transition-colors ${
         liked ? 'bg-red-500/15 text-red-400 ring-1 ring-red-500/30' : 'bg-white/5 text-white/60 ring-1 ring-white/10 hover:bg-white/10'
       } disabled:opacity-50`}
-      title={user ? (liked ? 'Remover gosto' : 'Gosto nesta lista') : 'Entra para dar gosto'}
+      title={user ? (liked ? t('Remover gosto') : t('Gosto nesta lista')) : t('Entra para dar gosto')}
     >
       <Icon name="coracao" className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} />
       {count || ''}

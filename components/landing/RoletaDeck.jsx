@@ -2,6 +2,7 @@
 import { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import Ico from '@/components/ui/icons/Ico';
+import { useLanguage } from '@/contexts';
 import './RoletaDeck.css';
 
 const TOVIS = ['a-pensar', 'feliz', 'apaixonada', 'a-celebrar'];
@@ -32,6 +33,7 @@ function sample(list, n, avoid) {
  * (top por rating). "Girar" baralha e revela outra no centro.
  */
 export default function RoletaDeck({ restaurants = [], loading = false, error = false, anon = true, onPick, children }) {
+  const { t } = useLanguage();
   const [cards, setCards] = useState([]);
   const [phase, setPhase] = useState('idle'); // idle | hide | stack | riff | reveal
   const [tovi, setTovi] = useState(0);
@@ -50,7 +52,7 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
   const spin = useCallback(async () => {
     if (busy || restaurants.length === 0) return;
     setBusy(true);
-    const step = async (p, ms) => { if (!alive.current) return false; setPhase(p); setTovi((t) => (t + 1) % TOVIS.length); await sleep(ms); return alive.current; };
+    const step = async (p, ms) => { if (!alive.current) return false; setPhase(p); setTovi((v) => (v + 1) % TOVIS.length); await sleep(ms); return alive.current; };
     if (!(await step('hide', 250))) return;
     if (!(await step('stack', 450))) return;
     for (let i = 0; i < 3; i++) {
@@ -71,7 +73,7 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
   if (loading) {
     return (
       <div className="roleta" aria-busy="true">
-        <div className="roleta-deck" role="status" aria-label="A carregar restaurantes">
+        <div className="roleta-deck" role="status" aria-label={t("A carregar restaurantes")}>
           {[0, 1, 2, 3, 4].map((k) => (
             <div key={k} className="roleta-card sk" style={{ '--i': k + 1 }}>
               <div className="roleta-cap"><span className="sk-line" /></div>
@@ -81,7 +83,7 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
         <div className="roleta-pick" />
         <div className="roleta-ctas">
           <button type="button" className="roleta-spin" disabled>
-            <Ico name="dice" /> Girar
+            <Ico name="dice" /> {t("Girar")}
           </button>
           {children}
         </div>
@@ -92,8 +94,8 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
     return (
       <div className="roleta-fb">
         <p>
-          A roleta precisa de restaurantes.<br />
-          <Link href="/restaurants/create" className="roleta-link">Sugere o primeiro</Link>
+          {t("A roleta precisa de restaurantes.")}<br />
+          <Link href="/restaurants/create" className="roleta-link">{t("Sugere o primeiro")}</Link>
         </p>
         <div className="roleta-ctas">{children}</div>
       </div>
@@ -114,7 +116,7 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
           const cardCls = `roleta-card${phase === 'reveal' ? ' flip' : ''}${img ? '' : ' none'}`;
           const inner = (
             <>
-              {img && <img src={img} alt={`Foto de ${r.name}`} loading={k === 2 ? 'eager' : 'lazy'} />}
+              {img && <img src={img} alt={t("Foto de {name}", { name: r.name })} loading={k === 2 ? 'eager' : 'lazy'} />}
               <div className="roleta-cap"><span>{r.name}</span></div>
             </>
           );
@@ -124,7 +126,7 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
           return busy ? (
             <div key={key} className={cardCls} style={style} aria-hidden="true">{inner}</div>
           ) : (
-            <Link key={key} href={`/restaurants/${r.id}`} className={cardCls} style={style} aria-label={`Abrir ${r.name}`}>
+            <Link key={key} href={`/restaurants/${r.id}`} className={cardCls} style={style} aria-label={t("Abrir {name}", { name: r.name })}>
               {inner}
             </Link>
           );
@@ -134,14 +136,14 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
         {picked && !busy && (
           <>
             <Link href={`/restaurants/${picked.id}`} className="roleta-pick-name">{picked.name}</Link>
-            <small>{anon ? 'Sai-te este. Cria conta para guardar.' : 'Sai-te este.'}</small>
+            <small>{anon ? t("Sai-te este. Cria conta para guardar.") : t("Sai-te este.")}</small>
           </>
         )}
-        {busy && <span>A baralhar</span>}
+        {busy && <span>{t("A baralhar")}</span>}
       </div>
       <div className="roleta-ctas">
         <button type="button" className="roleta-spin" onClick={spin} disabled={busy}>
-          <Ico name="dice" /> Girar
+          <Ico name="dice" /> {t("Girar")}
         </button>
         {children}
       </div>

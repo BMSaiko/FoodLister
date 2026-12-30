@@ -14,6 +14,11 @@ const mockCollab = {
 
 const mockQueryKey = ['lists', 'l1', 'collaborators'];
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('@/hooks/lists/useListPart', () => ({
   useListPart: () => ({
     data: { collaborators: [mockCollab] },

@@ -10,9 +10,11 @@ import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { toast } from 'react-toastify';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 export default function PricingPage() {
   usePageTitle("Premium - FoodLister");
+  const { t } = useLanguage();
   const router = useRouter();
   const { user } = useAuthUser();
   const [plans, setPlans] = useState<SubscriptionPlan[]>([]);
@@ -44,7 +46,7 @@ export default function PricingPage() {
 
   const handleSubscribe = async (planId: string, interval: 'monthly' | 'yearly') => {
     if (!user) {
-      toast.info('Inicia sessão para subscrever');
+      toast.info(t('Inicia sessão para subscrever'));
       router.push('/auth/signin?redirect=/pricing');
       return;
     }
@@ -64,10 +66,10 @@ export default function PricingPage() {
         }
       } else {
         const errorData = await response.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Erro ao criar checkout');
+        throw new Error(errorData.error || t('Erro ao criar checkout'));
       }
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar checkout';
+      const message = err instanceof Error ? err.message : t('Erro ao criar checkout');
       toast.error(message);
     } finally {
       setLoading(false);
@@ -84,15 +86,15 @@ export default function PricingPage() {
     <div className="min-h-page bg-[var(--background)]">
       <Container variant="wide" className="py-12">
         <PageHeader
-          title="Escolhe o teu plano"
-          subtitle="Desbloqueia todo o potencial do FoodLister"
+          title={t('Escolhe o teu plano')}
+          subtitle={t('Desbloqueia todo o potencial do FoodLister')}
           backLink="/"
         />
 
         <div className="flex items-center gap-2 justify-center mb-8 p-4 bg-purple-500/10 rounded-2xl">
           <Icon name="faiscas" className="h-5 w-5 text-purple-400" />
           <p className="text-sm text-purple-300 font-medium">
-            Todos os planos incluem acesso ao suporte da comunidade
+            {t('Todos os planos incluem acesso ao suporte da comunidade')}
           </p>
         </div>
 
@@ -119,7 +121,7 @@ export default function PricingPage() {
 
         {/* FAQ */}
         <div className="max-w-3xl mx-auto mt-16">
-          <h2 className="text-2xl font-bold text-center text-white/90 mb-8">Perguntas Frequentes</h2>
+          <h2 className="text-2xl font-bold text-center text-white/90 mb-8">{t('Perguntas Frequentes')}</h2>
           <div className="space-y-4">
             {[
               {
@@ -136,8 +138,8 @@ export default function PricingPage() {
               },
             ].map((faq, i) => (
               <div key={i} className="p-6 rounded-2xl bg-white/[0.03] border border-white/[0.06]">
-                <h3 className="font-semibold text-white/90 mb-2">{faq.q}</h3>
-                <p className="text-sm text-white/90-secondary">{faq.a}</p>
+                <h3 className="font-semibold text-white/90 mb-2">{t(faq.q)}</h3>
+                <p className="text-sm text-white/90-secondary">{t(faq.a)}</p>
               </div>
             ))}
           </div>

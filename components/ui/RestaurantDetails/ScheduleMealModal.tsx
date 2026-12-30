@@ -4,7 +4,7 @@ import React, { useState, useEffect, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import Modal from "@/components/ui/Modal";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import { DEFAULT_MEAL_TYPES } from "@/hooks/forms/useMealScheduling";
+import { defaultMealTypes } from "@/hooks/forms/useMealScheduling";
 import { useFormDraft } from "@/hooks/forms/useFormDraft";
 import { toast } from "react-toastify";
 import MealDetailsStep from "./steps/MealDetailsStep";
@@ -13,6 +13,7 @@ import ConfirmStep from "./steps/ConfirmStep";
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ScheduleMealModalProps {
   isOpen: boolean;
@@ -32,6 +33,7 @@ export default function ScheduleMealModal({
   restaurantName,
   restaurantId,
 }: ScheduleMealModalProps) {
+  const { t } = useLanguage();
   const [currentStep, setCurrentStep] = useState(1);
 
   // Step 1: Details
@@ -49,6 +51,8 @@ export default function ScheduleMealModal({
   // Submit state
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+
+  const mealTypes = useMemo(() => defaultMealTypes(t), [t]);
 
   const draftValue = useMemo(() => ({ step: currentStep, participants }), [currentStep, participants]);
   const { restore, discard } = useFormDraft<MealDraft>('schedule-meal', draftValue);
@@ -113,17 +117,17 @@ export default function ScheduleMealModal({
         data = JSON.parse(text);
       } catch {
         console.error("Non-JSON response:", text);
-        throw new Error("Resposta invalida do servidor");
+        throw new Error(t("Resposta invalida do servidor"));
       }
 
       if (!response.ok || data.error) {
-        throw new Error(data?.error || "Erro ao agendar refeição");
+        throw new Error(data?.error || t("Erro ao agendar refeição"));
       }
 
       // Extract meal ID from response (handle both formats)
       const mealId = data?.data?.id || data?.id || data?.data?.meal?.id;
 
-      toast.success("Refeicao agendada com sucesso!", {
+      toast.success(t("Refeicao agendada com sucesso!"), {
         position: "top-right",
         autoClose: 4000,
         hideProgressBar: false,
@@ -141,7 +145,7 @@ export default function ScheduleMealModal({
         router.push("/meals/" + mealId);
       }
     } catch (err: any) {
-      const errorMsg = err.message || "Erro ao agendar refeição";
+      const errorMsg = err.message || t("Erro ao agendar refeição");
       setSubmitError(errorMsg);
       toast.error(errorMsg, {
         position: "top-right",
@@ -161,7 +165,7 @@ export default function ScheduleMealModal({
       isOpen={isOpen}
       onClose={() => { setCurrentStep(1); onClose(); }}
       size="md"
-      ariaLabel="Agendar refeição"
+      ariaLabel={t("Agendar refeição")}
     >
       {/* Step indicator */}
       <div className="flex items-center justify-center gap-2 pt-2 pb-1">
@@ -178,9 +182,9 @@ export default function ScheduleMealModal({
       {/* Step title */}
       <div className="px-5 pt-3 pb-4 border-b border-white/0.06">
         <h2 className="text-base font-medium text-white/90">
-          {currentStep === 1 && "Detalhes da refeição"}
-          {currentStep === 2 && "Participantes"}
-          {currentStep === 3 && "Confirmar"}
+          {currentStep === 1 && t("Detalhes da refeição")}
+          {currentStep === 2 && t("Participantes")}
+          {currentStep === 3 && t("Confirmar")}
         </h2>
       </div>
 
@@ -192,7 +196,7 @@ export default function ScheduleMealModal({
             time={time}
             duration={duration}
             mealType={mealType}
-            mealTypes={DEFAULT_MEAL_TYPES}
+            mealTypes={mealTypes}
             onChange={(field, value) => {
               if (field === "date") setDate(value as string);
               else if (field === "time") setTime(value as string);
@@ -238,7 +242,7 @@ export default function ScheduleMealModal({
             className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium text-white/60 hover:text-white/80 transition-colors bg-white/0.04 hover:bg-white/0.06"
           >
             <Icon name="fechar" className="h-4 w-4 rotate-180" />
-            Voltar
+            {t("Voltar")}
           </button>
         )}
         <button
@@ -246,7 +250,7 @@ export default function ScheduleMealModal({
           disabled={!canProceed() || submitting}
           className="flex-1 flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-medium transition-colors bg-amber-500 text-black hover:bg-amber-400 disabled:opacity-40 disabled:cursor-not-allowed"
         >
-          {currentStep === totalSteps ? (submitting ? "A agendar..." : "Agendar") : "Próximo"}
+          {currentStep === totalSteps ? (submitting ? t("A agendar...") : t("Agendar")) : t("Próximo")}
           {currentStep < totalSteps && <Icon name="chevron-dir" className="h-4 w-4" />}
         </button>
       </div>

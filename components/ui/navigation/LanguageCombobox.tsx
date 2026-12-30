@@ -7,7 +7,7 @@ import { LANGUAGES } from '@/libs/languages';
 
 // ponytail: minimal language dropdown. Real combobox-with-search overkill for 2 items.
 export default function LanguageCombobox() {
-  const { lang, setLang } = useLanguage();
+  const { lang, setLang, t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -25,7 +25,7 @@ export default function LanguageCombobox() {
     <div className="relative" ref={ref}>
       <button
         onClick={() => setOpen((o) => !o)}
-        aria-label="Language"
+        aria-label={t("Idioma")}
         aria-expanded={open}
         className="min-h-[44px] px-3 gap-1.5 rounded-[10px] text-sm text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors flex items-center justify-center"
       >

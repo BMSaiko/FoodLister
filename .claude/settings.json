@@ -1,5 +1,19 @@
 {
   "enabledPlugins": {
     "vercel@claude-plugins-official": true
+  },
+  "permissions": {
+    "deny": [
+      "Read(**/.env)",
+      "Read(**/.env.*)",
+      "Read(**/*.key)",
+      "Read(**/*.pem)",
+      "Read(**/id_rsa*)",
+      "Read(**/*.p12)",
+      "Read(**/*.pfx)",
+      "Read(**/secrets.*)",
+      "Read(**/.secrets*)",
+      "Read(**/*.kdbx)"
+    ]
   }
 }

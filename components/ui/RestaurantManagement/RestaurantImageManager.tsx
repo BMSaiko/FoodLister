@@ -147,7 +147,7 @@ export default function RestaurantImageManager({
         {selectedDisplayIndex >= 0 && localImages.length > 0 && (
           <div className="flex items-center text-xs text-[var(--amber-600)] bg-[var(--amber-50)] px-2 py-1 rounded-md">
             <Icon name="estrela" className="h-3 w-3 mr-1 fill-current" />
-            Imagem principal: {selectedDisplayIndex + 1}
+            {t("Imagem principal: {n}", { n: selectedDisplayIndex + 1 })}
           </div>
         )}
       </div>
@@ -172,7 +172,7 @@ export default function RestaurantImageManager({
               }`}>
                 <Image
                   src={imageUrl}
-                  alt={`Restaurante ${index + 1}`}
+                  alt={t("Restaurante {n}", { n: index + 1 })}
                   fill
                   className="object-cover"
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
@@ -182,7 +182,7 @@ export default function RestaurantImageManager({
                 {selectedDisplayIndex === index && (
                   <div className="absolute top-2 left-2 bg-[var(--amber-500)] text-[var(--primary-foreground)] px-2 py-1 rounded-full text-xs font-medium flex items-center shadow-lg">
                     <Icon name="estrela" className="h-3 w-3 mr-1 fill-current" />
-                    Principal
+                    {t("Principal")}
                   </div>
                 )}
 
@@ -202,7 +202,7 @@ export default function RestaurantImageManager({
                           ? 'bg-[var(--amber-500)] text-[var(--primary-foreground)]'
                           : 'bg-[rgba(255,255,255,0.9)] text-[var(--gray-700)] hover:bg-white'
                       } shadow-lg`}
-                      title={selectedDisplayIndex === index ? "Imagem principal" : "Definir como imagem principal"}
+                      title={selectedDisplayIndex === index ? t("Imagem principal") : t("Definir como imagem principal")}
                     >
                       <Icon name="estrela" className={`h-4 w-4 ${selectedDisplayIndex === index ? 'fill-current' : ''}`} />
                     </button>
@@ -251,7 +251,7 @@ export default function RestaurantImageManager({
                   data-tooltip="Definir como imagem principal"
                 >
                   <Icon name="estrela" className={`h-3 w-3 ${selectedDisplayIndex === index ? 'fill-current' : ''}`} />
-                  {selectedDisplayIndex === index ? 'Principal' : 'Definir'}
+                  {selectedDisplayIndex === index ? t('Principal') : t('Definir')}
                 </button>
               </div>
             </div>
@@ -262,18 +262,18 @@ export default function RestaurantImageManager({
           <Icon name="imagem" className="h-12 w-12 mx-auto text-[var(--amber-400)] mb-4" />
           <h3 className="text-lg font-semibold text-[var(--amber-800)] mb-2">{t('Nenhuma imagem adicionada')}</h3>
           <p className="text-sm text-[var(--amber-600)] mb-4">{t('Adicione imagens do restaurante para criar um carrossel atrativo')}</p>
-          <p className="text-xs text-[var(--amber-500)]">A primeira imagem adicionada será automaticamente definida como principal</p>
+          <p className="text-xs text-[var(--amber-500)]">{t("A primeira imagem adicionada será automaticamente definida como principal")}</p>
         </div>
       )}
 
       {/* Summary and tips */}
       <div className="text-xs text-[var(--gray-500)] space-y-2 bg-[var(--gray-50)] p-4 rounded-lg">
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div>• Imagens: {localImages.length}/{max} máximo</div>
-          <div>• A imagem principal aparece nos cards e no início do carrossel</div>
+          <div>{t("• Imagens: {count}/{max} máximo", { count: localImages.length, max })}</div>
+          <div>{t("• A imagem principal aparece nos cards e no início do carrossel")}</div>
         </div>
         <div className="pt-2 border-t border-[var(--gray-200)]">
-          <p className="text-[var(--amber-600)] font-medium">💡 Dica: Use a primeira imagem como foto de destaque do restaurante</p>
+          <p className="text-[var(--amber-600)] font-medium">{t("💡 Dica: Use a primeira imagem como foto de destaque do restaurante")}</p>
         </div>
       </div>
     </div>

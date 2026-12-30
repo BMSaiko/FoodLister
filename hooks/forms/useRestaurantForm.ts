@@ -10,6 +10,7 @@ import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import { toast } from 'react-toastify';
 import { validateAndNormalizePhoneNumbers, validatePhoneNumber } from '@/utils/formatters';
 import type { Restaurant } from '@/libs/types';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface RestaurantFormData {
   name: string;
@@ -67,6 +68,7 @@ const DEFAULT_FORM_DATA: RestaurantFormData = {
 
 export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
   const { restaurantId, onSuccess, onError } = options;
+  const { t } = useLanguage();
   
   const [formData, setFormData] = useState<RestaurantFormData>(DEFAULT_FORM_DATA);
   const [cuisineTypes, setCuisineTypes] = useState<CuisineType[]>([]);
@@ -155,7 +157,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
         });
       } catch (error) {
         console.error('Error fetching restaurant:', error);
-        toast.error('Erro ao carregar restaurante', { position: "top-center", autoClose: 4000 });
+        toast.error(t('Erro ao carregar restaurante'), { position: "top-center", autoClose: 4000 });
         onError?.(error as Error);
       } finally {
         setLoading(false);
@@ -163,7 +165,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
     }
 
     loadRestaurant();
-  }, [restaurantId]);
+  }, [restaurantId, t]);
 
   // Form field handlers
   const handleChange = useCallback((e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
@@ -268,7 +270,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
         // Update relations
         await updateRelations(restaurantId);
 
-        toast.success('Restaurante atualizado com sucesso!', { position: "top-center", autoClose: 3000 });
+        toast.success(t('Restaurante atualizado com sucesso!'), { position: "top-center", autoClose: 3000 });
         return { id: restaurantId } as Restaurant;
       } else {
         // Create new restaurant
@@ -313,7 +315,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
               clearClientId();
               written = true;
 
-              toast.success('Restaurante criado com sucesso!', { position: "top-center", autoClose: 3000 });
+              toast.success(t('Restaurante criado com sucesso!'), { position: "top-center", autoClose: 3000 });
               return existing as Restaurant;
             }
 
@@ -330,19 +332,19 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
           await createRelations(data.id);
         }
 
-        toast.success('Restaurante criado com sucesso!', { position: "top-center", autoClose: 3000 });
+        toast.success(t('Restaurante criado com sucesso!'), { position: "top-center", autoClose: 3000 });
         return data as Restaurant;
       }
     } catch (error) {
       console.error('Error saving restaurant:', error);
       
       if (error instanceof Error && (error as any).code === '42501') {
-        toast.error('Erro de permissão. Verifique suas configurações de acesso.', {
+        toast.error(t('Erro de permissão. Verifique suas configurações de acesso.'), {
           position: "top-center",
           autoClose: 6000
         });
       } else {
-        toast.error('Erro ao salvar restaurante. Tente novamente.', {
+        toast.error(t('Erro ao salvar restaurante. Tente novamente.'), {
           position: "top-center",
           autoClose: 5000
         });
@@ -354,7 +356,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       if (written) void afterWrite('restaurant');
       setSaving(false);
     }
-  }, [formData, restaurantId, validate, onError, afterWrite, getClientId, clearClientId]);
+  }, [formData, restaurantId, validate, onError, afterWrite, getClientId, clearClientId, t]);
 
   // Helper to create relations
   const createRelations = async (restaurantId: string) => {

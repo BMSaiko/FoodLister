@@ -12,6 +12,12 @@ jest.mock('react-toastify', () => ({
   toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn(), info: jest.fn() }),
 }));
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 async function openPopup() {
   render(<ReportButton targetType="restaurant" targetId="r1" />);
   fireEvent.click(screen.getByRole('button', { name: 'Reportar' }));

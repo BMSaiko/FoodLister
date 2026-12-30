@@ -57,16 +57,16 @@ describe('GET /api/feed', () => {
     expect(res.status).toBe(401);
   });
 
-  it('contrato do payload: ordem, actor, texto, link, capas, paginação', async () => {
+  it('contrato do payload: ordem, actor, targetName, link, capas, paginação', async () => {
     const { client } = makeClient();
     getClient.mockResolvedValue(client);
     const res: any = await GET(req());
     const body = await res.json();
     expect(body).toEqual({
       data: [
-        { id: 'list-l1', type: 'list', actor: { name: 'Ana', avatar: null, user_id_code: 'FL1' }, text: 'criou a lista Top', link: '/lists/top', images: ['A1', 'B1'], createdAt: '2026-08-16T12:00:00Z' },
-        { id: 'follow-f1', type: 'follow', actor: { name: 'Ana', avatar: null, user_id_code: 'FL1' }, text: 'começou a seguir Carla', link: '/users/FL3', images: [], createdAt: '2026-08-16T11:00:00Z' },
-        { id: 'review-r1', type: 'review', actor: { name: 'Ana', avatar: null, user_id_code: 'FL1' }, text: 'fez um review em A Tasca', link: '/restaurants/tasca', images: ['t0'], createdAt: '2026-08-16T10:00:00Z' },
+        { id: 'list-l1', type: 'list', actor: { name: 'Ana', avatar: null, user_id_code: 'FL1' }, targetName: 'Top', link: '/lists/top', images: ['A1', 'B1'], createdAt: '2026-08-16T12:00:00Z' },
+        { id: 'follow-f1', type: 'follow', actor: { name: 'Ana', avatar: null, user_id_code: 'FL1' }, targetName: 'Carla', link: '/users/FL3', images: [], createdAt: '2026-08-16T11:00:00Z' },
+        { id: 'review-r1', type: 'review', actor: { name: 'Ana', avatar: null, user_id_code: 'FL1' }, targetName: 'A Tasca', link: '/restaurants/tasca', images: ['t0'], createdAt: '2026-08-16T10:00:00Z' },
       ],
       total: 3, page: 1, limit: 15, hasMore: false,
     });

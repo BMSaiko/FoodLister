@@ -2,17 +2,18 @@
 import React, { useState } from 'react';
 import type { RestaurantDetail } from '@/hooks/restaurants/useRestaurantDetail';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
-const NOT_SET = <span className="text-white/35 italic">Não indicado</span>;
-
-const formatDate = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('pt-PT') : '');
+const formatDate = (iso?: string, lang: LanguageCode = 'pt') => (iso ? new Date(iso).toLocaleDateString(localeForLang(lang)) : '');
 const bareUrl = (url: string) => url.replace(/^https?:\/\//, '');
 
 function Row({ label, children }: { label: string; children?: React.ReactNode }) {
+  const { t } = useLanguage();
   return (
     <div className="grid grid-cols-[8.5rem_1fr] gap-3 py-2.5 border-b border-white/[0.05] last:border-0 text-sm">
       <dt className="text-white/45">{label}</dt>
-      <dd className="text-white/85 min-w-0 break-words">{children || NOT_SET}</dd>
+      <dd className="text-white/85 min-w-0 break-words">{children || <span className="text-white/35 italic">{t("Não indicado")}</span>}</dd>
     </div>
   );
 }
@@ -45,6 +46,7 @@ const NEUTRAL = 'bg-white/[0.04] text-white/60 border-white/[0.06]';
 
 /** Secção «Informações»: linhas principais sempre visíveis, restantes atrás de «Ver mais informações». */
 export default function RestaurantInfoPanel({ restaurant }: { restaurant: RestaurantDetail }) {
+  const { lang, t } = useLanguage();
   const [more, setMore] = useState(false);
   const r = restaurant;
   const hasRating = r.rating != null && (r.review_count ?? 0) > 0;
@@ -53,11 +55,11 @@ export default function RestaurantInfoPanel({ restaurant }: { restaurant: Restau
   return (
     <section id="informacoes" className="mb-8 scroll-mt-20">
       {r.description && <p className="mb-4 text-base text-white/75 leading-relaxed">{r.description}</p>}
-      <h2 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/45 mb-3">Informações</h2>
+      <h2 className="text-[11px] font-medium uppercase tracking-[0.14em] text-white/45 mb-3">{t("Informações")}</h2>
       <dl className="rounded-2xl border border-white/[0.06] bg-white/[0.02] px-4">
         <Row label="Morada">{r.location}</Row>
         <Row label="Preço médio">
-          {r.price_per_person != null && `€${r.price_per_person.toFixed(2).replace('.', ',')} por pessoa`}
+          {r.price_per_person != null && `€${r.price_per_person.toFixed(2).replace('.', ',')} ${t("por pessoa")}`}
         </Row>
         <Row label="Cozinha"><Tags items={r.cuisine_types} pick="cuisine_type" tone={AMBER} /></Row>
         <Row label="Telefone">
@@ -84,8 +86,8 @@ export default function RestaurantInfoPanel({ restaurant }: { restaurant: Restau
             <Row label="Menu online"><ExternalLink href={r.menu_url} /></Row>
             <Row label="Coordenadas">{r.latitude != null && r.longitude != null && `${r.latitude}, ${r.longitude}`}</Row>
             <Row label="Adicionado por">{r.creator_name || r.creator}</Row>
-            <Row label="Adicionado em">{formatDate(r.created_at)}</Row>
-            <Row label="Atualizado em">{formatDate(r.updated_at)}</Row>
+            <Row label="Adicionado em">{formatDate(r.created_at, lang)}</Row>
+            <Row label="Atualizado em">{formatDate(r.updated_at, lang)}</Row>
           </div>
         </div>
       </dl>
@@ -95,7 +97,7 @@ export default function RestaurantInfoPanel({ restaurant }: { restaurant: Restau
         onClick={() => setMore((v) => !v)}
         className="mt-3 inline-flex items-center gap-1.5 min-h-[44px] px-4 rounded-xl border border-white/[0.08] text-sm text-white/75 hover:bg-white/[0.04]"
       >
-        {more ? 'Ver menos' : 'Ver mais informações'}
+        {more ? t('Ver menos') : t('Ver mais informações')}
         <Icon name="chevron-baixo" className={`h-4 w-4 transition-transform motion-reduce:transition-none ${more ? 'rotate-180' : ''}`} aria-hidden />
       </button>
     </section>

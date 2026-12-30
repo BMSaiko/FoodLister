@@ -96,7 +96,7 @@ export default function ListFilters({
           }`}
         >
           <Icon name="filtros" className="h-4 w-4" />
-          <span className="hidden sm:inline">Filtros</span>
+          <span className="hidden sm:inline">{t("Filtros")}</span>
           {hasActiveFilters && (
             <span className="w-2 h-2 bg-[var(--primary)] rounded-full" />
           )}
@@ -109,7 +109,7 @@ export default function ListFilters({
           {/* Tags */}
           {tags.length > 0 && (
             <div>
-              <label className="block text-sm font-medium text-[var(--gray-700)] mb-2">Tags</label>
+              <label className="block text-sm font-medium text-[var(--gray-700)] mb-2">{t("Tags")}</label>
               <div className="flex flex-wrap gap-2">
                 <button
                   onClick={() => updateFilter('tag', '')}
@@ -119,7 +119,7 @@ export default function ListFilters({
                       : 'bg-[var(--gray-100)] text-[var(--gray-700)] hover:bg-[var(--gray-200)]'
                   }`}
                 >
-                  Todas
+                  {t("Todas")}
                 </button>
                 {tags.map((tag) => (
                   <button
@@ -141,7 +141,7 @@ export default function ListFilters({
           {/* Minimum Rating */}
           <div>
             <label className="block text-sm font-medium text-[var(--gray-700)] mb-2">
-              Rating Mínimo: {filters.minRating > 0 ? `${filters.minRating}★` : 'Qualquer'}
+              {t("Rating Mínimo:")} {filters.minRating > 0 ? `${filters.minRating}★` : t("Qualquer")}
             </label>
             <div className="flex gap-2">
               {[0, 3, 3.5, 4, 4.5].map((rating) => (
@@ -154,7 +154,7 @@ export default function ListFilters({
                       : 'bg-[var(--gray-100)] text-[var(--gray-700)] hover:bg-[var(--gray-200)]'
                   }`}
                 >
-                  {rating > 0 ? `${rating}★` : 'Qualquer'}
+                  {rating > 0 ? `${rating}★` : t("Qualquer")}
                 </button>
               ))}
             </div>
@@ -162,7 +162,7 @@ export default function ListFilters({
 
           {/* Privacy */}
           <div>
-            <label className="block text-sm font-medium text-[var(--gray-700)] mb-2">Privacidade</label>
+            <label className="block text-sm font-medium text-[var(--gray-700)] mb-2">{t("Privacidade")}</label>
             <div className="flex gap-2">
               <button
                 onClick={() => updateFilter('isPublic', null)}
@@ -172,7 +172,7 @@ export default function ListFilters({
                     : 'bg-[var(--gray-100)] text-[var(--gray-700)] hover:bg-[var(--gray-200)]'
                 }`}
               >
-                Todas
+                {t("Todas")}
               </button>
               <button
                 onClick={() => updateFilter('isPublic', true)}
@@ -182,7 +182,7 @@ export default function ListFilters({
                     : 'bg-[var(--gray-100)] text-[var(--gray-700)] hover:bg-[var(--gray-200)]'
                 }`}
               >
-                Públicas
+                {t("Públicas")}
               </button>
               <button
                 onClick={() => updateFilter('isPublic', false)}
@@ -192,7 +192,7 @@ export default function ListFilters({
                     : 'bg-[var(--gray-100)] text-[var(--gray-700)] hover:bg-[var(--gray-200)]'
                 }`}
               >
-                Privadas
+                {t("Privadas")}
               </button>
             </div>
           </div>
@@ -201,13 +201,13 @@ export default function ListFilters({
           <div>
             <label className="block text-sm font-medium text-[var(--gray-700)] mb-2 flex items-center gap-2">
               <Icon name="ordenar" className="h-4 w-4" />
-              Ordenar por
+              {t("Ordenar por")}
             </label>
             <div className="flex flex-wrap gap-2">
               {[
-                { field: 'createdAt' as const, label: 'Data' },
-                { field: 'name' as const, label: 'Nome' },
-                { field: 'restaurantCount' as const, label: 'Restaurantes' },
+                { field: 'createdAt' as const, label: t('Data') },
+                { field: 'name' as const, label: t('Nome') },
+                { field: 'restaurantCount' as const, label: t('Restaurantes') },
               ].map(({ field, label }) => (
                 <button
                   key={field}
@@ -235,7 +235,7 @@ export default function ListFilters({
                 className="flex items-center gap-1 text-sm text-[var(--gray-600)] hover:text-[var(--gray-800)] transition-colors"
               >
                 <Icon name="fechar" className="h-3 w-3" />
-                Limpar filtros
+                {t("Limpar filtros")}
               </button>
             </div>
           )}

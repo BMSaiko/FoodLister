@@ -4,6 +4,11 @@ import { queryKeys } from '@/libs/query/keys';
 import { createTestClient, withClient } from '../../helpers/queryWrapper';
 import { toast } from 'react-toastify';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('react-toastify', () => ({ toast: { success: jest.fn(), error: jest.fn() } }));
 
 interface Outcome { data?: any; error?: any }

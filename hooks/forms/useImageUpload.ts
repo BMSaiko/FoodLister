@@ -6,6 +6,7 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { uploadToCloudinary, convertCloudinaryUrl } from '@/utils/cloudinaryConverter';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface UploadedImage {
   url: string;
@@ -28,6 +29,7 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
     onImagesChange
   } = options;
 
+  const { t } = useLanguage();
   const [images, setImages] = useState<UploadedImage[]>([]);
   const [displayImageIndex, setDisplayImageIndex] = useState(-1);
   const [isUploading, setIsUploading] = useState(false);
@@ -39,7 +41,7 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
 
     // Check max images limit
     if (images.length + files.length > maxImages) {
-      toast.error(`Máximo de ${maxImages} imagens permitido`, {
+      toast.error(t('Máximo de {max} imagens permitido', { max: maxImages }), {
         position: "top-center",
         autoClose: 3000
       });
@@ -56,7 +58,7 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
       for (const file of files) {
         // Check file size
         if (file.size > maxSizeMB * 1024 * 1024) {
-          toast.error(`Imagem "${file.name}" excede o tamanho máximo de ${maxSizeMB}MB`, {
+          toast.error(t('Imagem "{name}" excede o tamanho máximo de {size}MB', { name: file.name, size: maxSizeMB }), {
             position: "top-center",
             autoClose: 3000
           });
@@ -80,7 +82,7 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
           }
         } catch (error) {
           console.error(`Error uploading ${file.name}:`, error);
-          toast.error(`Erro ao fazer upload de "${file.name}"`, {
+          toast.error(t('Erro ao fazer upload de "{name}"', { name: file.name }), {
             position: "top-center",
             autoClose: 3000
           });
@@ -101,7 +103,7 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
         
         onImagesChange?.(newImages);
         
-        toast.success(`${uploadedImages.length} imagem(ns) uploadada(s) com sucesso`, {
+        toast.success(t('{count} imagem(ns) uploadada(s) com sucesso', { count: uploadedImages.length }), {
           position: "top-center",
           autoClose: 3000
         });
@@ -110,7 +112,7 @@ export function useImageUpload(options: UseImageUploadOptions = {}) {
       setIsUploading(false);
       setUploadProgress(0);
     }
-  }, [images, displayImageIndex, maxImages, maxSizeMB, folder, onImagesChange]);
+  }, [images, displayImageIndex, maxImages, maxSizeMB, folder, onImagesChange, t]);
 
   // Remove image at index
   const removeImage = useCallback((index: number) => {

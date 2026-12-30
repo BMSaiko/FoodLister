@@ -22,6 +22,7 @@ import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { useMyProfile } from "@/hooks/auth/useMyProfile";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const CategoryChips = dynamic(() => import("@/components/ui/RestaurantDetails/CategoryChips"));
 const ReviewsSkeleton = () => (
@@ -43,6 +44,7 @@ export default function RestaurantDetails() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id || '';
   const reviewId = searchParams?.get('review');
   const { user } = useAuthUser();
+  const { t } = useLanguage();
   const { navigate } = useAppNavigation();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
@@ -59,7 +61,7 @@ export default function RestaurantDetails() {
 
   const handleShare = async () => {
     const result = await shareRestaurant(restaurant?.name || 'Restaurante', window.location.href);
-    if (result.status === 'copied') toast.success('Link copiado para a área de transferência!');
+    if (result.status === 'copied') toast.success(t('Link copiado para a área de transferência!'));
     else if (result.status === 'error') toast.error(result.message);
   };
 
@@ -79,10 +81,10 @@ export default function RestaurantDetails() {
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="container mx-auto px-4 py-8 text-center">
           <h2 className="text-2xl font-bold text-white/90">
-            {status === 'error' ? 'Não foi possível carregar o restaurante' : 'Restaurante não encontrado'}
+            {status === 'error' ? t('Não foi possível carregar o restaurante') : t('Restaurante não encontrado')}
           </h2>
           <Link href="/restaurants" className="mt-4 inline-block text-amber-600 hover:underline">
-            Voltar para a página de restaurantes
+            {t("Voltar para a página de restaurantes")}
           </Link>
         </div>
       </div>

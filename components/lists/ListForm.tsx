@@ -48,15 +48,6 @@ interface ListFormProps {
   availableRestaurants: Restaurant[];
 }
 
-const STEPS: WizardStep[] = [
-  { id: 1, label: "Info", icon: 'info' },
-  { id: 2, label: "Visibilidade", icon: 'globo' },
-  { id: 3, label: "Restaurantes", icon: 'pesquisa' },
-  { id: 4, label: "Organizar", icon: 'lista' },
-  { id: 5, label: "Preview", icon: 'olho' },
-  { id: 6, label: "Criar", icon: 'faiscas' },
-];
-
 const SECTION_ICONS: Record<number, React.ReactNode> = {
   1: <Icon name="info" className="w-5 h-5" />,
   2: <Icon name="globo" className="w-5 h-5" />,
@@ -72,6 +63,14 @@ export default function ListForm({
   onRemoveRestaurant, availableRestaurants
 }: ListFormProps) {
   const { t } = useLanguage();
+  const steps: WizardStep[] = [
+    { id: 1, label: t('Info'), icon: 'info' },
+    { id: 2, label: t('Visibilidade'), icon: 'globo' },
+    { id: 3, label: t('Restaurantes'), icon: 'pesquisa' },
+    { id: 4, label: t('Organizar'), icon: 'lista' },
+    { id: 5, label: t('Preview'), icon: 'olho' },
+    { id: 6, label: t('Criar'), icon: 'faiscas' },
+  ];
   const { navigate } = useAppNavigation();
   const [currentStep, setCurrentStep] = useState(1);
   const [searchQuery, setSearchQuery] = useState("");
@@ -149,15 +148,15 @@ export default function ListForm({
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tighter">
-            {isCreate ? "Criar Nova Lista" : "Editar Lista"}
+            {isCreate ? t("Criar Nova Lista") : t("Editar Lista")}
           </h1>
           <p className="text-white/35 mt-1 text-sm">
-            {isCreate ? "Reune os teus restaurantes favoritos numa lista personalizada." : "Atualiza os detalhes da tua lista."}
+            {isCreate ? t("Reune os teus restaurantes favoritos numa lista personalizada.") : t("Atualiza os detalhes da tua lista.")}
           </p>
         </div>
 
         {/* Progress */}
-        <FormStepper steps={STEPS} currentStep={currentStep} onStepClick={goToStep} />
+        <FormStepper steps={steps} currentStep={currentStep} onStepClick={goToStep} />
 
         {/* Main content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -180,7 +179,7 @@ export default function ListForm({
                       />
                     </div>
                     <div>
-                      <label className="block text-sm font-medium text-white/60 mb-1.5">Descrição</label>
+                      <label className="block text-sm font-medium text-white/60 mb-1.5">{t("Descrição")}</label>
                       <textarea
                         value={formData.description}
                         onChange={e => onFormChange({ description: e.target.value })}
@@ -229,7 +228,7 @@ export default function ListForm({
                             !selectedCuisine ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/25" : "bg-white/[0.04] text-white/40 border border-white/[0.06] hover:bg-white/[0.08]"
                           }`}
                         >
-                          Todas
+                          {t("Todas")}
                         </button>
                         {availableCuisines.map(([name, count]) => (
                           <button
@@ -278,7 +277,7 @@ export default function ListForm({
                         ))
                       ) : (
                         <p className="p-6 text-center text-sm text-white/25">
-                          {searchQuery || selectedCuisine ? "Nenhum restaurante encontrado" : "Pesquisa para adicionar restaurantes"}
+                          {searchQuery || selectedCuisine ? t("Nenhum restaurante encontrado") : t("Pesquisa para adicionar restaurantes")}
                         </p>
                       )}
                     </div>
@@ -319,7 +318,7 @@ export default function ListForm({
                       <Icon name="pesquisa" className="h-10 w-10 text-white/10 mx-auto mb-3" />
                       <p className="text-sm text-white/50">{t('Ainda não adicionaste restaurantes.')}</p>
                       <button type="button" onClick={() => goToStep(3)} className="mt-3 text-sm text-amber-400 hover:text-amber-300 transition-colors">
-                        Adicionar restaurantes →
+                        {t("Adicionar restaurantes →")}
                       </button>
                     </div>
                   ) : (
@@ -363,21 +362,21 @@ export default function ListForm({
                   <div className="space-y-4 p-4 rounded-xl bg-gradient-to-br from-amber-500/5 to-orange-500/5 border border-amber-500/10">
                     <div className="grid grid-cols-2 gap-4 text-sm">
                       <div>
-                        <span className="text-white/30">Nome</span>
+                        <span className="text-white/30">{t("Nome")}</span>
                         <p className="text-white/80 font-medium truncate">{formData.name || "—"}</p>
                       </div>
                       <div>
                         <span className="text-white/30">{t('Visibilidade')}</span>
                         <p className="text-white/80 font-medium flex items-center gap-1">
-                          {formData.isPublic ? <><Icon name="globo" className="w-3.5 h-3.5 text-emerald-400" />Publica</> : <><Icon name="privado" className="w-3.5 h-3.5 text-red-400" />Privada</>}
+                          {formData.isPublic ? <><Icon name="globo" className="w-3.5 h-3.5 text-emerald-400" />{t("Publica")}</> : <><Icon name="privado" className="w-3.5 h-3.5 text-red-400" />{t("Privada")}</>}
                         </p>
                       </div>
                       <div>
-                        <span className="text-white/30">Restaurantes</span>
+                        <span className="text-white/30">{t("Restaurantes")}</span>
                         <p className="text-white/80 font-medium">{selectedRestaurants.length}</p>
                       </div>
                       <div>
-                        <span className="text-white/30">Tags</span>
+                        <span className="text-white/30">{t("Tags")}</span>
                         <p className="text-white/80 font-medium">{(formData.tags || []).length}</p>
                       </div>
                     </div>
@@ -391,12 +390,12 @@ export default function ListForm({
 
               <WizardNav
                 currentStep={currentStep}
-                totalSteps={STEPS.length}
+                totalSteps={steps.length}
                 onPrevious={() => goToStep(currentStep - 1)}
                 onNext={() => goToStep(currentStep + 1)}
                 onCancel={() => navigate(backLink)}
                 saving={saving}
-                submitLabel={isCreate ? "Criar Lista" : "Guardar"}
+                submitLabel={isCreate ? t("Criar Lista") : t("Guardar")}
               />
             </form>
           </div>

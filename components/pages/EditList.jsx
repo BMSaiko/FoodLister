@@ -8,9 +8,11 @@ import ListForm from "components/lists/ListForm";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { toast } from "react-toastify";
 import ToviLoader from "@/components/loading/ToviLoader";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function EditList({ listId }) {
   const router = useRouter();
+  const { t } = useLanguage();
   const { navigate } = useAppNavigation();
   const { user, loading: authLoading } = useAuthUser();
 
@@ -32,18 +34,18 @@ export default function EditList({ listId }) {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error("Precisa de estar autenticado para editar listas.", {
+      toast.error(t("Precisa de estar autenticado para editar listas."), {
         position: "top-center",
         autoClose: 3000,
         theme: "dark"
       });
       router.push("/auth/signin");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, t]);
 
   const handleSubmit = async () => {
     if (!user) {
-      toast.error("Precisa de estar autenticado para editar uma lista.", {
+      toast.error(t("Precisa de estar autenticado para editar uma lista."), {
         position: "top-center",
         autoClose: 4000,
         theme: "dark"
