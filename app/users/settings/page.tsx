@@ -126,7 +126,7 @@ export default function ProfileSettingsPage() {
         location: p?.location || "", publicProfile: p?.publicProfile ?? true
    });
       if (success) toast.success(t("Perfil atualizado!"));
-    } catch { toast.error(t("Erro ao salvar perfil")); }
+    } catch { toast.error(t("Erro ao gravar perfil")); }
     finally { setIsSubmitting(false); }
   };
 
@@ -180,7 +180,7 @@ export default function ProfileSettingsPage() {
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tighter">{t("Definições")}</h1>
-          <p className="text-white/35 mt-1 text-sm">{t("Gere as suas informações pessoais e privacidade")}</p>
+          <p className="text-white/35 mt-1 text-sm">{t("Gera as tuas informações pessoais e privacidade")}</p>
         </div>
 
         <div className="md:grid md:grid-cols-[220px_1fr] md:gap-8 md:items-start">
@@ -259,7 +259,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/90 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${
                           formErrors.display_name ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder={t("O seu nome")}
+                        placeholder={t("O teu nome")}
                         required
                       />
                       {formErrors.display_name && <p id="settings-name-error" role="alert" className="text-red-400 text-xs mt-1">{formErrors.display_name}</p>}
@@ -330,7 +330,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/80 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${
                           formErrors.website ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder={t('https://o-seu-site.com')}
+                        placeholder={t('https://o-teu-site.com')}
                       />
                       {formErrors.website && <p id="settings-website-error" role="alert" className="text-red-400 text-xs mt-1">{formErrors.website}</p>}
                     </div>
@@ -368,7 +368,7 @@ export default function ProfileSettingsPage() {
           {/* Step 2: Privacy */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <FormSection title={t("Privacidade do Perfil")} icon={<Icon name="escudo" className="w-5 h-5" />} description={t("Escolha quem pode ver o seu perfil.")}>
+              <FormSection title={t("Privacidade do Perfil")} icon={<Icon name="escudo" className="w-5 h-5" />} description={t("Escolhe quem pode ver o teu perfil.")}>
                 <div className="space-y-3">
             
         {/* Public option */}
@@ -388,7 +388,7 @@ export default function ProfileSettingsPage() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-white/80">{t("Perfil Público")}</p>
-                      <p className="text-xs text-white/35 mt-0.5">{t("Qualquer pessoa pode encontrar e ver o seu perfil")}</p>
+                      <p className="text-xs text-white/35 mt-0.5">{t("Qualquer pessoa pode encontrar e ver o teu perfil")}</p>
                     </div>
                     {localProfile?.publicProfile && <Icon name="ok-circulo" className="h-5 w-5 text-amber-400" />}
            
@@ -411,7 +411,7 @@ export default function ProfileSettingsPage() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-white/80">{t("Perfil Privado")}</p>
-                      <p className="text-xs text-white/35 mt-0.5">{t("Apenas você pode ver o seu perfil")}</p>
+                      <p className="text-xs text-white/35 mt-0.5">{t("Apenas tu podes ver o teu perfil")}</p>
                     </div>
                     {!localProfile?.publicProfile && <Icon name="ok-circulo" className="h-5 w-5 text-amber-400" />}
                   </button>
@@ -429,7 +429,7 @@ export default function ProfileSettingsPage() {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium text-white/70">{t("Ver Perfil Público")}</p>
-                    <p className="text-xs text-white/30">{t("Como outros utilizadores veem o seu perfil")}</p>
+                    <p className="text-xs text-white/30">{t("Como outros utilizadores veem o teu perfil")}</p>
                   </div>
                 </Link>
               )}
@@ -439,7 +439,7 @@ export default function ProfileSettingsPage() {
           {/* Step 3: Stats */}
           {currentStep === 3 && (
             <div className="space-y-4">
-              <FormSection title={t("Estatísticas")} icon={<Icon name="faiscas" className="w-5 h-5" />} description={t("O seu impacto na comunidade FoodLister.")}>
+              <FormSection title={t("Estatísticas")} icon={<Icon name="faiscas" className="w-5 h-5" />} description={t("O teu impacto na comunidade FoodLister.")}>
                 <div className="grid grid-cols-2 gap-3">
 
                   <div className="p-1.5 rounded-2xl bg-white/[0.02] border border-white/[0.06]">

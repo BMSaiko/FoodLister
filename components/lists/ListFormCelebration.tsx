@@ -49,7 +49,7 @@ export default function ListFormCelebration({ show, listId, listName, onClose }:
             {t("Lista Criada!")}
           </h2>
           <p className="text-white/40 mb-8">
-            {t("A sua lista")} <span className="text-amber-400 font-semibold">"{listName}"</span> {t("foi criada com sucesso.")}
+            {t("A tua lista")} <span className="text-amber-400 font-semibold">"{listName}"</span> {t("foi criada com sucesso.")}
           </p>
         </motion.div>
 

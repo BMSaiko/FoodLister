@@ -147,7 +147,7 @@ export const useProfileForm = (options: UseProfileFormOptions) => {
       return success;
     } catch (error) {
       console.error('Error saving profile:', error);
-      toast.error(t('Erro ao salvar perfil'));
+      toast.error(t('Erro ao gravar perfil'));
       return false;
     } finally {
       setIsSubmitting(false);

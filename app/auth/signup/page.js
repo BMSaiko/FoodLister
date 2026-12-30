@@ -68,10 +68,10 @@ function SignUpForm() {
     setIsLoading(true);
     try {
       const { error } = await signUp(email, password);
-      if (error) { setServerError(t("Erro ao criar conta: {error}", { error: error.message || t("Tente novamente") })); return; }
+      if (error) { setServerError(t("Erro ao criar conta: {error}", { error: error.message || t("Tenta novamente") })); return; }
       router.push("/auth/signin?message=check-email");
     } catch (err) {
-      setServerError(t("Erro inesperado. Tente novamente."));
+      setServerError(t("Erro inesperado. Tenta novamente."));
     } finally { setIsLoading(false); }
   };
 
@@ -151,7 +151,7 @@ function SignUpForm() {
           </form>
 
           <p className="text-center text-sm mt-3">
-            {t("Já tem conta?")}{" "}
+            {t("Já tens conta?")}{" "}
             <FadeLink href="/auth/signin" className="inline-flex items-center min-h-[44px] underline underline-offset-[3px] font-medium hover:underline-offset-[5px] transition-all">
               {t("Faça login")}
             </FadeLink>

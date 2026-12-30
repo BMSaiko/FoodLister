@@ -67,8 +67,8 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
         icon={<Icon name="estrela" className="h-8 w-8 text-gray-400" />}
         title={t("Nenhuma avaliação encontrada")}
         description={isOwnProfile
-          ? t("Você ainda não avaliou nenhum restaurante. Comece a explorar e compartilhar suas experiências!")
-          : t("Este usuário ainda não avaliou nenhum restaurante.")
+          ? t("Ainda não avaliaste nenhum restaurante. Começa a explorar e partilhar as tuas experiências!")
+          : t("Este utilizador ainda não avaliou nenhum restaurante.")
         }
         action={isOwnProfile ? {
           label: t("Explorar restaurantes"),

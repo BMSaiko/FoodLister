@@ -129,7 +129,7 @@ const ReviewsFeed = forwardRef<HTMLDivElement, ReviewsFeedProps>((props, ref) =>
         <EmptyState
           mascot="a-dormir"
           title={t("Ainda sem avaliações")}
-          description="Seja o primeiro a partilhar a sua experiência."
+          description="Seja o primeiro a partilhar a tua experiência."
           className="rounded-3xl bg-white/[0.02] border border-white/[0.04]"
           action={user && !showForm ? (
             <button onClick={() => setShowForm(true)} className="inline-flex items-center px-5 bg-amber-500 text-black rounded-full hover:bg-amber-400 transition-colors text-sm font-semibold">

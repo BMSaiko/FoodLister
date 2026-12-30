@@ -49,13 +49,13 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
               <li className="flex items-start gap-3">
                 <AppIcon name="alerta" className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
                 <span className="text-gray-700">
-                  <strong>{t("Problemas de conexão:")}</strong> {t("Verifique sua conexão com a internet")}
+                  <strong>{t("Problemas de ligação:")}</strong> {t("Verifica a tua ligação com a internet")}
                 </span>
               </li>
               <li className="flex items-start gap-3">
                 <AppIcon name="alerta" className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
                 <span className="text-gray-700">
-                  <strong>{t("Erro no servidor:")}</strong> {t("Tente novamente em alguns minutos")}
+                  <strong>{t("Erro no servidor:")}</strong> {t("Tenta novamente em alguns minutos")}
                 </span>
               </li>
               <li className="flex items-start gap-3">

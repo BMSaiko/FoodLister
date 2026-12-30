@@ -45,7 +45,7 @@ function SignInForm() {
     setUnexpected(false);
     try {
       const { error } = await signIn(email, password);
-      if (error) { setLoginError(error.message || t("Tente novamente")); return; }
+      if (error) { setLoginError(error.message || t("Tenta novamente")); return; }
       router.push("/restaurants");
     } catch (err) {
       setUnexpected(true);
@@ -74,7 +74,7 @@ function SignInForm() {
         <div className="p-5 sm:p-7 border border-white/[0.08] rounded-2xl bg-white/[0.02] transition-colors hover:border-white/[0.14]">
           {checkEmail && (
             <div role="status" className={`${banner} border-[var(--primary)]/30 bg-[var(--primary)]/[0.08] text-amber-300`}>
-              {t("Verifique o seu email e clique no link de confirmação antes de fazer login.")}
+              {t("Verifica o teu email e clica no link de confirmação antes de fazeres login.")}
             </div>
           )}
           {loginError && (
@@ -84,7 +84,7 @@ function SignInForm() {
           )}
           {unexpected && (
             <div role="alert" className={`${banner} border-red-400/30 bg-red-400/[0.08] text-red-400`}>
-              {t("Erro inesperado. Tente novamente.")}
+              {t("Erro inesperado. Tenta novamente.")}
             </div>
           )}
 
@@ -97,7 +97,7 @@ function SignInForm() {
                 placeholder={t("nome@exemplo.pt")}
                 value={email} onChange={(e) => setEmail(e.target.value)}
               />
-              {bad && <p className="text-[13px] text-red-400 mt-1.5">{t("Verifique o email.")}</p>}
+              {bad && <p className="text-[13px] text-red-400 mt-1.5">{t("Verifica o email.")}</p>}
             </div>
 
             <div className="mt-3.5">
@@ -141,9 +141,9 @@ function SignInForm() {
           </form>
 
           <p className="text-center text-sm text-white/45 mt-3">
-            {t("Não tem conta?")}{" "}
+            {t("Não tens conta?")}{" "}
             <FadeLink href="/auth/signup" className="inline-flex items-center min-h-[44px] text-[var(--primary)] hover:text-[var(--primary-hover)] font-medium transition-colors">
-              {t("Crie uma gratuita")}
+              {t("Cria uma gratuita")}
             </FadeLink>
           </p>
         </div>

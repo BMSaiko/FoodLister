@@ -32,7 +32,7 @@ export default function VerifySuccessPage() {
         <div className="p-1.5 rounded-3xl bg-white/[0.02] border border-white/[0.06]">
           <div className="p-6 md:p-8 rounded-2xl bg-white/[0.03] text-center">
             <p className="text-white/60 mb-8 leading-relaxed">
-              {t("O seu email foi verificado com sucesso. Agora tem acesso a todas as funcionalidades do FoodLister.")}
+              {t("O teu email foi verificado com sucesso. Agora tens acesso a todas as funcionalidades do FoodLister.")}
             </p>
 
             <div className="space-y-3">

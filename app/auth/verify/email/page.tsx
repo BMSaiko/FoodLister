@@ -72,7 +72,7 @@ export default function VerifyEmailPage() {
             {status === "loading" && (
               <div className="text-center py-8">
                 <ToviLoader size="sm" />
-                <p className="text-white/50">{t("A verificar o seu email...")}</p>
+                <p className="text-white/50">{t("A verificar o teu email...")}</p>
               </div>
             )}
 

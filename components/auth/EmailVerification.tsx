@@ -35,13 +35,13 @@ export default function EmailVerification({ email, onVerificationSent }: EmailVe
       {success ? (
         <div className="p-4 bg-[var(--green-100)] border border-[var(--green-200)] rounded-md">
           <p className="text-[var(--green-800)]">
-            {t("Email de verificação enviado! Verifique sua caixa de entrada.")}
+            {t("Email de verificação enviado! Verifica a tua caixa de entrada.")}
           </p>
         </div>
       ) : (
         <form onSubmit={handleResend}>
           <p className="text-[var(--gray-400)] mb-4">
-            {t("Não recebeu o email de verificação? Insira seu email abaixo para reenviar.")}
+            {t("Não recebeste o email de verificação? Insere o teu email abaixo para reenviar.")}
           </p>
 
           <div className="mb-4">

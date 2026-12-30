@@ -53,8 +53,8 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
         icon={<AppIcon name="lista" className="h-8 w-8 text-[var(--gray-400)]" />}
         title={t("Nenhuma lista encontrada")}
         description={isOwnProfile
-          ? t('Você ainda não criou nenhuma lista. Comece a organizar seus restaurantes favoritos!')
-          : t('Este usuário ainda não criou nenhuma lista.')
+          ? t('Ainda não criaste nenhuma lista. Começa a organizar os teus restaurantes favoritos!')
+          : t('Este utilizador ainda não criou nenhuma lista.')
         }
         action={isOwnProfile ? {
           label: t('Criar primeira lista'),

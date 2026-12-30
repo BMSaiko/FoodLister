@@ -85,7 +85,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
         onShare(e);
       }
     } catch {
-      toast.error(t("Erro ao compartilhar avaliação"));
+      toast.error(t("Erro ao partilhar avaliação"));
     } finally {
       setIsSharing(false);
     }

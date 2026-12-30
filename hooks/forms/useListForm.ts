@@ -286,11 +286,11 @@ export function useListForm(options: UseListFormOptions = {}) {
       console.error('Error saving list:', err);
       
       if (err.code === '42501' || err.message?.includes('row-level security policy')) {
-        const errorMsg = 'Erro de permissão: O usuário atual não tem permissões para editar listas.';
+        const errorMsg = 'Erro de permissão: não tens permissões para editar listas.';
         setError(errorMsg);
         toast.error(errorMsg, { position: "top-center", autoClose: 5000 });
       } else {
-        const errorMsg = 'Erro ao salvar lista. Por favor, tente novamente.';
+        const errorMsg = 'Erro ao gravar lista. Por favor, tenta novamente.';
         setError(errorMsg);
         toast.error(errorMsg, { position: "top-center", autoClose: 5000 });
       }

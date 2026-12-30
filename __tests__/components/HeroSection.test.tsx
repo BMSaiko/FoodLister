@@ -37,12 +37,12 @@ describe('HeroSection', () => {
   it('visitante vê «Avaliar» para /auth/signin e a nota de sessão', () => {
     render(<HeroSection restaurant={restaurant} {...handlers} />);
     expect(screen.getByRole('link', { name: 'Avaliar' })).toHaveAttribute('href', '/auth/signin');
-    expect(screen.getByText('Inicie sessão para avaliar e guardar em listas.')).toBeInTheDocument();
+    expect(screen.getByText('Inicia sessão para avaliar e guardar em listas.')).toBeInTheDocument();
   });
 
   it('com sessão não mostra a nota', () => {
     render(<HeroSection restaurant={restaurant} {...handlers} onReview={jest.fn()} />);
-    expect(screen.queryByText(/Inicie sessão/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Inicia sessão/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Avaliar' })).toBeInTheDocument();
   });
 });

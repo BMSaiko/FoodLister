@@ -78,7 +78,7 @@ function UserMenuButton({ userProfile, open, onToggle, buttonRef }: {
       className={`w-8 h-8 rounded-full flex items-center justify-center transition-all ${
         (unreadCount || 0) > 0 ? 'animate-notification-glow' : ''
       }`}
-      aria-label={t("Menu do usuário")}
+      aria-label={t("Menu do utilizador")}
       aria-expanded={open}
     >
       {userProfile?.avatar_url ? (

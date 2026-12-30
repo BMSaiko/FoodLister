@@ -29,7 +29,7 @@ export default function CreateRestaurant() {
   // Check authentication
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error(t('Você precisa estar logado para criar restaurantes.'), {
+      toast.error(t('Precisas de estar logado para criares restaurantes.'), {
         position: "top-center",
         autoClose: 3000
       });

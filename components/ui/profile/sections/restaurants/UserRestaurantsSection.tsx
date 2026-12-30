@@ -168,8 +168,8 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
         icon={<Icon name="restaurantes" className="h-8 w-8 text-[var(--gray-400)]" />}
         title={t('Nenhum restaurante encontrado')}
         description={isOwnProfile
-          ? t('Você ainda não adicionou nenhum restaurante. Comece a explorar e adicionar seus restaurantes favoritos!')
-          : t('Este usuário ainda não adicionou nenhum restaurante.')
+          ? t('Ainda não adicionaste nenhum restaurante. Começa a explorar e adicionar os teus restaurantes favoritos!')
+          : t('Este utilizador ainda não adicionou nenhum restaurante.')
         }
         action={isOwnProfile ? {
           label: t('Explorar restaurantes'),

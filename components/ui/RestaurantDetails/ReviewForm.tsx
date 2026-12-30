@@ -145,8 +145,8 @@ export default function ReviewForm({
 
       toast.error(
         isEditing
-          ? 'Erro ao atualizar avaliação. Tente novamente.'
-          : 'Erro ao enviar avaliação. Tente novamente.',
+          ? 'Erro ao atualizar avaliação. Tenta novamente.'
+          : 'Erro ao enviar avaliação. Tenta novamente.',
         {
           position: "top-center",
           autoClose: 4000,
@@ -230,7 +230,7 @@ export default function ReviewForm({
               );
             })}
             <span className="ml-4 text-sm text-[var(--gray-600)] font-medium">
-              {formData.rating > 0 ? `${formData.rating}/5` : t('Selecione uma classificação')}
+              {formData.rating > 0 ? `${formData.rating}/5` : t('Seleciona uma classificação')}
             </span>
           </div>
           {errors.rating && (
@@ -243,12 +243,12 @@ export default function ReviewForm({
         <MentionInput
           value={formData.comment || ''}
           onChange={(v: string) => setFormData(prev => ({ ...prev, comment: v }))}
-          placeholder={t('Compartilhe sua experiência (escreve @ para mencionar)')}
+          placeholder={t('Partilha a tua experiência (escreve @ para mencionar)')}
           rows={4}
           maxLength={REVIEW_COMMENT_MAX}
           className="w-full px-3.5 py-2.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-white/90 placeholder:text-white/30 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
         />
-        <p className="mt-1 text-xs text-white/40">{t('Descreva sua visita e mencione users com @')}</p>
+        <p className="mt-1 text-xs text-white/40">{t('Descreve a tua visita e menciona users com @')}</p>
 
         {/* Amount Spent Field */}
         <FormField
@@ -268,7 +268,7 @@ export default function ReviewForm({
         {/* Images (T42): up to 5 experience photos */}
         <div>
           <label className="block text-sm font-medium text-[var(--gray-700)] mb-3">
-            {t("Fotos da experiancia")} <span className="text-[var(--gray-500)] font-normal">{t("(ate 5, opcional)")}</span>
+            {t("Fotos da experiência")} <span className="text-[var(--gray-500)] font-normal">{t("(até 5, opcional)")}</span>
           </label>
           <RestaurantImageManager
             images={formData.images || []}

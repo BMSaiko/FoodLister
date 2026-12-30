@@ -53,7 +53,7 @@ export default function VerificationStatus({
           )}
           {!isVerified && showResendButton && (
             <p className="text-sm text-[var(--amber-700)] mt-1">
-              {t("Por favor, verifique seu email para ativar todas as funcionalidades.")}
+              {t("Por favor, verifica o teu email para ativares todas as funcionalidades.")}
             </p>
           )}
         </div>

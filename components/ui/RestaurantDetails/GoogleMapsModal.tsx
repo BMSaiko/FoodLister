@@ -111,7 +111,7 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
       }
 
       if (!data.name && !data.address && !data.latitude) {
-        setError(t('Não foi possível extrair informações do link. Verifique se é um link válido do Google Maps.'));
+        setError(t('Não foi possível extrair informações do link. Verifica se é um link válido do Google Maps.'));
       }
     } catch (err) {
       setError(t('Erro ao processar o link do Google Maps'));
@@ -224,7 +224,7 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
                         }
                         navigator.clipboard.readText().then(text => setGoogleMapsUrl(text)).catch(err => {
                           console.error('Erro ao acessar clipboard:', { message: err.message, name: err.name });
-                          setError(t('Não foi possível acessar o clipboard. Verifique as permissões do navegador.'));
+                          setError(t('Não foi possível aceder ao clipboard. Verifica as permissões do navegador.'));
                         });
                       }}
                       className="absolute right-3 top-1/2 -translate-y-1/2 text-white/40 hover:text-white/40"

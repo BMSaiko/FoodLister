@@ -290,7 +290,7 @@ export default function MenuManager({
       <div className="text-xs text-[var(--gray-500)] text-center space-y-1 bg-[var(--gray-50)] p-3 rounded-lg">
         <p>{t("• Links externos: {count}/5 máximo", { count: safeMenuLinks.length })}</p>
         <p>{t("• Imagens do menu: {count}/10 máximo", { count: localImages.length })}</p>
-        <p>{t("• Menus são opcionais - você pode adicionar links, imagens ou ambos")}</p>
+        <p>{t("• Menus são opcionais - podes adicionar links, imagens ou ambos")}</p>
       </div>
     </div>
   );

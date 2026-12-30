@@ -27,7 +27,7 @@ export default function AuthCallbackPage() {
 
   return (
     <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
-      <p className="text-white/50 text-sm">{t("A confirmar a sua conta...")}</p>
+      <p className="text-white/50 text-sm">{t("A confirmar a tua conta...")}</p>
     </div>
   );
 }

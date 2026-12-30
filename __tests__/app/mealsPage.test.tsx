@@ -58,7 +58,7 @@ describe('MealsPage', () => {
     viewerId = 'anon';
     render();
     expect(screen.queryByText('Mine')).toBeNull();
-    expect(screen.getByText('Precisa de estar autenticado para ver as suas refeições.')).toBeTruthy();
+    expect(screen.getByText('Precisas de estar autenticado para ver as tuas refeições.')).toBeTruthy();
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 

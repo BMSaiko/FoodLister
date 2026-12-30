@@ -162,7 +162,7 @@ describe('useProfileForm', () => {
       })
     );
     await act(async () => { await result.current.handleSubmit(); });
-    expect(toast.error).toHaveBeenCalledWith('Erro ao salvar perfil');
+    expect(toast.error).toHaveBeenCalledWith('Erro ao gravar perfil');
   });
 
   it('handleSubmit returns false when onSave not provided', async () => {

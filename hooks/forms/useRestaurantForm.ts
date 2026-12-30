@@ -339,12 +339,12 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       console.error('Error saving restaurant:', error);
       
       if (error instanceof Error && (error as any).code === '42501') {
-        toast.error(t('Erro de permissão. Verifique suas configurações de acesso.'), {
+        toast.error(t('Erro de permissão. Verifica as tuas configurações de acesso.'), {
           position: "top-center",
           autoClose: 6000
         });
       } else {
-        toast.error(t('Erro ao salvar restaurante. Tente novamente.'), {
+        toast.error(t('Erro ao gravar restaurante. Tenta novamente.'), {
           position: "top-center",
           autoClose: 5000
         });

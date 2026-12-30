@@ -116,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
 
           if (event === 'PASSWORD_RECOVERY') {
-            toast.info(t('Verifique seu email para redefinir a senha'));
+            toast.info(t('Verifica o teu email para redefinir a password'));
           }
         }
       );
@@ -176,7 +176,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.user && !data.session) {
-        toast.success(t('Verifique seu email para confirmar a conta!'));
+        toast.success(t('Verifica o teu email para confirmares a conta!'));
       }
 
       return { data, error: null };

@@ -15,7 +15,7 @@ const features = [
   },
   {
     icon: <Icon name="partilhar" className="w-7 h-7" />,
-    title: "Crie Listas Personalizadas",
+    title: "Cria Listas Personalizadas",
     description: "Organiza por tema, ocasiao ou humor. Partilha com os teus amigos e descobre novos lugares juntos.",
   },
   {
@@ -36,7 +36,7 @@ const features = [
   {
     icon: <Icon name="utilizadores" className="w-7 h-7" />,
     title: "Comunidade Ativa",
-    description: "Milhares de food hunters ja organizam suas experiências. Junta-te a eles e expande o teu paladar.",
+    description: "Milhares de food hunters já organizam as tuas experiências. Junta-te a eles e expande o teu paladar.",
   },
 ];
 
@@ -48,11 +48,11 @@ const testimonials = [
   },
   {
     quote: "A roleta de descoberta mudou a forma como escolho onde jantar.",
-    name: "Joao P.",
+    name: "João P.",
     role: "Gourmet",
   },
   {
-    quote: "Nunca mais esqueci aquele restaurante incrivel que me recomendaram.",
+    quote: "Nunca mais esqueci aquele restaurante incrível que me recomendaram.",
     name: "Ana L.",
     role: "Chef",
   },
@@ -101,8 +101,8 @@ export default function MarketingPage() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-lg md:text-xl text-[var(--foreground-secondary)] mb-10 max-w-2xl mx-auto leading-relaxed"
             >
-              Descubre restaurantes ocultos, crie listas personalizadas e
-              nunca mais esqueca um lugar incrivel. A tua jornada culinaria comeca aqui.
+              Descobre restaurantes ocultos, cria listas personalizadas e
+              nunca mais esqueças um lugar incrível. A tua jornada culinária começa aqui.
             </motion.p>
 
             <motion.div
@@ -115,7 +115,7 @@ export default function MarketingPage() {
                 href="/auth/signup"
                 className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-[var(--primary)] text-black font-semibold rounded-full min-h-[52px] hover:bg-[var(--primary-hover)] transition-colors duration-150"
               >
-                Comecar Grátis
+                Começar Grátis
                 <Icon name="seta-dir" className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
@@ -194,7 +194,7 @@ export default function MarketingPage() {
                 <div>
                   <h3 className="text-base font-semibold text-[var(--foreground)] mb-2">Comunidade Ativa</h3>
                   <p className="text-sm text-[var(--foreground-secondary)]">
-                    Milhares de food hunters ja organizam suas experiências. Cada review, cada lista,
+                    Milhares de food hunters já organizam as tuas experiências. Cada review, cada lista,
                     cada restaurante adicionado torna a plataforma melhor para todos.
                   </p>
                 </div>
@@ -263,7 +263,7 @@ export default function MarketingPage() {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="text-lg text-[var(--foreground-secondary)] mb-10 leading-relaxed"
             >
-              Junte-se a milhares de food hunters que ja organizam suas experiências culinarias conosco.
+              Junta-te a milhares de food hunters que já organizam as tuas experiências culinárias connosco.
               Grátis para sempre. Sem cartao de credito.
             </motion.p>
 
