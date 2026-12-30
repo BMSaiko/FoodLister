@@ -274,6 +274,7 @@ export default function ReviewForm({
             images={formData.images || []}
             max={5}
             label={t('Fotos da experiência')}
+            variant="review"
             displayImageIndex={0}
             onImagesChange={(images) => setFormData(prev => ({ ...prev, images }))}
             onDisplayImageIndexChange={() => {}}

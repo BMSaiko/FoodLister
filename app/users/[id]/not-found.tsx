@@ -36,32 +36,8 @@ const ProfileNotFoundPage = () => {
           </h1>
 
           <p className="text-lg text-gray-600 mb-8 leading-relaxed">
-            {t("O perfil que você está tentando acessar não pode ser visualizado. Isso pode acontecer porque:")}
+            {t("O perfil que procuras não está disponível.")}
           </p>
-
-          {/* Reasons List */}
-          <div className="bg-white rounded-2xl shadow-lg p-8 mb-8 text-left">
-            <ul className="space-y-4">
-              <li className="flex items-start gap-3">
-                <AppIcon name="privado" className="h-5 w-5 text-red-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">
-                  <strong>{t("Perfil privado:")}</strong> {t("O usuário configurou seu perfil como privado")}
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <AppIcon name="perfil" className="h-5 w-5 text-orange-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">
-                  <strong>{t("Usuário inexistente:")}</strong> {t("O perfil que você procura não existe")}
-                </span>
-              </li>
-              <li className="flex items-start gap-3">
-                <AppIcon name="escudo" className="h-5 w-5 text-blue-500 mt-0.5 flex-shrink-0" />
-                <span className="text-gray-700">
-                  <strong>{t("Restrições de acesso:")}</strong> {t("Você precisa estar autenticado para visualizar este perfil")}
-                </span>
-              </li>
-            </ul>
-          </div>
 
           {/* Actions */}
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -86,13 +62,6 @@ const ProfileNotFoundPage = () => {
             >
               <span>{t("Fazer Login")}</span>
             </Link>
-          </div>
-
-          {/* Additional Info */}
-          <div className="mt-8 text-sm text-gray-500">
-            <p>
-              {t("Se você acredita que deveria ter acesso a este perfil, entre em contato com o suporte ou verifique se o usuário compartilhou o link correto.")}
-            </p>
           </div>
         </div>
       </div>
