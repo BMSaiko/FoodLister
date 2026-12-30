@@ -1,11 +1,11 @@
 import React from 'react';
-import { render, screen, fireEvent, act } from '@testing-library/react';
+import { render, screen, fireEvent } from '@testing-library/react';
 import ReleasePopup, { isPopupRoute } from '@/components/releases/ReleasePopup';
 
 let mockPath = '/';
 const mockPush = jest.fn();
 const mockMarkSeen = jest.fn();
-let mockRelease: { version: string; title: string } | null = { version: '1.4.0', title: 'Listas mais rápidas' };
+let mockNotify: { version: string; title: string } | null = { version: '1.4.0', title: 'Listas mais rápidas' };
 
 jest.mock('next/navigation', () => ({
   usePathname: () => mockPath,
@@ -16,28 +16,28 @@ jest.mock('@/contexts/LanguageContext', () => ({
 }));
 jest.mock('@/hooks/releases/useUnseenRelease', () => ({
   __esModule: true,
-  default: () => ({ release: mockRelease, loading: false, markSeen: mockMarkSeen }),
+  default: () => ({ notifyRelease: mockNotify, loading: false, markSeen: mockMarkSeen }),
 }));
 
 beforeEach(() => {
-  window.scrollTo = jest.fn();
   mockPath = '/';
-  mockRelease = { version: '1.4.0', title: 'Listas mais rápidas' };
+  mockNotify = { version: '1.4.0', title: 'Listas mais rápidas' };
   mockPush.mockClear();
   mockMarkSeen.mockClear();
 });
 
-it('mostra o popup com versão e título', () => {
+it('mostra o cartão com versão e título, sem dialog nem overlay', () => {
   render(<ReleasePopup />);
-  expect(screen.getByRole('dialog')).toBeInTheDocument();
+  expect(screen.getByRole('status')).toBeInTheDocument();
+  expect(screen.queryByRole('dialog')).toBeNull();
   expect(screen.getByText(/1\.4\.0/)).toBeInTheDocument();
   expect(screen.getByText('Listas mais rápidas')).toBeInTheDocument();
 });
 
-it('não mostra sem release por ver', () => {
-  mockRelease = null;
+it('não mostra sem aviso de release', () => {
+  mockNotify = null;
   render(<ReleasePopup />);
-  expect(screen.queryByRole('dialog')).toBeNull();
+  expect(screen.queryByRole('status')).toBeNull();
 });
 
 it.each(['/auth/signin', '/auth/signup', '/subscribe/success', '/novidades', '/novidades/1.4.0'])(
@@ -46,9 +46,15 @@ it.each(['/auth/signin', '/auth/signup', '/subscribe/success', '/novidades', '/n
     mockPath = p;
     expect(isPopupRoute(p)).toBe(false);
     render(<ReleasePopup />);
-    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
   },
 );
+
+it('não rouba o foco', () => {
+  render(<ReleasePopup />);
+  expect(document.querySelector('[autofocus]')).toBeNull();
+  expect(document.activeElement).toBe(document.body);
+});
 
 it('«Ver novidades» marca vista e navega para a release', () => {
   render(<ReleasePopup />);
@@ -62,13 +68,4 @@ it('«Agora não» marca vista sem navegar', () => {
   fireEvent.click(screen.getByRole('button', { name: 'Agora não' }));
   expect(mockMarkSeen).toHaveBeenCalledWith('1.4.0');
   expect(mockPush).not.toHaveBeenCalled();
-});
-
-it('Esc fecha e marca vista', () => {
-  jest.useFakeTimers();
-  render(<ReleasePopup />);
-  fireEvent.keyDown(document, { key: 'Escape' });
-  act(() => { jest.advanceTimersByTime(200); });
-  expect(mockMarkSeen).toHaveBeenCalledWith('1.4.0');
-  jest.useRealTimers();
 });

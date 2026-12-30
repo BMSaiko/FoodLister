@@ -7,16 +7,18 @@ import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { compareReleasesDesc } from '@/libs/releases/order';
 
 export const SEEN_KEY = 'fl:release-seen';
+export const FIRST_VISIT_KEY = 'fl:first-visit';
 const SEEN_EVENT = 'fl:release-seen-change';
 
 export interface UnseenRelease {
   version: string;
   title: string;
+  releasedAt: string | null;
 }
 
-function readSeen(): string | null {
+function readKey(key: string): string | null {
   try {
-    return localStorage.getItem(SEEN_KEY);
+    return localStorage.getItem(key);
   } catch {
     return null;
   }
@@ -30,14 +32,25 @@ const releaseLink = (version: string) => `/novidades/${version}`;
 export default function useUnseenRelease() {
   const [latest, setLatest] = useState<UnseenRelease | null>(null);
   const [seen, setSeen] = useState<string | null>(null);
+  const [firstVisit, setFirstVisit] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const { user } = useAuthUser();
   const userId = user?.id ?? null;
 
   useEffect(() => {
     let alive = true;
-    setSeen(readSeen());
-    const sync = (e: Event) => setSeen((e as CustomEvent<string>).detail ?? readSeen());
+    setSeen(readKey(SEEN_KEY));
+    const storedVisit = readKey(FIRST_VISIT_KEY);
+    if (storedVisit) {
+      setFirstVisit(storedVisit);
+    } else {
+      const now = new Date().toISOString();
+      setFirstVisit(now);
+      try {
+        localStorage.setItem(FIRST_VISIT_KEY, now);
+      } catch {}
+    }
+    const sync = (e: Event) => setSeen((e as CustomEvent<string>).detail ?? readKey(SEEN_KEY));
     window.addEventListener(SEEN_EVENT, sync);
     (async () => {
       try {
@@ -49,7 +62,11 @@ export default function useUnseenRelease() {
         const newest = ((data ?? []) as Array<{ version: string; title: string; released_at: string }>).sort(
           compareReleasesDesc,
         )[0];
-        if (alive) setLatest(newest ? { version: newest.version, title: newest.title } : null);
+        if (alive) {
+          setLatest(
+            newest ? { version: newest.version, title: newest.title, releasedAt: newest.released_at ?? null } : null,
+          );
+        }
       } catch {
         if (alive) setLatest(null);
       } finally {
@@ -110,5 +127,12 @@ export default function useUnseenRelease() {
   }, [userId]);
 
   const release = latest && latest.version !== seen ? latest : null;
-  return { release, loading, markSeen };
+  const notifyRelease =
+    release !== null &&
+    (userId !== null ||
+      seen !== null ||
+      (firstVisit !== null && release.releasedAt !== null && release.releasedAt > firstVisit))
+      ? release
+      : null;
+  return { release, notifyRelease, loading, markSeen };
 }
