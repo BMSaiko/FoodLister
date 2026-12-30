@@ -25,6 +25,16 @@ describe('check-i18n bad cases', () => {
     expect(rules.filter((r) => r === 'attribute')).toHaveLength(4);
   });
 
+  it('flags raw text attributes on components', () => {
+    const rules = rulesOf(`const X = () => <ToviLoader text="A carregar..." />;`);
+    expect(rules).toContain('attribute');
+  });
+
+  it('flags fallback literals in text attributes', () => {
+    const rules = rulesOf(`const X = ({ label }) => <div aria-label={label ?? 'A carregar'} />;`);
+    expect(rules).toContain('attribute');
+  });
+
   it('flags conditional branches inside JSX', () => {
     const rules = rulesOf(`const X = ({ ok }) => <div>{ok ? 'A carregar' : 'Erro'}</div>;`);
     expect(rules.filter((r) => r === 'conditional')).toHaveLength(2);

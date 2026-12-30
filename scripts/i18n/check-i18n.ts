@@ -74,7 +74,7 @@ const EXCLUDED_FILES = ['libs/languages.ts'];
 
 const SKIP_FILE_RE = /\.(test|spec|stories|d)\.[jt]sx?$/;
 
-const TEXT_ATTRIBUTES = new Set(['placeholder', 'aria-label', 'title', 'alt']);
+const TEXT_ATTRIBUTES = new Set(['placeholder', 'aria-label', 'title', 'alt', 'text']);
 
 const CONFIG_PROPS = new Set([
   'label',
@@ -526,8 +526,19 @@ export function checkStatic(
       if (node.initializer && ts.isStringLiteral(node.initializer)) {
         push(node.initializer, 'attribute', node.initializer.text);
       } else if (node.initializer && ts.isJsxExpression(node.initializer) && node.initializer.expression) {
-        const text = literalText(node.initializer.expression);
-        if (text !== null) push(node.initializer.expression, 'attribute', text);
+        const expr = node.initializer.expression;
+        const direct = literalText(expr);
+        if (direct !== null) {
+          push(expr, 'attribute', direct);
+        } else if (ts.isBinaryExpression(expr) && LOGICAL_OPS.has(expr.operatorToken.kind)) {
+          const text = literalText(expr.right);
+          if (text !== null) push(expr.right, 'attribute', text);
+        } else if (ts.isConditionalExpression(expr)) {
+          for (const branch of [expr.whenTrue, expr.whenFalse]) {
+            const text = literalText(branch);
+            if (text !== null) push(branch, 'attribute', text);
+          }
+        }
       }
     }
 
