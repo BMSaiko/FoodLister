@@ -1222,6 +1222,18 @@ export const EN: Record<string, string> = {
   "Erro ao criar post": "Error creating post",
   "Erro ao criar workflow": "Error creating workflow",
   "As notas de versão estão em inglês.": "Release notes are in English.",
+  "A carregar perfil...": "Loading profile...",
+  "A pôr a mesa": "Setting the table",
+  "A escolher o melhor prato": "Picking the best dish",
+  "A abrir o teu diário": "Opening your diary",
+  "A procurar sítios novos": "Looking for new places",
+  "Remover gosto": "Remove like",
+  "Gosto nesta lista": "Like in this list",
+  "Entra para dar gosto": "Sign in to like",
+  "Tornar perfil privado": "Make profile private",
+  "Tornar perfil público": "Make profile public",
+  "{name}, sem avaliações": "{name}, no reviews",
+  "{name}, {rating} estrelas": "{name}, {rating} stars",
 };
 
 export function translateKey(key: string, lang: LanguageCode, params?: Record<string, string | number>): string {

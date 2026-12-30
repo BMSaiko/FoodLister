@@ -144,6 +144,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
   onSelect?: (id: string | null) => void;
 }) {
   const { navigate } = useAppNavigation();
+  const { t } = useLanguage();
   const handlers = useMemo(
     () => ({
       click: () => onSelect?.(r.id),
@@ -166,7 +167,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
     <Marker
       position={[r.latitude!, r.longitude!]}
       icon={getRestaurantIcon(active, r.rating)}
-      alt={r.rating == null ? `${r.name}, sem avaliações` : `${r.name}, ${r.rating.toFixed(1)} estrelas`}
+      alt={r.rating == null ? t('{name}, sem avaliações', { name: r.name }) : t('{name}, {rating} estrelas', { name: r.name, rating: r.rating.toFixed(1) })}
       eventHandlers={handlers}
     />
   );
