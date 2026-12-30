@@ -290,12 +290,6 @@ export default function ImageUploader({
           </div>
         </div>
       )}
-
-      <div className="mt-3 text-xs text-[var(--gray-500)] text-center space-y-1">
-        <p>{t("• Upload direto para Cloudinary via API")}</p>
-        <p>{t("• Suporte completo para desktop e mobile")}</p>
-        <p>{t("• Imagens otimizadas automaticamente")}</p>
-      </div>
     </div>
   );
 }
