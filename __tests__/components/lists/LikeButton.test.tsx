@@ -6,6 +6,11 @@ import { queryKeys } from '@/libs/query/keys';
 import { ACTION_TIMEOUT_MS } from '@/libs/query/optimistic';
 import { createTestClient, withClient } from '../../helpers/queryWrapper';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('@/hooks/auth/useAuthUser', () => ({ useAuthUser: () => ({ user: { id: 'A' } }) }));
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'A' }));
 jest.mock('@/components/ui/icons/Icon', () => ({ __esModule: true, default: () => <i /> }));
