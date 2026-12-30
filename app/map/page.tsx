@@ -14,6 +14,7 @@ import { textField, useUrlState } from "@/hooks/navigation/useUrlState";
 import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { hasReviews } from "@/libs/restaurantRating";
 import ToviLoader from "@/components/loading/ToviLoader";
 import { thumbFor, toviFor } from "@/utils/restaurantThumb";
 import { useLanguage } from "@/contexts";
@@ -245,7 +246,7 @@ function MapContent() {
                       <p className="text-sm font-medium text-white/90 truncate group-hover:text-amber-400 transition-colors">{r.name}</p>
                       <p className="text-xs text-white/50 truncate">{r.location || t("Sem localização")}</p>
                     </div>
-                    {r.rating != null && (
+                    {hasReviews(r.rating) && (
                       <span className="text-xs text-amber-400/80 ml-auto flex-shrink-0">★ {r.rating.toFixed(1)}</span>
                     )}
                   </button>

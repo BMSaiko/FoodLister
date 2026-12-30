@@ -9,6 +9,7 @@ import RestaurantImagePlaceholder from '@/components/ui/RestaurantCard/Restauran
 import { CreatorLink } from '@/components/ui/common/CreatorLink';
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { hasReviews } from '@/libs/restaurantRating';
 
 
 export default function HeroRestaurantCard() {
@@ -92,7 +93,7 @@ export default function HeroRestaurantCard() {
         </h2>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mb-3">
-          {hero.rating != null && (
+          {hasReviews(hero.rating) && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur px-2.5 py-1 text-white/90">
               <Icon name="estrela" className="w-4 h-4 text-amber-400 fill-amber-400" />
               {hero.rating.toFixed(1)}

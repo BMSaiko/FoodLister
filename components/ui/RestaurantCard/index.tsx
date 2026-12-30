@@ -10,6 +10,7 @@ import { extractPlaceParts } from "@/utils/googleMapsExtractor";
 import { CreatorLink } from "@/components/ui/common/CreatorLink";
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { hasReviews } from '@/libs/restaurantRating';
 
 interface RestaurantCardProps {
   restaurant: RestaurantWithDetails;
@@ -70,7 +71,7 @@ const RestaurantCard: React.FC<RestaurantCardProps> = ({
           )}
 
           {/* Rating */}
-          {restaurant.rating != null && (
+          {hasReviews(restaurant.rating) && (
             <div className="absolute top-3 left-3 flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded-full px-2.5 py-1">
               <Icon name="estrela" className="w-3 h-3 text-amber-400 fill-amber-400" />
               <span className="text-xs font-semibold text-white">{restaurant.rating.toFixed(1)}</span>
