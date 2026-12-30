@@ -23,7 +23,7 @@ export default function VerificationStatus({
   if (loading) {
     return (
       <div className="p-4 bg-[var(--card-bg)] rounded-md">
-        <p className="text-[var(--gray-500)] text-sm">{t("Carregando status de verificação...")}</p>
+        <p className="text-[var(--gray-500)] text-sm">{t("A carregar status de verificação...")}</p>
       </div>
     );
   }

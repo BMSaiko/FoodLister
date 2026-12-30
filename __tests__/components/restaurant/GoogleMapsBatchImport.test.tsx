@@ -65,7 +65,7 @@ async function extractOne() {
   render(
     <GoogleMapsBatchImport isOpen onClose={jest.fn()} onImportComplete={jest.fn()} />,
   );
-  fireEvent.change(screen.getByPlaceholderText(/Cole URLs do Google Maps/), {
+  fireEvent.change(screen.getByPlaceholderText(/Cola URLs do Google Maps/), {
     target: { value: 'https://maps.google.com/x' },
   });
   fireEvent.click(screen.getByRole('button', { name: /Extrair dados/ }));

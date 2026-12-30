@@ -73,7 +73,7 @@ export default function ReviewForm({
     const newErrors: Record<string, string> = {};
 
     if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
-      newErrors.rating = t('Por favor, selecione uma classificação de 1 a 5 estrelas');
+      newErrors.rating = t('Por favor, seleciona uma classificação de 1 a 5 estrelas');
     }
 
     if (formData.amount_spent !== undefined && formData.amount_spent !== null && (formData.amount_spent <= 0 || isNaN(formData.amount_spent))) {

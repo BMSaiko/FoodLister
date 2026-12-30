@@ -209,7 +209,7 @@ const UserProfilePage = () => {
                   {/* Recent Reviews */}
                   <div>
                     <h3 className="text-lg font-semibold text-white/80 mb-4 flex items-center gap-2">
-                      <Icon name="estrela" className="h-5 w-5 text-amber-400" />{t("Ultimas Reviews")}
+                      <Icon name="estrela" className="h-5 w-5 text-amber-400" />{t("Últimas Reviews")}
                     </h3>
                     {(profile.recentReviews || []).length > 0 ? (
                       <div className="space-y-3">

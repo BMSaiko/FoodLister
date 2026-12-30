@@ -168,7 +168,7 @@ export default function RoulettePage() {
             {t("Onde vamos comer?")}
           </h1>
           <p className="text-base text-white/40 max-w-xl mx-auto">
-            {t("Não consegue decidir? Deixe a roleta escolher o restaurante por si.")}
+            {t("Não consegues decidir? Deixa a roleta escolher o restaurante por ti.")}
           </p>
         </div>
 

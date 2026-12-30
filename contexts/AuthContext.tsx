@@ -247,7 +247,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error;
 
-      toast.success(t('Senha atualizada com sucesso!'));
+      toast.success(t('Password atualizada com sucesso!'));
       return { error: null };
     } catch (error) {
       const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');

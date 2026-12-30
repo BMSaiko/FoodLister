@@ -105,7 +105,7 @@ const UserErrorPage = ({ error, reset }: { error: Error; reset: () => void }) =>
           {/* Additional Info */}
           <div className="mt-8 text-sm text-gray-500">
             <p>
-              {t("Se o problema persistir, por favor entre em contato com o suporte técnico ou tente acessar o perfil mais tarde.")}
+              {t("Se o problema persistir, por favor contacta o suporte técnico ou tenta aceder ao perfil mais tarde.")}
             </p>
           </div>
         </div>

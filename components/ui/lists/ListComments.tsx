@@ -190,7 +190,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
   });
 
   const handleDelete = (commentId: string) => {
-    if (!confirm(t("Tem certeza que deseja eliminar este comentario?"))) return;
+    if (!confirm(t("Tens a certeza que desejas eliminar este comentário?"))) return;
     deleteCommentMutate({ commentId });
   };
 
@@ -293,7 +293,7 @@ export default function ListComments({ listId, isOwner, highlightCommentId }: Li
 
       {comments.length === 0 && failedComments.length === 0 ? (
         <p className="py-4 text-center text-sm text-white/50">
-          {user ? t("Ainda não há comentários. Seja o primeiro!") : t("Faça login para comentar.")}
+          {user ? t("Ainda não há comentários. Sê o primeiro!") : t("Inicia sessão para comentar.")}
         </p>
       ) : (
         <div>

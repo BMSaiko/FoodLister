@@ -123,7 +123,7 @@ describe('useProfileForm', () => {
     let submitResult: any;
     await act(async () => { submitResult = await result.current.handleSubmit(); });
     expect(submitResult).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith('Por favor, corrija os erros no formulário');
+    expect(toast.error).toHaveBeenCalledWith('Por favor, corrige os erros no formulário');
   });
 
   it('handleSubmit calls onSave with valid form', async () => {

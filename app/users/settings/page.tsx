@@ -116,7 +116,7 @@ export default function ProfileSettingsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) { toast.error(t("Por favor, corrija os erros")); return; }
+    if (!validateForm()) { toast.error(t("Por favor, corrige os erros")); return; }
     setIsSubmitting(true);
     try {
       const p = localProfile;
@@ -235,7 +235,7 @@ export default function ProfileSettingsPage() {
                     </label>
                   </div>
                   <div>
-                    <p className="text-sm text-white/60">{t("Clique no icone para alterar a foto")}</p>
+                    <p className="text-sm text-white/60">{t("Clica no ícone para alterar a foto")}</p>
                     <p className="text-xs text-white/25 mt-0.5">{t("JPG, PNG ou GIF. Max 5MB.")}</p>
                   </div>
                 </div>
@@ -350,7 +350,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/80 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors resize-none disabled:opacity-50 ${
                           formErrors.bio ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder={t("Conte um pouco sobre si...")}
+                        placeholder={t("Conta um pouco sobre ti...")}
                         maxLength={500}
                       />
                       <div className="flex justify-between mt-1">

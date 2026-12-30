@@ -30,12 +30,12 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
     setOsmAddress(null);
 
     if (!googleMapsUrl.trim()) {
-      setError(t('Por favor, insira uma URL do Google Maps'));
+      setError(t('Por favor, insere uma URL do Google Maps'));
       return;
     }
 
     if (!isValidGoogleMapsUrl(googleMapsUrl)) {
-      setError(t('URL inválida. Por favor, insira um link válido do Google Maps'));
+      setError(t('URL inválida. Por favor, insere um link válido do Google Maps'));
       return;
     }
 
@@ -148,7 +148,7 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
               </div>
               <div>
                 <h2 className="text-xl font-bold">{t("Importar do Google Maps")}</h2>
-                <p className="text-amber-200 text-sm">{t("Extraia informações automaticamente")}</p>
+                <p className="text-amber-200 text-sm">{t("Extrai informações automaticamente")}</p>
               </div>
             </div>
             <button
@@ -175,19 +175,19 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
                     <ol className="text-sm text-[var(--amber-800)] space-y-1">
                       <li className="flex items-center gap-2">
                         <span className="w-5 h-5 bg-[var(--amber-600)] text-white rounded-full flex items-center justify-center text-xs font-medium">1</span>
-                        {t("Abra o Google Maps no navegador ou app móvel")}
+                        {t("Abre o Google Maps no navegador ou app móvel")}
                       </li>
                       <li className="flex items-center gap-2">
                         <span className="w-5 h-5 bg-[var(--amber-600)] text-white rounded-full flex items-center justify-center text-xs font-medium">2</span>
-                        {t("Encontre e selecione o restaurante")}
+                        {t("Encontra e seleciona o restaurante")}
                       </li>
                       <li className="flex items-center gap-2">
                         <span className="w-5 h-5 bg-[var(--amber-600)] text-white rounded-full flex items-center justify-center text-xs font-medium">3</span>
-                        {t("Partilhe ou copie o link (suporta links curtos de mobile)")}
+                        {t("Partilha ou copia o link (suporta links curtos de mobile)")}
                       </li>
                       <li className="flex items-center gap-2">
                         <span className="w-5 h-5 bg-[var(--amber-600)] text-white rounded-full flex items-center justify-center text-xs font-medium">4</span>
-                        {t('Cole aqui e clique em "Extrair"')}
+                        {t('Cola aqui e clica em "Extrair"')}
                       </li>
                     </ol>
                     <p className="text-xs text-[var(--amber-700)] mt-2 flex items-center gap-1">
@@ -236,7 +236,7 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
                 </div>
                   <p className="text-xs text-white/50 mt-2 flex items-center gap-1">
                     <Icon name="externo" className="h-3 w-3" />
-                    {t("Cole o link do restaurante (completo ou curto)")}
+                    {t("Cola o link do restaurante (completo ou curto)")}
                   </p>
               </div>
 
@@ -334,12 +334,12 @@ export default function GoogleMapsModal({ isOpen, onClose, onSubmit }: GoogleMap
                     <div className="mb-4">
                       <label className="block text-sm font-medium text-white/60 mb-2 flex items-center gap-2">
                         <Icon name="casa-pin" className="h-4 w-4 text-[var(--purple-500)]" />
-                        {t("Buscando endereço via OpenStreetMap...")}
+                        {t("A buscar endereço via OpenStreetMap...")}
                       </label>
                       <div className="bg-purple-500/[0.08] border border-[var(--purple-200)] rounded-lg p-3">
                         <div className="flex items-center gap-2">
                           <ToviSpinner className="h-4 w-4 text-[var(--purple-600)]" />
-                          <span className="text-sm text-[var(--purple-700)]">{t("Buscando endereço...")}</span>
+                          <span className="text-sm text-[var(--purple-700)]">{t("A buscar endereço...")}</span>
                         </div>
                       </div>
                     </div>

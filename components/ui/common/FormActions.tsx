@@ -46,7 +46,7 @@ export default function FormActions({
         </span>
         <span className={`col-start-1 row-start-1 flex items-center justify-center gap-2 ${loading ? '' : 'invisible'}`}>
           <ToviSpinner className="h-4 w-4" />
-          <span className="hidden sm:inline">{t('Salvando...')}</span>
+          <span className="hidden sm:inline">{t('A guardar...')}</span>
         </span>
       </button>
     </div>

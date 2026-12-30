@@ -153,7 +153,7 @@ function SignUpForm() {
           <p className="text-center text-sm mt-3">
             {t("Já tens conta?")}{" "}
             <FadeLink href="/auth/signin" className="inline-flex items-center min-h-[44px] underline underline-offset-[3px] font-medium hover:underline-offset-[5px] transition-all">
-              {t("Faça login")}
+              {t("Inicia sessão")}
             </FadeLink>
           </p>
         </div>

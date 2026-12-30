@@ -77,7 +77,7 @@ export default function MealDetailsStep({
 
       <div>
         <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
-          {t("Duracao (min)")}
+          {t("Duração (min)")}
         </label>
         <div className="flex gap-2">
           {[30, 60, 90, 120, 180].map((d) => (

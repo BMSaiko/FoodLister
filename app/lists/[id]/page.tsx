@@ -69,7 +69,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
   const handleShareList = async () => {
     if (!list) return;
-    await share({ title: list.name, text: list.description || t('Ve a lista "{name}" no FoodLister!', { name: list.name }), url: `/lists/${id}` });
+    await share({ title: list.name, text: list.description || t('Vê a lista "{name}" no FoodLister!', { name: list.name }), url: `/lists/${id}` });
   };
 
   const { mutate: deleteListMutate } = useOptimisticAction<{ listId: string }, SavedListsEntry[] | undefined>({
@@ -126,7 +126,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
   const handleDeleteList = () => {
     if (!list) return;
-    if (!confirm(t('Tem certeza que deseja eliminar a lista "{name}"?', { name: list.name }))) return;
+    if (!confirm(t('Tens a certeza que desejas eliminar a lista "{name}"?', { name: list.name }))) return;
     setDeleting(true);
     deleteListMutate({ listId: id });
     router.push('/lists');

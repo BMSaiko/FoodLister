@@ -18,7 +18,7 @@ describe('VerificationStatus', () => {
   it('should show loading state', () => {
     mockUseVerification.mockReturnValue({ status: null, loading: true });
     render(<LanguageProvider><VerificationStatus /></LanguageProvider>);
-    expect(screen.getByText('Carregando status de verificação...')).toBeDefined();
+    expect(screen.getByText('A carregar status de verificação...')).toBeDefined();
   });
 
   it('should show unavailable when no status', () => {

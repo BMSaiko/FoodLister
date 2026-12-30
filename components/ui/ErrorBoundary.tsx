@@ -28,7 +28,7 @@ const ErrorFallback = ({ onRetry }: { onRetry: () => void }) => {
           {t('Algo correu mal')}
         </h2>
         <p className="text-sm text-[var(--foreground-secondary)] mb-6">
-          {t('Ocorreu um erro inesperado. Por favor, tente recarregar a página.')}
+          {t('Ocorreu um erro inesperado. Por favor, tenta recarregar a página.')}
         </p>
         <div className="flex items-center justify-center gap-3">
           <button

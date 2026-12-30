@@ -54,7 +54,7 @@ export default function EmailVerification({ email, onVerificationSent }: EmailVe
               value={emailInput}
               onChange={(e) => setEmailInput(e.target.value)}
               className="w-full px-3 py-2 border border-[var(--gray-200)] rounded-md focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
-              placeholder={t("seu@email.com")}
+              placeholder={t("nome@exemplo.pt")}
               required
               disabled={loading}
             />
@@ -71,7 +71,7 @@ export default function EmailVerification({ email, onVerificationSent }: EmailVe
             disabled={loading || !emailInput}
             className="w-full px-4 py-2 bg-[var(--primary)] text-white rounded-md hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
-            {loading ? t('Enviando...') : t('Reenviar Email de Verificação')}
+            {loading ? t('A enviar...') : t('Reenviar Email de Verificação')}
           </button>
         </form>
       )}

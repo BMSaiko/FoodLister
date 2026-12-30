@@ -57,14 +57,14 @@ export default function ImageUploader({
     // Handle rejected files
     if (rejectedFiles.length > 0) {
       const rejection = rejectedFiles[0];
-      let errorMessage = 'Arquivo rejeitado';
+      let errorMessage = 'Ficheiro rejeitado';
 
       if (rejection.errors.some(error => error.code === 'file-too-large')) {
         errorMessage = 'A imagem deve ter no máximo 10MB';
       } else if (rejection.errors.some(error => error.code === 'file-invalid-type')) {
-        errorMessage = 'Tipo de arquivo não suportado. Use JPG, PNG, GIF, WebP, HEIC, etc.';
+        errorMessage = 'Tipo de ficheiro não suportado. Usa JPG, PNG, GIF, WebP, HEIC, etc.';
       } else {
-        errorMessage = rejection.errors[0]?.message || 'Arquivo rejeitado';
+        errorMessage = rejection.errors[0]?.message || 'Ficheiro rejeitado';
       }
 
       setUploadState({
@@ -211,11 +211,11 @@ export default function ImageUploader({
 
           <div className="space-y-2">
             {uploadState.isUploading ? (
-              <p className="text-lg font-medium text-[var(--primary)]">{t('Fazendo upload...')}</p>
+              <p className="text-lg font-medium text-[var(--primary)]">{t('A enviar...')}</p>
             ) : (
               <>
                 <p className="text-base font-semibold text-[var(--gray-700)]">
-                  {isDragActive ? t('Solte a imagem aqui') : isMobile === true ? t('Tirar Foto ou Selecionar') : t('Arraste imagens ou clique para enviar')}
+                  {isDragActive ? t('Solta a imagem aqui') : isMobile === true ? t('Tirar Foto ou Selecionar') : t('Arrasta imagens ou clica para enviar')}
                 </p>
                 <p className="text-sm text-[var(--gray-500)]">
                   {t("JPG, PNG, GIF, WebP, HEIC · até 10MB · máx.")} {maxFiles}
@@ -227,7 +227,7 @@ export default function ImageUploader({
                 )}
                 {isMobile === false && (
                   <p className="text-xs text-[var(--gray-400)] mt-2">
-                    {t("arraste para cá ou clique para selecionar")}
+                    {t("arrasta para cá ou clica para selecionar")}
                   </p>
                 )}
               </>
@@ -239,14 +239,14 @@ export default function ImageUploader({
       {uploadState.isUploading && uploadState.multipleProgress && (
         <div className="mt-3 flex items-center justify-center text-[var(--blue-600)] text-sm">
           <ToviSpinner className="h-4 w-4 mr-2" />
-          {t("Enviando {current} de {total} imagens...", { current: uploadState.multipleProgress.current, total: uploadState.multipleProgress.total })}
+          {t("A enviar {current} de {total} imagens...", { current: uploadState.multipleProgress.current, total: uploadState.multipleProgress.total })}
         </div>
       )}
 
       {uploadState.isUploading && !uploadState.multipleProgress && (
         <div className="mt-3 flex items-center justify-center text-[var(--blue-600)] text-sm">
           <ToviSpinner className="h-4 w-4 mr-2" />
-          {t("Fazendo upload da imagem...")}
+          {t("A enviar a imagem...")}
         </div>
       )}
 

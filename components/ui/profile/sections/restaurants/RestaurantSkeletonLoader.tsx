@@ -23,10 +23,10 @@ const RestaurantSkeletonLoader: React.FC<RestaurantSkeletonLoaderProps> = ({
         <div className="text-center py-4">
           <div className="flex items-center justify-center gap-3 text-[var(--amber-600)]">
             <ToviLoader size="sm" />
-            <span className="text-lg font-medium">{message ?? t('Carregando todos os restaurantes...')}</span>
+            <span className="text-lg font-medium">{message ?? t('A carregar todos os restaurantes...')}</span>
           </div>
           <p className="text-sm text-[var(--gray-500)] mt-2">
-            {t('Por favor, aguarde enquanto carregamos todos os restaurantes...')}
+            {t('Por favor, aguarda enquanto carregamos todos os restaurantes...')}
           </p>
         </div>
       )}

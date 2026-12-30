@@ -104,7 +104,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
             icon={isLoadingMore ? undefined : <Icon name="estrela" className="h-4 w-4" />}
             fullWidth={false}
           >
-            {isLoadingMore ? t("Carregando...") : t("Carregar mais avaliações")}
+            {isLoadingMore ? t("A carregar...") : t("Carregar mais avaliações")}
           </TouchButton>
         </div>
       )}

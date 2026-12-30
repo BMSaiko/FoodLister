@@ -141,7 +141,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
             icon={isLoadingMore ? undefined : <AppIcon name="lista" className="h-4 w-4" />}
             fullWidth={false}
           >
-            {isLoadingMore ? t('Carregando...') : t('Carregar mais listas')}
+            {isLoadingMore ? t('A carregar...') : t('Carregar mais listas')}
           </TouchButton>
         </div>
       )}

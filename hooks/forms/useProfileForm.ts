@@ -128,7 +128,7 @@ export const useProfileForm = (options: UseProfileFormOptions) => {
     }
 
     if (!validateForm()) {
-      toast.error(t('Por favor, corrija os erros no formulário'));
+      toast.error(t('Por favor, corrige os erros no formulário'));
       return false;
     }
 
