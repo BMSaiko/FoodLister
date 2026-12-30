@@ -70,7 +70,6 @@ INSERT INTO cuisine_types (name, description, icon) VALUES
 ('Japanese', 'Sushi, ramen, and Japanese dishes', '🍣'),
 ('Chinese', 'Chinese cuisine and dim sum', '🥢'),
 ('Indian', 'Indian curries and spices', '🌶️'),
-('Mediterranean', 'Mediterranean healthy cuisine', '🥗'),
 ('Mexican', 'Tacos, burritos, and Mexican dishes', '🌮'),
 ('Thai', 'Thai curries and street food', '🌶️'),
 ('American', 'Burgers, BBQ, and American classics', '🍔'),
@@ -88,7 +87,6 @@ INSERT INTO cuisine_types (name, description, icon) VALUES
 ('Ethiopian', 'Ethiopian injera and stews', '🥘'),
 ('Caribbean', 'Caribbean jerk and tropical flavors', '🏝️'),
 ('African', 'African traditional dishes', '🌍'),
-('Fusion', 'Fusion and international cuisine', '🌍'),
 ('Vegetarian', 'Vegetarian-focused cuisine', '🥗'),
 ('Vegan', 'Vegan-exclusive cuisine', '🌱'),
 ('Seafood', 'Seafood and fish specialties', '🐟'),
@@ -102,7 +100,6 @@ INSERT INTO cuisine_types (name, description, icon) VALUES
 ('Casual Dining', 'Casual restaurant experience', '🍴'),
 ('Street Food', 'Street food and food trucks', '🚚'),
 ('Home Cooking', 'Home-style and comfort food', '🏠'),
-('Organic', 'Organic and healthy options', '🍎'),
 ('Gluten-free', 'Gluten-free specialized cuisine', '🌾') ON CONFLICT DO NOTHING;
 
 -- Note: You may need to add sample data to the junction tables
