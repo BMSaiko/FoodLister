@@ -184,7 +184,7 @@ function ListsContent() {
             {/* Chips (mobile) */}
             {!error && allTags.length > 0 && (
               <div className="min-[900px]:hidden mb-5 grid gap-3">
-                <div className="overflow-x-auto tag-filter-scroll pb-2 -mx-4 px-4" role="group" aria-label={t('Filtrar por etiqueta')}>
+                <div className="overflow-x-auto tag-filter-scroll scrollbar-hide pb-2 -mx-4 px-4" role="group" aria-label={t('Filtrar por etiqueta')}>
                   <div className="flex gap-2 min-w-max">
                     <button type="button" aria-pressed={!activeTag} onClick={() => setView({ tag: '' })} className={chipCls(!activeTag)}>
                       {t('Todas')} <small className="font-mono text-[11px] opacity-70">{lists.length}</small>

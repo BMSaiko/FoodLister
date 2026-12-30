@@ -59,7 +59,7 @@ export default function MealDetailsStep({
         <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
           {t("Tipo de refeição")}
         </label>
-        <div className="flex gap-2 overflow-x-auto pb-1" style={{ scrollbarWidth: "none" }}>
+        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-hide">
           {mealTypes.map((type) => (
             <button
               key={type.value}
