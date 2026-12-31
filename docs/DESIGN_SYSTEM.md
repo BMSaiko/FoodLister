@@ -179,7 +179,10 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 - **Props:** `restaurants[]`, `selectedId`
 
 ### `<Skeleton>`
-- **Description:** Esqueleto de loading com pulse shimmer.
+- **Description:** Peça base de carregamento. Cada ecrã tem o seu skeleton em `components/skeletons/`, usado pelo `loading.tsx` e pela página, anunciado uma vez por `SkeletonStatus`. Estados por rota: `docs/reference/ui-states.md`.
+
+### `<EmptyState>` / `<ErrorState>`
+- **Description:** `EmptyState` é o único estado vazio (título, explicação, ação). `ErrorState` assenta nele, com `role="alert"` e «Tentar de novo»; um 404 mostra «não encontrado» sem repetir.
 
 ### `<Tooltip>`
 - **Description:** Tooltip component (radix-ui).
@@ -256,7 +259,9 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 | `particle-burst` | celebration after submit | CSS var `--tx/--ty` per particle |
 | `loader-spin/spin-reverse/pulse` | loaders | com `prefers-reduced-motion` |
 
-**Prefers-reduced-motion:** Desliga loaders. Resto não tem override explícito (gap conhecido — potential a11y improvement).
+**Entrada de página:** `page-enter` (só opacidade, 200 ms) no conteúdo; a Navbar não se mexe.
+
+**Prefers-reduced-motion:** um bloco no fim de `app/globals.css` encurta animações e transições e impede repetições; `MotionConfig reducedMotion="user"` faz o mesmo no `motion`. Prova: `e2e/perf/reduced-motion.spec.ts`.
 
 ## Glass System (efeito distintivo)
 

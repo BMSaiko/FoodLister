@@ -19,9 +19,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - per-viewer form drafts kept across session expiry, with restore and discard
 - safe repetition of writes with a client id: creating a list, scheduling a meal, commenting or creating a restaurant no longer duplicates on retry
 - failed comments in a list show retry and discard instead of disappearing
+- every screen has a loading skeleton shaped like its content, announced once to screen readers
+- failed loads show an error with retry, apart from "not found" and from empty results
+- the content of a new page fades in while the navigation bar stays still
+- with reduced motion requested, nothing moves or loops
 
 ### Fixed
 
+- the lists header no longer pushes the grid down while the session loads
 - internal navigation no longer reloads the document, and lint rejects new page reloads
 - header no longer overflows phones from 360 px wide when signed in
 - list detail no longer renders in a loop that blocked opening a restaurant from it
