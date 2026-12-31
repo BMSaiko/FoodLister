@@ -1,5 +1,6 @@
 'use client';
 
+import { blockOfflineNavigation } from '@/libs/network/navigationGuard';
 import { usePathname, useRouter } from 'next/navigation';
 import { useLanguage } from '@/contexts/LanguageContext';
 import useUnseenRelease from '@/hooks/releases/useUnseenRelease';
@@ -24,7 +25,7 @@ export default function ReleasePopup() {
   const dismiss = () => void markSeen(notifyRelease.version);
   const open = () => {
     dismiss();
-    router.push(`/novidades/${notifyRelease.version}`);
+    if (!blockOfflineNavigation(`/novidades/${notifyRelease.version}`)) router.push(`/novidades/${notifyRelease.version}`);
   };
 
   return (

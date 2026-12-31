@@ -20,6 +20,7 @@ import LoadingProvider from '@/components/loading/LoadingProvider';
 import PageEntrance from '@/components/transitions/PageEntrance';
 import ServiceWorkerManager from '@/components/pwa/ServiceWorkerManager';
 import ConnectionBanner from '@/components/pwa/ConnectionBanner';
+import OfflineNavigationGuard from '@/components/pwa/OfflineNavigationGuard';
 import UpdateNotice from '@/components/pwa/UpdateNotice';
 
 export default function ClientLayout({ children, pwaDisabled = false }) {
@@ -38,6 +39,7 @@ export default function ClientLayout({ children, pwaDisabled = false }) {
           <GlobalSearch />
           <ServiceWorkerManager disabled={pwaDisabled} />
           <UpdateNotice />
+          <OfflineNavigationGuard />
           <ConnectionBanner />
           <ReleasePopup />
           <MapSelectorModal />

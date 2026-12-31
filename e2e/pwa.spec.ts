@@ -132,11 +132,29 @@ test('the kill switch unregisters the worker and empties the caches', async ({ p
 });
 
 test('serves the worker uncached as javascript', async ({ request }) => {
-  for (const env of [{}, { PWA_DISABLED: '1' }]) {
+  for (const env of [{ PWA_DISABLED: '0' }, { PWA_DISABLED: '1' }]) {
     await serve(env);
     const response = await request.get('/sw.js');
     expect(response.status()).toBe(200);
     expect(response.headers()['cache-control']).toBe('no-cache');
     expect(response.headers()['content-type']).toContain('javascript');
   }
+});
+
+test('keeps the screen and warns when a destination is tapped offline', async ({ page, context }) => {
+  await serve();
+  await controlled(page);
+  await page.goto('/restaurants');
+  await page.goto('/');
+  await page.locator('a[href="/restaurants"]:visible').first().click();
+  await expect(page).toHaveURL(/\/restaurants$/);
+  await page.evaluate(() => Object.assign(window, { marker: true }));
+  await context.setOffline(true);
+  await expect(page.getByRole('status').filter({ hasText: 'Sem ligação.' })).toBeVisible({ timeout: 100 });
+  await page.locator('a[href="/lists"]:visible').first().click();
+  await expect(page.getByText('Precisas de ligação para abrir esta página.')).toBeVisible();
+  await expect(page).toHaveURL(/\/restaurants$/);
+  expect(await page.evaluate(() => 'marker' in window)).toBe(true);
+  await context.setOffline(false);
+  await expect(page.getByText('Ligação reposta')).toBeVisible();
 });

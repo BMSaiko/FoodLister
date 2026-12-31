@@ -1,5 +1,6 @@
 'use client';
 
+import { blockOfflineNavigation } from '@/libs/network/navigationGuard';
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
@@ -205,7 +206,7 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
     readPressRef.current = null;
     if (pressed !== null) onRead(pressed);
     else if (!notification.read) onRead(notification.id);
-    if (notification.link) router.push(notification.link);
+    if (notification.link && !blockOfflineNavigation(notification.link)) router.push(notification.link);
   };
 
   return (

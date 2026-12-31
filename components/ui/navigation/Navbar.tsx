@@ -145,8 +145,8 @@ export default function Navbar() {
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     clearFiltersFromContext();
-    await signOut();
-    navigate('/');
+    const { error } = await signOut();
+    if (!error) navigate('/');
   };
 
   return (

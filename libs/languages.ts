@@ -35,6 +35,8 @@ export const EN: Record<string, string> = {
   'Sem ligação.': 'Offline.',
   'Ligação lenta...': 'Slow connection...',
   'Ligação reposta': 'Back online',
+  'Precisas de ligação para abrir esta página.': 'You need a connection to open this page.',
+  'Precisas de ligação para sair. A tua sessão continua aberta.': 'You need a connection to sign out. You are still signed in.',
   // F1 core
   'Nenhum resultado encontrado': 'No results found',
   'Não encontramos nenhum restaurante que corresponda a "{q}".': 'No restaurant matches "{q}".',

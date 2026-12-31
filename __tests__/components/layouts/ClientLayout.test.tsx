@@ -24,6 +24,7 @@ jest.mock('@/components/releases/ReleasePopup', () => () => null);
 jest.mock('@/components/ui/RestaurantManagement/MapSelectorModal', () => () => null);
 jest.mock('@/components/transitions/PageEntrance', () => ({ children }: { children: React.ReactNode }) => children);
 jest.mock('@/components/pwa/ConnectionBanner', () => () => null);
+jest.mock('@/components/pwa/OfflineNavigationGuard', () => () => null);
 
 describe('ClientLayout', () => {
   it('shows the navigation progress bar inside the language provider', async () => {
