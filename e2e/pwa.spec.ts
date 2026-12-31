@@ -1,0 +1,142 @@
+import { test, expect, type Page } from '@playwright/test';
+import { ORIGIN, startApp, startLegacyApp, type TestServer } from './pwaServer';
+
+test.describe.configure({ mode: 'serial' });
+test.use({ baseURL: ORIGIN, serviceWorkers: 'allow', viewport: { width: 390, height: 844 } });
+
+let server: TestServer | null = null;
+
+const serve = async (env: Record<string, string> = {}) => {
+  await server?.stop();
+  server = await startApp(env);
+};
+
+test.afterEach(async () => {
+  await server?.stop();
+  server = null;
+});
+
+const controlled = async (page: Page) => {
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    if (!navigator.serviceWorker.controller) {
+      await new Promise(resolve => navigator.serviceWorker.addEventListener('controllerchange', resolve, { once: true }));
+    }
+  });
+};
+
+const cachedPaths = (page: Page) =>
+  page.evaluate(async () => {
+    const entries: string[] = [];
+    for (const name of await caches.keys()) {
+      for (const request of await (await caches.open(name)).keys()) {
+        entries.push(`${name} ${new URL(request.url).pathname}`);
+      }
+    }
+    return entries;
+  });
+
+const ALLOWED = /^foodlister-(offline|static)-\S+ (\/offline(\.html|\.css|\.js|-tovi\.svg)|\/_next\/static\/.+)$/;
+
+for (const path of ['/', '/restaurants', '/lists/abc']) {
+  test(`offline visit to ${path} shows the offline page and recovers`, async ({ page, context }) => {
+    await serve();
+    await controlled(page);
+    await context.setOffline(true);
+    const failed: string[] = [];
+    page.on('requestfailed', request => failed.push(request.url()));
+    const started = Date.now();
+    await page.goto(path);
+    await expect(page.getByRole('heading', { name: 'Estás sem ligação' })).toBeVisible();
+    expect(Date.now() - started).toBeLessThan(1000);
+    expect(failed.filter(url => url.includes('/offline'))).toEqual([]);
+    const back = Date.now();
+    await context.setOffline(false);
+    await expect(page.getByRole('heading', { name: 'Estás sem ligação' })).toBeHidden({ timeout: 5000 });
+    expect(Date.now() - back).toBeLessThan(5000);
+    expect(new URL(page.url()).pathname).toBe(path);
+  });
+}
+
+test('a stopped server shows the offline page in the chosen language and recovers', async ({ page }) => {
+  await serve();
+  await controlled(page);
+  await page.evaluate(() => localStorage.setItem('foodlister_lang', 'en'));
+  await server?.stop();
+  await page.goto('/restaurants');
+  await expect(page.getByRole('heading', { name: "You're offline" })).toBeVisible();
+  await serve();
+  await expect(page.getByRole('heading', { name: "You're offline" })).toBeHidden({ timeout: 8000 });
+});
+
+test('caches hold only the offline page and static assets', async ({ page }) => {
+  await serve();
+  await controlled(page);
+  for (const path of ['/restaurants', '/lists', '/meals', '/notifications']) await page.goto(path);
+  await page.evaluate(() => fetch('/api/restaurants').catch(() => null));
+  const entries = await cachedPaths(page);
+  expect(entries.length).toBeGreaterThan(4);
+  expect(entries.filter(entry => !ALLOWED.test(entry))).toEqual([]);
+  await page.evaluate(async () => {
+    const names = await caches.keys();
+    await (await caches.open(names[0])).put('/api/leak', new Response('secret'));
+  });
+  expect((await cachedPaths(page)).filter(entry => !ALLOWED.test(entry))).toHaveLength(1);
+});
+
+test('a new build waits for the person and reloads only when asked', async ({ page, context }) => {
+  await serve({ PWA_BUILD_ID: 'build-a' });
+  await controlled(page);
+  const other = await context.newPage();
+  await other.goto('/restaurants');
+  await page.evaluate(() => Object.assign(window, { marker: true }));
+  await serve({ PWA_BUILD_ID: 'build-b' });
+  await page.evaluate(async () => (await navigator.serviceWorker.getRegistration())?.update());
+  await expect(page.getByText('Nova versão disponível')).toBeVisible();
+  expect(await page.evaluate(() => 'marker' in window)).toBe(true);
+  await Promise.all([page.waitForEvent('load'), page.getByRole('button', { name: 'Atualizar' }).click()]);
+  expect(await page.evaluate(() => 'marker' in window)).toBe(false);
+  await expect.poll(async () => (await cachedPaths(page)).some(entry => entry.startsWith('foodlister-offline-build-b'))).toBe(true);
+  await other.locator('a[href="/lists"]:visible').first().click();
+  await expect(other).toHaveURL(/\/lists$/);
+});
+
+test('replaces the legacy next-pwa worker and its caches', async ({ page }) => {
+  server = await startLegacyApp();
+  await page.goto('/');
+  await page.evaluate(async () => {
+    await navigator.serviceWorker.register('/sw.js');
+    await navigator.serviceWorker.ready;
+    for (const name of ['start-url', 'apis']) await (await caches.open(name)).put('/api/old', new Response('old'));
+  });
+  await serve();
+  let loads = 0;
+  page.on('load', () => (loads += 1));
+  await page.goto('/');
+  await expect.poll(async () => (await cachedPaths(page)).filter(entry => !ALLOWED.test(entry)), { timeout: 15000 }).toEqual([]);
+  expect((await page.evaluate(() => caches.keys())).every(name => name.startsWith('foodlister-'))).toBe(true);
+  await page.waitForTimeout(1000);
+  expect(loads).toBe(1);
+});
+
+test('the kill switch unregisters the worker and empties the caches', async ({ page }) => {
+  await serve();
+  await controlled(page);
+  await serve({ PWA_DISABLED: '1' });
+  await page.reload();
+  await page.reload();
+  await expect.poll(() => page.evaluate(async () => (await navigator.serviceWorker.getRegistrations()).length)).toBe(0);
+  await expect.poll(() => page.evaluate(async () => (await caches.keys()).length)).toBe(0);
+  await expect(page.locator('body')).not.toBeEmpty();
+});
+
+test('serves the worker uncached as javascript', async ({ request }) => {
+  for (const env of [{}, { PWA_DISABLED: '1' }]) {
+    await serve(env);
+    const response = await request.get('/sw.js');
+    expect(response.status()).toBe(200);
+    expect(response.headers()['cache-control']).toBe('no-cache');
+    expect(response.headers()['content-type']).toContain('javascript');
+  }
+});
