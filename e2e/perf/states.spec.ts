@@ -14,6 +14,7 @@ import {
 const RSC_DELAY_MS = 1500;
 const LOADING_SIGNAL = '.animate-pulse, [role="status"]';
 const MAIN_REPS = 10;
+const INPUT_GRACE_MS = 1500;
 
 interface RouteSpec {
   path: string;
@@ -123,6 +124,7 @@ test('detecta um salto de 20 px injetado', async ({ context }) => {
   await armShift(page);
   await page.goto('/lists', { waitUntil: 'commit' });
   await page.locator('main').first().waitFor({ state: 'visible', timeout: 4000 });
+  await page.waitForFunction((after) => performance.now() > after, INPUT_GRACE_MS);
   await page.evaluate(() => {
     const spacer = document.createElement('div');
     spacer.style.height = '20px';

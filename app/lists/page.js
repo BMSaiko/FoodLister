@@ -83,7 +83,8 @@ function ListGrid({ lists, restored, userId, onDelete }) {
 }
 
 function ListsContent() {
-  const { user } = useAuthUser();
+  const { user, loading: authLoading } = useAuthUser();
+  const signedIn = authLoading || Boolean(user);
   const { t } = useLanguage();
   const SORTS = {
     recent: { label: t('Mais recentes'), fn: sortFns.recent },
@@ -162,14 +163,14 @@ function ListsContent() {
                 <h1 className="text-3xl md:text-4xl font-extrabold text-[var(--foreground)] tracking-tighter leading-tight">
                   {searchQuery
                     ? t('Resultados para "{q}"', { q: searchQuery })
-                    : user
+                    : signedIn
                       ? t('As Tuas Listas')
                       : t('Listas públicas')}
                 </h1>
-                <p className="text-[var(--foreground-secondary)] mt-1.5">
+                <p className="text-[var(--foreground-secondary)] mt-1.5 min-h-[2lh] sm:min-h-0">
                   {searchQuery
                     ? t('{count} lista(s) encontrada(s)', { count: filteredLists.length })
-                    : user
+                    : signedIn
                       ? t('Organiza os teus restaurantes em listas personalizadas')
                       : t('Restaurantes organizados pela comunidade')}
                 </p>

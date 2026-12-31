@@ -39,7 +39,7 @@ export default function ListsSkeleton() {
                   <h1 className="text-3xl md:text-4xl font-extrabold text-[var(--foreground)] tracking-tighter leading-tight">
                     {t('As Tuas Listas')}
                   </h1>
-                  <p className="text-[var(--foreground-secondary)] mt-1.5">
+                  <p className="text-[var(--foreground-secondary)] mt-1.5 min-h-[2lh] sm:min-h-0">
                     {t('Organiza os teus restaurantes em listas personalizadas')}
                   </p>
                 </div>
