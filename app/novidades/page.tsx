@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Container } from '@/components/ui/Container';
 import ReleaseFeed from '@/components/releases/ReleaseFeed';
+import { NovidadesHeading } from '@/components/releases/NovidadesHeading';
 import NovidadesError from '@/components/releases/NovidadesError';
 import { getPublicServerClient } from '@/libs/supabase/server';
 import { cacheOrSet } from '@/libs/cache';
@@ -34,10 +35,7 @@ export default async function NovidadesPage() {
           <div className="mb-8 flex items-center gap-4">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/mascot/tovi-feliz.svg" alt="" aria-hidden="true" width={72} height={72} />
-            <div>
-              <h1 className="text-3xl font-bold text-[var(--foreground)]">Novidades</h1>
-              <p className="text-[var(--gray-500)]">O que mudou no FoodLister, versão a versão.</p>
-            </div>
+            <NovidadesHeading />
           </div>
           {failed ? <NovidadesError /> : <ReleaseFeed releases={releases} hasMore={hasMore} />}
         </main>

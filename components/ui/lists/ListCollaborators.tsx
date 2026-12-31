@@ -9,6 +9,7 @@ import Icon from '@/components/ui/icons/Icon';
 import { useListPart } from '@/hooks/lists/useListPart';
 import { useOptimisticAction } from '@/libs/query/optimistic';
 import { HttpError } from '@/libs/query/fetcher';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface Collaborator {
   id: string;
@@ -44,6 +45,7 @@ const MIN_QUERY_LENGTH = 2;
 const NO_COLLABORATORS: Collaborator[] = [];
 
 export default function ListCollaborators({ listId, isOwner }: ListCollaboratorsProps) {
+  const { t } = useLanguage();
   const { data, loading, queryKey } = useListPart<CollaboratorsCache>(listId, 'collaborators');
   const collaborators = data?.collaborators ?? NO_COLLABORATORS;
   const [selectedUser, setSelectedUser] = useState<UserSuggestion | null>(null);
@@ -114,7 +116,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
 
   const handleSelectUser = (user: UserSuggestion) => {
     if (collaborators.some((c) => c.user_id === user.id)) {
-      toast.error("Utilizador já é colaborador");
+      toast.error(t("Utilizador já é colaborador"));
       return;
     }
     setSelectedUser(user);
@@ -166,7 +168,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
   const handleAddCollaborator = (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedUser) {
-      toast.error("Pesquisa e seleciona um utilizador");
+      toast.error(t("Pesquisa e seleciona um utilizador"));
       return;
     }
     addCollaboratorMutate({ user: selectedUser, role });
@@ -223,7 +225,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
   });
 
   const handleRemoveCollaborator = (userId: string) => {
-    if (!confirm("Remover este colaborador?")) return;
+    if (!confirm(t("Remover este colaborador?"))) return;
     removeCollaboratorMutate({ userId });
   };
 
@@ -239,30 +241,30 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
     );
   }
 
-  const roleLabel = (r: string) => (r === "editor" ? "editor" : "visualizador");
+  const roleLabel = (r: string) => (r === "editor" ? t("editor") : t("visualizador"));
 
   return (
     <section className="rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-5">
       <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">
-        Colaboradores · só dono {collaborators.length > 0 && <span className="normal-case tracking-normal">({collaborators.length})</span>}
+        {t("Colaboradores · só dono")} {collaborators.length > 0 && <span className="normal-case tracking-normal">({collaborators.length})</span>}
       </h3>
 
       <div className="flex flex-wrap items-center gap-2">
         {collaborators.length === 0 && (
-          <span className="text-sm text-white/50">Nenhum colaborador nesta lista</span>
+          <span className="text-sm text-white/50">{t("Nenhum colaborador nesta lista")}</span>
         )}
         {collaborators.map((collab) => (
           <span
             key={collab.id}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] pl-3 pr-1 text-[13px] text-white/80"
           >
-            {collab.profiles?.display_name || "Utilizador"} · {roleLabel(collab.role)}
+            {collab.profiles?.display_name || t("Utilizador")} · {roleLabel(collab.role)}
             {isOwner && (
-              <TooltipFast content="Remover colaborador">
+              <TooltipFast content={t("Remover colaborador")}>
                 <button
                   onClick={() => handleRemoveCollaborator(collab.user_id)}
                   className="flex h-7 w-7 items-center justify-center rounded-full text-red-400 hover:bg-red-500/10"
-                  aria-label={`Remover ${collab.profiles?.display_name || "colaborador"}`}
+                  aria-label={t("Remover {name}", { name: collab.profiles?.display_name || t("colaborador") })}
                 >
                   <Icon name="apagar" className="h-3.5 w-3.5" />
                 </button>
@@ -277,7 +279,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
             aria-expanded={showInvite}
             className="inline-flex min-h-[36px] items-center gap-1.5 rounded-[10px] border border-white/[0.08] px-3 text-[13px] text-white/80 hover:bg-white/[0.05]"
           >
-            <Icon name="utilizadores" className="h-4 w-4" /> Convidar
+            <Icon name="utilizadores" className="h-4 w-4" /> {t("Convidar")}
           </button>
         )}
       </div>
@@ -287,7 +289,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
         <form onSubmit={handleAddCollaborator} className="mt-4 space-y-3">
           <div>
             <label className="block text-xs text-white/40 uppercase tracking-wider mb-2">
-              Pesquisar utilizador
+              {t("Pesquisar utilizador")}
             </label>
             <div className="relative" ref={dropdownRef}>
               <Icon name="pesquisa" className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-white/30 pointer-events-none" />
@@ -296,7 +298,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
                 value={query}
                 onChange={(e) => handleQueryChange(e.target.value)}
                 onFocus={() => suggestions.length > 0 && collaborators.length === 0 ? setShowDropdown(true) : null}
-                placeholder="Pesquisar por nome ou código FL000001..."
+                placeholder={t("Pesquisar por nome ou código FL000001...")}
                 className="w-full pl-10 pr-10 py-3 bg-white/[0.06] border border-white/[0.1] rounded-xl text-sm text-white/90 placeholder:text-white/30 focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-500/50 transition-all"
               />
               {searching && (
@@ -307,7 +309,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
                   type="button"
                   onClick={handleClearSearch}
                   className="absolute right-3 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-white/10 transition-colors"
-                  aria-label="Limpar pesquisa"
+                  aria-label={t("Limpar pesquisa")}
                 >
                   <Icon name="fechar" className="h-3.5 w-3.5 text-white/40" />
                 </button>
@@ -348,7 +350,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
                         </div>
                         {added && (
                           <span className="text-[10px] text-emerald-400/70 font-medium">
-                            Adicionado
+                            {t("Adicionado")}
                           </span>
                         )}
                       </button>
@@ -360,7 +362,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
               {/* No results */}
               {showDropdown && suggestions.length === 0 && query.length >= MIN_QUERY_LENGTH && !searching && (
                 <div className="absolute z-20 top-full mt-2 w-full bg-[#111] border border-white/[0.1] rounded-xl p-4 text-center">
-                  <p className="text-xs text-white/40">Nenhum utilizador encontrado</p>
+                  <p className="text-xs text-white/40">{t("Nenhum utilizador encontrado")}</p>
                 </div>
               )}
             </div>
@@ -394,8 +396,8 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
                 onChange={(e) => setRole(e.target.value as "editor" | "viewer")}
                 className="px-3 py-2 bg-white/[0.06] border border-white/[0.1] rounded-xl text-sm text-white/80 focus:outline-none focus:ring-2 focus:ring-amber-500/50 disabled:opacity-50"
               >
-                <option value="editor" className="bg-[#111]">Editor</option>
-                <option value="viewer" className="bg-[#111]">Visualizador</option>
+                <option value="editor" className="bg-[#111]">{t("Editor")}</option>
+                <option value="viewer" className="bg-[#111]">{t("Visualizador")}</option>
               </select>
               <button
                 type="submit"
@@ -403,7 +405,7 @@ export default function ListCollaborators({ listId, isOwner }: ListCollaborators
                 className="flex items-center gap-2 px-4 py-2 bg-[var(--primary)] text-[var(--primary-foreground)] rounded-xl hover:bg-[var(--primary-hover)] disabled:opacity-50 disabled:cursor-not-allowed transition-all"
               >
                 <Icon name="utilizador-mais" className="h-4 w-4" />
-                <span className="hidden sm:inline">Adicionar</span>
+                <span className="hidden sm:inline">{t("Adicionar")}</span>
               </button>
             </div>
           )}

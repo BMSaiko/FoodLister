@@ -1,6 +1,7 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { useLanguage } from '@/contexts';
 import ErrorState from './ErrorState';
 
 interface Props {
@@ -13,6 +14,19 @@ interface State {
   hasError: boolean;
   error: Error | null;
 }
+
+const ErrorFallback = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useLanguage();
+  return (
+    <ErrorState
+      title={t('Algo correu mal')}
+      description={t('Ocorreu um erro inesperado. Tenta de novo.')}
+      onRetry={onRetry}
+      backHref="/"
+      backLabel={t('Página inicial')}
+    />
+  );
+};
 
 class ErrorBoundary extends Component<Props, State> {
   public state: State = {
@@ -38,15 +52,7 @@ class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      return (
-        <ErrorState
-          title="Algo correu mal"
-          description="Ocorreu um erro inesperado. Tenta de novo."
-          onRetry={this.handleReset}
-          backHref="/"
-          backLabel="Página inicial"
-        />
-      );
+      return <ErrorFallback onRetry={this.handleReset} />;
     }
 
     return this.props.children;

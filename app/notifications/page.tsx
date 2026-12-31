@@ -3,7 +3,7 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
-import { FILTER_GROUPS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
+import { FILTER_GROUPS, FILTER_LABELS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
 import Link from 'next/link';
 import EmptyState from '@/components/ui/EmptyState';
 import ErrorState from '@/components/ui/ErrorState';
@@ -17,9 +17,24 @@ import type { Notification } from '@/types/notification';
 import { NOTIFICATION_TYPE_CONFIG } from '@/types/notification';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 const ITEM_VARIANTS = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } };
 const ITEM_TRANSITION = { duration: 0.25, ease: [0.16, 1, 0.3, 1] as const };
+
+const TYPE_LABELS: Record<string, string> = {
+  meal_invitation: 'Convite para refeição',
+  meal_reminder: 'Lembrete de refeição',
+  review_created: 'Novo review',
+  comment_reply: 'Resposta a comentário',
+  list_invite: 'Convite para lista',
+  list_update: 'Lista atualizada',
+  like: 'Gosto',
+  mention: 'Menção',
+  system: 'Sistema',
+  release: 'Novidades',
+};
 
 interface NotificationPress {
   previewRead: (id: string) => void;
@@ -41,7 +56,7 @@ function getNotificationIcon(type: string, size: 'sm' | 'md' = 'md') {
   }
 }
 
-function formatTimeAgo(dateString: string): string {
+function formatTimeAgo(dateString: string, lang: LanguageCode): string {
   const date = new Date(dateString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -53,10 +68,10 @@ function formatTimeAgo(dateString: string): string {
   if (diffMins < 60) return `${diffMins} min atrás`;
   if (diffHours < 24) return `${diffHours}h atrás`;
   if (diffDays < 7) return `${diffDays}d atrás`;
-  return date.toLocaleDateString('pt-PT', { day: 'numeric', month: 'short' });
+  return date.toLocaleDateString(localeForLang(lang), { day: 'numeric', month: 'short' });
 }
 
-function groupByDate(notifications: Notification[]): { label: string; items: Notification[] }[] {
+function groupByDate(notifications: Notification[], lang: LanguageCode): { label: string; items: Notification[] }[] {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
@@ -68,7 +83,7 @@ function groupByDate(notifications: Notification[]): { label: string; items: Not
     let label: string;
     if (dayStart.getTime() === today.getTime()) label = 'Hoje';
     else if (dayStart.getTime() === yesterday.getTime()) label = 'Ontem';
-    else label = d.toLocaleDateString('pt-PT', { weekday: 'long', day: 'numeric', month: 'long' });
+    else label = d.toLocaleDateString(localeForLang(lang), { weekday: 'long', day: 'numeric', month: 'long' });
     if (!groups[label]) groups[label] = [];
     groups[label].push(n);
   }
@@ -81,6 +96,7 @@ const MoreMenu = React.memo(function MoreMenu({ notification, onDelete, onRead, 
   onRead: (id: string) => void;
   press: NotificationPress;
 }) {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
   const deleteCommittedRef = useRef(false);
@@ -126,7 +142,7 @@ const MoreMenu = React.memo(function MoreMenu({ notification, onDelete, onRead, 
     <div className="relative" ref={ref} onClick={(e) => e.stopPropagation()} onPointerDown={(e) => e.stopPropagation()}>
       <button
         type="button"
-        aria-label="Ações da notificação"
+        aria-label={t("Ações da notificação")}
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -142,14 +158,14 @@ const MoreMenu = React.memo(function MoreMenu({ notification, onDelete, onRead, 
             <button role="menuitem" type="button"
               onClick={() => { onRead(notification.id); setOpen(false); }}
               className="flex w-full items-center gap-2 min-h-[44px] px-3 rounded-lg text-sm text-white/80 hover:bg-white/[0.06]">
-              <AppIcon name="visto" className="h-4 w-4" /> Marcar como lida
+              <AppIcon name="visto" className="h-4 w-4" /> {t("Marcar como lida")}
             </button>
           )}
           <button role="menuitem" type="button"
             onPointerDown={handleDeletePointerDown}
             onClick={handleDeleteClick}
             className="flex w-full items-center gap-2 min-h-[44px] px-3 rounded-lg text-sm text-[var(--error)] hover:bg-white/[0.06]">
-            <AppIcon name="apagar" className="h-4 w-4" /> Apagar notificação
+            <AppIcon name="apagar" className="h-4 w-4" /> {t("Apagar notificação")}
           </button>
         </div>
       )}
@@ -164,6 +180,7 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
   press: NotificationPress;
 }) {
   const router = useRouter();
+  const { lang, t } = useLanguage();
   const readPressRef = useRef<string | null>(null);
   const typeConfig = NOTIFICATION_TYPE_CONFIG[notification.type as keyof typeof NOTIFICATION_TYPE_CONFIG];
   const accentColor = typeConfig?.color || 'rgba(255,255,255,0.5)';
@@ -216,20 +233,20 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
           <span className={`flex-1 min-w-0 truncate text-[15px] leading-snug ${
             notification.read ? 'text-white/55 font-medium' : 'text-white font-semibold'
           }`}>{notification.title}</span>
-          <span className="flex-none text-xs text-white/40 whitespace-nowrap">{formatTimeAgo(notification.created_at)}</span>
+          <span className="flex-none text-xs text-white/40 whitespace-nowrap">{formatTimeAgo(notification.created_at, lang)}</span>
         </div>
         <p className={`text-sm line-clamp-2 break-words ${notification.read ? 'text-white/40' : 'text-white/65'}`}>
           {notification.message}
         </p>
         {typeConfig && (
           <span className="hidden sm:inline text-[11px] font-mono" style={{ color: accentColor }}>
-            {typeConfig.label}{notification.read ? '' : ' · não lida'}
+            {t(TYPE_LABELS[notification.type])}{notification.read ? '' : ` ${t("· não lida")}`}
           </span>
         )}
       </div>
       <div className="flex items-center gap-0.5">
         {!notification.read && (
-          <span role="img" aria-label="Não lida" className="w-2 h-2 rounded-full bg-[var(--primary)]" />
+          <span role="img" aria-label={t("Não lida")} className="w-2 h-2 rounded-full bg-[var(--primary)]" />
         )}
         <MoreMenu notification={notification} onDelete={onDelete} onRead={onRead} press={press} />
       </div>
@@ -239,6 +256,7 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
 
 export default function NotificationsPage() {
   usePageTitle("Notificações - FoodLister");
+  const { lang, t } = useLanguage();
   const { notifications, unreadCount, loading, error, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
 
@@ -257,12 +275,12 @@ export default function NotificationsPage() {
     cancelDeletePreview,
   }), [previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview]);
 
-  const grouped = groupByDate(displayNotifications);
+  const grouped = groupByDate(displayNotifications, lang);
 
   const settingsLink = (
     <Link
       href="/users/settings/notifications"
-      aria-label="Preferências de notificações"
+      aria-label={t("Preferências de notificações")}
       className="w-11 h-11 grid place-items-center rounded-full border border-white/[0.1] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors"
     >
       <AppIcon name="definicoes" className="h-5 w-5" />
@@ -274,8 +292,8 @@ export default function NotificationsPage() {
       <div className="min-h-page bg-[var(--background)]">
         <Container variant="wide" className="py-6 sm:py-10">
           <PageHeader
-            title="Notificações"
-            subtitle={unreadCount > 0 ? `${unreadCount} não lida${unreadCount > 1 ? 's' : ''}` : 'Todas lidas'}
+            title={t("Notificações")}
+            subtitle={unreadCount === 0 ? t("Todas lidas") : unreadCount === 1 ? t("1 não lida") : t("{count} não lidas", { count: unreadCount })}
             backLink="/restaurants"
             action={
               <div className="flex items-center gap-2">
@@ -285,7 +303,7 @@ export default function NotificationsPage() {
                     className="flex items-center gap-2 px-4 rounded-full border border-white/[0.1] text-white/80 text-sm font-semibold hover:bg-white/[0.06] transition-colors min-h-[44px]"
                   >
                     <AppIcon name="visto" className="h-4 w-4" />
-                    Marcar todas como lidas
+                    {t("Marcar todas como lidas")}
                   </button>
                 )}
                 {settingsLink}
@@ -295,7 +313,7 @@ export default function NotificationsPage() {
 
           <div className="mt-6 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-10 lg:items-start">
             {/* Filtros: chips (mobile) / barra lateral (desktop) */}
-            <nav aria-label="Filtros" className="mb-5 lg:mb-0 lg:sticky lg:top-28">
+            <nav aria-label={t("Filtros")} className="mb-5 lg:mb-0 lg:sticky lg:top-28">
               <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
                 {FILTER_GROUPS.map((tab) => {
                   const isActive = activeFilter === tab.key;
@@ -312,21 +330,21 @@ export default function NotificationsPage() {
                           : 'bg-white/[0.04] text-white/60 hover:bg-white/[0.08] lg:bg-transparent'
                       }`}
                     >
-                      {tab.label}
+                      {t(FILTER_LABELS[tab.key])}
                       <span className="text-xs font-mono opacity-70">{count}</span>
                     </button>
                   );
                 })}
               </div>
               <Link href="/users/settings/notifications" className="hidden lg:flex items-center gap-2 min-h-[44px] mt-3 pt-3 border-t border-white/[0.06] px-4 text-[13px] text-white/50 hover:text-white">
-                <AppIcon name="definicoes" className="h-4 w-4" /> Preferências de notificações
+                <AppIcon name="definicoes" className="h-4 w-4" /> {t("Preferências de notificações")}
               </Link>
             </nav>
 
             <div>
               {error && displayNotifications.length === 0 ? (
                 <ErrorState
-                  title="Não conseguimos carregar as notificações"
+                  title={t('Não conseguimos carregar as notificações')}
                   description="Verifica a tua ligação e tenta de novo."
                   onRetry={() => { void fetchNotifications(); }}
                 />
@@ -335,11 +353,11 @@ export default function NotificationsPage() {
               ) : displayNotifications.length === 0 ? (
                 <EmptyState
                   mascot={activeFilter === 'unread' ? 'feliz' : 'a-dormir'}
-                  title={activeFilter === 'unread' ? 'Sem notificações não lidas' : 'Sem notificações'}
+                  title={activeFilter === 'unread' ? t("Sem notificações não lidas") : t("Sem notificações")}
                   description={activeFilter === 'unread'
-                    ? 'Estás a dia com tudo. Boa!'
-                    : 'Quando receberes notificações, elas aparecem aqui.'}
-                  action={<Link href="/restaurants" className="inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">Explorar restaurantes</Link>}
+                    ? t("Estás a dia com tudo. Boa!")
+                    : t("Quando receberes notificações, elas aparecem aqui.")}
+                  action={<Link href="/restaurants" className="inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">{t("Explorar restaurantes")}</Link>}
                 />
               ) : (
                 <AnimatePresence mode="wait">

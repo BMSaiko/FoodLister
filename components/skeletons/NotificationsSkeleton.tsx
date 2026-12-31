@@ -28,7 +28,7 @@ function ToggleRowPlaceholder() {
 export default function NotificationsSkeleton() {
   const { t } = useLanguage();
   return (
-    <SkeletonStatus text={t("A carregar preferencias...")}>
+    <SkeletonStatus text={t("A carregar preferências...")}>
       <div className="min-h-page bg-[#050505]">
         <Container variant="narrow" className="py-6 sm:py-8">
           <PageHeader
@@ -41,7 +41,7 @@ export default function NotificationsSkeleton() {
             <section>
               <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
                 <Icon name="campainha-toque" className="h-5 w-5 text-amber-500" />
-                {t("Metodo de Entrega")}
+                {t("Método de Entrega")}
               </h2>
               <div className="space-y-3">
                 {Array.from({ length: DELIVERY_ROWS }).map((_, i) => (
@@ -53,7 +53,7 @@ export default function NotificationsSkeleton() {
             <section>
               <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
                 <Icon name="definicoes" className="h-5 w-5 text-amber-500" />
-                {t("Tipos de Notificacao")}
+                {t("Tipos de Notificação")}
               </h2>
               <div className="space-y-3">
                 {Array.from({ length: TYPE_ROWS }).map((_, i) => (
@@ -65,7 +65,7 @@ export default function NotificationsSkeleton() {
             <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4">
               <p className="text-sm text-white/50">
                 <strong className="text-amber-400">{t("Nota:")}</strong>{" "}
-                {t("As notificações push requerem que o teu navegador tenha permissoes de notificacao ativadas.")}
+                {t("As notificações push requerem que o teu navegador tenha permissões de notificação ativadas.")}
               </p>
             </div>
           </div>

@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 export function RouletteGridPlaceholder() {
   return (
@@ -12,23 +15,24 @@ export function RouletteGridPlaceholder() {
 }
 
 export default function RouletteSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar restaurantes...">
+    <SkeletonStatus text={t('A carregar restaurantes...')}>
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="max-w-7xl mx-auto px-4 py-8">
           <div className="text-center mb-8">
-            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-500">Roleta</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-500">{t('Roleta')}</span>
             <h1 className="text-3xl md:text-5xl font-bold text-white tracking-tight mt-1 mb-3">
-              Onde vamos comer?
+              {t('Onde vamos comer?')}
             </h1>
             <p className="text-base text-white/40 max-w-xl mx-auto">
-              Não consegue decidir? Deixe a roleta escolher o restaurante por si.
+              {t('Não consegue decidir? Deixe a roleta escolher o restaurante por si.')}
             </p>
           </div>
 
           <div className="p-4 rounded-3xl bg-white/[0.02] border border-white/[0.06] mb-8 space-y-4">
             <div>
-              <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">Fonte</span>
+              <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">{t('Fonte')}</span>
               <div className="flex flex-wrap gap-2">
                 <div className="h-10 w-24 rounded-xl bg-white/[0.06] animate-pulse" />
               </div>

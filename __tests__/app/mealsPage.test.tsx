@@ -8,7 +8,7 @@ let viewerId: string | undefined;
 jest.mock('next/navigation', () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
-jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text }) }));
+jest.mock('@/contexts', () => ({ useLanguage: () => ({ t: (text: string) => text, lang: 'pt', setLang: jest.fn() }) }));
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => viewerId }));
 jest.mock('@/hooks/usePageTitle', () => ({ usePageTitle: () => undefined }));
 
@@ -58,7 +58,7 @@ describe('MealsPage', () => {
     viewerId = 'anon';
     render();
     expect(screen.queryByText('Mine')).toBeNull();
-    expect(screen.getByText('Precisa de estar autenticado para ver as suas refeições.')).toBeTruthy();
+    expect(screen.getByText('Precisas de estar autenticado para ver as tuas refeições.')).toBeTruthy();
     expect(global.fetch).toHaveBeenCalledTimes(1);
   });
 

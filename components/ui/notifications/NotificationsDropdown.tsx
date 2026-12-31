@@ -7,8 +7,10 @@ import NotificationGroup, { groupByDate } from "./NotificationGroup";
 import EmptyState from "@/components/ui/EmptyState";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from "@/contexts";
 
 export default function NotificationsDropdown() {
+  const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -49,8 +51,8 @@ export default function NotificationsDropdown() {
   const grouped = groupByDate(notifications);
   const hasNotifications = notifications.length > 0;
   const ariaLabel = unreadCount > 0
-    ? "Notificações (" + unreadCount + " novas)"
-    : "Notificações";
+    ? `${t("Notificações")} (${unreadCount} ${t("novas")})`
+    : t("Notificações");
 
   return (
     <div ref={dropdownRef} className="relative">
@@ -72,17 +74,17 @@ export default function NotificationsDropdown() {
         <div
           className="absolute right-0 top-full mt-2 w-96 max-w-[calc(100vw-2rem)] bg-[var(--card-bg)] ring-1 ring-white/[0.08] rounded-2xl shadow-2xl overflow-hidden z-50"
           role="listbox"
-          aria-label="Lista de notificações"
+          aria-label={t("Lista de notificações")}
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-            <h3 className="text-sm font-medium text-white/80">Notificações</h3>
+            <h3 className="text-sm font-medium text-white/80">{t("Notificações")}</h3>
             {unreadCount > 0 && (
               <button
                 onClick={markAllAsRead}
                 className="text-xs text-amber-400/70 hover:text-amber-400 transition-colors"
               >
-                Marcar todas como lidas
+                {t("Marcar todas como lidas")}
               </button>
             )}
           </div>
@@ -92,7 +94,7 @@ export default function NotificationsDropdown() {
             {!hasNotifications && !loading ? (
               <EmptyState
                 mascot="a-celebrar"
-                title="Tudo limpo!"
+                title={t('Tudo limpo!')}
                 description="As tuas notificações aparecem aqui."
               />
             ) : loading && !hasNotifications ? (
@@ -109,7 +111,7 @@ export default function NotificationsDropdown() {
           {/* Footer */}
           {hasNotifications && (
             <div className="px-4 py-2 border-t border-white/[0.06] text-center">
-              <span className="text-[10px] text-white/25">{notifications.length} notificações</span>
+              <span className="text-[10px] text-white/25">{notifications.length} {t("notificações")}</span>
             </div>
           )}
         </div>

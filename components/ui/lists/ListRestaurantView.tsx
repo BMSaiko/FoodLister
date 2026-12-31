@@ -7,6 +7,7 @@ import { toviSrc } from "@/utils/toviPlaceholder";
 import SmartImage from "@/components/ui/common/SmartImage";
 import DraftInput from "@/components/ui/Filters/DraftInput";
 import { choiceField, textField, useUrlState } from "@/hooks/navigation/useUrlState";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 interface ListRestaurantViewProps {
   restaurants: any[];
@@ -55,6 +56,7 @@ function Thumb({ r }: { r: any }) {
 }
 
 export default function ListRestaurantView({ restaurants, totalCount, canRemove = false, onRemove }: ListRestaurantViewProps) {
+  const { t } = useLanguage();
   const [{ cuisine, layout, query, sort }, setView] = useUrlState(viewSchema);
   const [searchVersion, setSearchVersion] = useState(0);
 
@@ -86,7 +88,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
     canRemove && onRemove ? (
       <button
         type="button"
-        aria-label={`Remover ${r.name}`}
+        aria-label={t("Remover {name}", { name: r.name })}
         onClick={(e) => { e.preventDefault(); e.stopPropagation(); onRemove(r.id); }}
         className={cls}
       >
@@ -99,11 +101,11 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
       <div className="rounded-[14px] border border-dashed border-white/[0.08] px-4 py-16 text-center text-white/50">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/mascot/tovi-a-pensar.svg" alt="" aria-hidden="true" width={72} height={72} className="mx-auto mb-3" />
-        <b className="mb-1.5 block text-[17px] text-white/90">Não há restaurantes nesta lista</b>
-        Adiciona restaurantes a partir da página de cada restaurante.
+        <b className="mb-1.5 block text-[17px] text-white/90">{t("Não há restaurantes nesta lista")}</b>
+        {t("Adiciona restaurantes a partir da página de cada restaurante.")}
         <div className="mt-5">
           <Link href="/restaurants" className="inline-flex min-h-[44px] items-center rounded-[10px] bg-amber-500 px-4 text-sm font-semibold text-[#111] hover:bg-amber-400">
-            Explorar restaurantes
+            {t("Explorar restaurantes")}
           </Link>
         </div>
       </div>
@@ -118,7 +120,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
             onClick={() => setView({ cuisine: "" })}
             className={`${chipBase} ${!cuisine ? "border-amber-500/40 bg-amber-500/15 text-amber-300" : "border-white/[0.08] text-white/50"}`}
           >
-            Todas
+            {t("Todas")}
           </button>
           {cuisines.map(([name, count]) => (
             <button
@@ -138,18 +140,18 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
           type="search"
           value={query}
           onCommit={(text) => setView({ query: text })}
-          placeholder="Pesquisar por nome ou morada"
-          aria-label="Pesquisar restaurantes"
+          placeholder={t("Pesquisar por nome ou morada")}
+          aria-label={t("Pesquisar restaurantes")}
           className={`${field} min-w-[180px] flex-1`}
         />
-        <select aria-label="Ordenar" value={sort} onChange={(e) => setView({ sort: e.target.value as Sort })} className={`${field} bg-[#111]`}>
-          <option value="ord">Ordem da lista</option>
-          <option value="nome">Nome</option>
-          <option value="preco">Preço</option>
-          <option value="rating">Rating</option>
+        <select aria-label={t("Ordenar")} value={sort} onChange={(e) => setView({ sort: e.target.value as Sort })} className={`${field} bg-[#111]`}>
+          <option value="ord">{t("Ordem da lista")}</option>
+          <option value="nome">{t("Nome")}</option>
+          <option value="preco">{t("Preço")}</option>
+          <option value="rating">{t("Rating")}</option>
         </select>
-        <div className="inline-flex overflow-hidden rounded-[10px] border border-white/[0.08]" role="group" aria-label="Vista">
-          {([["list", "Lista", ListIcon], ["tiles", "Mosaico", LayoutGrid]] as const).map(([k, label, Icon]) => (
+        <div className="inline-flex overflow-hidden rounded-[10px] border border-white/[0.08]" role="group" aria-label={t("Vista")}>
+          {([["list", t("Lista"), ListIcon], ["tiles", t("Mosaico"), LayoutGrid]] as const).map(([k, label, Icon]) => (
             <button
               key={k}
               aria-label={label}
@@ -164,21 +166,21 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
       </div>
 
       <div className="mb-2.5 text-[13px] text-white/50" aria-live="polite">
-        {visible.length} de {totalCount} restaurantes
+        {t("{shown} de {total} restaurantes", { shown: visible.length, total: totalCount })}
       </div>
 
       {visible.length === 0 ? (
         <div className="rounded-[14px] border border-dashed border-white/[0.08] px-4 py-14 text-center text-white/50">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/mascot/tovi-a-pensar.svg" alt="" aria-hidden="true" width={72} height={72} className="mx-auto mb-3" />
-          <b className="mb-1.5 block text-[17px] text-white/90">Nenhum resultado</b>
-          Tenta outro nome, morada ou cozinha.
+          <b className="mb-1.5 block text-[17px] text-white/90">{t("Nenhum resultado")}</b>
+          {t("Tenta outro nome, morada ou cozinha.")}
           <div className="mt-4">
             <button
               onClick={() => { setSearchVersion((version) => version + 1); setView({ query: "", cuisine: "" }); }}
               className="min-h-[44px] rounded-[10px] border border-white/[0.08] bg-white/[0.03] px-4 text-sm hover:bg-white/[0.07]"
             >
-              Limpar pesquisa
+              {t("Limpar pesquisa")}
             </button>
           </div>
         </div>
@@ -199,7 +201,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
               </div>
               <div className="flex items-center gap-2">
                 <span className="rounded-md bg-white/[0.06] px-2 py-0.5 text-xs text-white/50">
-                  {r.price_per_person ? `${r.price_per_person} €` : "sem preço"}
+                  {r.price_per_person ? `${r.price_per_person} €` : t("sem preço")}
                 </span>
                 {r.rating ? (
                   <span className="inline-flex items-center gap-1 rounded-md bg-white/[0.06] px-2 py-0.5 text-xs text-white/50">
@@ -223,7 +225,7 @@ export default function ListRestaurantView({ restaurants, totalCount, canRemove 
               <div className="px-3 py-2.5">
                 <div className="line-clamp-2 break-words font-semibold">{r.name}</div>
                 <div className="line-clamp-1 text-[13px] text-white/50">
-                  {shortLoc(r.location)} · {r.price_per_person ? `${r.price_per_person} €` : "sem preço"}
+                  {shortLoc(r.location)} · {r.price_per_person ? `${r.price_per_person} €` : t("sem preço")}
                 </div>
               </div>
               {removeBtn(r, "absolute right-2 top-2 grid h-11 w-11 place-items-center rounded-[10px] bg-black/65 text-red-400 opacity-100 transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100")}

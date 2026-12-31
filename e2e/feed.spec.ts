@@ -50,7 +50,7 @@ test.describe('/feed', () => {
     await expect(page.locator('article a[href="/restaurants"]').first()).toBeAttached();
   });
 
-  test('erro ao carregar mais: mostra aviso, não repete em ciclo e «Tentar novamente» retoma', async ({ page }) => {
+  test('erro ao carregar mais: mostra aviso, não repete em ciclo e «Tentar de novo» retoma', async ({ page }) => {
     await mockFeed(page, { failPage2Once: true });
     await page.goto('/feed');
     await expect(page.locator('article').first()).toBeVisible({ timeout: 30000 });

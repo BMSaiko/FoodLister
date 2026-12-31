@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 interface MealCardProps {
   meal: {
@@ -47,18 +49,9 @@ const MEAL_ICONS: Record<string, string> = {
   'ceia': '🌙'
 };
 
-const MEAL_LABELS: Record<string, string> = {
-  'pequeno-almoco': 'Pequeno Almoço',
-  'almoco': 'Almoço',
-  'brunch': 'Brunch',
-  'lanche': 'Lanche',
-  'jantar': 'Jantar',
-  'ceia': 'Ceia'
-};
-
-function formatDatePT(dateStr: string): string {
+function formatDatePT(dateStr: string, lang: LanguageCode): string {
   const date = new Date(dateStr + 'T00:00:00');
-  return date.toLocaleDateString('pt-PT', {
+  return date.toLocaleDateString(localeForLang(lang), {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
@@ -78,8 +71,17 @@ export default function MealCard({
   onOpenGoogleCalendar,
   onViewDetails
 }: MealCardProps) {
+  const { lang, t } = useLanguage();
   const mealIcon = MEAL_ICONS[meal.mealType] || '🍴';
-  const mealLabel = MEAL_LABELS[meal.mealType] || meal.mealType;
+  const mealLabels: Record<string, string> = {
+    'pequeno-almoco': t("Pequeno Almoço"),
+    'almoco': t("Almoço"),
+    'brunch': t("Brunch"),
+    'lanche': t("Lanche"),
+    'jantar': t("Jantar"),
+    'ceia': t("Ceia")
+  };
+  const mealLabel = mealLabels[meal.mealType] || meal.mealType;
 
   // Check if meal date/time has passed
   const isMealPast = () => {
@@ -87,16 +89,15 @@ export default function MealCard({
     return mealDateTime < new Date();
   };
 
-  // Determine if user can accept/decline (organizer or participant)
-  const canRespond = meal.isOrganizer || meal.participantStatus !== null && meal.participantStatus !== undefined;
+  const canRespond = meal.participantStatus !== null && meal.participantStatus !== undefined;
 
   const getStatusBadge = () => {
     if (!meal.participantStatus || meal.isOrganizer) return null;
 
     const statusConfig = {
-      pending: { label: 'Pendente', className: 'bg-[var(--amber-100)] text-[var(--amber-800)]' },
-      accepted: { label: 'Aceite', className: 'bg-[var(--green-100)] text-[var(--green-800)]' },
-      declined: { label: 'Recusado', className: 'bg-[var(--red-100)] text-[var(--red-800)]' }
+      pending: { label: t("Pendente"), className: 'bg-[var(--amber-100)] text-[var(--amber-800)]' },
+      accepted: { label: t("Aceite"), className: 'bg-[var(--green-100)] text-[var(--green-800)]' },
+      declined: { label: t("Recusado"), className: 'bg-[var(--red-100)] text-[var(--red-800)]' }
     };
 
     const config = statusConfig[meal.participantStatus as keyof typeof statusConfig];
@@ -118,7 +119,7 @@ export default function MealCard({
             <span className="text-2xl">{mealIcon}</span>
             <div>
               <h3 className="font-semibold text-[var(--gray-900)]">{mealLabel}</h3>
-              <p className="text-sm text-[var(--amber-700)]">{meal.restaurant?.name || 'Restaurante'}</p>
+              <p className="text-sm text-[var(--amber-700)]">{meal.restaurant?.name || t("Restaurante")}</p>
             </div>
           </div>
           {getStatusBadge()}
@@ -131,12 +132,12 @@ export default function MealCard({
         <div className="flex items-center space-x-4 text-sm text-[var(--gray-400)]">
           <div className="flex items-center space-x-2">
             <Icon name="calendario" className="h-4 w-4 text-[var(--amber-500)]" />
-            <span className="capitalize">{formatDatePT(meal.mealDate)}</span>
+            <span className="capitalize">{formatDatePT(meal.mealDate, lang)}</span>
           </div>
           <div className="flex items-center space-x-2">
             <Icon name="horario" className="h-4 w-4 text-[var(--amber-500)]" />
             <span>{formatTimePT(meal.mealTime)}</span>
-            <span className="text-[var(--gray-400)]">({meal.durationMinutes} min)</span>
+            <span className="text-[var(--gray-400)]">({t("{n} min", { n: meal.durationMinutes })})</span>
           </div>
         </div>
 
@@ -151,7 +152,7 @@ export default function MealCard({
         {/* Organizer */}
         {!meal.isOrganizer && meal.organizer && (
           <div className="text-sm text-[var(--gray-400)]">
-            Organizado por <span className="font-medium text-[var(--gray-900)]">{meal.organizer.displayName || 'Utilizador'}</span>
+            {t("Organizado por")} <span className="font-medium text-[var(--gray-900)]">{meal.organizer.displayName || t("Utilizador")}</span>
           </div>
         )}
 
@@ -160,7 +161,7 @@ export default function MealCard({
           <div className="space-y-2">
             <div className="flex items-center space-x-2 text-sm text-[var(--gray-400)]">
               <Icon name="utilizadores" className="h-4 w-4 text-[var(--amber-500)]" />
-              <span>{meal.participants.length} participante(s)</span>
+              <span>{t("{n} participante(s)", { n: meal.participants.length })}</span>
             </div>
             <div className="flex flex-wrap gap-2">
               {meal.participants.slice(0, 5).map((participant) => (
@@ -180,7 +181,7 @@ export default function MealCard({
                     </div>
                   )}
                   <span className="text-xs text-[var(--gray-300)] truncate max-w-[100px]">
-                    {participant.profile?.displayName || 'Utilizador'}
+                    {participant.profile?.displayName || t("Utilizador")}
                   </span>
                   <div
                     className={`h-2 w-2 rounded-full ${
@@ -195,7 +196,7 @@ export default function MealCard({
               ))}
               {meal.participants.length > 5 && (
                 <span className="text-xs text-[var(--gray-500)] self-center">
-                  +{meal.participants.length - 5} mais
+                  {t("+{n} mais", { n: meal.participants.length - 5 })}
                 </span>
               )}
             </div>
@@ -209,10 +210,10 @@ export default function MealCard({
             <Link
               href={`/meals/${meal.id}`}
               className="flex items-center space-x-1 px-3 py-1.5 text-sm text-[var(--amber-700)] bg-[var(--amber-50)] hover:bg-[var(--amber-100)] rounded-lg transition-colors"
-              title="Ver detalhes"
+              title={t("Ver detalhes")}
             >
               <Icon name="externo" className="h-4 w-4" />
-              <span>Detalhes</span>
+              <span>{t("Detalhes")}</span>
             </Link>
 
             {/* Download ICS */}
@@ -220,7 +221,7 @@ export default function MealCard({
               <button
                 onClick={() => onDownloadIcs(meal.id)}
                 className="flex items-center space-x-1 px-3 py-1.5 text-sm text-[var(--gray-300)] bg-[var(--background-secondary)] hover:bg-[var(--background-tertiary)] rounded-lg transition-colors"
-                title="Descarregar .ics"
+                title={t("Descarregar .ics")}
               >
                 <Icon name="descarregar" className="h-4 w-4" />
                 <span>.ics</span>
@@ -241,7 +242,7 @@ export default function MealCard({
                   }`}
                 >
                   <Icon name="visto" className="h-4 w-4" />
-                  <span>{meal.participantStatus === 'accepted' ? 'Aceite ✓' : 'Aceitar'}</span>
+                  <span>{meal.participantStatus === 'accepted' ? t("Aceite ✓") : t("Aceitar")}</span>
                 </button>
               )}
               {onDecline && (
@@ -254,7 +255,7 @@ export default function MealCard({
                   }`}
                 >
                   <Icon name="fechar" className="h-4 w-4" />
-                  <span>{meal.participantStatus === 'declined' ? 'Recusado ✓' : 'Recusar'}</span>
+                  <span>{meal.participantStatus === 'declined' ? t("Recusado ✓") : t("Recusar")}</span>
                 </button>
               )}
             </div>

@@ -4,6 +4,7 @@
 import React from "react";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface BatchImportProgressProps {
   results?: Array<{
@@ -21,12 +22,13 @@ export function BatchImportProgress({
   results,
   importing,
   progress }: BatchImportProgressProps) {
+  const { t } = useLanguage();
   if (importing && !results) {
     return (
       <div className="mt-4 p-4 bg-white/[0.02] border border-white/[0.04] rounded-xl">
         <div className="flex items-center gap-3 mb-3">
           <ToviSpinner className="h-5 w-5 text-[var(--primary)]" />
-          <span className="text-sm text-white/60">A importar restaurantes...</span>
+          <span className="text-sm text-white/60">{t("A importar restaurantes...")}</span>
         </div>
         {progress && (
           <div className="flex items-center gap-3">
@@ -71,16 +73,16 @@ export function BatchImportProgress({
       {/* Summary stats */}
       <div className="flex gap-4 text-sm">
         <span className="text-emerald-400 flex items-center gap-1">
-          <Icon name="ok-circulo" className="h-4 w-4" /> {created} criado(s)
+          <Icon name="ok-circulo" className="h-4 w-4" /> {created} {t("criado(s)")}
         </span>
         {duplicates > 0 && (
           <span className="text-amber-400 flex items-center gap-1">
-            <Icon name="alerta-circulo" className="h-4 w-4" /> {duplicates} já existente(s) ignorado(s)
+            <Icon name="alerta-circulo" className="h-4 w-4" /> {duplicates} {t("já existente(s) ignorado(s)")}
           </span>
         )}
         {failed > 0 && (
           <span className="text-red-400 flex items-center gap-1">
-            <Icon name="erro-circulo" className="h-4 w-4" /> {failed} falhado(s)
+            <Icon name="erro-circulo" className="h-4 w-4" /> {failed} {t("falhado(s)")}
           </span>
         )}
       </div>
@@ -92,10 +94,10 @@ export function BatchImportProgress({
             <thead>
               <tr className="border-b border-white/[0.06]">
                 <th className="text-left px-4 py-2 text-white/40 font-medium">
-                  Restaurante
+                  {t("Restaurante")}
                 </th>
                 <th className="text-left px-4 py-2 text-white/40 font-medium">
-                  Status
+                  {t("Status")}
                 </th>
               </tr>
             </thead>
@@ -111,15 +113,15 @@ export function BatchImportProgress({
                   <td className="px-4 py-2">
                     {result.status === "created" ? (
                       <span className="text-emerald-400 flex items-center gap-1">
-                        <Icon name="ok-circulo" className="h-3 w-3" /> Criado
+                        <Icon name="ok-circulo" className="h-3 w-3" /> {t("Criado")}
                       </span>
                     ) : result.status === "duplicate" ? (
                       <span className="text-amber-400 flex items-center gap-1">
-                        <Icon name="alerta-circulo" className="h-3 w-3" /> {result.error || "Já existe na app"}
+                        <Icon name="alerta-circulo" className="h-3 w-3" /> {result.error || t("Já existe na app")}
                       </span>
                     ) : (
                       <span className="text-red-400 flex items-center gap-1">
-                        <Icon name="alerta-circulo" className="h-3 w-3" /> {result.error || "Falhou"}
+                        <Icon name="alerta-circulo" className="h-3 w-3" /> {result.error || t("Falhou")}
                       </span>
                     )}
                   </td>

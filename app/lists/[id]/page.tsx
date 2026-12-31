@@ -33,6 +33,7 @@ import { toListRestaurant, useListDetail, type ListRestaurant } from "@/hooks/li
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useNearbyWithin } from "@/hooks/restaurants/useNearbyView";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 interface ListSummary {
   id: string;
@@ -50,6 +51,7 @@ export default function ListDetails() {
   const searchParams = useSearchParams();
   const highlightCommentId = searchParams?.get('comment') || undefined;
   const router = useRouter();
+  const { t } = useLanguage();
   const { list, restaurants: listed, userRole, status, dropRestaurant, reload } = useListDetail(id);
 usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [applied, setApplied] = useState<{ listId: string; restaurants: ListRestaurant[] } | null>(null);
@@ -69,7 +71,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
   const handleShareList = async () => {
     if (!list) return;
-    await share({ title: list.name, text: list.description || `Ve a lista "${list.name}" no FoodLister!`, url: `/lists/${id}` });
+    await share({ title: list.name, text: list.description || t('Vê a lista "{name}" no FoodLister!', { name: list.name }), url: `/lists/${id}` });
   };
 
   const { mutate: deleteListMutate } = useOptimisticAction<{ listId: string }, SavedListsEntry[] | undefined>({
@@ -107,7 +109,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   });
 
   const handleRemoveRestaurant = (restaurantId: string) => {
-    if (!confirm('Remover este restaurante da lista?')) return;
+    if (!confirm(t('Remover este restaurante da lista?'))) return;
     setApplied(null);
     dropRestaurant(restaurantId);
   };
@@ -118,15 +120,15 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     try {
       const res = await fetch(`/api/lists/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${list.name} (Copia)` }), credentials: "include" });
       const data = await res.json();
-      if (res.ok) { void afterWrite("list", { leavingPage: true }); toast.success("Lista duplicada!"); router.push(`/lists/${data.list.id}`); }
-      else toast.error(data.error || "Erro ao duplicar");
-    } catch { toast.error("Erro ao duplicar"); }
+      if (res.ok) { void afterWrite("list", { leavingPage: true }); toast.success(t("Lista duplicada!")); router.push(`/lists/${data.list.id}`); }
+      else toast.error(data.error || t("Erro ao duplicar"));
+    } catch { toast.error(t("Erro ao duplicar")); }
     finally { setDuplicating(false); }
   };
 
   const handleDeleteList = () => {
     if (!list) return;
-    if (!confirm(`Tem certeza que deseja eliminar a lista "${list.name}"?`)) return;
+    if (!confirm(t('Tens a certeza que desejas eliminar a lista "{name}"?', { name: list.name }))) return;
     setDeleting(true);
     deleteListMutate({ listId: id });
     router.push('/lists');
@@ -197,7 +199,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
       <ErrorBoundary pageName="ListDetails">
         <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
           <ErrorState
-            title="Não conseguimos carregar a lista"
+            title={t('Não conseguimos carregar a lista')}
             description="Verifica a tua ligação e tenta de novo."
             onRetry={reload}
             backHref="/lists"
@@ -214,7 +216,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
         <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
           <EmptyState
             mascot="triste"
-            title="Lista não encontrada"
+            title={t('Lista não encontrada')}
             description="Esta lista não existe ou foi removida."
             action={
               <Link
@@ -222,7 +224,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
                 className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-colors"
               >
                 <Icon name="seta-esq" className="h-4 w-4" />
-                Voltar às listas
+                {t('Voltar às listas')}
               </Link>
             }
           />
@@ -240,7 +242,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
             <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
               <Link href="/lists" className="inline-flex items-center text-white/50 hover:text-white transition-colors mb-2 text-sm min-h-[44px]">
                 <Icon name="seta-esq" className="h-4 w-4 mr-2" />
-                <span>Listas</span>
+                <span>{t("Listas")}</span>
               </Link>
               <ListSidePanel
                 list={list}
@@ -292,7 +294,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
                       locationError={nearby.locationError}
                     />
                     {nearby.matches && nearby.matches.length > 0 && (
-                      <span className="text-xs text-white/40">{nearby.matches.length} a {nearby.radius} km</span>
+                      <span className="text-xs text-white/40">{t("{count} a {radius_km} km", { count: nearby.matches.length, radius_km: nearby.radius })}</span>
                     )}
                   </>
                 }
@@ -309,7 +311,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
               {restaurants.length > 0 && (
                 <details className="mb-4 rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-4">
-                  <summary className="min-h-[44px] cursor-pointer text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">Mais estatísticas (cozinhas, preços)</summary>
+                  <summary className="min-h-[44px] cursor-pointer text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">{t("Mais estatísticas (cozinhas, preços)")}</summary>
                   <div className="mt-4"><ListStatistics restaurants={restaurants} /></div>
                 </details>
               )}

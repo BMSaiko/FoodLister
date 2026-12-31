@@ -65,8 +65,8 @@ export async function ensureUserProfileExists(
         .insert({
           user_id: userId,
           user_id_code: userCode,
-          display_name: userEmail ? userEmail.split('@')[0] : 'Usuário',
-          bio: 'Bem-vindo ao FoodList! Comece a explorar restaurantes e compartilhar suas experiências.',
+          display_name: userEmail ? userEmail.split('@')[0] : 'Utilizador',
+          bio: 'Bem-vindo ao FoodList! Começa a explorar restaurantes e partilhar as tuas experiências.',
           public_profile: true,
           is_verified: false,
           verified_at: null,
@@ -93,8 +93,8 @@ export async function ensureUserProfileExists(
         .insert({
           user_id: userId,
           user_id_code: userCode,
-          display_name: userEmail ? userEmail.split('@')[0] : 'Usuário',
-          bio: 'Bem-vindo ao FoodList! Comece a explorar restaurantes e compartilhar suas experiências.',
+          display_name: userEmail ? userEmail.split('@')[0] : 'Utilizador',
+          bio: 'Bem-vindo ao FoodList! Começa a explorar restaurantes e partilhar as tuas experiências.',
           public_profile: true,
           is_verified: false,
           verified_at: null,

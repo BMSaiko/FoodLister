@@ -120,6 +120,6 @@ test('um URL inexistente responde 404 com a página da app', async ({ context })
   const page = await context.newPage();
   const response = await page.goto('/rota-que-nao-existe-xyz');
   expect(response?.status()).toBe(404);
-  await expect(page.getByText(/Não encontrámos isto/).first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText(/Página não encontrada|Perfil não disponível/).first()).toBeVisible({ timeout: 20000 });
   await page.close();
 });

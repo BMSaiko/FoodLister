@@ -36,7 +36,7 @@ export const EmptyState = React.memo<EmptyStateProps>(({ searchQuery }) => {
         <Icon name="panela" className="h-10 w-10 sm:h-12 sm:w-12 text-[var(--foreground-muted)] mx-auto mb-4" />
         <h3 className="text-lg font-medium text-[var(--foreground)] mb-2">{t('Nenhum restaurante cadastrado')}</h3>
         <p className="text-[var(--foreground-secondary)] mb-6 text-sm sm:text-base">
-          {t('Comece adicionando seu primeiro restaurante para criar sua coleção gastronômica.')}
+          {t('Começa por adicionar o teu primeiro restaurante para criares a tua coleção gastronómica.')}
         </p>
         <Link
           href="/restaurants/create"

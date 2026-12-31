@@ -9,6 +9,11 @@ jest.mock('next/link', () => {
 });
 jest.mock('@/components/ui/Modal', () => ({ children }: any) => <div data-testid="modal">{children}</div>);
 jest.mock('@/components/ui/icons/Icon', () => () => <span data-testid="icon" />);
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 
 const restaurants = [
   { id: '1', name: 'Restaurante Um', slug: 'um', rating: 4.5, price_per_person: 20, location: 'Porto', cuisine_types: [{ cuisine_type: { name: 'Italiana' } }] },

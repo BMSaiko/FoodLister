@@ -1,3 +1,5 @@
+'use client';
+
 import React from "react";
 
 import { useProfilePages } from "@/hooks/users/useProfilePages";
@@ -8,6 +10,7 @@ import { toast } from "react-toastify";
 import ReviewCard from "./ReviewCard";
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface UserReviewsSectionProps {
   userId: string;
@@ -36,6 +39,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   isOwnProfile
 }) => {
   const { navigate } = useAppNavigation();
+  const { t } = useLanguage();
   const { items: reviews, total, hasMore, loadingMore: isLoadingMore, loadMore } = useProfilePages("reviews", userId, initialReviews, initialTotal);
 
   const handleShareReview = (review: any) => {
@@ -44,18 +48,18 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
     
     if (navigator.share && !navigator.userAgent.includes("Firefox")) {
       navigator.share({
-        title: `Avaliação de ${restaurant.name || "Restaurante"} - FoodList`,
-        text: `Confira minha avaliação deste restaurante no FoodList!`,
+        title: t("Avaliação de {name} - FoodList", { name: restaurant.name || t("Restaurante") }),
+        text: t("Confira minha avaliação deste restaurante no FoodList!"),
         url: reviewUrl,
       }).catch(() => {
         // Fallback to clipboard if share fails
         navigator.clipboard.writeText(reviewUrl).then(() => {
-          toast.success("Link da avaliação copiado!");
+          toast.success(t("Link da avaliação copiado!"));
         });
       });
     } else {
       navigator.clipboard.writeText(reviewUrl).then(() => {
-        toast.success("Link da avaliação copiado!");
+        toast.success(t("Link da avaliação copiado!"));
       });
     }
   };
@@ -63,14 +67,14 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   if (reviews.length === 0) {
     return (
       <EmptyState
-        title={isOwnProfile ? "Ainda não escreveste nenhuma avaliação" : "Este utilizador ainda não escreveu nenhuma avaliação"}
+        title={isOwnProfile ? t('Ainda não escreveste nenhuma avaliação') : t('Este utilizador ainda não escreveu nenhuma avaliação')}
         description={isOwnProfile
           ? "Começa a explorar e partilha as tuas experiências."
           : "As avaliações escritas por este utilizador aparecem aqui."}
         action={
           <button type="button" onClick={() => navigate("/restaurants")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
             <Icon name="restaurantes" className="h-4 w-4" />
-            Explorar restaurantes
+            {t('Explorar restaurantes')}
           </button>
         }
       />
@@ -102,7 +106,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
             icon={isLoadingMore ? undefined : <Icon name="estrela" className="h-4 w-4" />}
             fullWidth={false}
           >
-            {isLoadingMore ? "Carregando..." : "Carregar mais avaliações"}
+            {isLoadingMore ? t("A carregar...") : t("Carregar mais avaliações")}
           </TouchButton>
         </div>
       )}
@@ -110,7 +114,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
       {/* Total Count */}
       {total > reviews.length && (
         <div className="text-center text-gray-500 text-sm ios-safe-padding-top">
-          Mostrando {reviews.length} de {total} avaliações
+          {t("Mostrando {count} de {total} avaliações", { count: reviews.length, total })}
         </div>
       )}
     </div>

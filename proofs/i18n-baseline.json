@@ -1,0 +1,7705 @@
+{
+  "total": 1100,
+  "failures": [
+    {
+      "file": "app/auth/callback/page.tsx",
+      "line": 28,
+      "column": 44,
+      "rule": "jsx-text",
+      "text": "A confirmar a sua conta..."
+    },
+    {
+      "file": "app/auth/signin/page.js",
+      "line": 64,
+      "column": 38,
+      "rule": "attribute",
+      "text": "Tovi"
+    },
+    {
+      "file": "app/auth/signin/page.js",
+      "line": 97,
+      "column": 32,
+      "rule": "missing-en",
+      "text": "nome@exemplo.pt"
+    },
+    {
+      "file": "app/auth/signin/page.js",
+      "line": 100,
+      "column": 73,
+      "rule": "missing-en",
+      "text": "Verifique o email."
+    },
+    {
+      "file": "app/auth/signin/page.js",
+      "line": 131,
+      "column": 73,
+      "rule": "missing-en",
+      "text": "Email ou password incorretos."
+    },
+    {
+      "file": "app/auth/signin/page.js",
+      "line": 132,
+      "column": 76,
+      "rule": "missing-en",
+      "text": "Caps Lock ligado"
+    },
+    {
+      "file": "app/auth/signup/page.js",
+      "line": 83,
+      "column": 38,
+      "rule": "attribute",
+      "text": "Tovi"
+    },
+    {
+      "file": "app/auth/signup/page.js",
+      "line": 105,
+      "column": 50,
+      "rule": "missing-en",
+      "text": "nome@exemplo.pt"
+    },
+    {
+      "file": "app/auth/signup/page.js",
+      "line": 116,
+      "column": 50,
+      "rule": "missing-en",
+      "text": "Mínimo 6 caracteres"
+    },
+    {
+      "file": "app/auth/signup/page.js",
+      "line": 136,
+      "column": 50,
+      "rule": "missing-en",
+      "text": "Repita a password"
+    },
+    {
+      "file": "app/auth/signup/page.js",
+      "line": 141,
+      "column": 114,
+      "rule": "missing-en",
+      "text": "Ocultar confirmação"
+    },
+    {
+      "file": "app/auth/signup/page.js",
+      "line": 141,
+      "column": 141,
+      "rule": "missing-en",
+      "text": "Mostrar confirmação"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 15,
+      "column": 20,
+      "rule": "config-object",
+      "text": "Review"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 16,
+      "column": 18,
+      "rule": "config-object",
+      "text": "Nova lista"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 17,
+      "column": 20,
+      "rule": "config-object",
+      "text": "Novo seguidor"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 29,
+      "column": 61,
+      "rule": "attribute",
+      "text": "Perfil de"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 81,
+      "column": 42,
+      "rule": "attribute",
+      "text": ": abrir"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 122,
+      "column": 75,
+      "rule": "jsx-text",
+      "text": "Feed"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 123,
+      "column": 59,
+      "rule": "jsx-text",
+      "text": "O que anda a acontecer à tua volta"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 130,
+      "column": 19,
+      "rule": "attribute",
+      "text": "Não conseguimos carregar o feed"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 132,
+      "column": 221,
+      "rule": "jsx-text",
+      "text": "Tentar novamente"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 135,
+      "column": 92,
+      "rule": "attribute",
+      "text": "A carregar"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 141,
+      "column": 19,
+      "rule": "attribute",
+      "text": "Ainda sem atividade"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 143,
+      "column": 222,
+      "rule": "jsx-text",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 164,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Erro ao carregar atividade:"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 166,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Tentar novamente"
+    },
+    {
+      "file": "app/feed/page.tsx",
+      "line": 173,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Chegaste ao fim. Segue mais gente para ver mais atividade."
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 108,
+      "column": 18,
+      "rule": "toast",
+      "text": "Remover este restaurante da lista?"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 119,
+      "column": 83,
+      "rule": "toast",
+      "text": "Lista duplicada!"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 121,
+      "column": 27,
+      "rule": "toast",
+      "text": "Erro ao duplicar"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 127,
+      "column": 18,
+      "rule": "toast",
+      "text": "Tem certeza que deseja eliminar a lista \" \"?"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 207,
+      "column": 69,
+      "rule": "jsx-text",
+      "text": "Lista não encontrada"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 208,
+      "column": 101,
+      "rule": "jsx-text",
+      "text": "Voltar as listas"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 225,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "Listas"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 277,
+      "column": 87,
+      "rule": "jsx-text",
+      "text": "a"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 277,
+      "column": 105,
+      "rule": "jsx-text",
+      "text": "km"
+    },
+    {
+      "file": "app/lists/[id]/page.tsx",
+      "line": 294,
+      "column": 134,
+      "rule": "jsx-text",
+      "text": "Mais estatísticas (cozinhas, preços)"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 31,
+      "column": 20,
+      "rule": "config-object",
+      "text": "Mais recentes"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 32,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Mais gostadas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 33,
+      "column": 18,
+      "rule": "config-object",
+      "text": "Mais restaurantes"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 34,
+      "column": 18,
+      "rule": "config-object",
+      "text": "Nome A–Z"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 108,
+      "column": 92,
+      "rule": "attribute",
+      "text": "Ordenar listas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 121,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Etiquetas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 128,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Procurar etiqueta"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 129,
+      "column": 30,
+      "rule": "attribute",
+      "text": "Procurar etiqueta"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 133,
+      "column": 116,
+      "rule": "jsx-text",
+      "text": "Etiquetas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 135,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Todas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 150,
+      "column": 34,
+      "rule": "conditional",
+      "text": "Resultados para \" \""
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 150,
+      "column": 71,
+      "rule": "conditional",
+      "text": "As Tuas Listas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 154,
+      "column": 23,
+      "rule": "conditional",
+      "text": "lista(s) encontrada(s)"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 155,
+      "column": 23,
+      "rule": "conditional",
+      "text": "Organiza os teus restaurantes em listas personalizadas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 163,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Nova Lista"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 170,
+      "column": 108,
+      "rule": "attribute",
+      "text": "Filtrar por etiqueta"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 173,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "Todas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 200,
+      "column": 82,
+      "rule": "jsx-text",
+      "text": "Não foi possível carregar as listas"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 201,
+      "column": 89,
+      "rule": "jsx-text",
+      "text": "Verifica a ligação e tenta de novo."
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 208,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Tentar de novo"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 223,
+      "column": 34,
+      "rule": "conditional",
+      "text": "Sem resultados"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 223,
+      "column": 53,
+      "rule": "conditional",
+      "text": "Nenhuma lista criada"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 227,
+      "column": 23,
+      "rule": "conditional",
+      "text": "Não encontramos listas que correspondam a \" \"."
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 228,
+      "column": 23,
+      "rule": "conditional",
+      "text": "Cria a tua primeira lista para organizar os teus restaurantes favoritos."
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 232,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Limpar pesquisa"
+    },
+    {
+      "file": "app/lists/page.js",
+      "line": 237,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Criar Nova Lista"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 25,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "A carregar mapa..."
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 121,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "Erro ao carregar mapa:"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 122,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "Tentar novamente"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 143,
+      "column": 26,
+      "rule": "attribute",
+      "text": "Pesquisar restaurante"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 144,
+      "column": 27,
+      "rule": "attribute",
+      "text": "Pesquisar restaurante... ( / )"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 153,
+      "column": 28,
+      "rule": "attribute",
+      "text": "Limpar pesquisa"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 175,
+      "column": 49,
+      "rule": "jsx-text",
+      "text": "sem localização"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 182,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Restaurantes no mapa"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 189,
+      "column": 24,
+      "rule": "attribute",
+      "text": "Alterar altura da lista"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 192,
+      "column": 63,
+      "rule": "jsx-text",
+      "text": "Restaurantes no Mapa"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 209,
+      "column": 60,
+      "rule": "jsx-text",
+      "text": "Erro:"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 210,
+      "column": 66,
+      "rule": "jsx-text",
+      "text": "Tentar novamente"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 213,
+      "column": 76,
+      "rule": "conditional",
+      "text": "A localizar..."
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 216,
+      "column": 34,
+      "rule": "conditional",
+      "text": "Nenhum resultado."
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 216,
+      "column": 56,
+      "rule": "conditional",
+      "text": "Ainda não há restaurantes com localização."
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 239,
+      "column": 84,
+      "rule": "conditional",
+      "text": "Sem localização"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 249,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "restaurante(s) sem coordenadas —"
+    },
+    {
+      "file": "app/map/page.tsx",
+      "line": 251,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "ver lista completa"
+    },
+    {
+      "file": "app/meals/[id]/page.tsx",
+      "line": 321,
+      "column": 20,
+      "rule": "dynamic-t",
+      "text": "<expression>"
+    },
+    {
+      "file": "app/meals/[id]/page.tsx",
+      "line": 500,
+      "column": 42,
+      "rule": "jsx-text",
+      "text": "Brunch"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 36,
+      "column": 33,
+      "rule": "missing-en",
+      "text": "Hoje"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 36,
+      "column": 55,
+      "rule": "missing-en",
+      "text": "Amanhã"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 36,
+      "column": 69,
+      "rule": "missing-en",
+      "text": "Em 2 dias"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 57,
+      "column": 75,
+      "rule": "missing-en",
+      "text": "sem data"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 86,
+      "column": 46,
+      "rule": "missing-en",
+      "text": "Organizas"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 86,
+      "column": 63,
+      "rule": "missing-en",
+      "text": "Participas"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 142,
+      "column": 28,
+      "rule": "missing-en",
+      "text": "Todas"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 143,
+      "column": 34,
+      "rule": "missing-en",
+      "text": "Organizo"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 144,
+      "column": 38,
+      "rule": "missing-en",
+      "text": "Participo"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 162,
+      "column": 65,
+      "rule": "missing-en",
+      "text": "Não foi possível carregar as refeições"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 163,
+      "column": 66,
+      "rule": "missing-en",
+      "text": "Verifica a ligação e tenta de novo."
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 181,
+      "column": 45,
+      "rule": "missing-en",
+      "text": "Filtrar refeições"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 197,
+      "column": 57,
+      "rule": "missing-en",
+      "text": "Nenhuma refeição nesta vista."
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 199,
+      "column": 22,
+      "rule": "missing-en",
+      "text": "Ver todas"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 207,
+      "column": 27,
+      "rule": "missing-en",
+      "text": "Passadas"
+    },
+    {
+      "file": "app/meals/page.tsx",
+      "line": 209,
+      "column": 29,
+      "rule": "missing-en",
+      "text": "Por agendar"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 126,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Ações da notificação"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 142,
+      "column": 60,
+      "rule": "jsx-text",
+      "text": "Marcar como lida"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 149,
+      "column": 59,
+      "rule": "jsx-text",
+      "text": "Apagar notificação"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 223,
+      "column": 57,
+      "rule": "conditional",
+      "text": "· não lida"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 229,
+      "column": 39,
+      "rule": "attribute",
+      "text": "Não lida"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 270,
+      "column": 18,
+      "rule": "attribute",
+      "text": "Preferências de notificações"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 282,
+      "column": 19,
+      "rule": "attribute",
+      "text": "Notificações"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 293,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Marcar todas como lidas"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 303,
+      "column": 29,
+      "rule": "attribute",
+      "text": "Filtros"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 327,
+      "column": 67,
+      "rule": "jsx-text",
+      "text": "Preferências de notificações"
+    },
+    {
+      "file": "app/notifications/page.tsx",
+      "line": 343,
+      "column": 228,
+      "rule": "jsx-text",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "app/novidades/[version]/page.tsx",
+      "line": 38,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "← Todas as novidades"
+    },
+    {
+      "file": "app/novidades/page.tsx",
+      "line": 37,
+      "column": 75,
+      "rule": "jsx-text",
+      "text": "Novidades"
+    },
+    {
+      "file": "app/novidades/page.tsx",
+      "line": 38,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "O que mudou no FoodLister, versão a versão."
+    },
+    {
+      "file": "app/page.js",
+      "line": 26,
+      "column": 52,
+      "rule": "config-object",
+      "text": "Descobre restaurantes"
+    },
+    {
+      "file": "app/page.js",
+      "line": 26,
+      "column": 83,
+      "rule": "config-object",
+      "text": "Uma coleção curada, de tapas a ramen. Encontra o sítio certo para cada ocasião."
+    },
+    {
+      "file": "app/page.js",
+      "line": 27,
+      "column": 53,
+      "rule": "config-object",
+      "text": "Cria listas"
+    },
+    {
+      "file": "app/page.js",
+      "line": 27,
+      "column": 74,
+      "rule": "config-object",
+      "text": "Organiza por tema, ocasião ou humor e partilha com amigos."
+    },
+    {
+      "file": "app/page.js",
+      "line": 28,
+      "column": 53,
+      "rule": "config-object",
+      "text": "Avalia e escreve reviews"
+    },
+    {
+      "file": "app/page.js",
+      "line": 28,
+      "column": 87,
+      "rule": "config-object",
+      "text": "Guarda o que comeste e o que achaste."
+    },
+    {
+      "file": "app/page.js",
+      "line": 29,
+      "column": 53,
+      "rule": "config-object",
+      "text": "Gira a roleta"
+    },
+    {
+      "file": "app/page.js",
+      "line": 29,
+      "column": 76,
+      "rule": "config-object",
+      "text": "Sem ideias? A sorte escolhe entre os restaurantes da tua região."
+    },
+    {
+      "file": "app/page.js",
+      "line": 65,
+      "column": 60,
+      "rule": "config-object",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "app/page.js",
+      "line": 66,
+      "column": 54,
+      "rule": "config-object",
+      "text": "Utilizadores"
+    },
+    {
+      "file": "app/page.js",
+      "line": 67,
+      "column": 45,
+      "rule": "config-object",
+      "text": "Rating médio"
+    },
+    {
+      "file": "app/page.js",
+      "line": 101,
+      "column": 7,
+      "rule": "jsx-text",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "app/page.js",
+      "line": 105,
+      "column": 7,
+      "rule": "jsx-text",
+      "text": "Criar conta"
+    },
+    {
+      "file": "app/page.js",
+      "line": 125,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Não sabes onde comer?"
+    },
+    {
+      "file": "app/page.js",
+      "line": 128,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Gira a roleta, descobre um restaurante e guarda-o no teu diário de descobertas."
+    },
+    {
+      "file": "app/page.js",
+      "line": 164,
+      "column": 15,
+      "rule": "attribute",
+      "text": "Perguntas frequentes"
+    },
+    {
+      "file": "app/page.js",
+      "line": 177,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Pronto para começar a tua"
+    },
+    {
+      "file": "app/page.js",
+      "line": 178,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "jornada gastronómica"
+    },
+    {
+      "file": "app/page.js",
+      "line": 183,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "app/page.js",
+      "line": 188,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Criar conta gratuita"
+    },
+    {
+      "file": "app/page.js",
+      "line": 191,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Grátis para sempre · Sem cartão · Começa em segundos"
+    },
+    {
+      "file": "app/pricing/page.tsx",
+      "line": 47,
+      "column": 18,
+      "rule": "toast",
+      "text": "Inicia sessão para subscrever"
+    },
+    {
+      "file": "app/pricing/page.tsx",
+      "line": 87,
+      "column": 17,
+      "rule": "attribute",
+      "text": "Escolhe o teu plano"
+    },
+    {
+      "file": "app/pricing/page.tsx",
+      "line": 95,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Todos os planos incluem acesso ao suporte da comunidade"
+    },
+    {
+      "file": "app/pricing/page.tsx",
+      "line": 122,
+      "column": 77,
+      "rule": "jsx-text",
+      "text": "Perguntas Frequentes"
+    },
+    {
+      "file": "app/restaurants/[id]/page.tsx",
+      "line": 62,
+      "column": 51,
+      "rule": "toast",
+      "text": "Link copiado para a área de transferência!"
+    },
+    {
+      "file": "app/restaurants/[id]/page.tsx",
+      "line": 82,
+      "column": 35,
+      "rule": "conditional",
+      "text": "Não foi possível carregar o restaurante"
+    },
+    {
+      "file": "app/restaurants/[id]/page.tsx",
+      "line": 82,
+      "column": 79,
+      "rule": "conditional",
+      "text": "Restaurante não encontrado"
+    },
+    {
+      "file": "app/restaurants/[id]/page.tsx",
+      "line": 85,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Voltar para a página de restaurantes"
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 40,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Restaurantes sem coordenadas"
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 43,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Estes restaurantes existem na base de dados mas ainda não têm latitude/longitude.\n          Adicionar coordenadas permite que apareçam no mapa mundial."
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 56,
+      "column": 47,
+      "rule": "jsx-text",
+      "text": "Erro ao carregar:"
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 61,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Todos os restaurantes têm coordenadas! 🎉"
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 68,
+      "column": 36,
+      "rule": "jsx-text",
+      "text": "restaurante(s) sem coordenadas"
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 85,
+      "column": 38,
+      "rule": "conditional",
+      "text": "Sem localização"
+    },
+    {
+      "file": "app/restaurants/no-coords/page.tsx",
+      "line": 86,
+      "column": 42,
+      "rule": "conditional",
+      "text": "• adicionado por"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 67,
+      "column": 33,
+      "rule": "jsx-text",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 92,
+      "column": 79,
+      "rule": "jsx-text",
+      "text": "restaurantes a"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 92,
+      "column": 118,
+      "rule": "jsx-text",
+      "text": "km"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 117,
+      "column": 99,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 131,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 136,
+      "column": 22,
+      "rule": "conditional",
+      "text": "Erro:"
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 136,
+      "column": 41,
+      "rule": "conditional",
+      "text": "Nenhum restaurante encontrado."
+    },
+    {
+      "file": "app/restaurants/page.js",
+      "line": 147,
+      "column": 19,
+      "rule": "attribute",
+      "text": "Criar restaurante"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 164,
+      "column": 94,
+      "rule": "jsx-text",
+      "text": "Roleta"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 166,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Onde vamos comer?"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 169,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Não consegue decidir? Deixe a roleta escolher o restaurante por si."
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 177,
+      "column": 108,
+      "rule": "jsx-text",
+      "text": "Fonte"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 187,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Todos ("
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 237,
+      "column": 77,
+      "rule": "jsx-text",
+      "text": "restaurantes a"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 237,
+      "column": 116,
+      "rule": "jsx-text",
+      "text": "km"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 245,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "restaurante"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 245,
+      "column": 57,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 245,
+      "column": 67,
+      "rule": "jsx-text",
+      "text": "disponível"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 245,
+      "column": 96,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 247,
+      "column": 50,
+      "rule": "jsx-text",
+      "text": "(filtrados de"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 260,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Girar roleta"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 276,
+      "column": 61,
+      "rule": "conditional",
+      "text": "Sem resultados"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 276,
+      "column": 80,
+      "rule": "conditional",
+      "text": "Sem restaurantes"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 280,
+      "column": 19,
+      "rule": "conditional",
+      "text": "Ajuste os filtros para encontrar restaurantes."
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 281,
+      "column": 19,
+      "rule": "conditional",
+      "text": "Selecione uma lista com restaurantes ou use todos."
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 286,
+      "column": 97,
+      "rule": "jsx-text",
+      "text": "Na roleta"
+    },
+    {
+      "file": "app/roulette/page.tsx",
+      "line": 293,
+      "column": 86,
+      "rule": "jsx-text",
+      "text": "mais"
+    },
+    {
+      "file": "app/subscribe/canceled/page.tsx",
+      "line": 17,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Pagamento Cancelado"
+    },
+    {
+      "file": "app/subscribe/canceled/page.tsx",
+      "line": 19,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "O processo de pagamento foi cancelado. Podes tentar novamente quando quiseres."
+    },
+    {
+      "file": "app/subscribe/canceled/page.tsx",
+      "line": 26,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Ver Planos"
+    },
+    {
+      "file": "app/subscribe/canceled/page.tsx",
+      "line": 32,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Voltar ao Início"
+    },
+    {
+      "file": "app/subscribe/success/page.tsx",
+      "line": 17,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Pagamento Confirmado!"
+    },
+    {
+      "file": "app/subscribe/success/page.tsx",
+      "line": 19,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Obrigado pela tua subscrição. O teu plano premium estará ativo em breve."
+    },
+    {
+      "file": "app/subscribe/success/page.tsx",
+      "line": 26,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Voltar ao Início"
+    },
+    {
+      "file": "app/subscribe/success/page.tsx",
+      "line": 32,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Gerir Preferências"
+    },
+    {
+      "file": "app/unauthorized/page.tsx",
+      "line": 9,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Acesso Negado"
+    },
+    {
+      "file": "app/unauthorized/page.tsx",
+      "line": 12,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Não tens permissão para aceder a esta área. Apenas administradores podem ver o dashboard admin."
+    },
+    {
+      "file": "app/unauthorized/page.tsx",
+      "line": 19,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Voltar à Página Inicial"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 37,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Erro ao Carregar Perfil"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 41,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Ocorreu um erro inesperado ao tentar carregar este perfil. Isso pode ser causado por:"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 50,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Problemas de conexão:"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 50,
+      "column": 58,
+      "rule": "jsx-text",
+      "text": "Verifique sua conexão com a internet"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 56,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Erro no servidor:"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 56,
+      "column": 54,
+      "rule": "jsx-text",
+      "text": "Tente novamente em alguns minutos"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 62,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Dados corrompidos:"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 62,
+      "column": 55,
+      "rule": "jsx-text",
+      "text": "Ocorreu um erro ao processar os dados"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 71,
+      "column": 71,
+      "rule": "jsx-text",
+      "text": "Detalhes do Erro (Desenvolvimento):"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 83,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Tentar Novamente"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 91,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Voltar"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 99,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Explorar Restaurantes"
+    },
+    {
+      "file": "app/users/[id]/error.tsx",
+      "line": 106,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Se o problema persistir, por favor entre em contato com o suporte técnico \n              ou tente acessar o perfil mais tarde."
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 33,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Perfil não disponível"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 37,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "O perfil que você está tentando acessar não pode ser visualizado.\n            Isso pode acontecer porque:"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 47,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Perfil privado:"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 47,
+      "column": 52,
+      "rule": "jsx-text",
+      "text": "O usuário configurou seu perfil como privado"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 53,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Usuário inexistente:"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 53,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "O perfil que você procura não existe"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 59,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Restrições de acesso:"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 59,
+      "column": 58,
+      "rule": "jsx-text",
+      "text": "Você precisa estar autenticado para visualizar este perfil"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 72,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Voltar"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 79,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Explorar Restaurantes"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 86,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Fazer Login"
+    },
+    {
+      "file": "app/users/[id]/not-found.tsx",
+      "line": 93,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Se você acredita que deveria ter acesso a este perfil, \n              entre em contato com o suporte ou verifique se o usuário \n              compartilhou o link correto."
+    },
+    {
+      "file": "app/users/[id]/page.tsx",
+      "line": 99,
+      "column": 44,
+      "rule": "config-object",
+      "text": "- FoodLister"
+    },
+    {
+      "file": "app/users/settings/page.tsx",
+      "line": 128,
+      "column": 36,
+      "rule": "missing-en",
+      "text": "Perfil atualizado!"
+    },
+    {
+      "file": "app/users/settings/page.tsx",
+      "line": 182,
+      "column": 89,
+      "rule": "missing-en",
+      "text": "Definições"
+    },
+    {
+      "file": "app/users/settings/page.tsx",
+      "line": 213,
+      "column": 22,
+      "rule": "missing-en",
+      "text": "Notificações"
+    },
+    {
+      "file": "app/users/settings/page.tsx",
+      "line": 239,
+      "column": 68,
+      "rule": "missing-en",
+      "text": "JPG, PNG ou GIF. Max 5MB."
+    },
+    {
+      "file": "app/users/settings/page.tsx",
+      "line": 333,
+      "column": 37,
+      "rule": "attribute",
+      "text": "https://o-seu-site.com"
+    },
+    {
+      "file": "app/users/settings/page.tsx",
+      "line": 484,
+      "column": 47,
+      "rule": "missing-en",
+      "text": "Ações do formulário"
+    },
+    {
+      "file": "components/auth/EmailVerification.tsx",
+      "line": 49,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Email"
+    },
+    {
+      "file": "components/auth/EmailVerification.tsx",
+      "line": 57,
+      "column": 27,
+      "rule": "attribute",
+      "text": "seu@email.com"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 74,
+      "column": 63,
+      "rule": "attribute",
+      "text": "A carregar restaurantes"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 84,
+      "column": 33,
+      "rule": "jsx-text",
+      "text": "Girar"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 95,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "A roleta precisa de restaurantes."
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 96,
+      "column": 68,
+      "rule": "jsx-text",
+      "text": "Sugere o primeiro"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 117,
+      "column": 43,
+      "rule": "attribute",
+      "text": "Foto de"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 127,
+      "column": 105,
+      "rule": "attribute",
+      "text": "Abrir"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 137,
+      "column": 28,
+      "rule": "conditional",
+      "text": "Sai-te este. Cria conta para guardar."
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 137,
+      "column": 70,
+      "rule": "conditional",
+      "text": "Sai-te este."
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 140,
+      "column": 24,
+      "rule": "jsx-text",
+      "text": "A baralhar"
+    },
+    {
+      "file": "components/landing/RoletaDeck.jsx",
+      "line": 144,
+      "column": 31,
+      "rule": "jsx-text",
+      "text": "Girar"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 5,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Salgado"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 6,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Doce"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 7,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Picante"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 8,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Fresco"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 9,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Umami"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 10,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Defumado"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 28,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Qual é o teu"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 28,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "paladar"
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 31,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Escolhe os sabores que te definem. Usamos isto para afinar as sugestões."
+    },
+    {
+      "file": "components/landing/TasteProfile.jsx",
+      "line": 33,
+      "column": 69,
+      "rule": "attribute",
+      "text": "Sabores"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 52,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Info"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 53,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Visibilidade"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 54,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 55,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Organizar"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 56,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Preview"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 57,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Criar"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 152,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Criar Nova Lista"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 152,
+      "column": 46,
+      "rule": "conditional",
+      "text": "Editar Lista"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 155,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Reune os teus restaurantes favoritos numa lista personalizada."
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 155,
+      "column": 92,
+      "rule": "conditional",
+      "text": "Atualiza os detalhes da tua lista."
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 183,
+      "column": 89,
+      "rule": "jsx-text",
+      "text": "Descrição"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 232,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Todas"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 281,
+      "column": 61,
+      "rule": "conditional",
+      "text": "Nenhum restaurante encontrado"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 281,
+      "column": 95,
+      "rule": "conditional",
+      "text": "Pesquisa para adicionar restaurantes"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 322,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Adicionar restaurantes →"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 366,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Nome"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 372,
+      "column": 112,
+      "rule": "jsx-text",
+      "text": "Publica"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 372,
+      "column": 187,
+      "rule": "jsx-text",
+      "text": "Privada"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 376,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "components/lists/ListForm.tsx",
+      "line": 380,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Tags"
+    },
+    {
+      "file": "components/lists/ListFormCelebration.tsx",
+      "line": 47,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Lista Criada!"
+    },
+    {
+      "file": "components/lists/ListFormCelebration.tsx",
+      "line": 50,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "A sua lista"
+    },
+    {
+      "file": "components/lists/ListFormCelebration.tsx",
+      "line": 50,
+      "column": 92,
+      "rule": "jsx-text",
+      "text": "foi criada com sucesso."
+    },
+    {
+      "file": "components/lists/ListFormCelebration.tsx",
+      "line": 65,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Ver Lista"
+    },
+    {
+      "file": "components/lists/ListFormCelebration.tsx",
+      "line": 72,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Fechar"
+    },
+    {
+      "file": "components/lists/ListFormPreview.tsx",
+      "line": 32,
+      "column": 102,
+      "rule": "jsx-text",
+      "text": "Preview"
+    },
+    {
+      "file": "components/lists/ListFormPreview.tsx",
+      "line": 37,
+      "column": 44,
+      "rule": "attribute",
+      "text": "Capa"
+    },
+    {
+      "file": "components/lists/ListFormPreview.tsx",
+      "line": 47,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Publica"
+    },
+    {
+      "file": "components/lists/ListFormPreview.tsx",
+      "line": 47,
+      "column": 128,
+      "rule": "jsx-text",
+      "text": "Privada"
+    },
+    {
+      "file": "components/lists/ListFormPreview.tsx",
+      "line": 69,
+      "column": 127,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/lists/ListFormPreview.tsx",
+      "line": 96,
+      "column": 111,
+      "rule": "jsx-text",
+      "text": "mais"
+    },
+    {
+      "file": "components/loading/PageLoader.tsx",
+      "line": 24,
+      "column": 20,
+      "rule": "attribute",
+      "text": "A carregar página"
+    },
+    {
+      "file": "components/loading/PageLoader.tsx",
+      "line": 48,
+      "column": 18,
+      "rule": "attribute",
+      "text": "A carregar página"
+    },
+    {
+      "file": "components/pages/CreateList.jsx",
+      "line": 34,
+      "column": 19,
+      "rule": "toast",
+      "text": "Precisa de estar autenticado para criar listas."
+    },
+    {
+      "file": "components/pages/CreateList.jsx",
+      "line": 45,
+      "column": 19,
+      "rule": "toast",
+      "text": "Precisa de estar autenticado para criar uma lista."
+    },
+    {
+      "file": "components/pages/CreateRestaurant.jsx",
+      "line": 30,
+      "column": 19,
+      "rule": "toast",
+      "text": "Você precisa estar logado para criar restaurantes."
+    },
+    {
+      "file": "components/pages/EditList.jsx",
+      "line": 35,
+      "column": 19,
+      "rule": "toast",
+      "text": "Precisa de estar autenticado para editar listas."
+    },
+    {
+      "file": "components/pages/EditList.jsx",
+      "line": 46,
+      "column": 19,
+      "rule": "toast",
+      "text": "Precisa de estar autenticado para editar uma lista."
+    },
+    {
+      "file": "components/pages/EditRestaurant.jsx",
+      "line": 20,
+      "column": 19,
+      "rule": "toast",
+      "text": "Você precisa estar logado para editar restaurantes."
+    },
+    {
+      "file": "components/releases/helpers.ts",
+      "line": 4,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Novo"
+    },
+    {
+      "file": "components/releases/helpers.ts",
+      "line": 5,
+      "column": 30,
+      "rule": "config-object",
+      "text": "Melhorado"
+    },
+    {
+      "file": "components/releases/helpers.ts",
+      "line": 6,
+      "column": 30,
+      "rule": "config-object",
+      "text": "Corrigido"
+    },
+    {
+      "file": "components/releases/ReleaseCard.tsx",
+      "line": 62,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Mais recente"
+    },
+    {
+      "file": "components/releases/ReleaseCard.tsx",
+      "line": 68,
+      "column": 26,
+      "rule": "jsx-text",
+      "text": "v"
+    },
+    {
+      "file": "components/releases/ReleaseFeed.tsx",
+      "line": 9,
+      "column": 88,
+      "rule": "config-object",
+      "text": "Tudo"
+    },
+    {
+      "file": "components/releases/ReleaseFeed.tsx",
+      "line": 28,
+      "column": 15,
+      "rule": "attribute",
+      "text": "Ainda não há novidades"
+    },
+    {
+      "file": "components/releases/ReleaseFeed.tsx",
+      "line": 55,
+      "column": 36,
+      "rule": "attribute",
+      "text": "Filtrar por categoria"
+    },
+    {
+      "file": "components/releases/ReleaseFeed.tsx",
+      "line": 79,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Não foi possível carregar mais. Tenta outra vez."
+    },
+    {
+      "file": "components/releases/ReleaseFeed.tsx",
+      "line": 90,
+      "column": 24,
+      "rule": "conditional",
+      "text": "A carregar…"
+    },
+    {
+      "file": "components/releases/ReleaseFeed.tsx",
+      "line": 90,
+      "column": 40,
+      "rule": "conditional",
+      "text": "Carregar mais"
+    },
+    {
+      "file": "components/releases/ReleasePopup.tsx",
+      "line": 32,
+      "column": 83,
+      "rule": "missing-en",
+      "text": "Há novidades"
+    },
+    {
+      "file": "components/releases/ReleasePopup.tsx",
+      "line": 34,
+      "column": 85,
+      "rule": "missing-en",
+      "text": "Há novidades"
+    },
+    {
+      "file": "components/releases/ReleasePopup.tsx",
+      "line": 36,
+      "column": 14,
+      "rule": "missing-en",
+      "text": "Versão"
+    },
+    {
+      "file": "components/releases/ReleasePopup.tsx",
+      "line": 45,
+      "column": 16,
+      "rule": "missing-en",
+      "text": "Agora não"
+    },
+    {
+      "file": "components/releases/ReleasePopup.tsx",
+      "line": 53,
+      "column": 16,
+      "rule": "missing-en",
+      "text": "Ver novidades"
+    },
+    {
+      "file": "components/restaurant/BatchExtractionProgress.tsx",
+      "line": 22,
+      "column": 49,
+      "rule": "jsx-text",
+      "text": "A obter endereços (1/s)..."
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 29,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "A importar restaurantes..."
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 74,
+      "column": 68,
+      "rule": "jsx-text",
+      "text": "criado(s)"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 78,
+      "column": 77,
+      "rule": "jsx-text",
+      "text": "já existente(s) ignorado(s)"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 83,
+      "column": 71,
+      "rule": "jsx-text",
+      "text": "falhado(s)"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 95,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Restaurante"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 98,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Status"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 114,
+      "column": 72,
+      "rule": "jsx-text",
+      "text": "Criado"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 118,
+      "column": 93,
+      "rule": "conditional",
+      "text": "Já existe na app"
+    },
+    {
+      "file": "components/restaurant/BatchImportProgress.tsx",
+      "line": 122,
+      "column": 93,
+      "rule": "conditional",
+      "text": "Falhou"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 189,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Importar lista do Google Maps"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 195,
+      "column": 26,
+      "rule": "attribute",
+      "text": "Ajuda"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 200,
+      "column": 61,
+      "rule": "jsx-text",
+      "text": "Como usar"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 202,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Cole URLs do Google Maps, uma por linha"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 203,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Ou faça upload de um ficheiro CSV/JSON"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 204,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Limite de 1000 URLs por importação"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 205,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Shortlinks (goo.gl) são resolvidos automaticamente"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 206,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Coordenadas são obtidas via Nominatim (1 req/s)"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 207,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Duplicados são detetados e marcados"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 216,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Fechar"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 245,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "URLs"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 251,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "CSV"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 257,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "JSON"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 269,
+      "column": 25,
+      "rule": "attribute",
+      "text": "Cole URLs do Google Maps, uma por linha&#10;Ex: https://www.google.com/maps/place/Restaurante/@41.15,-8.62"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 276,
+      "column": 19,
+      "rule": "conditional",
+      "text": "Upload de ficheiro CSV (coluna com URLs)"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 277,
+      "column": 19,
+      "rule": "conditional",
+      "text": "Upload de ficheiro JSON (array de URLs)"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 326,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "A extrair..."
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 339,
+      "column": 30,
+      "rule": "jsx-text",
+      "text": "pronto(s) para importar"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 340,
+      "column": 44,
+      "rule": "conditional",
+      "text": "·   já existente(s) na app"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 341,
+      "column": 36,
+      "rule": "conditional",
+      "text": "·   com erro"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 348,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Editar"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 355,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Importar"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 355,
+      "column": 41,
+      "rule": "jsx-text",
+      "text": "restaurante(s)"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 365,
+      "column": 83,
+      "rule": "jsx-text",
+      "text": "Nome"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 366,
+      "column": 83,
+      "rule": "jsx-text",
+      "text": "Endereço"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 367,
+      "column": 83,
+      "rule": "jsx-text",
+      "text": "Coords"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 368,
+      "column": 83,
+      "rule": "jsx-text",
+      "text": "Status"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 417,
+      "column": 33,
+      "rule": "conditional",
+      "text": "Repor"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 418,
+      "column": 33,
+      "rule": "conditional",
+      "text": "Remover"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 425,
+      "column": 80,
+      "rule": "jsx-text",
+      "text": "Já existe na app"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 429,
+      "column": 76,
+      "rule": "jsx-text",
+      "text": "Pronto"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 433,
+      "column": 80,
+      "rule": "jsx-text",
+      "text": "Erro"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 466,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Importação concluída! Escolha um restaurante para editar:"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 484,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "Abrir para editar"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 487,
+      "column": 60,
+      "rule": "jsx-text",
+      "text": "Falhou"
+    },
+    {
+      "file": "components/restaurant/GoogleMapsBatchImport.tsx",
+      "line": 502,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Finalizar"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 34,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Básico"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 35,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Categorias"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 36,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Dietética"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 37,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Características"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 38,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Imagens"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 39,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Detalhes"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 157,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Editar Restaurante"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 157,
+      "column": 48,
+      "rule": "conditional",
+      "text": "Novo Restaurante"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 160,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Atualiza as informações do restaurante."
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 160,
+      "column": 69,
+      "rule": "conditional",
+      "text": "Conta a história do teu restaurante."
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 185,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Importar lista do Google Maps"
+    },
+    {
+      "file": "components/restaurant/RestaurantForm.tsx",
+      "line": 293,
+      "column": 37,
+      "rule": "attribute",
+      "text": "https://..."
+    },
+    {
+      "file": "components/restaurant/RestaurantFormCelebration.tsx",
+      "line": 84,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Restaurante Criado!"
+    },
+    {
+      "file": "components/restaurant/RestaurantFormCelebration.tsx",
+      "line": 93,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "&ldquo;"
+    },
+    {
+      "file": "components/restaurant/RestaurantFormCelebration.tsx",
+      "line": 93,
+      "column": 38,
+      "rule": "jsx-text",
+      "text": "&rdquo; foi adicionado com sucesso."
+    },
+    {
+      "file": "components/restaurant/RestaurantFormCelebration.tsx",
+      "line": 107,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Ver Restaurante"
+    },
+    {
+      "file": "components/restaurant/RestaurantFormCelebration.tsx",
+      "line": 113,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Explorar"
+    },
+    {
+      "file": "components/restaurant/RestaurantFormPreview.tsx",
+      "line": 30,
+      "column": 81,
+      "rule": "jsx-text",
+      "text": "Preview ao vivo"
+    },
+    {
+      "file": "components/restaurant/RestaurantFormPreview.tsx",
+      "line": 60,
+      "column": 33,
+      "rule": "conditional",
+      "text": "Nome do restaurante"
+    },
+    {
+      "file": "components/restaurant/RestaurantFormPreview.tsx",
+      "line": 91,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "💡 Dica: Quanto mais informações adicionares, mais atrativo será o teu restaurante!"
+    },
+    {
+      "file": "components/subscription/FeatureGate.tsx",
+      "line": 34,
+      "column": 75,
+      "rule": "jsx-text",
+      "text": "Premium"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 36,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Mais Popular"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 57,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Grátis"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 63,
+      "column": 59,
+      "rule": "jsx-text",
+      "text": "/mês"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 68,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "ou"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 68,
+      "column": 49,
+      "rule": "jsx-text",
+      "text": "/ano (poupa"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 86,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Plano Atual"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 90,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Plano Gratuito"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 99,
+      "column": 26,
+      "rule": "conditional",
+      "text": "A processar..."
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 99,
+      "column": 45,
+      "rule": "conditional",
+      "text": "Subscrever Mensal"
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 107,
+      "column": 28,
+      "rule": "conditional",
+      "text": "A processar..."
+    },
+    {
+      "file": "components/subscription/PricingCard.tsx",
+      "line": 107,
+      "column": 47,
+      "rule": "conditional",
+      "text": "Subscrever Anual"
+    },
+    {
+      "file": "components/ui/common/actionToast.tsx",
+      "line": 18,
+      "column": 74,
+      "rule": "dynamic-t",
+      "text": "<expression>"
+    },
+    {
+      "file": "components/ui/common/ErrorBoundary.tsx",
+      "line": 38,
+      "column": 75,
+      "rule": "jsx-text",
+      "text": "Algo correu mal"
+    },
+    {
+      "file": "components/ui/common/ErrorBoundary.tsx",
+      "line": 40,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Ocorreu um erro inesperado. Por favor, tente novamente."
+    },
+    {
+      "file": "components/ui/common/ErrorBoundary.tsx",
+      "line": 46,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Tentar novamente"
+    },
+    {
+      "file": "components/ui/common/FAQSection.tsx",
+      "line": 23,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Duvidas"
+    },
+    {
+      "file": "components/ui/common/FormActions.tsx",
+      "line": 32,
+      "column": 60,
+      "rule": "dynamic-t",
+      "text": "<expression>"
+    },
+    {
+      "file": "components/ui/common/FormActions.tsx",
+      "line": 33,
+      "column": 37,
+      "rule": "jsx-text",
+      "text": "X"
+    },
+    {
+      "file": "components/ui/common/FormActions.tsx",
+      "line": 44,
+      "column": 49,
+      "rule": "dynamic-t",
+      "text": "<expression>"
+    },
+    {
+      "file": "components/ui/common/FormActions.tsx",
+      "line": 45,
+      "column": 50,
+      "rule": "dynamic-t",
+      "text": "<expression>"
+    },
+    {
+      "file": "components/ui/common/MultiplePhoneInput.tsx",
+      "line": 70,
+      "column": 23,
+      "rule": "attribute",
+      "text": "Remover número"
+    },
+    {
+      "file": "components/ui/common/MultiplePhoneInput.tsx",
+      "line": 90,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Adicionar número"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 74,
+      "column": 14,
+      "rule": "config-object",
+      "text": "Desempenho do Filtro"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 82,
+      "column": 14,
+      "rule": "config-object",
+      "text": "Tempo de Renderização"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 90,
+      "column": 14,
+      "rule": "config-object",
+      "text": "Uso de Memória"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 98,
+      "column": 14,
+      "rule": "config-object",
+      "text": "Resposta no Telemóvel"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 125,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Painel de Desempenho"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 126,
+      "column": 59,
+      "rule": "jsx-text",
+      "text": "Métricas do Sistema de Filtro Roleta"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 132,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Monitorização em Tempo Real"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 140,
+      "column": 36,
+      "rule": "config-object",
+      "text": "Visão Geral"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 141,
+      "column": 39,
+      "rule": "config-object",
+      "text": "Desempenho"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 142,
+      "column": 41,
+      "rule": "config-object",
+      "text": "Acessibilidade"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 143,
+      "column": 40,
+      "rule": "config-object",
+      "text": "Melhorias"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 165,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Tempo de Renderização"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 172,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Tempo do Filtro"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 179,
+      "column": 24,
+      "rule": "config-object",
+      "text": "FPS"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 186,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Uso de Memória"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 193,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Envolvimento do Utilizador"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 200,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Pontuação de Acessibilidade"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 223,
+      "column": 47,
+      "rule": "conditional",
+      "text": "Excelente"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 223,
+      "column": 61,
+      "rule": "conditional",
+      "text": "Requer Atenção"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 239,
+      "column": 81,
+      "rule": "jsx-text",
+      "text": "Desempenho em Tempo Real"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 254,
+      "column": 81,
+      "rule": "jsx-text",
+      "text": "Taxa de Atualização"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 272,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Tempo Médio de Renderização"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 273,
+      "column": 107,
+      "rule": "jsx-text",
+      "text": "ms"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 288,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Desempenho do Filtro"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 289,
+      "column": 108,
+      "rule": "jsx-text",
+      "text": "ms"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 304,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Eficiência de Memória"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 305,
+      "column": 110,
+      "rule": "jsx-text",
+      "text": "MB"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 326,
+      "column": 81,
+      "rule": "jsx-text",
+      "text": "Pontuação de Acessibilidade"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 349,
+      "column": 71,
+      "rule": "jsx-text",
+      "text": "Conformidade WCAG"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 357,
+      "column": 81,
+      "rule": "jsx-text",
+      "text": "Funcionalidades Principais"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 389,
+      "column": 68,
+      "rule": "jsx-text",
+      "text": "Antes:"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 393,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Depois:"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 407,
+      "column": 79,
+      "rule": "jsx-text",
+      "text": "Métricas de Impacto"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 411,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Desempenho do Filtro"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 415,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Envolvimento do Utilizador"
+    },
+    {
+      "file": "components/ui/common/PerformanceDashboard.tsx",
+      "line": 419,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Eficiência de Memória"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 7,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Fechado / Não existe"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 8,
+      "column": 33,
+      "rule": "config-object",
+      "text": "Dados errados"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 9,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Preços errados"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 10,
+      "column": 27,
+      "rule": "config-object",
+      "text": "Spam"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 11,
+      "column": 32,
+      "rule": "config-object",
+      "text": "Conteúdo ofensivo"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 12,
+      "column": 28,
+      "rule": "config-object",
+      "text": "Outro"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 48,
+      "column": 23,
+      "rule": "toast",
+      "text": "Report enviado. Obrigado!"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 56,
+      "column": 19,
+      "rule": "toast",
+      "text": "Erro de rede ao reportar."
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 67,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Reportar"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 70,
+      "column": 19,
+      "rule": "conditional",
+      "text": "Reportar"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 74,
+      "column": 64,
+      "rule": "jsx-text",
+      "text": "Reportar conteúdo"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 93,
+      "column": 25,
+      "rule": "attribute",
+      "text": "Detalhes (opcional)"
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 102,
+      "column": 21,
+      "rule": "conditional",
+      "text": "A enviar..."
+    },
+    {
+      "file": "components/ui/common/ReportButton.tsx",
+      "line": 102,
+      "column": 37,
+      "rule": "conditional",
+      "text": "Enviar report"
+    },
+    {
+      "file": "components/ui/common/ScrollToTopButton.tsx",
+      "line": 94,
+      "column": 18,
+      "rule": "attribute",
+      "text": "Voltar ao topo"
+    },
+    {
+      "file": "components/ui/common/TruncateText.tsx",
+      "line": 35,
+      "column": 21,
+      "rule": "conditional",
+      "text": "Ver menos"
+    },
+    {
+      "file": "components/ui/common/TruncateText.tsx",
+      "line": 35,
+      "column": 35,
+      "rule": "conditional",
+      "text": "Ver mais"
+    },
+    {
+      "file": "components/ui/ErrorBoundary.tsx",
+      "line": 49,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Algo correu mal"
+    },
+    {
+      "file": "components/ui/ErrorBoundary.tsx",
+      "line": 52,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Ocorreu um erro inesperado. Por favor, tente recarregar a página."
+    },
+    {
+      "file": "components/ui/ErrorBoundary.tsx",
+      "line": 60,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Tentar novamente"
+    },
+    {
+      "file": "components/ui/ErrorBoundary.tsx",
+      "line": 67,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Página inicial"
+    },
+    {
+      "file": "components/ui/Filters/CuisineSelector.tsx",
+      "line": 43,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Tipos de Culinária"
+    },
+    {
+      "file": "components/ui/Filters/CuisineSelector.tsx",
+      "line": 49,
+      "column": 23,
+      "rule": "attribute",
+      "text": "Buscar tipos de culinária..."
+    },
+    {
+      "file": "components/ui/Filters/CuisineSelector.tsx",
+      "line": 59,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Carregando tipos de culinária..."
+    },
+    {
+      "file": "components/ui/Filters/CuisineSelector.tsx",
+      "line": 89,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Nenhum tipo de culinária encontrado"
+    },
+    {
+      "file": "components/ui/Filters/CuisineSelector.tsx",
+      "line": 97,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Tipos Selecionados ("
+    },
+    {
+      "file": "components/ui/Filters/CuisineSelector.tsx",
+      "line": 121,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Nenhum tipo de culinária selecionado"
+    },
+    {
+      "file": "components/ui/Filters/DietaryOptionsSelector.tsx",
+      "line": 45,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Opções Dietéticas"
+    },
+    {
+      "file": "components/ui/Filters/DietaryOptionsSelector.tsx",
+      "line": 51,
+      "column": 23,
+      "rule": "attribute",
+      "text": "Buscar opções dietéticas..."
+    },
+    {
+      "file": "components/ui/Filters/DietaryOptionsSelector.tsx",
+      "line": 61,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Carregando opções dietéticas..."
+    },
+    {
+      "file": "components/ui/Filters/DietaryOptionsSelector.tsx",
+      "line": 91,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Nenhuma opção dietética encontrada"
+    },
+    {
+      "file": "components/ui/Filters/DietaryOptionsSelector.tsx",
+      "line": 99,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Opções Selecionadas ("
+    },
+    {
+      "file": "components/ui/Filters/DietaryOptionsSelector.tsx",
+      "line": 123,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Nenhuma opção dietética selecionada"
+    },
+    {
+      "file": "components/ui/Filters/DualRangeSlider.tsx",
+      "line": 169,
+      "column": 27,
+      "rule": "attribute",
+      "text": "Mínimo"
+    },
+    {
+      "file": "components/ui/Filters/DualRangeSlider.tsx",
+      "line": 195,
+      "column": 27,
+      "rule": "attribute",
+      "text": "Máximo"
+    },
+    {
+      "file": "components/ui/Filters/FeaturesSelector.tsx",
+      "line": 43,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Características do Restaurante"
+    },
+    {
+      "file": "components/ui/Filters/FeaturesSelector.tsx",
+      "line": 49,
+      "column": 23,
+      "rule": "attribute",
+      "text": "Buscar características..."
+    },
+    {
+      "file": "components/ui/Filters/FeaturesSelector.tsx",
+      "line": 59,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Carregando características..."
+    },
+    {
+      "file": "components/ui/Filters/FeaturesSelector.tsx",
+      "line": 89,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Nenhuma característica encontrada"
+    },
+    {
+      "file": "components/ui/Filters/FeaturesSelector.tsx",
+      "line": 97,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Características Selecionadas ("
+    },
+    {
+      "file": "components/ui/Filters/FeaturesSelector.tsx",
+      "line": 121,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Nenhuma característica selecionada"
+    },
+    {
+      "file": "components/ui/Filters/FilterStats.tsx",
+      "line": 18,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Mostrando"
+    },
+    {
+      "file": "components/ui/Filters/FilterStats.tsx",
+      "line": 18,
+      "column": 35,
+      "rule": "jsx-text",
+      "text": "de"
+    },
+    {
+      "file": "components/ui/Filters/FilterStats.tsx",
+      "line": 18,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 132,
+      "column": 61,
+      "rule": "jsx-text",
+      "text": "Filtros"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 136,
+      "column": 58,
+      "rule": "jsx-text",
+      "text": "Limpar"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 143,
+      "column": 38,
+      "rule": "jsx-text",
+      "text": "Preço"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 145,
+      "column": 88,
+      "rule": "attribute",
+      "text": "Min"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 146,
+      "column": 88,
+      "rule": "attribute",
+      "text": "Max"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 149,
+      "column": 36,
+      "rule": "jsx-text",
+      "text": "Rating mínimo"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 150,
+      "column": 74,
+      "rule": "attribute",
+      "text": "Rating mínimo"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 154,
+      "column": 33,
+      "rule": "attribute",
+      "text": "estrelas ou mais"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 164,
+      "column": 38,
+      "rule": "jsx-text",
+      "text": "Localização"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 165,
+      "column": 84,
+      "rule": "attribute",
+      "text": "Cidade, país..."
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 187,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Filtros Avancados"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 200,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Limpar"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 207,
+      "column": 26,
+      "rule": "attribute",
+      "text": "Ordenar"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 210,
+      "column": 42,
+      "rule": "jsx-text",
+      "text": "Aleatório"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 211,
+      "column": 40,
+      "rule": "jsx-text",
+      "text": "Nome A-Z"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 212,
+      "column": 41,
+      "rule": "jsx-text",
+      "text": "Nome Z-A"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 213,
+      "column": 43,
+      "rule": "jsx-text",
+      "text": "Rating (maior primeiro)"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 214,
+      "column": 41,
+      "rule": "jsx-text",
+      "text": "Preço ↑"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 215,
+      "column": 42,
+      "rule": "jsx-text",
+      "text": "Preço ↓"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 216,
+      "column": 47,
+      "rule": "jsx-text",
+      "text": "Populares"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 221,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 234,
+      "column": 101,
+      "rule": "jsx-text",
+      "text": "Culinaria"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 261,
+      "column": 99,
+      "rule": "jsx-text",
+      "text": "Preço"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 268,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Min"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 280,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Max"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 294,
+      "column": 99,
+      "rule": "jsx-text",
+      "text": "Rating mínimo"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 319,
+      "column": 99,
+      "rule": "jsx-text",
+      "text": "Localização"
+    },
+    {
+      "file": "components/ui/Filters/RestaurantFilters.tsx",
+      "line": 325,
+      "column": 29,
+      "rule": "attribute",
+      "text": "Cidade, pais..."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 113,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Remover filtro"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 210,
+      "column": 30,
+      "rule": "config-object",
+      "text": "Busca Inteligente"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 211,
+      "column": 32,
+      "rule": "config-object",
+      "text": "Localização"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 212,
+      "column": 36,
+      "rule": "config-object",
+      "text": "Preço & Avaliação"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 213,
+      "column": 31,
+      "rule": "config-object",
+      "text": "Culinária"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 218,
+      "column": 32,
+      "rule": "config-object",
+      "text": "Comodidades"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 223,
+      "column": 31,
+      "rule": "config-object",
+      "text": "Dietas"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 230,
+      "column": 44,
+      "rule": "config-object",
+      "text": "Aberto Agora"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 231,
+      "column": 40,
+      "rule": "config-object",
+      "text": "Ordenar"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 290,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Buscar por nome, localização ou descrição..."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 317,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Italiano"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 318,
+      "column": 77,
+      "rule": "jsx-text",
+      "text": "Restaurantes italianos"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 327,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Centro"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 328,
+      "column": 77,
+      "rule": "jsx-text",
+      "text": "Restaurantes no centro"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 337,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Romântico"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 338,
+      "column": 77,
+      "rule": "jsx-text",
+      "text": "Ambiente romântico"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 355,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Cidade, bairro ou ponto de referência..."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 381,
+      "column": 89,
+      "rule": "jsx-text",
+      "text": "Faixa de Preço"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 402,
+      "column": 89,
+      "rule": "jsx-text",
+      "text": "Faixa de Avaliação"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 436,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Buscar tipos de culinária..."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 475,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Nenhuma opção disponível"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 545,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Buscar comodidades..."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 584,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Nenhuma opção disponível"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 654,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Buscar opções dietéticas..."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 693,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Nenhuma opção disponível"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 762,
+      "column": 85,
+      "rule": "jsx-text",
+      "text": "Disponibilidade"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 775,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Aberto Agora"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 784,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Mostra apenas restaurantes que estão abertos neste momento"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 791,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "Nota:"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 791,
+      "column": 64,
+      "rule": "jsx-text",
+      "text": "Baseado no horário de funcionamento registado."
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 801,
+      "column": 85,
+      "rule": "jsx-text",
+      "text": "Ordenar Por"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 804,
+      "column": 40,
+      "rule": "config-object",
+      "text": "Avaliação"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 805,
+      "column": 39,
+      "rule": "config-object",
+      "text": "Preço"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 806,
+      "column": 38,
+      "rule": "config-object",
+      "text": "Nome"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 807,
+      "column": 46,
+      "rule": "config-object",
+      "text": "Popularidade"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 832,
+      "column": 61,
+      "rule": "conditional",
+      "text": "↑ Crescente"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 832,
+      "column": 77,
+      "rule": "conditional",
+      "text": "↓ Decrescente"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 891,
+      "column": 153,
+      "rule": "jsx-text",
+      "text": "Filtros Avançados"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 896,
+      "column": 109,
+      "rule": "jsx-text",
+      "text": "filtros ativos"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 899,
+      "column": 94,
+      "rule": "jsx-text",
+      "text": "Performance otimizada"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 970,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "Limpar tudo"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 1018,
+      "column": 82,
+      "rule": "jsx-text",
+      "text": "Filtros aplicados automaticamente"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 1028,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "Limpar filtros"
+    },
+    {
+      "file": "components/ui/Filters/TabbedRestaurantFilters.tsx",
+      "line": 1036,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "Aplicar filtros"
+    },
+    {
+      "file": "components/ui/FormWizard.tsx",
+      "line": 24,
+      "column": 10,
+      "rule": "jsx-text",
+      "text": "Passo   de   ·"
+    },
+    {
+      "file": "components/ui/FormWizard.tsx",
+      "line": 49,
+      "column": 27,
+      "rule": "attribute",
+      "text": "Passo  :"
+    },
+    {
+      "file": "components/ui/FormWizard.tsx",
+      "line": 93,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Cancelar"
+    },
+    {
+      "file": "components/ui/FormWizard.tsx",
+      "line": 98,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Anterior"
+    },
+    {
+      "file": "components/ui/FormWizard.tsx",
+      "line": 105,
+      "column": 23,
+      "rule": "conditional",
+      "text": "A guardar..."
+    },
+    {
+      "file": "components/ui/FormWizard.tsx",
+      "line": 109,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Seguinte"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 109,
+      "column": 43,
+      "rule": "config-object",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 110,
+      "column": 37,
+      "rule": "config-object",
+      "text": "Listas"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 111,
+      "column": 37,
+      "rule": "config-object",
+      "text": "Utilizadores"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 139,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Pesquisa global"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 147,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Fechar pesquisa"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 160,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Resultados da pesquisa"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 165,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Sem resultados para &apos;"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 165,
+      "column": 46,
+      "rule": "jsx-text",
+      "text": "&apos;"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 170,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Escreva para pesquisar restaurantes, listas e utilizadores"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 176,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "A pesquisar..."
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 220,
+      "column": 53,
+      "rule": "conditional",
+      "text": "Restaurante"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 232,
+      "column": 101,
+      "rule": "jsx-text",
+      "text": "⌘K"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 233,
+      "column": 16,
+      "rule": "jsx-text",
+      "text": "para pesquisar"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 237,
+      "column": 30,
+      "rule": "jsx-text",
+      "text": "resultado"
+    },
+    {
+      "file": "components/ui/GlobalSearch.tsx",
+      "line": 237,
+      "column": 63,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "components/ui/lists/ListActivityFeed.tsx",
+      "line": 29,
+      "column": 7,
+      "rule": "jsx-text",
+      "text": "Atividade"
+    },
+    {
+      "file": "components/ui/lists/ListActivityFeed.tsx",
+      "line": 37,
+      "column": 45,
+      "rule": "jsx-text",
+      "text": "Erro ao carregar atividade:"
+    },
+    {
+      "file": "components/ui/lists/ListActivityFeed.tsx",
+      "line": 51,
+      "column": 63,
+      "rule": "jsx-text",
+      "text": "Sem atividade registada."
+    },
+    {
+      "file": "components/ui/lists/ListActivityFeed.tsx",
+      "line": 72,
+      "column": 84,
+      "rule": "conditional",
+      "text": "Utilizador"
+    },
+    {
+      "file": "components/ui/lists/ListActivityFeed.tsx",
+      "line": 94,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Carregar mais"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 117,
+      "column": 19,
+      "rule": "toast",
+      "text": "Utilizador já é colaborador"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 169,
+      "column": 19,
+      "rule": "toast",
+      "text": "Pesquisa e seleciona um utilizador"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 226,
+      "column": 18,
+      "rule": "toast",
+      "text": "Remover este colaborador?"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 247,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Colaboradores · só dono"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 252,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "Nenhum colaborador nesta lista"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 259,
+      "column": 47,
+      "rule": "conditional",
+      "text": "Utilizador"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 265,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Remover"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 280,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "Convidar"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 290,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Pesquisar utilizador"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 299,
+      "column": 29,
+      "rule": "attribute",
+      "text": "Pesquisar por nome ou código FL000001..."
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 310,
+      "column": 30,
+      "rule": "attribute",
+      "text": "Limpar pesquisa"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 351,
+      "column": 29,
+      "rule": "jsx-text",
+      "text": "Adicionado"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 363,
+      "column": 56,
+      "rule": "jsx-text",
+      "text": "Nenhum utilizador encontrado"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 397,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "Editor"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 398,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "Visualizador"
+    },
+    {
+      "file": "components/ui/lists/ListCollaborators.tsx",
+      "line": 406,
+      "column": 52,
+      "rule": "jsx-text",
+      "text": "Adicionar"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 193,
+      "column": 18,
+      "rule": "toast",
+      "text": "Tem certeza que deseja eliminar este comentario?"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 266,
+      "column": 7,
+      "rule": "jsx-text",
+      "text": "Comentários"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 296,
+      "column": 19,
+      "rule": "conditional",
+      "text": "Ainda não há comentários. Seja o primeiro!"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 296,
+      "column": 66,
+      "rule": "conditional",
+      "text": "Faça login para comentar."
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 308,
+      "column": 100,
+      "rule": "conditional",
+      "text": "Utilizador"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 355,
+      "column": 34,
+      "rule": "attribute",
+      "text": "Editar comentário"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 367,
+      "column": 38,
+      "rule": "attribute",
+      "text": "Cancelar"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 377,
+      "column": 38,
+      "rule": "attribute",
+      "text": "Guardar"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 389,
+      "column": 62,
+      "rule": "conditional",
+      "text": "Utilizador"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 396,
+      "column": 88,
+      "rule": "jsx-text",
+      "text": "(editado)"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 405,
+      "column": 42,
+      "rule": "attribute",
+      "text": "Editar comentário"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 416,
+      "column": 42,
+      "rule": "attribute",
+      "text": "Eliminar comentário"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 440,
+      "column": 25,
+      "rule": "attribute",
+      "text": "Escrever comentário… @ para mencionar"
+    },
+    {
+      "file": "components/ui/lists/ListComments.tsx",
+      "line": 449,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Enviar"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 99,
+      "column": 46,
+      "rule": "jsx-text",
+      "text": "Filtros"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 112,
+      "column": 88,
+      "rule": "jsx-text",
+      "text": "Tags"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 122,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Todas"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 144,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Rating Mínimo:"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 144,
+      "column": 81,
+      "rule": "conditional",
+      "text": "Qualquer"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 157,
+      "column": 48,
+      "rule": "conditional",
+      "text": "Qualquer"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 165,
+      "column": 86,
+      "rule": "jsx-text",
+      "text": "Privacidade"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 175,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Todas"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 185,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Públicas"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 195,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Privadas"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 204,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Ordenar por"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 208,
+      "column": 55,
+      "rule": "config-object",
+      "text": "Data"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 209,
+      "column": 50,
+      "rule": "config-object",
+      "text": "Nome"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 210,
+      "column": 61,
+      "rule": "config-object",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "components/ui/lists/ListFilters.tsx",
+      "line": 238,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Limpar filtros"
+    },
+    {
+      "file": "components/ui/lists/ListFormFields.tsx",
+      "line": 14,
+      "column": 7,
+      "rule": "jsx-text",
+      "text": "Visibilidade"
+    },
+    {
+      "file": "components/ui/lists/ListFormFields.tsx",
+      "line": 27,
+      "column": 39,
+      "rule": "jsx-text",
+      "text": "Pública"
+    },
+    {
+      "file": "components/ui/lists/ListFormFields.tsx",
+      "line": 39,
+      "column": 39,
+      "rule": "jsx-text",
+      "text": "Privada"
+    },
+    {
+      "file": "components/ui/lists/ListFormFields.tsx",
+      "line": 44,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "Qualquer pessoa pode ver esta lista"
+    },
+    {
+      "file": "components/ui/lists/ListFormFields.tsx",
+      "line": 46,
+      "column": 55,
+      "rule": "jsx-text",
+      "text": "Apenas você pode ver esta lista"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 89,
+      "column": 21,
+      "rule": "attribute",
+      "text": "Remover"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 102,
+      "column": 63,
+      "rule": "jsx-text",
+      "text": "Não há restaurantes nesta lista"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 103,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Adiciona restaurantes a partir da página de cada restaurante."
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 106,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 121,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Todas"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 141,
+      "column": 23,
+      "rule": "attribute",
+      "text": "Pesquisar por nome ou morada"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 142,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Pesquisar restaurantes"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 145,
+      "column": 28,
+      "rule": "attribute",
+      "text": "Ordenar"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 146,
+      "column": 31,
+      "rule": "jsx-text",
+      "text": "Ordem da lista"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 147,
+      "column": 32,
+      "rule": "jsx-text",
+      "text": "Nome"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 148,
+      "column": 33,
+      "rule": "jsx-text",
+      "text": "Preço"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 149,
+      "column": 34,
+      "rule": "jsx-text",
+      "text": "Rating"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 151,
+      "column": 120,
+      "rule": "attribute",
+      "text": "Vista"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 167,
+      "column": 26,
+      "rule": "jsx-text",
+      "text": "de"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 167,
+      "column": 42,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 174,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Nenhum resultado"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 175,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Tenta outro nome, morada ou cozinha."
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 181,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Limpar pesquisa"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 202,
+      "column": 69,
+      "rule": "conditional",
+      "text": "sem preço"
+    },
+    {
+      "file": "components/ui/lists/ListRestaurantView.tsx",
+      "line": 226,
+      "column": 94,
+      "rule": "conditional",
+      "text": "sem preço"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 91,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Pública"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 91,
+      "column": 37,
+      "rule": "conditional",
+      "text": "Privada"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 93,
+      "column": 64,
+      "rule": "jsx-text",
+      "text": "restaurante"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 93,
+      "column": 103,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 107,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Criada por"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 119,
+      "column": 45,
+      "rule": "jsx-text",
+      "text": "Roleta"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 123,
+      "column": 120,
+      "rule": "attribute",
+      "text": "Mais ações"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 132,
+      "column": 102,
+      "rule": "jsx-text",
+      "text": "Duplicar lista"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 140,
+      "column": 101,
+      "rule": "jsx-text",
+      "text": "Eliminar lista"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 149,
+      "column": 48,
+      "rule": "attribute",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 153,
+      "column": 62,
+      "rule": "attribute",
+      "text": "Editar"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 159,
+      "column": 25,
+      "rule": "attribute",
+      "text": "Ir para secção"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 162,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "Comentários"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 166,
+      "column": 59,
+      "rule": "jsx-text",
+      "text": "Atividade"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 173,
+      "column": 96,
+      "rule": "jsx-text",
+      "text": "Estatísticas"
+    },
+    {
+      "file": "components/ui/lists/ListSidePanel.tsx",
+      "line": 190,
+      "column": 102,
+      "rule": "jsx-text",
+      "text": "Aplicar filtros da lista"
+    },
+    {
+      "file": "components/ui/lists/ListStatistics.tsx",
+      "line": 75,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "locais ·"
+    },
+    {
+      "file": "components/ui/lists/ListStatistics.tsx",
+      "line": 75,
+      "column": 85,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/ui/lists/ListStatistics.tsx",
+      "line": 82,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Culinárias"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 13,
+      "column": 40,
+      "rule": "config-object",
+      "text": "text-[var(--amber-800)]"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 14,
+      "column": 41,
+      "rule": "config-object",
+      "text": "text-[var(--orange-800)]"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 15,
+      "column": 40,
+      "rule": "config-object",
+      "text": "text-[var(--green-800)]"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 16,
+      "column": 39,
+      "rule": "config-object",
+      "text": "text-[var(--blue-800)]"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 17,
+      "column": 41,
+      "rule": "config-object",
+      "text": "text-[var(--purple-800)]"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 18,
+      "column": 39,
+      "rule": "config-object",
+      "text": "text-[var(--pink-800)]"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 46,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Tags"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 62,
+      "column": 29,
+      "rule": "attribute",
+      "text": "Remover tag"
+    },
+    {
+      "file": "components/ui/lists/ListTagsInput.tsx",
+      "line": 80,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Pressione Enter para adicionar, Backspace para remover"
+    },
+    {
+      "file": "components/ui/navigation/LanguageCombobox.tsx",
+      "line": 28,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Language"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 158,
+      "column": 107,
+      "rule": "missing-en",
+      "text": "FoodLister, início"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 159,
+      "column": 51,
+      "rule": "attribute",
+      "text": "FoodLister"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 163,
+      "column": 68,
+      "rule": "missing-en",
+      "text": "Principal"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 174,
+      "column": 18,
+      "rule": "missing-en",
+      "text": "Novidades"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 177,
+      "column": 24,
+      "rule": "missing-en",
+      "text": "Novo"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 189,
+      "column": 27,
+      "rule": "missing-en",
+      "text": "Pesquisar"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 193,
+      "column": 22,
+      "rule": "missing-en",
+      "text": "Pesquisar"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 194,
+      "column": 103,
+      "rule": "jsx-text",
+      "text": "Ctrl K"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 205,
+      "column": 29,
+      "rule": "missing-en",
+      "text": "Novidades"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 206,
+      "column": 24,
+      "rule": "missing-en",
+      "text": "Novidades"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 232,
+      "column": 31,
+      "rule": "missing-en",
+      "text": "Feed"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 233,
+      "column": 26,
+      "rule": "missing-en",
+      "text": "Feed"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 296,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Meu Perfil"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 303,
+      "column": 74,
+      "rule": "jsx-text",
+      "text": "Configurações"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 312,
+      "column": 72,
+      "rule": "jsx-text",
+      "text": "Admin"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 320,
+      "column": 74,
+      "rule": "jsx-text",
+      "text": "Refeições"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 327,
+      "column": 71,
+      "rule": "jsx-text",
+      "text": "Novidades"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 334,
+      "column": 71,
+      "rule": "jsx-text",
+      "text": "Premium"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 342,
+      "column": 75,
+      "rule": "jsx-text",
+      "text": "Marketing"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 362,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Entrar"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 394,
+      "column": 33,
+      "rule": "missing-en",
+      "text": "Pesquisar"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 397,
+      "column": 76,
+      "rule": "missing-en",
+      "text": "Home"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 397,
+      "column": 76,
+      "rule": "missing-en",
+      "text": "Roleta"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 404,
+      "column": 74,
+      "rule": "missing-en",
+      "text": "Home"
+    },
+    {
+      "file": "components/ui/navigation/Navbar.tsx",
+      "line": 404,
+      "column": 74,
+      "rule": "missing-en",
+      "text": "Roleta"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 170,
+      "column": 21,
+      "rule": "attribute",
+      "text": "Notificações"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 189,
+      "column": 21,
+      "rule": "attribute",
+      "text": "Notificações"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 206,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Notificações"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 211,
+      "column": 78,
+      "rule": "jsx-text",
+      "text": "Notificações"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 219,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Marcar todas"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 235,
+      "column": 56,
+      "rule": "jsx-text",
+      "text": "Sem notificações"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 302,
+      "column": 40,
+      "rule": "attribute",
+      "text": "Apagar notificação"
+    },
+    {
+      "file": "components/ui/navigation/NotificationsDropdown.tsx",
+      "line": 325,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Ver todas as notificações"
+    },
+    {
+      "file": "components/ui/Nearby/NearbyBar.tsx",
+      "line": 36,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Mostrar restaurantes perto de mim"
+    },
+    {
+      "file": "components/ui/Nearby/NearbyBar.tsx",
+      "line": 39,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Perto de mim"
+    },
+    {
+      "file": "components/ui/Nearby/NearbyBar.tsx",
+      "line": 45,
+      "column": 38,
+      "rule": "attribute",
+      "text": "Raio de pesquisa"
+    },
+    {
+      "file": "components/ui/Nearby/NearbyBar.tsx",
+      "line": 53,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "km"
+    },
+    {
+      "file": "components/ui/Nearby/NearbyBar.tsx",
+      "line": 61,
+      "column": 22,
+      "rule": "conditional",
+      "text": "A localizar..."
+    },
+    {
+      "file": "components/ui/notifications/NotificationEmptyState.tsx",
+      "line": 16,
+      "column": 63,
+      "rule": "jsx-text",
+      "text": "Sem resultados"
+    },
+    {
+      "file": "components/ui/notifications/NotificationEmptyState.tsx",
+      "line": 17,
+      "column": 46,
+      "rule": "jsx-text",
+      "text": "Tenta outro termo de pesquisa"
+    },
+    {
+      "file": "components/ui/notifications/NotificationEmptyState.tsx",
+      "line": 27,
+      "column": 61,
+      "rule": "jsx-text",
+      "text": "Tudo limpo!"
+    },
+    {
+      "file": "components/ui/notifications/NotificationEmptyState.tsx",
+      "line": 28,
+      "column": 44,
+      "rule": "jsx-text",
+      "text": "As tuas notificações aparecem aqui"
+    },
+    {
+      "file": "components/ui/notifications/NotificationsDropdown.tsx",
+      "line": 75,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Lista de notificações"
+    },
+    {
+      "file": "components/ui/notifications/NotificationsDropdown.tsx",
+      "line": 79,
+      "column": 63,
+      "rule": "jsx-text",
+      "text": "Notificações"
+    },
+    {
+      "file": "components/ui/notifications/NotificationsDropdown.tsx",
+      "line": 85,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Marcar todas como lidas"
+    },
+    {
+      "file": "components/ui/notifications/NotificationsDropdown.tsx",
+      "line": 108,
+      "column": 82,
+      "rule": "jsx-text",
+      "text": "notificações"
+    },
+    {
+      "file": "components/ui/PageHeader.tsx",
+      "line": 27,
+      "column": 28,
+      "rule": "attribute",
+      "text": "Voltar"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 28,
+      "column": 21,
+      "rule": "toast",
+      "text": "Link do perfil copiado!"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 37,
+      "column": 18,
+      "rule": "config-object",
+      "text": "- Perfil FoodList"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 38,
+      "column": 17,
+      "rule": "config-object",
+      "text": "Confira o perfil de   no FoodList!"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 55,
+      "column": 59,
+      "rule": "conditional",
+      "text": "Copiado!"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 55,
+      "column": 72,
+      "rule": "conditional",
+      "text": "Copiar Link"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 63,
+      "column": 44,
+      "rule": "jsx-text",
+      "text": "Compartilhar"
+    },
+    {
+      "file": "components/ui/profile/ProfileActions.tsx",
+      "line": 72,
+      "column": 46,
+      "rule": "jsx-text",
+      "text": "Editar Perfil"
+    },
+    {
+      "file": "components/ui/profile/ProfileStats.tsx",
+      "line": 14,
+      "column": 28,
+      "rule": "config-object",
+      "text": "Reviews"
+    },
+    {
+      "file": "components/ui/profile/ProfileStats.tsx",
+      "line": 15,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Listas"
+    },
+    {
+      "file": "components/ui/profile/ProfileStats.tsx",
+      "line": 16,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Adicionados"
+    },
+    {
+      "file": "components/ui/profile/ProfileStats.tsx",
+      "line": 17,
+      "column": 30,
+      "rule": "config-object",
+      "text": "Seguidores"
+    },
+    {
+      "file": "components/ui/profile/ProfileTabs.tsx",
+      "line": 8,
+      "column": 28,
+      "rule": "config-object",
+      "text": "Reviews"
+    },
+    {
+      "file": "components/ui/profile/ProfileTabs.tsx",
+      "line": 9,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Listas"
+    },
+    {
+      "file": "components/ui/profile/ProfileTabs.tsx",
+      "line": 10,
+      "column": 32,
+      "rule": "config-object",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "components/ui/profile/ProfileTabs.tsx",
+      "line": 11,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Refeições"
+    },
+    {
+      "file": "components/ui/profile/ProfileTabs.tsx",
+      "line": 12,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Atividade"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 52,
+      "column": 15,
+      "rule": "attribute",
+      "text": "Nenhuma lista encontrada"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 58,
+      "column": 18,
+      "rule": "config-object",
+      "text": "Criar primeira lista"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 106,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Ver lista completa"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 117,
+      "column": 33,
+      "rule": "attribute",
+      "text": "Partilhar lista"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 120,
+      "column": 27,
+      "rule": "jsx-text",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 142,
+      "column": 30,
+      "rule": "conditional",
+      "text": "Carregando..."
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 142,
+      "column": 48,
+      "rule": "conditional",
+      "text": "Carregar mais listas"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 150,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Mostrando"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 150,
+      "column": 36,
+      "rule": "jsx-text",
+      "text": "de"
+    },
+    {
+      "file": "components/ui/profile/sections/lists/UserListsSection.tsx",
+      "line": 150,
+      "column": 47,
+      "rule": "jsx-text",
+      "text": "listas"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 97,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Pendente"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 98,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Aceite"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 99,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Recusado"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 121,
+      "column": 88,
+      "rule": "conditional",
+      "text": "Restaurante"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 139,
+      "column": 78,
+      "rule": "jsx-text",
+      "text": "min)"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 154,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Organizado por"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 154,
+      "column": 112,
+      "rule": "conditional",
+      "text": "Utilizador"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 163,
+      "column": 48,
+      "rule": "jsx-text",
+      "text": "participante(s)"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 183,
+      "column": 58,
+      "rule": "conditional",
+      "text": "Utilizador"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 198,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "mais"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 212,
+      "column": 21,
+      "rule": "attribute",
+      "text": "Ver detalhes"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 215,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Detalhes"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 223,
+      "column": 23,
+      "rule": "attribute",
+      "text": "Descarregar .ics"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 226,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": ".ics"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 244,
+      "column": 66,
+      "rule": "conditional",
+      "text": "Aceite ✓"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 244,
+      "column": 79,
+      "rule": "conditional",
+      "text": "Aceitar"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 257,
+      "column": 66,
+      "rule": "conditional",
+      "text": "Recusado ✓"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealCard.tsx",
+      "line": 257,
+      "column": 81,
+      "rule": "conditional",
+      "text": "Recusar"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 20,
+      "column": 23,
+      "rule": "config-object",
+      "text": "Todos os tipos"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 21,
+      "column": 37,
+      "rule": "config-object",
+      "text": "☕ Pequeno Almoço"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 22,
+      "column": 29,
+      "rule": "config-object",
+      "text": "🍽️ Almoço"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 23,
+      "column": 29,
+      "rule": "config-object",
+      "text": "🥐 Brunch"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 24,
+      "column": 29,
+      "rule": "config-object",
+      "text": "🍪 Lanche"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 25,
+      "column": 29,
+      "rule": "config-object",
+      "text": "🍽️ Jantar"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 26,
+      "column": 27,
+      "rule": "config-object",
+      "text": "🌙 Ceia"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 80,
+      "column": 25,
+      "rule": "attribute",
+      "text": "Pesquisar por restaurante..."
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 105,
+      "column": 46,
+      "rule": "jsx-text",
+      "text": "Filtros"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 122,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Data início"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 136,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Data fim"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 151,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Tipo de refeição"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 174,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Limpar filtros"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 186,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Restaurante:"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 197,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Desde:"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/MealSearchBar.tsx",
+      "line": 208,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Até:"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 107,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "A carregar refeições agendadas..."
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 130,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Nenhuma refeição encontrada"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 133,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Não foram encontradas refeições com os filtros selecionados. Tenta ajustar a tua pesquisa."
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 142,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Sem refeições agendadas"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 146,
+      "column": 21,
+      "rule": "conditional",
+      "text": "Ainda não tens refeições agendadas. Agenda a tua próxima refeição num restaurante!"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 147,
+      "column": 21,
+      "rule": "conditional",
+      "text": "Este utilizador ainda não tem refeições agendadas."
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 155,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Agendar refeição"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 179,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Refeições Agendadas"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 182,
+      "column": 66,
+      "rule": "jsx-text",
+      "text": "refeição"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 182,
+      "column": 89,
+      "rule": "conditional",
+      "text": "ões"
+    },
+    {
+      "file": "components/ui/profile/sections/meals/ScheduledMealsSection.tsx",
+      "line": 222,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "A carregar..."
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantCard.tsx",
+      "line": 82,
+      "column": 54,
+      "rule": "conditional",
+      "text": "Outro"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantCard.tsx",
+      "line": 92,
+      "column": 49,
+      "rule": "conditional",
+      "text": "Outro"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantCard.tsx",
+      "line": 103,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Editar"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantCard.tsx",
+      "line": 108,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Eliminar"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantCard.tsx",
+      "line": 113,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantSkeletonLoader.tsx",
+      "line": 25,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Por favor, aguarde enquanto carregamos todos os restaurantes..."
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/RestaurantSkeletonLoader.tsx",
+      "line": 70,
+      "column": 14,
+      "rule": "jsx-text",
+      "text": "Isto pode levar alguns segundos dependendo da quantidade de restaurantes..."
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 40,
+      "column": 13,
+      "rule": "config-object",
+      "text": "Vê o restaurante \" \" no FoodLister!"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 46,
+      "column": 18,
+      "rule": "toast",
+      "text": "Tem certeza que deseja eliminar o restaurante \" \"? Esta ação não pode ser desfeita."
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 155,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Mostrando"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 155,
+      "column": 42,
+      "rule": "jsx-text",
+      "text": "de"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 155,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 167,
+      "column": 15,
+      "rule": "attribute",
+      "text": "Nenhum restaurante encontrado"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 173,
+      "column": 18,
+      "rule": "config-object",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 184,
+      "column": 73,
+      "rule": "jsx-text",
+      "text": "Erro ao carregar restaurantes"
+    },
+    {
+      "file": "components/ui/profile/sections/restaurants/UserRestaurantsSection.tsx",
+      "line": 190,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Tentar Novamente"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCard.tsx",
+      "line": 63,
+      "column": 38,
+      "rule": "conditional",
+      "text": "Restaurante"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCard.tsx",
+      "line": 66,
+      "column": 97,
+      "rule": "conditional",
+      "text": "Restaurante"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCard.tsx",
+      "line": 91,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 68,
+      "column": 20,
+      "rule": "config-object",
+      "text": "Avaliação de   - FoodList"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 69,
+      "column": 19,
+      "rule": "config-object",
+      "text": "Confira minha avaliação deste restaurante no FoodList!"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 75,
+      "column": 25,
+      "rule": "toast",
+      "text": "Link da avaliação copiado!"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 79,
+      "column": 23,
+      "rule": "toast",
+      "text": "Link da avaliação copiado!"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 86,
+      "column": 19,
+      "rule": "toast",
+      "text": "Erro ao compartilhar avaliação"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 100,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Abrir mapa"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 103,
+      "column": 80,
+      "rule": "jsx-text",
+      "text": "Mapa"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 123,
+      "column": 24,
+      "rule": "conditional",
+      "text": "Compartilhando"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/ReviewCardActions.tsx",
+      "line": 123,
+      "column": 43,
+      "rule": "conditional",
+      "text": "Compartilhar"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 46,
+      "column": 16,
+      "rule": "config-object",
+      "text": "Avaliação de   - FoodList"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 47,
+      "column": 15,
+      "rule": "config-object",
+      "text": "Confira minha avaliação deste restaurante no FoodList!"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 52,
+      "column": 25,
+      "rule": "toast",
+      "text": "Link da avaliação copiado!"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 57,
+      "column": 23,
+      "rule": "toast",
+      "text": "Link da avaliação copiado!"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 66,
+      "column": 15,
+      "rule": "attribute",
+      "text": "Nenhuma avaliação encontrada"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 72,
+      "column": 18,
+      "rule": "config-object",
+      "text": "Explorar restaurantes"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 105,
+      "column": 30,
+      "rule": "conditional",
+      "text": "Carregando..."
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 105,
+      "column": 48,
+      "rule": "conditional",
+      "text": "Carregar mais avaliações"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 113,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Mostrando"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 113,
+      "column": 38,
+      "rule": "jsx-text",
+      "text": "de"
+    },
+    {
+      "file": "components/ui/profile/sections/reviews/UserReviewsSection.tsx",
+      "line": 113,
+      "column": 49,
+      "rule": "jsx-text",
+      "text": "avaliações"
+    },
+    {
+      "file": "components/ui/profile/sections/shared/Badges.tsx",
+      "line": 15,
+      "column": 78,
+      "rule": "jsx-text",
+      "text": "Restaurantes"
+    },
+    {
+      "file": "components/ui/profile/sections/shared/Badges.tsx",
+      "line": 21,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "restaurante"
+    },
+    {
+      "file": "components/ui/profile/sections/shared/Badges.tsx",
+      "line": 21,
+      "column": 39,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 86,
+      "column": 64,
+      "rule": "jsx-text",
+      "text": "Website"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 90,
+      "column": 109,
+      "rule": "jsx-text",
+      "text": "Membro desde"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 99,
+      "column": 94,
+      "rule": "jsx-text",
+      "text": "Editar"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 103,
+      "column": 107,
+      "rule": "conditional",
+      "text": "Copiado!"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 103,
+      "column": 120,
+      "rule": "conditional",
+      "text": "Copiar"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 106,
+      "column": 95,
+      "rule": "jsx-text",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 128,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Perfil Público"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 128,
+      "column": 44,
+      "rule": "conditional",
+      "text": "Perfil Privado"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 144,
+      "column": 65,
+      "rule": "conditional",
+      "text": "A Seguir"
+    },
+    {
+      "file": "components/ui/profile/UserProfileHeader.tsx",
+      "line": 144,
+      "column": 78,
+      "rule": "conditional",
+      "text": "Seguir"
+    },
+    {
+      "file": "components/ui/RestaurantCard/index.tsx",
+      "line": 93,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Adicionado por"
+    },
+    {
+      "file": "components/ui/RestaurantCard/index.tsx",
+      "line": 144,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Ver"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/AddToList.tsx",
+      "line": 211,
+      "column": 90,
+      "rule": "jsx-text",
+      "text": "Listas"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/CategoryChips.tsx",
+      "line": 35,
+      "column": 110,
+      "rule": "jsx-text",
+      "text": "Culinaria"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/CategoryChips.tsx",
+      "line": 69,
+      "column": 106,
+      "rule": "jsx-text",
+      "text": "Caracteristicas"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 30,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Google Maps"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 31,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Waze"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 32,
+      "column": 25,
+      "rule": "config-object",
+      "text": "Apple Maps"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 60,
+      "column": 21,
+      "rule": "toast",
+      "text": "Morada copiada"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 62,
+      "column": 19,
+      "rule": "toast",
+      "text": "Não foi possível copiar a morada."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 70,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Como chegar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 99,
+      "column": 58,
+      "rule": "jsx-text",
+      "text": "Copiar morada"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 100,
+      "column": 56,
+      "rule": "jsx-text",
+      "text": "Para colar noutra app"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 107,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Lembrar a minha escolha"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/DirectionsModal.tsx",
+      "line": 115,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Cancelar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 148,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "Importar do Google Maps"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 149,
+      "column": 55,
+      "rule": "jsx-text",
+      "text": "Extraia informações automaticamente"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 172,
+      "column": 80,
+      "rule": "jsx-text",
+      "text": "Como fazer:"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 176,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Abra o Google Maps no navegador ou app móvel"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 180,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Encontre e selecione o restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 184,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Partilhe ou copie o link (suporta links curtos de mobile)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 188,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Cole aqui e clique em \"Extrair\""
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 193,
+      "column": 23,
+      "rule": "jsx-text",
+      "text": "Aceita links completos (google.com/maps) e links curtos (maps.app.goo.gl)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 203,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Link do Google Maps"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 213,
+      "column": 33,
+      "rule": "attribute",
+      "text": "Link do Google Maps (ex: google.com/maps ou maps.app.goo.gl/...)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 229,
+      "column": 29,
+      "rule": "attribute",
+      "text": "Colar do clipboard"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 237,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Cole o link do restaurante (completo ou curto)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 246,
+      "column": 48,
+      "rule": "jsx-text",
+      "text": "Erro na extração"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 261,
+      "column": 37,
+      "rule": "conditional",
+      "text": "A processar..."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 266,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Extrair Informações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 278,
+      "column": 70,
+      "rule": "jsx-text",
+      "text": "Informações extraídas!"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 279,
+      "column": 46,
+      "rule": "jsx-text",
+      "text": "Revise os dados antes de confirmar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 287,
+      "column": 65,
+      "rule": "jsx-text",
+      "text": "Dados extraídos com sucesso"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 294,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Nome do Restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 306,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Coordenadas GPS"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 312,
+      "column": 67,
+      "rule": "jsx-text",
+      "text": "Latitude, Longitude"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 321,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Nível de Preço"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 335,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Buscando endereço via OpenStreetMap..."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 340,
+      "column": 78,
+      "rule": "jsx-text",
+      "text": "Buscando endereço..."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 350,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Endereço Detalhado (OpenStreetMap)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 354,
+      "column": 67,
+      "rule": "jsx-text",
+      "text": "Rua, número, bairro, cidade, código postal, estado, país"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 363,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Endereço (Google Maps)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 377,
+      "column": 50,
+      "rule": "jsx-text",
+      "text": "Aviso"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 395,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Tentar outro link"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/GoogleMapsModal.tsx",
+      "line": 401,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "Usar estas informações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 112,
+      "column": 81,
+      "rule": "attribute",
+      "text": "Abrir foto 1 de"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 116,
+      "column": 101,
+      "rule": "attribute",
+      "text": "Abrir foto   de"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 117,
+      "column": 46,
+      "rule": "attribute",
+      "text": "- Foto"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 125,
+      "column": 18,
+      "rule": "jsx-text",
+      "text": "Ver as   fotos"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 133,
+      "column": 27,
+      "rule": "attribute",
+      "text": "Fotos de"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 140,
+      "column": 31,
+      "rule": "attribute",
+      "text": "Abrir foto   de"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 156,
+      "column": 26,
+      "rule": "attribute",
+      "text": "Ver fotos em ecrã inteiro"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 183,
+      "column": 29,
+      "rule": "attribute",
+      "text": "Ir para a foto"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 203,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Por"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 221,
+      "column": 63,
+      "rule": "jsx-text",
+      "text": "por pessoa"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 238,
+      "column": 38,
+      "rule": "jsx-text",
+      "text": "Mapa"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 247,
+      "column": 43,
+      "rule": "jsx-text",
+      "text": "Menu"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 250,
+      "column": 124,
+      "rule": "jsx-text",
+      "text": "Menu"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 253,
+      "column": 85,
+      "rule": "jsx-text",
+      "text": "Ligar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 256,
+      "column": 134,
+      "rule": "jsx-text",
+      "text": "Site"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 279,
+      "column": 53,
+      "rule": "jsx-text",
+      "text": "Inicie sessão para avaliar e guardar em listas."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 299,
+      "column": 54,
+      "rule": "attribute",
+      "text": "Fechar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 304,
+      "column": 52,
+      "rule": "attribute",
+      "text": "Foto anterior"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 307,
+      "column": 52,
+      "rule": "attribute",
+      "text": "Foto seguinte"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/HeroSection.tsx",
+      "line": 313,
+      "column": 52,
+      "rule": "attribute",
+      "text": "- Foto"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ListsSection.tsx",
+      "line": 14,
+      "column": 94,
+      "rule": "jsx-text",
+      "text": "Listas"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/MenuGallery.tsx",
+      "line": 26,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Menu"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/MenuGallery.tsx",
+      "line": 27,
+      "column": 106,
+      "rule": "conditional",
+      "text": "imagens"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/MenuGallery.tsx",
+      "line": 27,
+      "column": 118,
+      "rule": "conditional",
+      "text": "imagem"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/MenuGallery.tsx",
+      "line": 33,
+      "column": 85,
+      "rule": "attribute",
+      "text": "Abrir"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/MenuGallery.tsx",
+      "line": 50,
+      "column": 38,
+      "rule": "attribute",
+      "text": "Menu"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 70,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Avaliar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 81,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Avaliar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 86,
+      "column": 9,
+      "rule": "jsx-text",
+      "text": "Agendar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 88,
+      "column": 58,
+      "rule": "attribute",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 93,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Mais ações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 105,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Mais ações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 119,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Editar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 134,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Eliminar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 149,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Eliminar este restaurante?"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 151,
+      "column": 55,
+      "rule": "jsx-text",
+      "text": "Esta ação não pode ser desfeita."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 154,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Cancelar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantActions.tsx",
+      "line": 164,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Eliminar restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantInfoPanel.tsx",
+      "line": 6,
+      "column": 56,
+      "rule": "jsx-text",
+      "text": "Não indicado"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantInfoPanel.tsx",
+      "line": 56,
+      "column": 94,
+      "rule": "jsx-text",
+      "text": "Informações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantInfoPanel.tsx",
+      "line": 60,
+      "column": 42,
+      "rule": "conditional",
+      "text": "€  por pessoa"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantInfoPanel.tsx",
+      "line": 98,
+      "column": 17,
+      "rule": "conditional",
+      "text": "Ver menos"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantInfoPanel.tsx",
+      "line": 98,
+      "column": 31,
+      "rule": "conditional",
+      "text": "Ver mais informações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantLocation.tsx",
+      "line": 19,
+      "column": 35,
+      "rule": "jsx-text",
+      "text": "Localização"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/RestaurantLocation.tsx",
+      "line": 33,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Como chegar →"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 189,
+      "column": 24,
+      "rule": "conditional",
+      "text": "Editar Avaliação"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 189,
+      "column": 45,
+      "rule": "conditional",
+      "text": "Avaliar Restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 204,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Classificação"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 222,
+      "column": 26,
+      "rule": "attribute",
+      "text": "Classificar   estrela"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 233,
+      "column": 63,
+      "rule": "conditional",
+      "text": "Selecione uma classificação"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 242,
+      "column": 82,
+      "rule": "jsx-text",
+      "text": "Comentário"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 271,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Fotos da experiancia"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewForm.tsx",
+      "line": 271,
+      "column": 87,
+      "rule": "jsx-text",
+      "text": "(ate 5, opcional)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 55,
+      "column": 18,
+      "rule": "toast",
+      "text": "Tem certeza que deseja eliminar esta avaliação?"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 70,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Avaliações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 75,
+      "column": 75,
+      "rule": "jsx-text",
+      "text": "Avaliar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 129,
+      "column": 17,
+      "rule": "attribute",
+      "text": "Ainda sem avaliações"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 134,
+      "column": 76,
+      "rule": "jsx-text",
+      "text": "Fazer avaliação"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 161,
+      "column": 99,
+      "rule": "jsx-text",
+      "text": "Gastou"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 173,
+      "column": 242,
+      "rule": "jsx-text",
+      "text": "Editar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ReviewsFeed.tsx",
+      "line": 174,
+      "column": 220,
+      "rule": "jsx-text",
+      "text": "Eliminar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ScheduleMealModal.tsx",
+      "line": 126,
+      "column": 21,
+      "rule": "toast",
+      "text": "Refeicao agendada com sucesso!"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ScheduleMealModal.tsx",
+      "line": 181,
+      "column": 33,
+      "rule": "conditional",
+      "text": "Detalhes da refeição"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ScheduleMealModal.tsx",
+      "line": 182,
+      "column": 33,
+      "rule": "conditional",
+      "text": "Participantes"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ScheduleMealModal.tsx",
+      "line": 183,
+      "column": 33,
+      "rule": "conditional",
+      "text": "Confirmar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ScheduleMealModal.tsx",
+      "line": 241,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Voltar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/ScheduleMealModal.tsx",
+      "line": 249,
+      "column": 85,
+      "rule": "conditional",
+      "text": "Próximo"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 46,
+      "column": 64,
+      "rule": "jsx-text",
+      "text": "Confirmar detalhes"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 66,
+      "column": 72,
+      "rule": "jsx-text",
+      "text": "participante"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 66,
+      "column": 110,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 71,
+      "column": 55,
+      "rule": "jsx-text",
+      "text": "Tipo:"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 80,
+      "column": 48,
+      "rule": "jsx-text",
+      "text": "Adicionar ao Google Calendar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 81,
+      "column": 48,
+      "rule": "jsx-text",
+      "text": "Criar evento automaticamente"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ConfirmStep.tsx",
+      "line": 88,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Toggle Google Calendar"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/MealDetailsStep.tsx",
+      "line": 28,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Data"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/MealDetailsStep.tsx",
+      "line": 43,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Hora"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/MealDetailsStep.tsx",
+      "line": 58,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Tipo de refeição"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/MealDetailsStep.tsx",
+      "line": 78,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Duracao (min)"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 104,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Adicionar participantes"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 113,
+      "column": 25,
+      "rule": "attribute",
+      "text": "Pesquisar por nome ou código..."
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 123,
+      "column": 26,
+      "rule": "attribute",
+      "text": "Limpar pesquisa"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 153,
+      "column": 47,
+      "rule": "conditional",
+      "text": "Sem nome"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 161,
+      "column": 25,
+      "rule": "jsx-text",
+      "text": "Adicionado"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 173,
+      "column": 52,
+      "rule": "jsx-text",
+      "text": "Nenhum utilizador encontrado"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 184,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Participantes ("
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 209,
+      "column": 30,
+      "rule": "attribute",
+      "text": "Remover participante"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 220,
+      "column": 48,
+      "rule": "jsx-text",
+      "text": "Adiciona amigos para esta refeição"
+    },
+    {
+      "file": "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx",
+      "line": 221,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Pesquisa por nome ou código FL000001"
+    },
+    {
+      "file": "components/ui/RestaurantList/HeroRestaurantCard.jsx",
+      "line": 115,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Criado por"
+    },
+    {
+      "file": "components/ui/RestaurantList/HeroRestaurantCard.jsx",
+      "line": 131,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Ver Restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantList/RestaurantsHeader.tsx",
+      "line": 14,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Resultados para \""
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 180,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Upload de Imagem"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 184,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Max"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 218,
+      "column": 35,
+      "rule": "conditional",
+      "text": "Solte a imagem aqui"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 221,
+      "column": 19,
+      "rule": "jsx-text",
+      "text": "JPG, PNG, GIF, WebP, HEIC · até 10MB · máx."
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 225,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "📱 Câmera integrada"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 230,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "arraste para cá ou clique para selecionar"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 242,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Enviando"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 242,
+      "column": 59,
+      "rule": "jsx-text",
+      "text": "de"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 242,
+      "column": 99,
+      "rule": "jsx-text",
+      "text": "imagens..."
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 249,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Fazendo upload da imagem..."
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 256,
+      "column": 48,
+      "rule": "jsx-text",
+      "text": "imagens carregadas com sucesso! Os previews aparecerão abaixo."
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 263,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Imagem carregada com sucesso! O preview aparecerá abaixo."
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 295,
+      "column": 12,
+      "rule": "jsx-text",
+      "text": "• Upload direto para Cloudinary via API"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 296,
+      "column": 12,
+      "rule": "jsx-text",
+      "text": "• Suporte completo para desktop e mobile"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ImageUploader.tsx",
+      "line": 297,
+      "column": 12,
+      "rule": "jsx-text",
+      "text": "• Imagens otimizadas automaticamente"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 45,
+      "column": 21,
+      "rule": "toast",
+      "text": "Lista eliminada!"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 49,
+      "column": 19,
+      "rule": "toast",
+      "text": "Erro ao eliminar lista"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 63,
+      "column": 70,
+      "rule": "toast",
+      "text": "Ligação copiada!"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 81,
+      "column": 25,
+      "rule": "conditional",
+      "text": "Pública"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 81,
+      "column": 37,
+      "rule": "conditional",
+      "text": "Privada"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 84,
+      "column": 56,
+      "rule": "conditional",
+      "text": "restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 84,
+      "column": 72,
+      "rule": "conditional",
+      "text": "restaurantes"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 126,
+      "column": 85,
+      "rule": "attribute",
+      "text": "Gostar de"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 129,
+      "column": 65,
+      "rule": "attribute",
+      "text": "Partilhar"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/ListCard.tsx",
+      "line": 133,
+      "column": 90,
+      "rule": "attribute",
+      "text": "Eliminar lista"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 97,
+      "column": 86,
+      "rule": "jsx-text",
+      "text": "Abrir localização em"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 104,
+      "column": 24,
+      "rule": "attribute",
+      "text": "Fechar"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 122,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Escolha o aplicativo de mapas:"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 130,
+      "column": 22,
+      "rule": "jsx-text",
+      "text": "• Localização e coordenadas inválidas - abrindo mapas gerais"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 133,
+      "column": 22,
+      "rule": "jsx-text",
+      "text": "• Localização inválida - usando apenas coordenadas"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 136,
+      "column": 22,
+      "rule": "jsx-text",
+      "text": "• Coordenadas inválidas - usando apenas localização"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 163,
+      "column": 15,
+      "rule": "jsx-text",
+      "text": "Cancelar"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MapSelectorModal.tsx",
+      "line": 171,
+      "column": 74,
+      "rule": "jsx-text",
+      "text": "Coordenadas precisas:"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 144,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Links Externos"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 161,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": "Imagens do Menu"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 185,
+      "column": 31,
+      "rule": "attribute",
+      "text": "https://exemplo.com/menu"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 203,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Adicionar Link"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 261,
+      "column": 30,
+      "rule": "attribute",
+      "text": "Menu"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 291,
+      "column": 12,
+      "rule": "jsx-text",
+      "text": "• Links externos:"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 291,
+      "column": 52,
+      "rule": "jsx-text",
+      "text": "/5 máximo"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 292,
+      "column": 12,
+      "rule": "jsx-text",
+      "text": "• Imagens do menu:"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 292,
+      "column": 51,
+      "rule": "jsx-text",
+      "text": "/10 máximo"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/MenuManager.tsx",
+      "line": 293,
+      "column": 12,
+      "rule": "jsx-text",
+      "text": "• Menus são opcionais - você pode adicionar links, imagens ou ambos"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 150,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Imagem principal:"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 175,
+      "column": 24,
+      "rule": "attribute",
+      "text": "Restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 185,
+      "column": 21,
+      "rule": "jsx-text",
+      "text": "Principal"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 254,
+      "column": 53,
+      "rule": "conditional",
+      "text": "Principal"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 254,
+      "column": 67,
+      "rule": "conditional",
+      "text": "Definir"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 265,
+      "column": 58,
+      "rule": "jsx-text",
+      "text": "A primeira imagem adicionada será automaticamente definida como principal"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 272,
+      "column": 16,
+      "rule": "jsx-text",
+      "text": "• Imagens:"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 272,
+      "column": 54,
+      "rule": "jsx-text",
+      "text": "máximo"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 273,
+      "column": 16,
+      "rule": "jsx-text",
+      "text": "• A imagem principal aparece nos cards e no início do carrossel"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImageManager.tsx",
+      "line": 276,
+      "column": 62,
+      "rule": "jsx-text",
+      "text": "💡 Dica: Use a primeira imagem como foto de destaque do restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantManagement/RestaurantImagePlaceholder.tsx",
+      "line": 34,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Sem imagem"
+    },
+    {
+      "file": "components/ui/RestaurantMap/RestaurantMap.tsx",
+      "line": 224,
+      "column": 15,
+      "rule": "attribute",
+      "text": "Reset zoom"
+    },
+    {
+      "file": "components/ui/RestaurantMap/RestaurantMap.tsx",
+      "line": 225,
+      "column": 20,
+      "rule": "attribute",
+      "text": "Reset map zoom"
+    },
+    {
+      "file": "components/ui/RestaurantMap/RestaurantMap.tsx",
+      "line": 339,
+      "column": 13,
+      "rule": "jsx-text",
+      "text": "Nenhum restaurante com coordenadas para mostrar."
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 148,
+      "column": 64,
+      "rule": "jsx-text",
+      "text": "Sem restaurantes"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 149,
+      "column": 40,
+      "rule": "jsx-text",
+      "text": "Não há restaurantes nesta lista para girar."
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 150,
+      "column": 178,
+      "rule": "jsx-text",
+      "text": "Fechar"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 161,
+      "column": 133,
+      "rule": "attribute",
+      "text": "Roleta de restaurantes"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 166,
+      "column": 22,
+      "rule": "attribute",
+      "text": "Fechar"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 173,
+      "column": 94,
+      "rule": "jsx-text",
+      "text": "Roleta"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 174,
+      "column": 89,
+      "rule": "jsx-text",
+      "text": "Onde vamos comer?"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 186,
+      "column": 27,
+      "rule": "attribute",
+      "text": "Roda com   restaurantes de"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 235,
+      "column": 34,
+      "rule": "jsx-text",
+      "text": "restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 235,
+      "column": 73,
+      "rule": "conditional",
+      "text": "s"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 235,
+      "column": 83,
+      "rule": "jsx-text",
+      "text": "na lista"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 244,
+      "column": 33,
+      "rule": "conditional",
+      "text": "A girar…"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 253,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Repetir"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 257,
+      "column": 57,
+      "rule": "jsx-text",
+      "text": "Espaço para girar · Esc para fechar"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 271,
+      "column": 95,
+      "rule": "jsx-text",
+      "text": "Restaurante selecionado"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 310,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Ver restaurante"
+    },
+    {
+      "file": "components/ui/RestaurantRoulette.tsx",
+      "line": 317,
+      "column": 17,
+      "rule": "jsx-text",
+      "text": "Girar de novo"
+    },
+    {
+      "file": "components/ui/Tooltip.tsx",
+      "line": 12,
+      "column": 33,
+      "rule": "jsx-text",
+      "text": "...props }, ref) => ("
+    },
+    {
+      "file": "components/ui/Tooltip.tsx",
+      "line": 26,
+      "column": 1,
+      "rule": "jsx-text",
+      "text": "));\nTooltipContent.displayName = TooltipPrimitive.Content.displayName;\n\n/**\n * Lightweight tooltip wrapper for simple use cases.\n * Usage:"
+    },
+    {
+      "file": "components/ui/Tooltip.tsx",
+      "line": 32,
+      "column": 2,
+      "rule": "jsx-text",
+      "text": "*/\nfunction TooltipFast("
+    },
+    {
+      "file": "components/ui/Tooltip.tsx",
+      "line": 38,
+      "column": 11,
+      "rule": "jsx-text",
+      "text": ": React.ReactNode;\n  content: string;\n  side?: \"top\" | \"bottom\" | \"left\" | \"right\";\n})"
+    },
+    {
+      "file": "components/ui/Tooltip.tsx",
+      "line": 42,
+      "column": 3,
+      "rule": "jsx-text",
+      "text": "return ("
+    },
+    {
+      "file": "components/ui/Tooltip.tsx",
+      "line": 51,
+      "column": 3,
+      "rule": "jsx-text",
+      "text": ");\n}\n\nexport"
+    },
+    {
+      "file": "contexts/AuthContext.tsx",
+      "line": 117,
+      "column": 24,
+      "rule": "toast",
+      "text": "Verifique seu email para redefinir a senha"
+    },
+    {
+      "file": "contexts/AuthContext.tsx",
+      "line": 177,
+      "column": 23,
+      "rule": "toast",
+      "text": "Verifique seu email para confirmar a conta!"
+    },
+    {
+      "file": "contexts/AuthContext.tsx",
+      "line": 231,
+      "column": 21,
+      "rule": "toast",
+      "text": "Email de redefinição enviado!"
+    },
+    {
+      "file": "contexts/AuthContext.tsx",
+      "line": 248,
+      "column": 21,
+      "rule": "toast",
+      "text": "Senha atualizada com sucesso!"
+    },
+    {
+      "file": "hooks/auth/useApiClient.ts",
+      "line": 145,
+      "column": 21,
+      "rule": "toast",
+      "text": "Sessão expirada. Por favor, faça login novamente."
+    },
+    {
+      "file": "hooks/auth/useApiClient.ts",
+      "line": 175,
+      "column": 21,
+      "rule": "toast",
+      "text": "Sessão expirada. Por favor, faça login novamente."
+    },
+    {
+      "file": "hooks/data/useScheduledMeals.ts",
+      "line": 178,
+      "column": 21,
+      "rule": "toast",
+      "text": "Refeição agendada com sucesso!"
+    },
+    {
+      "file": "hooks/data/useScheduledMeals.ts",
+      "line": 205,
+      "column": 21,
+      "rule": "toast",
+      "text": "Participantes adicionados com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useImageUpload.ts",
+      "line": 42,
+      "column": 19,
+      "rule": "toast",
+      "text": "Máximo de   imagens permitido"
+    },
+    {
+      "file": "hooks/forms/useImageUpload.ts",
+      "line": 59,
+      "column": 23,
+      "rule": "toast",
+      "text": "Imagem \" \" excede o tamanho máximo de  MB"
+    },
+    {
+      "file": "hooks/forms/useImageUpload.ts",
+      "line": 83,
+      "column": 23,
+      "rule": "toast",
+      "text": "Erro ao fazer upload de \" \""
+    },
+    {
+      "file": "hooks/forms/useImageUpload.ts",
+      "line": 104,
+      "column": 23,
+      "rule": "toast",
+      "text": "imagem(ns) uploadada(s) com sucesso"
+    },
+    {
+      "file": "hooks/forms/useListForm.ts",
+      "line": 200,
+      "column": 23,
+      "rule": "toast",
+      "text": "Lista atualizada com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useListForm.ts",
+      "line": 250,
+      "column": 29,
+      "rule": "toast",
+      "text": "Lista criada com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useListForm.ts",
+      "line": 279,
+      "column": 23,
+      "rule": "toast",
+      "text": "Lista criada com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 23,
+      "column": 37,
+      "rule": "config-object",
+      "text": "Pequeno Almoço"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 24,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Almoço"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 25,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Brunch"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 26,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Lanche"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 27,
+      "column": 29,
+      "rule": "config-object",
+      "text": "Jantar"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 28,
+      "column": 27,
+      "rule": "config-object",
+      "text": "Ceia"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 245,
+      "column": 18,
+      "rule": "toast",
+      "text": "email(s) inválido(s) foram ignorados. Apenas emails válidos serão incluídos."
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 258,
+      "column": 14,
+      "rule": "config-object",
+      "text": "em"
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 269,
+      "column": 19,
+      "rule": "toast",
+      "text": "A janela popup foi bloqueada pelo navegador. Por favor, permita popups para este site e tente novamente."
+    },
+    {
+      "file": "hooks/forms/useMealScheduling.ts",
+      "line": 273,
+      "column": 19,
+      "rule": "toast",
+      "text": "Evento criado com sucesso no Google Calendar!"
+    },
+    {
+      "file": "hooks/forms/useProfileForm.ts",
+      "line": 129,
+      "column": 19,
+      "rule": "toast",
+      "text": "Por favor, corrija os erros no formulário"
+    },
+    {
+      "file": "hooks/forms/useProfileForm.ts",
+      "line": 134,
+      "column": 19,
+      "rule": "toast",
+      "text": "Função de salvamento não configurada"
+    },
+    {
+      "file": "hooks/forms/useProfileForm.ts",
+      "line": 143,
+      "column": 23,
+      "rule": "toast",
+      "text": "Perfil atualizado com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useProfileForm.ts",
+      "line": 148,
+      "column": 19,
+      "rule": "toast",
+      "text": "Erro ao salvar perfil"
+    },
+    {
+      "file": "hooks/forms/useRestaurantForm.ts",
+      "line": 158,
+      "column": 21,
+      "rule": "toast",
+      "text": "Erro ao carregar restaurante"
+    },
+    {
+      "file": "hooks/forms/useRestaurantForm.ts",
+      "line": 271,
+      "column": 23,
+      "rule": "toast",
+      "text": "Restaurante atualizado com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useRestaurantForm.ts",
+      "line": 316,
+      "column": 29,
+      "rule": "toast",
+      "text": "Restaurante criado com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useRestaurantForm.ts",
+      "line": 333,
+      "column": 23,
+      "rule": "toast",
+      "text": "Restaurante criado com sucesso!"
+    },
+    {
+      "file": "hooks/forms/useRestaurantForm.ts",
+      "line": 340,
+      "column": 21,
+      "rule": "toast",
+      "text": "Erro de permissão. Verifique suas configurações de acesso."
+    },
+    {
+      "file": "hooks/forms/useRestaurantForm.ts",
+      "line": 345,
+      "column": 21,
+      "rule": "toast",
+      "text": "Erro ao salvar restaurante. Tente novamente."
+    },
+    {
+      "file": "hooks/marketing/useMarketing.ts",
+      "line": 83,
+      "column": 23,
+      "rule": "toast",
+      "text": "Campanha criada com sucesso"
+    },
+    {
+      "file": "hooks/marketing/useMarketing.ts",
+      "line": 119,
+      "column": 23,
+      "rule": "toast",
+      "text": "Post criado com sucesso"
+    },
+    {
+      "file": "hooks/marketing/useMarketing.ts",
+      "line": 152,
+      "column": 23,
+      "rule": "toast",
+      "text": "Workflow criado com sucesso"
+    },
+    {
+      "file": "hooks/utilities/useShare.ts",
+      "line": 34,
+      "column": 23,
+      "rule": "toast",
+      "text": "Partilhado com sucesso!"
+    },
+    {
+      "file": "hooks/utilities/useShare.ts",
+      "line": 58,
+      "column": 19,
+      "rule": "toast",
+      "text": "Link copiado para a área de transferência!"
+    },
+    {
+      "file": "hooks/utilities/useShare.ts",
+      "line": 70,
+      "column": 21,
+      "rule": "toast",
+      "text": "Link copiado para a área de transferência!"
+    },
+    {
+      "file": "hooks/utilities/useShare.ts",
+      "line": 72,
+      "column": 19,
+      "rule": "toast",
+      "text": "Erro ao copiar o link"
+    },
+    {
+      "file": "libs/feed.ts",
+      "line": 51,
+      "column": 13,
+      "rule": "config-object",
+      "text": "fez um review em"
+    },
+    {
+      "file": "libs/feed.ts",
+      "line": 62,
+      "column": 13,
+      "rule": "config-object",
+      "text": "criou a lista"
+    },
+    {
+      "file": "libs/feed.ts",
+      "line": 74,
+      "column": 13,
+      "rule": "config-object",
+      "text": "começou a seguir"
+    },
+    {
+      "file": "libs/ics-generator.ts",
+      "line": 162,
+      "column": 12,
+      "rule": "config-object",
+      "text": "em"
+    },
+    {
+      "file": "libs/notifications/filters.ts",
+      "line": 6,
+      "column": 24,
+      "rule": "config-object",
+      "text": "Todas"
+    },
+    {
+      "file": "libs/notifications/filters.ts",
+      "line": 7,
+      "column": 27,
+      "rule": "config-object",
+      "text": "Não lidas"
+    },
+    {
+      "file": "libs/notifications/filters.ts",
+      "line": 8,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Refeições"
+    },
+    {
+      "file": "libs/notifications/filters.ts",
+      "line": 9,
+      "column": 27,
+      "rule": "config-object",
+      "text": "Social"
+    },
+    {
+      "file": "libs/notifications/filters.ts",
+      "line": 10,
+      "column": 26,
+      "rule": "config-object",
+      "text": "Listas"
+    },
+    {
+      "file": "libs/notifications/filters.ts",
+      "line": 11,
+      "column": 27,
+      "rule": "config-object",
+      "text": "Sistema"
+    }
+  ]
+}

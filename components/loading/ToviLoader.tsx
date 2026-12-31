@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useLanguage } from "@/contexts";
 
 export const TOVI_MESSAGES = [
   "A pôr a mesa",
@@ -24,6 +25,7 @@ const ToviLoader: React.FC<ToviLoaderProps> = ({
   rotateMessages = false,
   className = "",
 }) => {
+  const { t } = useLanguage();
   const px = sizeMap[size];
   const [index, setIndex] = useState(0);
 
@@ -33,14 +35,15 @@ const ToviLoader: React.FC<ToviLoaderProps> = ({
     return () => clearInterval(id);
   }, [rotateMessages, text]);
 
-  const label = text ?? (rotateMessages ? TOVI_MESSAGES[index] : undefined);
+  const messages = TOVI_MESSAGES.map((message) => t(message));
+  const label = text ?? (rotateMessages ? messages[index] : undefined);
 
   return (
     <div
       className={`flex flex-col items-center gap-3 ${className}`}
       role="status"
       aria-live="polite"
-      aria-label={label ?? "A carregar"}
+      aria-label={label ?? t("A carregar")}
     >
       <svg
         className={`tovi ${size === "sm" ? "tovi-compact" : ""}`}

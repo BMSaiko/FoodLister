@@ -1,12 +1,16 @@
+'use client';
+
 import React from 'react';
 import Ico from '@/components/ui/icons/Ico';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 const LIST_ROWS = 5;
 
 export default function MapSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar mapa...">
+    <SkeletonStatus text={t('A carregar mapa...')}>
       <main className="min-h-page bg-[var(--background)]">
         <div className="relative h-[calc(100dvh-148px)] md:h-[calc(100dvh-60px)] min-h-0">
           <div className="absolute inset-0">
@@ -28,11 +32,11 @@ export default function MapSkeleton() {
           </div>
 
           <section
-            aria-label="Restaurantes no mapa"
+            aria-label={t('Restaurantes no mapa')}
             className="absolute z-[1000] inset-x-0 bottom-0 h-[42%] lg:inset-x-auto lg:left-4 lg:top-4 lg:bottom-4 lg:w-96 lg:h-auto flex flex-col rounded-t-2xl lg:rounded-2xl bg-[#0d0d0d]/95 backdrop-blur border border-white/[0.08] shadow-2xl"
           >
             <div className="flex items-center justify-between gap-3 px-4 min-h-[56px] flex-shrink-0 rounded-t-2xl">
-              <span className="text-sm font-bold text-white/90">Restaurantes no Mapa</span>
+              <span className="text-sm font-bold text-white/90">{t('Restaurantes no Mapa')}</span>
               <span className="flex items-center gap-2">
                 <span className="h-5 w-8 rounded-full bg-white/[0.06] animate-pulse" aria-hidden="true" />
               </span>

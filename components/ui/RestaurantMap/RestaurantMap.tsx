@@ -6,9 +6,11 @@ import { MAP_CSS } from "./mapStyles";
 import { MapContainer, TileLayer, Marker, ZoomControl, useMap } from "react-leaflet";
 import type { RestaurantWithDetails } from "@/libs/types";
 import { thumbFor, toviFor } from "@/utils/restaurantThumb";
+import { hasReviews } from "@/libs/restaurantRating";
 import L from "leaflet";
 import MarkerClusterGroup from "react-leaflet-cluster";
 import "react-leaflet-cluster/dist/assets/MarkerCluster.css";
+import { useLanguage } from "@/contexts";
 
 // Custom map pin — SVG da iconografia (pin garfo; pin estrela, maior, quando ativo)
 // No image files; inline SVG + divIcon. Cores do acento âmbar da marca.
@@ -16,8 +18,8 @@ const PIN_PATH = "M32 5C19.8 5 11 14.4 11 26c0 14.5 21 33 21 33s21-18.5 21-33C53
 
 // Estado do pin: ativo (estrela, contorno), 4,5+ (estrela âmbar claro), sem avaliações (contorno), avaliado (garfo)
 function createRestaurantIcon(active?: boolean, rating?: number | null): L.DivIcon {
-  const top = rating != null && rating >= 4.5;
-  const unrated = rating == null;
+  const top = hasReviews(rating) && rating >= 4.5;
+  const unrated = !hasReviews(rating);
   const size = active ? 48 : 40;
   const body = active
     ? `<path d="${PIN_PATH}" fill="#050505" fill-opacity="0.55" stroke="#f59e0b" stroke-width="4.2" stroke-linejoin="round"/>
@@ -55,7 +57,7 @@ function createClusterIcon(cluster: { getChildCount: () => number }): L.DivIcon 
 // ponytail: 2000+ pins — icons are cached per variant, never rebuilt per marker/render
 const iconCache = new Map<string, L.DivIcon>();
 function getRestaurantIcon(active: boolean, rating?: number | null): L.DivIcon {
-  const key = active ? "active" : rating == null ? "unrated" : rating >= 4.5 ? "top" : "rated";
+  const key = active ? "active" : !hasReviews(rating) ? "unrated" : rating >= 4.5 ? "top" : "rated";
   let icon = iconCache.get(key);
   if (!icon) {
     icon = createRestaurantIcon(active, rating);
@@ -108,13 +110,13 @@ function escapeHtml(v: string): string {
 // Conteúdo do popup (selecionado e hover): um só popup partilhado em vez de um por marcador
 function buildPopupContent(r: RestaurantWithDetails, navigate: (href: string) => void): HTMLElement {
   const container = document.createElement("div");
-  const stars = r.rating != null ? Math.round(r.rating) : 0;
+  const stars = hasReviews(r.rating) ? Math.round(r.rating) : 0;
   container.innerHTML = `
     <div class="fl-popup">
       <img class="fl-popup-img" src="${escapeHtml(thumbFor(r))}" alt="" onerror="if(!this.src.includes('/mascot/'))this.src='${toviFor(r.id)}'" />
       <div class="fl-popup-body">
         <h3 class="fl-popup-title">${escapeHtml(r.name)}</h3>
-        ${r.rating != null
+        ${hasReviews(r.rating)
           ? `<p class="fl-popup-rating"><span aria-hidden="true">${"★".repeat(stars)}<i>${"★".repeat(5 - stars)}</i></span> ${r.rating.toFixed(1)}</p>`
           : `<p class="fl-popup-muted">Sem avaliações</p>`}
         ${r.location ? `<p class="fl-popup-muted">${escapeHtml(r.location)}</p>` : ""}
@@ -143,6 +145,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
   onSelect?: (id: string | null) => void;
 }) {
   const { navigate } = useAppNavigation();
+  const { t } = useLanguage();
   const handlers = useMemo(
     () => ({
       click: () => onSelect?.(r.id),
@@ -165,7 +168,7 @@ const RestaurantMarker = React.memo(function RestaurantMarker({
     <Marker
       position={[r.latitude!, r.longitude!]}
       icon={getRestaurantIcon(active, r.rating)}
-      alt={r.rating == null ? `${r.name}, sem avaliações` : `${r.name}, ${r.rating.toFixed(1)} estrelas`}
+      alt={hasReviews(r.rating) ? t('{name}, {rating} estrelas', { name: r.name, rating: r.rating.toFixed(1) }) : t('{name}, sem avaliações', { name: r.name })}
       eventHandlers={handlers}
     />
   );
@@ -216,13 +219,14 @@ function ZoomOutOnClose({ selectedRestaurant }: { selectedRestaurant: Restaurant
 // Reset zoom button — returns map to city-level zoom (10)
 function ResetZoomButton() {
   const map = useMap();
+  const { t } = useLanguage();
   return (
     <div className="absolute top-[108px] right-[10px] z-[1000]">
       <button
         onClick={() => { map.flyTo(map.getCenter(), 10, { duration: 1.5 }); }}
         className="w-11 h-11 rounded-xl bg-black/80 border border-white/10 flex items-center justify-center text-white/70 hover:text-amber-400 hover:bg-black transition-colors shadow-lg"
-        title="Reset zoom"
-        aria-label="Reset map zoom"
+        title={t("Reset zoom")}
+        aria-label={t("Reset map zoom")}
       >
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><polyline points="23 20 23 14 17 14"/><path d="M20.49 9A9 9 0 0 0 5.64 5.64L1 10m22 4l-4.64 4.36A9 9 0 0 1 3.51 15"/></svg>
       </button>
@@ -261,16 +265,15 @@ function MapResize() {
   return null;
 }
 
-// Enquadra todos os restaurantes na abertura (padding para controlos e barra inferior)
-function FitToMarkers({ markers }: { markers: RestaurantWithDetails[] }) {
+// Enquadra os restaurantes quando o conjunto muda (abertura e pesquisa);
+// cede o controlo do view a quem define focusCenter (perto de mim)
+function FitToMarkers({ markers, suppress }: { markers: RestaurantWithDetails[]; suppress?: boolean }) {
   const map = useMap();
-  const done = useRef(false);
   useEffect(() => {
-    if (done.current || markers.length === 0) return;
-    done.current = true;
+    if (suppress || markers.length === 0) return;
     const bounds = L.latLngBounds(markers.map((r) => [r.latitude!, r.longitude!] as [number, number]));
     map.fitBounds(bounds, { padding: [48, 48], maxZoom: 15 });
-  }, [markers, map]);
+  }, [markers, map, suppress]);
   return null;
 }
 
@@ -287,6 +290,7 @@ export default function RestaurantMap({
   focusZoom = 13,
   userLocation,
 }: RestaurantMapProps) {
+  const { t } = useLanguage();
   const markers = useMemo(
     () => restaurants.filter(isValidCoords),
     [restaurants]
@@ -322,7 +326,7 @@ export default function RestaurantMap({
                 <ResetZoomButton />
         {showPopup && selectedRestaurant && <SelectedRestaurantPopup restaurant={selectedRestaurant} onDeselect={() => onSelect?.(null)} />}
         <ZoomControl position="topright" />
-        <FitToMarkers markers={markers} />
+        <FitToMarkers markers={markers} suppress={focusCenter != null} />
         <MapResize />
         {userLocation?.lat != null && userLocation?.lng != null && (
           <Marker position={[userLocation.lat, userLocation.lng]} icon={createUserPinIcon()} />
@@ -336,7 +340,7 @@ export default function RestaurantMap({
       {markers.length === 0 && (
         <div className="absolute inset-0 flex items-center justify-center bg-[var(--background-secondary)] rounded-xl">
           <p className="text-white/30 text-sm">
-            Nenhum restaurante com coordenadas para mostrar.
+            {t("Nenhum restaurante com coordenadas para mostrar.")}
           </p>
         </div>
       )}

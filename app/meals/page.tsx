@@ -5,6 +5,7 @@ import Link from "next/link";
 import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/contexts";
+import { localeForLang } from "@/libs/languages";
 import MealsSkeleton, { MealsAgendaSkeleton } from "@/components/skeletons/MealsSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 import { useMeals } from "@/hooks/data/useMeals";
@@ -30,7 +31,7 @@ const at = (d: string) => new Date(`${d}T12:00:00`);
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 function MealRow({ meal, today, past }: { meal: AgendaMeal; today: string; past: boolean }) {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const n = meal.date ? daysUntil(meal.date, today) : null;
   const soon = n !== null && n >= 0 && n <= 2;
   const soonLabel = n === 0 ? t("Hoje") : n === 1 ? t("Amanhã") : t("Em 2 dias");
@@ -42,13 +43,13 @@ function MealRow({ meal, today, past }: { meal: AgendaMeal; today: string; past:
         {meal.date ? (
           <>
             <small className="block text-[11px] uppercase tracking-[0.08em] font-semibold text-[var(--primary)]">
-              {at(meal.date).toLocaleDateString("pt-PT", { month: "short" }).replace(".", "")}
+              {at(meal.date).toLocaleDateString(localeForLang(lang), { month: "short" }).replace(".", "")}
             </small>
             <b className={`block text-2xl sm:text-3xl font-bold tracking-tight mt-1 mb-0.5 ${past ? "text-white/60" : "text-white"}`}>
               {at(meal.date).getDate()}
             </b>
             <em className="block not-italic text-[11px] text-white/45">
-              {cap(at(meal.date).toLocaleDateString("pt-PT", { weekday: "long" }).slice(0, 3))}
+              {cap(at(meal.date).toLocaleDateString(localeForLang(lang), { weekday: "long" }).slice(0, 3))}
             </em>
           </>
         ) : (
@@ -115,7 +116,7 @@ function MealRow({ meal, today, past }: { meal: AgendaMeal; today: string; past:
 }
 
 function MealsContent() {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   usePageTitle(t("Refeições - FoodLister"));
   const { viewerId, meals, loading, error, reload } = useMeals();
   const [{ role }, setView] = useUrlState(viewSchema);
@@ -132,7 +133,7 @@ function MealsContent() {
     return (
       <div className="min-h-page bg-[var(--background)]">
         <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-          <p className="text-white/50">{t("Precisa de estar autenticado para ver as suas refeições.")}</p>
+          <p className="text-white/50">{t("Precisas de estar autenticado para ver as tuas refeições.")}</p>
         </div>
       </div>
     );
@@ -209,7 +210,7 @@ function MealsContent() {
                       ? t("Passadas")
                       : g.kind === "undated"
                         ? t("Por agendar")
-                        : cap(at(`${g.key}-01`).toLocaleDateString("pt-PT", { month: "long", year: "numeric" }))}
+                        : cap(at(`${g.key}-01`).toLocaleDateString(localeForLang(lang), { month: "long", year: "numeric" }))}
                   </h2>
                   {g.meals.map((m) => (
                     <MealRow key={m.id} meal={m} today={today} past={g.kind === "past"} />

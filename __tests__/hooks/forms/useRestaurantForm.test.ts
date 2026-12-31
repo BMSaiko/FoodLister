@@ -2,7 +2,13 @@ import { renderHook as render, waitFor, act } from '@testing-library/react';
 import { useRestaurantForm } from '@/hooks/forms/useRestaurantForm';
 import { toast } from 'react-toastify';
 
-const chains: Array<{ table: string; log: Array<[string, any[]]> }> = [];
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
+const chains:Array<{ table: string; log: Array<[string, any[]]> }> = [];
 
 const restaurantRow = {
   id: 'r1', name: 'Tasca', description: 'd', images: [], display_image_index: -1,
@@ -145,7 +151,10 @@ describe('useRestaurantForm', () => {
 
   it('criar envia id do cliente e creator_id no insert', async () => {
     const result = await renderCreate();
-    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+    act(() => {
+      result.current.setFieldValue('name', 'Tasca');
+      result.current.setFieldValue('location', 'Lisboa');
+    });
     await act(async () => { await result.current.saveRestaurant(false, 'u1'); });
 
     const payloads = restaurantInsertPayloads();
@@ -161,6 +170,7 @@ describe('useRestaurantForm', () => {
     const result = await renderCreate();
     act(() => {
       result.current.setFieldValue('name', 'Tasca');
+      result.current.setFieldValue('location', 'Lisboa');
       result.current.toggleDietaryOption('d1');
     });
 
@@ -180,7 +190,10 @@ describe('useRestaurantForm', () => {
     existingRestaurantCreator = 'u2';
 
     const result = await renderCreate();
-    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+    act(() => {
+      result.current.setFieldValue('name', 'Tasca');
+      result.current.setFieldValue('location', 'Lisboa');
+    });
 
     let saved: any = 'not-null';
     await act(async () => { saved = await result.current.saveRestaurant(false, 'u1'); });
@@ -189,11 +202,43 @@ describe('useRestaurantForm', () => {
     expect(toast.error).toHaveBeenCalled();
   });
 
+  it('criar sem localização é recusado com mensagem', async () => {
+    const result = await renderCreate();
+    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+
+    let saved: any = 'not-null';
+    await act(async () => { saved = await result.current.saveRestaurant(false, 'u1'); });
+
+    expect(saved).toBeNull();
+    expect(toast.error).toHaveBeenCalledWith(
+      'Por favor, preencha a localização do restaurante.',
+      expect.anything()
+    );
+    expect(restaurantInsertPayloads()).toHaveLength(0);
+  });
+
+  it('criar com localização só de espaços é recusado', async () => {
+    const result = await renderCreate();
+    act(() => {
+      result.current.setFieldValue('name', 'Tasca');
+      result.current.setFieldValue('location', '   ');
+    });
+
+    let saved: any = 'not-null';
+    await act(async () => { saved = await result.current.saveRestaurant(false, 'u1'); });
+
+    expect(saved).toBeNull();
+    expect(restaurantInsertPayloads()).toHaveLength(0);
+  });
+
   it('criar reutiliza o id depois de uma falha com o mesmo conteúdo', async () => {
     restaurantsInsert = { error: { message: 'down' } };
 
     const result = await renderCreate();
-    act(() => { result.current.setFieldValue('name', 'Tasca'); });
+    act(() => {
+      result.current.setFieldValue('name', 'Tasca');
+      result.current.setFieldValue('location', 'Lisboa');
+    });
     await act(async () => { await result.current.saveRestaurant(false, 'u1'); });
     await act(async () => { await result.current.saveRestaurant(false, 'u1'); });
 

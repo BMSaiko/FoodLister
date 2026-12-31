@@ -308,6 +308,10 @@ async function POSTHandler(request: NextRequest) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
       return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
     }
+    if (!location || typeof location !== 'string' || location.trim().length === 0) {
+      const errorType = 'VALIDATION_ERROR' as ApiErrorType;
+      return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
+    }
     let validatedLatitude = null;
     let validatedLongitude = null;
     if (latitude !== undefined && longitude !== undefined) {

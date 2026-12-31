@@ -258,7 +258,6 @@ git push origin main
 ### Component Architecture Notes
 
 - **Decomposition > Monolith:** RestaurantCard (6 sub-components), RestaurantDetails (20 sub-components)
-- **FeatureGate:** `<FeatureGate feature="key">` com hierarquia free < premium < pro
 - **Context Provider Hierarchy:** AuthContext → FiltersContext → LanguageContext → ModalContext → {children} (`contexts/index.tsx`)
 - **Error Boundary:** `components/ui/ErrorBoundary.tsx` wrap global em `layout.js`
 - **Barrel exports:** `components/index.ts` para imports limpos
@@ -406,7 +405,6 @@ jest.mock('@/libs/supabase/server', () => ({
 ## AI/LLM Integration Notes
 
 - **OpenAI:** GPT-4o-mini via `libs/ai.ts`
-- **Feature gate:** `<FeatureGate feature="marketing_ai">` (Pro tier only)
 - **Usage:** Content generation for 6 platforms (Twitter, Instagram, Facebook, LinkedIn, TikTok, YouTube)
 - **Dashboard:** `/marketing` page (Pro gated)
 - **Token tracking:** `ai_generation_logs` table (migration 047)

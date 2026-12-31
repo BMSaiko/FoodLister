@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import EmptyState, { ToviEmote } from './EmptyState';
+import { useLanguage } from '@/contexts';
 
 interface ErrorStateProps {
   title: string;
@@ -20,10 +23,11 @@ const ErrorState: React.FC<ErrorStateProps> = ({
   description,
   onRetry,
   backHref,
-  backLabel = 'Voltar',
+  backLabel,
   mascot = 'triste',
   className = '',
 }) => {
+  const { t } = useLanguage();
   const hasAction = Boolean(onRetry || backHref);
   const action = hasAction ? (
     <div className="flex flex-wrap items-center justify-center gap-3">
@@ -33,7 +37,7 @@ const ErrorState: React.FC<ErrorStateProps> = ({
           onClick={onRetry}
           className={`${buttonClass} bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)]`}
         >
-          Tentar de novo
+          {t('Tentar de novo')}
         </button>
       )}
       {backHref && (
@@ -41,7 +45,7 @@ const ErrorState: React.FC<ErrorStateProps> = ({
           href={backHref}
           className={`${buttonClass} border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)]`}
         >
-          {backLabel}
+          {backLabel ?? t('Voltar')}
         </Link>
       )}
     </div>

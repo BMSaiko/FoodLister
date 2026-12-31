@@ -10,6 +10,7 @@ import { BatchExtractionProgress } from "./BatchExtractionProgress";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface GoogleMapsBatchImportProps {
   isOpen: boolean;
@@ -24,6 +25,7 @@ export default function GoogleMapsBatchImport({
   onClose,
   onImportComplete }: GoogleMapsBatchImportProps) {
   const afterWrite = useAfterWrite();
+  const { t } = useLanguage();
   const [activeTab, setActiveTab] = useState<InputTab>("urls");
   const [rawInput, setRawInput] = useState("");
   const [fileContent, setFileContent] = useState("");
@@ -58,12 +60,12 @@ export default function GoogleMapsBatchImport({
     }
 
     if (urls.length === 0) {
-      setError("Nenhuma URL válida encontrada. Cole URLs do Google Maps (uma por linha).");
+      setError(t("Nenhuma URL válida encontrada. Cola URLs do Google Maps (uma por linha)."));
       return;
     }
 
     if (urls.length > 1000) {
-      setError(`Limite de 1000 URLs excedido. Recebidas: ${urls.length}.`);
+      setError(t("Limite de 1000 URLs excedido. Recebidas: {count}.", { count: urls.length }));
       return;
     }
 
@@ -96,7 +98,7 @@ export default function GoogleMapsBatchImport({
       setLoading(false);
       setExtractionProgress(null);
     });
-  }, [rawInput, fileContent, activeTab]);
+  }, [rawInput, fileContent, activeTab, t]);
 
   const CHUNK_SIZE = 50;
 
@@ -109,7 +111,7 @@ export default function GoogleMapsBatchImport({
       .filter((data) => !duplicateUrls.has(data.source_url || "") && !removedUrls.has(data.source_url || ""));
 
     if (readyUrls.length === 0) {
-      setError("Nenhum restaurante pronto para importar.");
+      setError(t("Nenhum restaurante pronto para importar."));
       return;
     }
 
@@ -132,7 +134,7 @@ export default function GoogleMapsBatchImport({
 
         if (!res.ok) {
           const err = await res.json();
-          throw new Error(err.error || "Erro ao importar");
+          throw new Error(err.error || t("Erro ao importar"));
         }
 
         written = true;
@@ -144,14 +146,14 @@ export default function GoogleMapsBatchImport({
       setImportResults(allResults);
       setShowPostImportPrompt(true);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : "Erro desconhecido";
-      setError(`Erro ao importar: ${msg}`);
+      const msg = err instanceof Error ? err.message : t("Erro desconhecido");
+      setError(t("Erro ao importar: {msg}", { msg }));
     } finally {
       if (written) void afterWrite('restaurant');
       setImporting(false);
       setImportProgress(undefined);
     }
-  }, [extractResults, duplicateUrls, removedUrls, afterWrite]);
+  }, [extractResults, duplicateUrls, removedUrls, afterWrite, t]);
 
   const toggleRemoved = useCallback((url: string) => {
     setRemovedUrls((prev) => {
@@ -180,40 +182,40 @@ export default function GoogleMapsBatchImport({
   const errorCount = extractResults?.filter((r) => r.status === "error").length ?? 0;
 
   return (
-    <Modal isOpen={isOpen} onClose={onClose} size="xl" className="!max-w-3xl" ariaLabel="Importar restaurantes do Google Maps">
+    <Modal isOpen={isOpen} onClose={onClose} size="xl" className="!max-w-3xl" ariaLabel={t("Importar restaurantes do Google Maps")}>
       {/* Header */}
       <div className="flex justify-between items-center p-4 sm:p-6 border-b border-white/[0.08]">
         <div className="flex items-center gap-3">
           <Icon name="pin" className="h-5 w-5 text-[var(--primary)]" />
           <h2 className="text-lg font-semibold text-white/80">
-            Importar lista do Google Maps
+            {t("Importar lista do Google Maps")}
           </h2>
           <div className="relative group">
             <button
               type="button"
               className="w-5 h-5 rounded-full bg-white/[0.06] text-white/40 hover:text-white/80 hover:bg-white/[0.1] flex items-center justify-center text-xs font-bold transition-colors"
-              aria-label="Ajuda"
+              aria-label={t("Ajuda")}
             >
               ?
             </button>
             <div className="absolute right-0 top-full mt-2 w-72 p-3 bg-[var(--card-bg)] border border-white/[0.08] rounded-xl shadow-xl z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 text-xs text-white/60 leading-relaxed">
-              <p className="font-medium text-white/80 mb-2">Como usar</p>
+              <p className="font-medium text-white/80 mb-2">{t("Como usar")}</p>
               <ul className="space-y-1 list-disc list-inside">
-                <li>Cole URLs do Google Maps, uma por linha</li>
-                <li>Ou faça upload de um ficheiro CSV/JSON</li>
-                <li>Limite de 1000 URLs por importação</li>
-                <li>Shortlinks (goo.gl) são resolvidos automaticamente</li>
-                <li>Coordenadas são obtidas via Nominatim (1 req/s)</li>
-                <li>Duplicados são detetados e marcados</li>
+                <li>{t("Cola URLs do Google Maps, uma por linha")}</li>
+                <li>{t("Ou faz upload de um ficheiro CSV/JSON")}</li>
+                <li>{t("Limite de 1000 URLs por importação")}</li>
+                <li>{t("Shortlinks (goo.gl) são resolvidos automaticamente")}</li>
+                <li>{t("Coordenadas são obtidas via Nominatim (1 req/s)")}</li>
+                <li>{t("Duplicados são detetados e marcados")}</li>
               </ul>
             </div>
           </div>
         </div>
-        <TooltipFast content="Fechar">
+        <TooltipFast content={t("Fechar")}>
 <button
           onClick={onClose}
           className="text-white/40 hover:text-white/60 p-1 rounded-md hover:bg-white/[0.04] transition-colors"
-          aria-label="Fechar"
+          aria-label={t("Fechar")}
         >
           <Icon name="fechar" className="h-5 w-5" />
         </button>
@@ -242,19 +244,19 @@ export default function GoogleMapsBatchImport({
               {tab === "urls" && (
                 <>
                   <Icon name="documento" className="h-4 w-4 inline mr-1.5" />
-                  URLs
+                  {t("URLs")}
                 </>
               )}
               {tab === "csv" && (
                 <>
                   <Icon name="carregar" className="h-4 w-4 inline mr-1.5" />
-                  CSV
+                  {t("CSV")}
                 </>
               )}
               {tab === "json" && (
                 <>
                   <Icon name="codigo" className="h-4 w-4 inline mr-1.5" />
-                  JSON
+                  {t("JSON")}
                 </>
               )}
             </button>
@@ -266,15 +268,15 @@ export default function GoogleMapsBatchImport({
           <textarea
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
-            placeholder="Cole URLs do Google Maps, uma por linha&#10;Ex: https://www.google.com/maps/place/Restaurante/@41.15,-8.62"
+            placeholder={t("Cola URLs do Google Maps, uma por linha\nEx: https://www.google.com/maps/place/Restaurante/@41.15,-8.62")}
             className="w-full h-40 bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 text-sm text-white/80 placeholder-white/30 focus:outline-none focus:border-[var(--primary)] transition-colors resize-none"
           />
         ) : (
           <div className="space-y-3">
             <label className="block text-sm text-white/50">
               {activeTab === "csv"
-                ? "Upload de ficheiro CSV (coluna com URLs)"
-                : "Upload de ficheiro JSON (array de URLs)"}
+                ? t("Upload de ficheiro CSV (coluna com URLs)")
+                : t("Upload de ficheiro JSON (array de URLs)")}
             </label>
             <input
               type="file"
@@ -323,10 +325,10 @@ export default function GoogleMapsBatchImport({
             {loading ? (
               <span className="flex items-center gap-2">
                 <ToviSpinner className="h-4 w-4" />
-                A extrair...
+                {t("A extrair...")}
               </span>
             ) : (
-              "Extrair dados"
+              t("Extrair dados")
             )}
           </button>
         )}
@@ -336,23 +338,23 @@ export default function GoogleMapsBatchImport({
           <div className="mt-4 space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-sm text-white/50">
-                {readyCount} pronto(s) para importar
-                {duplicateUrls.size > 0 && ` · ${duplicateUrls.size} já existente(s) na app`}
-                {errorCount > 0 && ` · ${errorCount} com erro`}
+                {readyCount} {t("pronto(s) para importar")}
+                {duplicateUrls.size > 0 && t(" · {count} já existente(s) na app", { count: duplicateUrls.size })}
+                {errorCount > 0 && t(" · {count} com erro", { count: errorCount })}
               </span>
               <div className="flex gap-2">
                 <button
                   onClick={handleReset}
                   className="px-4 py-1.5 text-sm text-white/50 hover:text-white/80 transition-colors"
                 >
-                  Editar
+                  {t("Editar")}
                 </button>
                 <button
                   onClick={handleImport}
                   disabled={importing || readyCount === 0}
                   className="px-6 py-2 bg-[var(--primary)] text-black rounded-full font-medium text-sm hover:bg-[var(--primary-hover)] transition-colors disabled:opacity-40"
                 >
-                  Importar {readyCount} restaurante(s)
+                  {t("Importar")} {readyCount} {t("restaurante(s)")}
                 </button>
               </div>
             </div>
@@ -362,10 +364,10 @@ export default function GoogleMapsBatchImport({
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-white/[0.06]">
-                    <th className="text-left px-4 py-2 text-white/40 font-medium">Nome</th>
-                    <th className="text-left px-4 py-2 text-white/40 font-medium">Endereço</th>
-                    <th className="text-left px-4 py-2 text-white/40 font-medium">Coords</th>
-                    <th className="text-left px-4 py-2 text-white/40 font-medium">Status</th>
+                    <th className="text-left px-4 py-2 text-white/40 font-medium">{t("Nome")}</th>
+                    <th className="text-left px-4 py-2 text-white/40 font-medium">{t("Endereço")}</th>
+                    <th className="text-left px-4 py-2 text-white/40 font-medium">{t("Coords")}</th>
+                    <th className="text-left px-4 py-2 text-white/40 font-medium">{t("Status")}</th>
                     <th className="text-left px-4 py-2 text-white/40 font-medium"></th>
                   </tr>
                 </thead>
@@ -414,23 +416,23 @@ export default function GoogleMapsBatchImport({
                             }
                           >
                             {removedUrls.has(result.data.source_url!)
-                              ? "Repor"
-                              : "Remover"}
+                              ? t("Repor")
+                              : t("Remover")}
                           </button>
                         )}
                       </td>
                       <td className="px-4 py-2">
                         {result.status === "ready" && result.data.source_url && duplicateUrls.has(result.data.source_url) ? (
                           <span className="text-amber-400 flex items-center gap-1">
-                            <Icon name="alerta-circulo" className="h-3 w-3" /> Já existe na app
+                            <Icon name="alerta-circulo" className="h-3 w-3" /> {t("Já existe na app")}
                           </span>
                         ) : result.status === "ready" ? (
                           <span className="text-emerald-400 flex items-center gap-1">
-                            <Icon name="ok-circulo" className="h-3 w-3" /> Pronto
+                            <Icon name="ok-circulo" className="h-3 w-3" /> {t("Pronto")}
                           </span>
                         ) : (
                           <span className="text-red-400 flex items-center gap-1">
-                            <Icon name="alerta-circulo" className="h-3 w-3" /> Erro
+                            <Icon name="alerta-circulo" className="h-3 w-3" /> {t("Erro")}
                           </span>
                         )}
                       </td>
@@ -463,7 +465,7 @@ export default function GoogleMapsBatchImport({
         {showPostImportPrompt && (
           <div className="mt-4 p-4 bg-white/[0.03] border border-white/[0.08] rounded-xl">
             <p className="text-sm text-white/70 mb-3">
-              Importação concluída! Escolha um restaurante para editar:
+              {t("Importação concluída! Escolhe um restaurante para editar:")}
             </p>
             <div className="space-y-2 max-h-48 overflow-auto mb-3">
               {(importResults ?? []).map((result, idx) => (
@@ -481,10 +483,10 @@ export default function GoogleMapsBatchImport({
                       rel="noopener noreferrer"
                       className="px-3 py-1 bg-emerald-500/20 text-emerald-400 rounded-full text-xs font-medium no-underline hover:bg-emerald-500/30"
                     >
-                      Abrir para editar
+                      {t("Abrir para editar")}
                     </a>
                   ) : (
-                    <span className="text-xs text-red-400">Falhou</span>
+                    <span className="text-xs text-red-400">{t("Falhou")}</span>
                   )}
                 </div>
               ))}
@@ -499,7 +501,7 @@ export default function GoogleMapsBatchImport({
                 }}
                 className="px-5 py-2 bg-white/[0.06] border border-white/[0.08] rounded-full text-sm text-white/70 hover:text-white/90 hover:bg-white/[0.1] transition-colors"
               >
-                Finalizar
+                {t("Finalizar")}
               </button>
             </div>
           </div>

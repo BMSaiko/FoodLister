@@ -7,6 +7,7 @@ import { AuthUser, VerificationStatus } from '@/libs/types';
 import { authLogger } from '@/utils/auth';
 import { clearUserData, onSessionExpired, purgeForeignUserData } from '@/utils/userDataStorage';
 import { checkVerificationStatus, sendVerificationEmail } from '@/libs/verification';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -26,6 +27,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [isValidating, setIsValidating] = useState(false);
@@ -114,7 +116,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
 
           if (event === 'PASSWORD_RECOVERY') {
-            toast.info('Verifique seu email para redefinir a senha');
+            toast.info(t('Verifica o teu email para redefinir a password'));
           }
         }
       );
@@ -174,12 +176,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.user && !data.session) {
-        toast.success('Verifique seu email para confirmar a conta!');
+        toast.success(t('Verifica o teu email para confirmares a conta!'));
       }
 
       return { data, error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { data: null, error };
     }
@@ -197,7 +199,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { data, session: data.session, user: data.user, error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { data: null, session: null, user: null, error };
     }
@@ -212,7 +214,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       } catch {}
       return { error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { error };
     } finally {
@@ -228,10 +230,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error;
 
-      toast.success('Email de redefinição enviado!');
+      toast.success(t('Email de redefinição enviado!'));
       return { error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { error };
     }
@@ -245,10 +247,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error;
 
-      toast.success('Senha atualizada com sucesso!');
+      toast.success(t('Password atualizada com sucesso!'));
       return { error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { error };
     }

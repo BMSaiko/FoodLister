@@ -9,6 +9,7 @@ import Icon from '@/components/ui/icons/Icon';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useListLike } from '@/hooks/lists/useListLike';
 import { formatNumericDate } from '@/utils/formatters';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ListCardProps {
   list: List & { restaurants?: any[] };
@@ -22,6 +23,7 @@ const actBtn =
   'w-11 h-11 rounded-full bg-black/70 border border-white/35 backdrop-blur-sm flex items-center justify-center text-white hover:bg-black/90 transition-colors';
 
 const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: ListCardProps) => {
+  const { t } = useLanguage();
   const afterWrite = useAfterWrite();
   const [isDeleting, setIsDeleting] = useState(false);
 
@@ -42,11 +44,11 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
     try {
       const response = await fetch(`/api/lists/${list.id}`, { method: 'DELETE' });
       if (!response.ok) throw new Error('Failed to delete');
-      toast.success('Lista eliminada!');
+      toast.success(t('Lista eliminada!'));
       void afterWrite('list');
       onDelete?.(list.id);
     } catch {
-      toast.error('Erro ao eliminar lista');
+      toast.error(t('Erro ao eliminar lista'));
     } finally {
       setIsDeleting(false);
     }
@@ -60,7 +62,7 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
     const url = `${window.location.origin}${href}`;
     try {
       if (navigator.share) await navigator.share({ title: list.name, url });
-      else { await navigator.clipboard.writeText(url); toast.success('Ligação copiada!'); }
+      else { await navigator.clipboard.writeText(url); toast.success(t('Ligação copiada!')); }
     } catch { /* partilha cancelada */ }
   };
 
@@ -78,10 +80,10 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
         <div className="flex items-center justify-between gap-2">
           <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium ${isPublic ? 'bg-emerald-500/10 text-emerald-400' : 'bg-red-500/10 text-red-400'}`}>
             {isPublic ? <Icon name="globo" className="w-3 h-3" /> : <Icon name="privado" className="w-3 h-3" />}
-            {isPublic ? 'Pública' : 'Privada'}
+            {isPublic ? t('Pública') : t('Privada')}
           </span>
           <span className="text-xs text-[var(--foreground-muted)]">
-            {restaurantCount} {restaurantCount === 1 ? 'restaurante' : 'restaurantes'}
+            {restaurantCount} {restaurantCount === 1 ? t('restaurante') : t('restaurantes')}
           </span>
         </div>
         <h3 className="after:absolute after:inset-0 after:content-[''] text-lg font-bold tracking-tight leading-tight text-[var(--foreground)] line-clamp-2 group-hover:text-[var(--primary)] transition-colors">
@@ -123,14 +125,14 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
       </div>
 
       <div className="absolute z-[5] top-2.5 right-2.5 flex gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity [@media(hover:none)]:opacity-100">
-        <button type="button" onClick={handleLike} aria-pressed={liked} aria-label={`Gostar de ${list.name}`} className={`${actBtn} ${liked ? 'text-red-400' : ''}`}>
+        <button type="button" onClick={handleLike} aria-pressed={liked} aria-label={t("Gostar de {name}", { name: list.name })} className={`${actBtn} ${liked ? 'text-red-400' : ''}`}>
           <Icon name="coracao" className={`w-[18px] h-[18px] ${liked ? 'fill-current' : ''}`} />
         </button>
-        <button type="button" onClick={handleShare} aria-label={`Partilhar ${list.name}`} className={actBtn}>
+        <button type="button" onClick={handleShare} aria-label={t("Partilhar {name}", { name: list.name })} className={actBtn}>
           <Icon name="partilhar" className="w-[18px] h-[18px]" />
         </button>
         {isAdmin && (
-          <button type="button" onClick={handleDelete} disabled={isDeleting} aria-label={`Eliminar lista ${list.name}`} className={actBtn}>
+          <button type="button" onClick={handleDelete} disabled={isDeleting} aria-label={t("Eliminar lista {name}", { name: list.name })} className={actBtn}>
             <Icon name="apagar" className="w-[18px] h-[18px]" />
           </button>
         )}

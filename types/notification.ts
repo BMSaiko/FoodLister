@@ -34,15 +34,15 @@ export interface NotificationActionResult {
   error?: string;
 }
 
-export const NOTIFICATION_TYPE_CONFIG: Record<NotificationType, { label: string; color: string }> = {
-  meal_invitation: { label: 'Convite para refeição', color: '#f59e0b' },
-  meal_reminder: { label: 'Lembrete de refeição', color: '#f97316' },
-  review_created: { label: 'Novo review', color: '#eab308' },
-  comment_reply: { label: 'Resposta a comentário', color: '#3b82f6' },
-  list_invite: { label: 'Convite para lista', color: '#22c55e' },
-  list_update: { label: 'Lista atualizada', color: '#14b8a6' },
-  like: { label: 'Gosto', color: '#ec4899' },
-  mention: { label: 'Menção', color: '#a855f7' },
-  system: { label: 'Sistema', color: 'rgba(255,255,255,0.5)' },
-  release: { label: 'Novidades', color: '#f59e0b' },
+export const NOTIFICATION_TYPE_CONFIG: Record<NotificationType, { color: string }> = {
+  meal_invitation: { color: '#f59e0b' },
+  meal_reminder: { color: '#f97316' },
+  review_created: { color: '#eab308' },
+  comment_reply: { color: '#3b82f6' },
+  list_invite: { color: '#22c55e' },
+  list_update: { color: '#14b8a6' },
+  like: { color: '#ec4899' },
+  mention: { color: '#a855f7' },
+  system: { color: 'rgba(255,255,255,0.5)' },
+  release: { color: '#f59e0b' },
 };

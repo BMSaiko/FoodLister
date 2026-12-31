@@ -2,6 +2,10 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RestaurantInfoPanel from '@/components/ui/RestaurantDetails/RestaurantInfoPanel';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
 const restaurant = {
   id: 'r1',
   name: 'Tasca do Zé',

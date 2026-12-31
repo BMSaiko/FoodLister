@@ -90,7 +90,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   ├── pages/                     # Page-specific components
 │   ├── profile/                   # Profile components (in ui/profile/)
 │   ├── restaurant/                # Restaurant components (Card, Details, Grid)
-│   ├── subscription/              # FeatureGate, PricingCard
+│   ├── subscription/              # PricingCard
 │   ├── ui/                        # Atomic UI components
 │   │   ├── BaseForm.tsx           # Form wrapper with sticky submit
 │   │   ├── Card.tsx               # default/elevated/outlined
@@ -104,7 +104,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   │   ├── Skeleton.tsx           # Loading skeleton
 │   │   ├── Tooltip.tsx            # Radix UI tooltip
 │   │   ├── common/                # 15+ helpers (FAQSection, EmptyState,
-│   │   │                            # PerformanceDashboard, PriceLevelDisplay,
+│   │   │                            # PriceLevelDisplay,
 │   │   │                            # ReportButton, ScrollToTopButton,
 │   │   │                            # TruncateText, MentionInput/Text,
 │   │   │                            # MultiplePhoneInput, CreatorLink,
@@ -172,7 +172,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   ├── search.ts                  # Search utilities
 │   ├── slug.ts                    # URL slug utilities
 │   ├── stripe.ts                  # Stripe SDK + utilities
-│   ├── subscription.ts            # FeatureGate config + tier hierarchy (free<premium<pro)
+│   ├── subscription.ts            # formatPrice + tier types (free<premium<pro)
 │   ├── supabase/                  # Supabase clients (client/server/admin)
 │   ├── types.ts                   # Domain types (Restaurant, List, Review, etc.)
 │   ├── utils/                     # Utility helpers
@@ -401,14 +401,6 @@ Next.js API Route (app/api/[resource]/route.ts)
 - **Client Components** — Only when interactivity, hooks, or browser APIs needed
 - **Clear marking** — `'use client'` directive at top of file
 
-### Feature Gating
-```typescript
-// Tier hierarchy: free < premium < pro
-<FeatureGate feature="marketing_dashboard" currentTier={tier}>
-  <MarketingDashboard />
-</FeatureGate>
-```
-
 ### Subscription State
 - Stripe webhooks drive subscription status
 - `subscription_tier` on profiles for quick access checks
@@ -497,7 +489,6 @@ NODE_ENV
 
 ## Monitoring & Observability
 
-- **Performance Dashboard:** `components/ui/common/PerformanceDashboard.tsx` (dev-only) — FPS, memory, filter time
 - **Auth Logger:** Last 100 auth events
 - **API Monitor:** Request/response logging (`utils/apiMonitor.ts`)
 - **DB Monitor:** Query performance (`utils/dbMonitor.ts`)

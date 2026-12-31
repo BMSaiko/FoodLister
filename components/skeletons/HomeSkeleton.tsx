@@ -1,13 +1,17 @@
+'use client';
+
 import React from 'react';
 import { Container } from '@/components/ui/Container';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 const STATS = ['Restaurantes', 'Utilizadores', 'Rating médio'];
 const FEATURES = 4;
 
 export default function HomeSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar...">
+    <SkeletonStatus text={t('A carregar...')}>
       <div className="min-h-page bg-[var(--background)] relative overflow-x-clip pb-28 md:pb-0">
         <section className="relative isolate">
           <div
@@ -17,10 +21,10 @@ export default function HomeSkeleton() {
           />
           <Container className="flex flex-col items-center text-center gap-7 py-10 md:py-16 md:min-h-[calc(100dvh-60px)] justify-center">
             <h1 className="text-4xl md:text-6xl lg:text-7xl font-semibold text-[var(--foreground)] tracking-tighter leading-[1.05] max-w-[14ch]">
-              Não sabes onde comer?
+              {t('Não sabes onde comer?')}
             </h1>
             <p className="text-lg md:text-xl text-[var(--foreground-secondary)] max-w-[46ch]">
-              Gira a roleta, descobre um restaurante e guarda-o no teu diário de descobertas.
+              {t('Gira a roleta, descobre um restaurante e guarda-o no teu diário de descobertas.')}
             </p>
             <div className="flex w-full flex-col items-center gap-4">
               <div className="h-[220px] md:h-[240px] w-full max-w-[560px] rounded-2xl bg-white/[0.06] animate-pulse" />

@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import Icon from '@/components/ui/icons/Icon';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 const CARD_COUNT = 6;
 
@@ -30,15 +33,16 @@ export function FeedCardsSkeleton() {
 }
 
 export default function FeedSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar feed...">
+    <SkeletonStatus text={t('A carregar feed...')}>
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="mx-auto max-w-3xl px-4 py-8">
           <div className="mb-6 flex items-center gap-2.5">
             <Icon name="atividade" className="h-6 w-6 text-[var(--primary)]" />
             <div>
-              <h1 className="text-2xl font-semibold text-[var(--gray-900)]">Feed</h1>
-              <p className="text-sm text-[var(--gray-500)]">O que anda a acontecer à tua volta</p>
+              <h1 className="text-2xl font-semibold text-[var(--gray-900)]">{t('Feed')}</h1>
+              <p className="text-sm text-[var(--gray-500)]">{t('O que anda a acontecer à tua volta')}</p>
             </div>
           </div>
           <FeedCardsSkeleton />

@@ -2,7 +2,11 @@ import React from 'react';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import DirectionsModal, { directionsLinks, DIRECTIONS_PREF_KEY } from '@/components/ui/RestaurantDetails/DirectionsModal';
 
-const place = { name: 'Tasca do Zé', location: 'Rua das Flores 12, Porto', latitude: 41.15, longitude: -8.61 };
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
+const place ={ name: 'Tasca do Zé', location: 'Rua das Flores 12, Porto', latitude: 41.15, longitude: -8.61 };
 
 describe('directionsLinks', () => {
   it('gera os URLs de Google Maps, Waze e Apple Maps', () => {

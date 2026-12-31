@@ -2,6 +2,7 @@
 
 import { TooltipFast } from "@/components/ui/Tooltip";
 import Ico from "@/components/ui/icons/Ico";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 const RADII = [2, 5, 10, 25, 50, 100];
 
@@ -25,24 +26,25 @@ export default function NearbyBar({
   error?: string | null;
   locationError?: string | null;
 }) {
+  const { t } = useLanguage();
 
   return (
     <div className="flex flex-wrap items-center gap-1.5">
-      <TooltipFast content="Mostrar restaurantes perto de mim">
+      <TooltipFast content={t("Mostrar restaurantes perto de mim")}>
         <button
           onClick={onToggle}
           aria-pressed={active}
           className={`${chip} ${active ? chipOn : chipOff}`}
-          aria-label="Mostrar restaurantes perto de mim"
+          aria-label={t("Mostrar restaurantes perto de mim")}
         >
           <Ico name="locate" className="h-4 w-4" />
-          Perto de mim
+          {t("Perto de mim")}
           {active && <Ico name="x" className="h-3 w-3 opacity-60" />}
         </button>
       </TooltipFast>
 
       {active && (
-        <div role="group" aria-label="Raio de pesquisa" className="flex flex-wrap gap-1.5 basis-full">
+        <div role="group" aria-label={t("Raio de pesquisa")} className="flex flex-wrap gap-1.5 basis-full">
           {RADII.map((r) => (
             <button
               key={r}
@@ -50,7 +52,7 @@ export default function NearbyBar({
               aria-pressed={radius === r}
               className={`${chip} ${radius === r ? chipOn : chipOff}`}
             >
-              {r} km
+              {r} {t("km")}
             </button>
           ))}
         </div>
@@ -58,7 +60,7 @@ export default function NearbyBar({
 
       {(loading || (active && (error || locationError))) && (
         <span className="text-xs text-white/60 basis-full" role="status">
-          {loading ? 'A localizar...' : (locationError || error)}
+          {loading ? t('A localizar...') : (locationError || error)}
         </span>
       )}
     </div>

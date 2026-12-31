@@ -13,6 +13,12 @@ jest.mock('@/components/ui/profile/sections/restaurants/RestaurantCard', () => (
   default: ({ onEdit }: { onEdit: () => void }) => <button onClick={onEdit}>edit</button>,
 }));
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 const base = { userId: 'u1', initialTotal: 1, isOwnProfile: true };
 
 describe('profile restaurant actions', () => {

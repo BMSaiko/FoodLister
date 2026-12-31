@@ -1,14 +1,18 @@
+'use client';
+
 import React from 'react';
 import Skeleton from '@/components/ui/Skeleton';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 const CARD_COUNT = 12;
 
 export default function RestaurantsSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar restaurantes...">
+    <SkeletonStatus text={t('A carregar restaurantes...')}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-        <h1 className="sr-only">Restaurantes</h1>
+        <h1 className="sr-only">{t('Restaurantes')}</h1>
 
         <div className="rounded-3xl overflow-hidden mb-8 md:mb-12 min-h-[240px] md:min-h-[300px] bg-white/[0.05] animate-pulse" />
 

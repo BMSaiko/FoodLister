@@ -1,9 +1,13 @@
+'use client';
+
 import React from 'react';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 export default function RestaurantDetailSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar restaurante...">
+    <SkeletonStatus text={t('A carregar restaurante...')}>
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="lg:max-w-7xl lg:mx-auto lg:px-4 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-8 lg:items-start">
           <div className="min-w-0 lg:col-start-1 lg:row-start-1">

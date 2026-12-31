@@ -2,6 +2,10 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RestaurantActions from '@/components/ui/RestaurantDetails/RestaurantActions';
 
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
 const base = {
   onReview: jest.fn(),
   onSchedule: jest.fn(),

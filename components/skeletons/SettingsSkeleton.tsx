@@ -65,7 +65,7 @@ export default function SettingsSkeleton() {
                       <div className="absolute -bottom-1 -right-1 w-7 h-7 rounded-lg bg-white/[0.06] animate-pulse" />
                     </div>
                     <div>
-                      <p className="text-sm text-white/60">{t("Clique no icone para alterar a foto")}</p>
+                      <p className="text-sm text-white/60">{t("Clique no ícone para alterar a foto")}</p>
                       <p className="text-xs text-white/25 mt-0.5">{t("JPG, PNG ou GIF. Max 5MB.")}</p>
                     </div>
                   </div>

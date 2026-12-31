@@ -2,6 +2,7 @@
 
 import React, { useState, KeyboardEvent } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ListTagsInputProps {
   tags: string[];
@@ -10,15 +11,16 @@ interface ListTagsInputProps {
 }
 
 const TAG_COLORS = [
-  { bg: 'bg-[var(--amber-100)]', text: 'text-[var(--amber-800)]', border: 'border-[var(--amber-200)]' },
-  { bg: 'bg-[var(--orange-100)]', text: 'text-[var(--orange-800)]', border: 'border-[var(--orange-200)]' },
-  { bg: 'bg-[var(--green-100)]', text: 'text-[var(--green-800)]', border: 'border-[var(--green-200)]' },
-  { bg: 'bg-[var(--blue-100)]', text: 'text-[var(--blue-800)]', border: 'border-[var(--blue-200)]' },
-  { bg: 'bg-[var(--purple-100)]', text: 'text-[var(--purple-800)]', border: 'border-[var(--purple-200)]' },
-  { bg: 'bg-[var(--pink-100)]', text: 'text-[var(--pink-800)]', border: 'border-[var(--pink-200)]' },
+  { bgClass: 'bg-[var(--amber-100)]', textClass: 'text-[var(--amber-800)]', borderClass: 'border-[var(--amber-200)]' },
+  { bgClass: 'bg-[var(--orange-100)]', textClass: 'text-[var(--orange-800)]', borderClass: 'border-[var(--orange-200)]' },
+  { bgClass: 'bg-[var(--green-100)]', textClass: 'text-[var(--green-800)]', borderClass: 'border-[var(--green-200)]' },
+  { bgClass: 'bg-[var(--blue-100)]', textClass: 'text-[var(--blue-800)]', borderClass: 'border-[var(--blue-200)]' },
+  { bgClass: 'bg-[var(--purple-100)]', textClass: 'text-[var(--purple-800)]', borderClass: 'border-[var(--purple-200)]' },
+  { bgClass: 'bg-[var(--pink-100)]', textClass: 'text-[var(--pink-800)]', borderClass: 'border-[var(--pink-200)]' },
 ];
 
-export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar tag...' }: ListTagsInputProps) {
+export default function ListTagsInput({ tags, onChange, placeholder }: ListTagsInputProps) {
+  const { t } = useLanguage();
   const [inputValue, setInputValue] = useState('');
 
   const handleKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
@@ -43,7 +45,7 @@ export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar
     <div className="space-y-2">
       <div className="flex items-center gap-2 text-sm text-[var(--gray-600)]">
         <Icon name="etiqueta" className="h-4 w-4" />
-        <span>Tags</span>
+        <span>{t("Tags")}</span>
       </div>
       
       <div className="flex flex-wrap gap-2 p-2 border border-[var(--gray-200)] rounded-lg bg-[var(--card-bg)]">
@@ -52,14 +54,14 @@ export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar
           return (
             <span
               key={tag}
-              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${color.bg} ${color.text} border ${color.border}`}
+              className={`inline-flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium ${color.bgClass} ${color.textClass} border ${color.borderClass}`}
             >
               {tag}
               <button
                 type="button"
                 onClick={() => removeTag(tag)}
                 className="hover:opacity-70 transition-opacity"
-                aria-label={`Remover tag ${tag}`}
+                aria-label={t("Remover tag {tag}", { tag })}
               >
                 <Icon name="fechar" className="h-3 w-3" />
               </button>
@@ -71,13 +73,13 @@ export default function ListTagsInput({ tags, onChange, placeholder = 'Adicionar
           value={inputValue}
           onChange={(e) => setInputValue(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder={placeholder}
+          placeholder={placeholder ?? t("Adicionar tag...")}
           className="flex-1 min-w-[120px] text-sm border-0 focus:ring-0 focus:outline-none bg-transparent"
         />
       </div>
       
       <p className="text-xs text-[var(--gray-500)]">
-        Pressione Enter para adicionar, Backspace para remover
+        {t("Prime Enter para adicionar, Backspace para remover")}
       </p>
     </div>
   );

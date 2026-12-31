@@ -1,3 +1,5 @@
+'use client';
+
 // app/restaurants/[id]/page.tsx
 "use client";
 
@@ -22,6 +24,7 @@ import ReportButton from "@/components/ui/common/ReportButton";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { useMyProfile } from "@/hooks/auth/useMyProfile";
+import { useLanguage } from "@/contexts/LanguageContext";
 import RestaurantDetailSkeleton from "@/components/skeletons/RestaurantDetailSkeleton";
 import ErrorState from "@/components/ui/ErrorState";
 import EmptyState from "@/components/ui/EmptyState";
@@ -46,6 +49,7 @@ export default function RestaurantDetails() {
   const id = Array.isArray(params.id) ? params.id[0] : params.id || '';
   const reviewId = searchParams?.get('review');
   const { user } = useAuthUser();
+  const { t } = useLanguage();
   const { navigate } = useAppNavigation();
   const {
     status, restaurant, lists, cuisineTypes, reviews, reviewCount,
@@ -62,7 +66,7 @@ export default function RestaurantDetails() {
 
   const handleShare = async () => {
     const result = await shareRestaurant(restaurant?.name || 'Restaurante', window.location.href);
-    if (result.status === 'copied') toast.success('Link copiado para a área de transferência!');
+    if (result.status === 'copied') toast.success(t('Link copiado para a área de transferência!'));
     else if (result.status === 'error') toast.error(result.message);
   };
 
@@ -74,7 +78,7 @@ export default function RestaurantDetails() {
     return (
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <ErrorState
-          title="Não conseguimos carregar o restaurante"
+          title={t('Não conseguimos carregar o restaurante')}
           description="Verifica a tua ligação e tenta de novo."
           onRetry={reload}
           backHref="/restaurants"
@@ -89,14 +93,14 @@ export default function RestaurantDetails() {
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <EmptyState
           mascot="triste"
-          title="Restaurante não encontrado"
+          title={t('Restaurante não encontrado')}
           description="Este restaurante não existe ou foi removido."
           action={
             <Link
               href="/restaurants"
               className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition-colors"
             >
-              Ver restaurantes
+              {t('Ver restaurantes')}
             </Link>
           }
         />

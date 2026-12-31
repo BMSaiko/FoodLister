@@ -1,5 +1,8 @@
+'use client';
+
 import React from 'react';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 const ROW_COUNT = 6;
 
@@ -20,8 +23,9 @@ function ListRowPlaceholder() {
 }
 
 export default function ListDetailSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar lista...">
+    <SkeletonStatus text={t('A carregar lista...')}>
       <div className="min-h-page" style={{ backgroundColor: 'var(--background)' }}>
         <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-5 md:py-6">
           <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-7 items-start">

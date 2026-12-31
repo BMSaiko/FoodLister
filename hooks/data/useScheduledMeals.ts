@@ -8,6 +8,7 @@ import { invalidateAfter } from '@/libs/query/invalidate';
 import { queryKeys } from '@/libs/query/keys';
 import { useOptimisticAction } from '@/libs/query/optimistic';
 import { useProfileViewer } from '@/hooks/users/useProfileViewer';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface ScheduledMeal {
   id: string;
@@ -80,8 +81,8 @@ interface UseScheduledMealsOptions {
 }
 
 export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
-  const { 
-    type = 'all', 
+  const {
+    type = 'all',
     enabled = true,
     userId,
     searchQuery = '',
@@ -90,6 +91,8 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
     mealType = '',
     restaurantName = ''
   } = options;
+
+  const { t, lang } = useLanguage();
 
   const client = useQueryClient();
   const { viewer, ready, signedOut } = useProfileViewer();
@@ -131,8 +134,8 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
   useEffect(() => {
     if (!failure) return;
     console.error('Error fetching scheduled meals:', failure);
-    toast.error(LOAD_ERROR);
-  }, [failure]);
+    toast.error(t(LOAD_ERROR));
+  }, [failure, t]);
 
   const refreshMeals = useCallback(
     () => invalidateAfter(client, 'meal'),
@@ -175,17 +178,17 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
         throw new Error(result.error || 'Failed to schedule meal');
       }
 
-      toast.success('Refeição agendada com sucesso!');
-      
+      toast.success(t('Refeição agendada com sucesso!'));
+
       void refreshMeals();
-      
+
       return result.data;
     } catch (err: any) {
       console.error('Error scheduling meal:', err);
-      toast.error(err.message || 'Erro ao agendar refeição');
+      toast.error(err.message || t('Erro ao agendar refeição'));
       throw err;
     }
-  }, [refreshMeals]);
+  }, [refreshMeals, t]);
 
   // Add participants to a meal
   const addParticipants = useCallback(async (mealId: string, userIds: string[]) => {
@@ -202,17 +205,17 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
         throw new Error(result.error || 'Failed to add participants');
       }
 
-      toast.success('Participantes adicionados com sucesso!');
-      
+      toast.success(t('Participantes adicionados com sucesso!'));
+
       updateMeal(mealId, meal => ({ ...meal, participants: [...meal.participants, ...result.data] }));
-      
+
       return result.data;
     } catch (err: any) {
       console.error('Error adding participants:', err);
-      toast.error(err.message || 'Erro ao adicionar participantes');
+      toast.error(err.message || t('Erro ao adicionar participantes'));
       throw err;
     }
-  }, [updateMeal]);
+  }, [updateMeal, t]);
 
   // Update participant status (optimistic: the tap marks the answer, failure reverts it)
   const { mutate: answerParticipant } = useOptimisticAction<
@@ -304,8 +307,8 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
 
   // Download ICS file for a meal
   const downloadIcs = useCallback((mealId: string) => {
-    window.open(`/api/meals/${mealId}/ics`, '_blank');
-  }, []);
+    window.open(`/api/meals/${mealId}/ics?lang=${lang}`, '_blank');
+  }, [lang]);
 
   const loadMore = () => {
     if (!hasNextPage) return;
@@ -316,7 +319,7 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
   return {
     meals,
     loading: enabled && !signedOut && ((!data && (!error || isFetching)) || isFetchingNextPage || isPlaceholderData),
-    error: failure ? LOAD_ERROR : null,
+    error: failure ? t(LOAD_ERROR) : null,
     hasMore: hasNextPage,
     total: data?.pages.at(-1)?.total ?? 0,
     scheduleMeal,

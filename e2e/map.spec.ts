@@ -60,11 +60,11 @@ test.describe('Mapa /map', () => {
     await expect(items.first()).toBeFocused();
   });
 
-  test('erro da API mostra «Tentar novamente»', async ({ page }) => {
+  test('erro da API mostra «Tentar de novo»', async ({ page }) => {
     await mockApi(page, [], 500);
     await page.goto('/map');
     await expect(page.getByRole('alert').first()).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Tentar novamente' }).first()).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tentar de novo' }).first()).toBeVisible();
   });
 
   test('carga: 2000 pins renderizam e a pesquisa responde em tempo útil', async ({ page }) => {

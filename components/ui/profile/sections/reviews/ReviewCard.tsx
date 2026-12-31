@@ -5,6 +5,7 @@ import { formatDate } from "@/utils/formatters";
 import Link from "next/link";
 import MentionText from "@/components/ui/common/MentionText";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ReviewCardProps {
   review: {
@@ -28,6 +29,7 @@ interface ReviewCardProps {
 }
 
 const ReviewCard: React.FC<ReviewCardProps> = ({ review, isOwnReview, onShare, className = "" }) => {
+  const { lang, t } = useLanguage();
   // Normalize: API returns 'restaurants' (plural) from Supabase join, card expects 'restaurant' (singular)
   const raw = review.restaurant || (review as any).restaurants || {};
   const restaurant = Array.isArray(raw) ? raw[0] : raw;
@@ -60,10 +62,10 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, isOwnReview, onShare, c
           <div className="flex items-start justify-between gap-2 mb-1">
             {restaurant?.id ? (
               <Link href={`/restaurants/${restaurant.slug || restaurant.id}?review=${review.id}`} className="font-medium text-white/80 hover:text-purple-400 transition-colors text-sm truncate">
-                {restaurant?.name || "Restaurante"}
+                {restaurant?.name || t("Restaurante")}
               </Link>
             ) : (
-              <span className="font-medium text-white/80 text-sm truncate">{restaurant?.name || "Restaurante"}</span>
+              <span className="font-medium text-white/80 text-sm truncate">{restaurant?.name || t("Restaurante")}</span>
             )}
             <div className="flex items-center gap-1 flex-shrink-0">
               <Icon name="estrela" className="h-3.5 w-3.5 text-amber-400 fill-current" />
@@ -72,7 +74,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, isOwnReview, onShare, c
           </div>
 
           <div className="flex items-center gap-3 text-xs text-white/30 mb-2">
-            <span>{formatDate(review.createdAt)}</span>
+            <span>{formatDate(review.createdAt, lang)}</span>
             {restaurant?.location && (
               <span className="flex items-center gap-1 truncate"><Icon name="pin" className="h-3 w-3" />{restaurant.location}</span>
             )}
@@ -88,7 +90,7 @@ const ReviewCard: React.FC<ReviewCardProps> = ({ review, isOwnReview, onShare, c
           {isOwnReview && onShare && (
             <div className="flex items-center gap-2 mt-3">
               <button onClick={onShare} className="px-3 py-1.5 rounded-lg bg-white/[0.04] text-white/45 hover:text-white/70 hover:bg-white/[0.08] transition-all text-xs font-medium">
-                Partilhar
+                {t("Partilhar")}
               </button>
             </div>
           )}

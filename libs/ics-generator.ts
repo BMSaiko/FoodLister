@@ -1,6 +1,6 @@
 /**
  * ICS (iCalendar) Generator Utility
- * 
+ *
  * Generates .ics files compatible with:
  * - Google Calendar
  * - Outlook
@@ -8,6 +8,8 @@
  * - Yahoo Calendar
  * - Any other iCalendar-compatible application
  */
+
+import { translateKey, type LanguageCode } from '@/libs/languages';
 
 export interface IcsEvent {
   title: string;
@@ -139,11 +141,11 @@ export function generateMealIcsContent(meal: {
   location?: string;
   description?: string;
   attendees?: Array<{ name: string; email: string }>;
-}): string {
+}, lang: LanguageCode = 'pt'): string {
   // Parse date and time
   const [year, month, day] = meal.mealDate.split('-').map(Number);
   const [hours, minutes] = meal.mealTime.split(':').map(Number);
-  
+
   const startDate = new Date(Date.UTC(year, month - 1, day, hours, minutes));
   const endDate = new Date(startDate.getTime() + meal.durationMinutes * 60 * 1000);
 
@@ -156,11 +158,11 @@ export function generateMealIcsContent(meal: {
     'ceia': 'Ceia'
   };
 
-  const mealLabel = mealTypeLabels[meal.mealType] || meal.mealType;
+  const mealLabel = translateKey(mealTypeLabels[meal.mealType] || meal.mealType, lang);
 
   return generateIcsContent({
-    title: `${mealLabel} em ${meal.restaurantName}`,
-    description: meal.description || `${mealLabel} reservado no restaurante ${meal.restaurantName}.`,
+    title: translateKey('{meal} em {restaurant}', lang, { meal: mealLabel, restaurant: meal.restaurantName }),
+    description: meal.description || translateKey('{meal} reservado no restaurante {restaurant}.', lang, { meal: mealLabel, restaurant: meal.restaurantName }),
     location: meal.location || meal.restaurantName,
     startDate,
     endDate,

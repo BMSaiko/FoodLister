@@ -5,6 +5,11 @@ import { ACTION_TIMEOUT_MS } from '@/libs/query/optimistic';
 import { createTestClient, withClient } from '../../helpers/queryWrapper';
 
 jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'user-123' }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 jest.mock('react-toastify', () => ({
   toast: Object.assign(jest.fn(), {
     success: jest.fn(),
@@ -472,7 +477,7 @@ describe('useScheduledMeals', () => {
       result.current.downloadIcs('meal-1');
     });
 
-    expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics', '_blank');
+    expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics?lang=pt', '_blank');
   });
 
   const page = (data: unknown[], extra = {}) => ({

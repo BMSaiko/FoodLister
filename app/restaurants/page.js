@@ -22,6 +22,7 @@ import { useNearbyView } from '@/hooks/restaurants/useNearbyView';
 
 import Skeleton from '@/components/ui/Skeleton';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 import RestaurantsSkeleton from '@/components/skeletons/RestaurantsSkeleton';
 
 const HeroRestaurantCard = dynamic(() => import('@/components/ui/RestaurantList/HeroRestaurantCard'));
@@ -31,6 +32,7 @@ const NearbyBar = dynamic(() => import('@/components/ui/Nearby/NearbyBar'));
 const sortSchema = { sort: restaurantSortField };
 
 function RestaurantsContent() {
+  const { t } = useLanguage();
   const searchParams = useSearchParams();
   const searchQuery = searchParams.get('search');
   usePageTitle('Explorar Restaurantes - FoodLister');
@@ -81,7 +83,7 @@ function RestaurantsContent() {
         <RestaurantsSkeleton />
       ) : (
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 md:py-8">
-          <h1 className="sr-only">Restaurantes</h1>
+          <h1 className="sr-only">{t('Restaurantes')}</h1>
           <HeroRestaurantCard />
 
           <div className="mb-6 md:mb-8 space-y-3">
@@ -104,7 +106,7 @@ function RestaurantsContent() {
                     locationError={nearby.locationError}
                   />
                   {nearby.active && nearby.meta && (
-                    <span className="text-xs text-white/40">{nearby.meta.count} restaurantes a {nearby.meta.radius_km} km</span>
+                    <span className="text-xs text-white/40">{t('{count} restaurantes a {radius_km} km', { count: nearby.meta.count, radius_km: nearby.meta.radius_km })}</span>
                   )}
                 </>
               }
@@ -122,7 +124,7 @@ function RestaurantsContent() {
               ) : (
                 <>
                   <RestaurantGrid restaurants={nearby.restaurants} searchQuery={searchQuery} />
-                  <p className="text-center text-sm text-white/30 py-6">{nearby.restaurants.length} restaurantes</p>
+                  <p className="text-center text-sm text-white/30 py-6">{nearby.restaurants.length}{' '}{t('restaurantes')}</p>
                 </>
               )}
             </div>
@@ -136,29 +138,29 @@ function RestaurantsContent() {
                 onLoadMore={loadMore}
               />
               <p className="text-center text-sm text-white/30 py-6">
-                {total} restaurantes
+                {total}{' '}{t('restaurantes')}
               </p>
             </>
           ) : error ? (
             <ErrorState
-              title="Não conseguimos carregar os restaurantes"
+              title={t('Não conseguimos carregar os restaurantes')}
               description="Verifica a tua ligação e tenta de novo."
               onRetry={reload}
             />
           ) : (
             <EmptyState
               mascot={hasFilters ? 'a-pensar' : 'a-dormir'}
-              title={hasFilters ? 'Sem resultados' : 'Ainda não há restaurantes'}
+              title={hasFilters ? t('Sem resultados') : t('Ainda não há restaurantes')}
               description={hasFilters
                 ? 'Não encontramos restaurantes que correspondam aos teus filtros.'
                 : 'Explora o mapa ou cria o primeiro restaurante da tua zona.'}
               action={hasFilters ? (
                 <Link href="/restaurants" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
-                  Limpar filtros
+                  {t('Limpar filtros')}
                 </Link>
               ) : (
                 <Link href="/restaurants/create" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
-                  Criar restaurante
+                  {t('Criar restaurante')}
                 </Link>
               )}
             />
@@ -172,7 +174,7 @@ function RestaurantsContent() {
           <Link
             href="/restaurants/create"
             className="w-14 h-14 rounded-full bg-[var(--primary)] text-black flex items-center justify-center shadow-lg hover:bg-[var(--primary-hover)] transition-colors fab-glow"
-            title="Criar restaurante"
+            title={t("Criar restaurante")}
           >
             <Icon name="mais" className="w-6 h-6" />
           </Link>

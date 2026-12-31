@@ -4,9 +4,11 @@ import { useState, useCallback, useEffect } from 'react';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import type { MarketingCampaign, SocialMediaPost, AiWorkflow, SocialPlatform, PostType, WorkflowTrigger } from '@/libs/types';
 import { toast } from 'react-toastify';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export function useMarketing() {
   const { user } = useAuthUser();
+  const { t } = useLanguage();
   const [campaigns, setCampaigns] = useState<MarketingCampaign[]>([]);
   const [posts, setPosts] = useState<SocialMediaPost[]>([]);
   const [workflows, setWorkflows] = useState<AiWorkflow[]>([]);
@@ -80,19 +82,19 @@ export function useMarketing() {
       if (res.ok) {
         const result = await res.json();
         setCampaigns((prev) => [result.data, ...prev]);
-        toast.success('Campanha criada com sucesso');
+        toast.success(t('Campanha criada com sucesso'));
         return result.data;
       }
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.error || 'Erro ao criar campanha');
+      throw new Error(errorData.error || t('Erro ao criar campanha'));
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar campanha';
+      const message = err instanceof Error ? err.message : t('Erro ao criar campanha');
       toast.error(message);
       return null;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, t]);
 
   const createPost = useCallback(async (data: {
     campaignId?: string;
@@ -116,19 +118,19 @@ export function useMarketing() {
       if (res.ok) {
         const result = await res.json();
         setPosts((prev) => [result.data, ...prev]);
-        toast.success('Post criado com sucesso');
+        toast.success(t('Post criado com sucesso'));
         return result.data;
       }
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.error || 'Erro ao criar post');
+      throw new Error(errorData.error || t('Erro ao criar post'));
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar post';
+      const message = err instanceof Error ? err.message : t('Erro ao criar post');
       toast.error(message);
       return null;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, t]);
 
   const createWorkflow = useCallback(async (data: {
     name: string;
@@ -149,19 +151,19 @@ export function useMarketing() {
       if (res.ok) {
         const result = await res.json();
         setWorkflows((prev) => [result.data, ...prev]);
-        toast.success('Workflow criado com sucesso');
+        toast.success(t('Workflow criado com sucesso'));
         return result.data;
       }
       const errorData = await res.json().catch(() => ({}));
-      throw new Error(errorData.error || 'Erro ao criar workflow');
+      throw new Error(errorData.error || t('Erro ao criar workflow'));
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Erro ao criar workflow';
+      const message = err instanceof Error ? err.message : t('Erro ao criar workflow');
       toast.error(message);
       return null;
     } finally {
       setLoading(false);
     }
-  }, [user]);
+  }, [user, t]);
 
   useEffect(() => {
     if (user) {

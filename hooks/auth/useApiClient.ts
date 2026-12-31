@@ -14,12 +14,14 @@ interface SessionCache {
 }
 
 import { useAuth } from '@/contexts/AuthContext';
+import { useLanguage } from '@/contexts/LanguageContext';
 import { HttpError, linkSignal } from '@/libs/query/fetcher';
 import { expireSession, sessionGeneration } from '@/utils/userDataStorage';
 
 export const useApiClient = () => {
   const router = useRouter();
   const { getAccessToken } = useAuth();
+  const { t } = useLanguage();
   const sessionCache = useRef<SessionCache | null>(null);
   const sessionPromise = useRef<Promise<string> | null>(null);
   const isRefreshing = useRef(false);
@@ -142,7 +144,7 @@ export const useApiClient = () => {
       } catch {
         if (generation !== sessionGeneration()) throw new HttpError(401, 'Session changed');
         clearAuthData();
-        toast.error('Sessão expirada. Por favor, faça login novamente.');
+        toast.error(t('Sessão expirada. Por favor, inicia sessão novamente.'));
         router.push('/auth/signin');
         throw new HttpError(401, 'No authentication session');
       }
@@ -172,7 +174,7 @@ export const useApiClient = () => {
         if (generation !== sessionGeneration()) throw new HttpError(401, 'Session changed');
         // Clear auth data and redirect
         clearAuthData();
-        toast.error('Sessão expirada. Por favor, faça login novamente.');
+        toast.error(t('Sessão expirada. Por favor, inicia sessão novamente.'));
         router.push('/auth/signin');
         throw new HttpError(401, 'Authentication expired');
       }
@@ -188,7 +190,7 @@ export const useApiClient = () => {
       }
       throw new Error('Network error');
     }
-  }, [router, getSessionToken, clearAuthData]);
+  }, [router, getSessionToken, clearAuthData, t]);
 
   // Clear session cache on unmount
   useEffect(() => {

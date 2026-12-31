@@ -6,6 +6,7 @@ import RestaurantActions from "@/components/ui/RestaurantDetails/RestaurantActio
 import { ExpandIcon, PinIcon, MenuBookIcon, PhoneIcon, GlobeIcon, StarIcon } from "@/components/icons";
 import Icon from '@/components/ui/icons/Icon';
 import SmartImage from "@/components/ui/common/SmartImage";
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface HeroSectionProps {
   restaurant: {
@@ -52,6 +53,7 @@ const chipClass =
   "flex flex-none items-center gap-2 min-h-[44px] px-4 rounded-full border border-white/[0.1] bg-white/[0.05] text-sm text-white/85 hover:bg-white/[0.1] transition-colors";
 
 export default function HeroSection({ restaurant, reviewImages, reviewCount, children, onShare, onSchedule, onReview, onEdit, isOwner, onDelete, canDelete, actionExtra, listAction }: HeroSectionProps) {
+  const { t } = useLanguage();
   const priceCategory = categorizePriceLevel(restaurant.price_per_person || 0);
   const [lightboxOpen, setLightboxOpen] = useState(false);
   const [lightboxIndex, setLightboxIndex] = useState(0);
@@ -99,6 +101,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
   const phone = restaurant.phone_numbers?.[0];
   const hasRating = restaurant.rating != null && (reviewCount ?? restaurant.review_count ?? 0) > 0;
   const count = reviewCount ?? restaurant.review_count ?? 0;
+  const reviewHref = `/auth/signin?redirect=${encodeURIComponent(`/restaurants/${restaurant.id}`)}&motivo=avaliar`;
 
   return (
     <div className="lg:max-w-7xl lg:mx-auto lg:px-4 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-8 lg:items-start">
@@ -109,12 +112,12 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
           <>
             {/* Mosaico 1+3 (≥lg) */}
             <div data-testid="photo-mosaic" className="hidden lg:grid h-[480px] grid-cols-[2fr_1fr] gap-1.5">
-              <button type="button" onClick={() => openLightbox(0)} aria-label={`Abrir foto 1 de ${allImages.length}`} className="relative row-span-3 overflow-hidden bg-[var(--card-bg)]">
+              <button type="button" onClick={() => openLightbox(0)} aria-label={t("Abrir foto {n} de {total}", { n: 1, total: allImages.length })} className="relative row-span-3 overflow-hidden bg-[var(--card-bg)]">
                 <SmartImage src={allImages[0]} alt={restaurant.name} sizes="(min-width: 1280px) 800px, 66vw" priority className="object-cover" />
               </button>
               {allImages.slice(1, 4).map((img, i) => (
-                <button key={img + i} type="button" onClick={() => openLightbox(i + 1)} aria-label={`Abrir foto ${i + 2} de ${allImages.length}`} className="relative overflow-hidden bg-[var(--card-bg)]">
-                  <SmartImage src={img} alt={`${restaurant.name} - Foto ${i + 2}`} sizes="(min-width: 1280px) 400px, 33vw" className="object-cover" />
+                <button key={img + i} type="button" onClick={() => openLightbox(i + 1)} aria-label={t("Abrir foto {n} de {total}", { n: i + 2, total: allImages.length })} className="relative overflow-hidden bg-[var(--card-bg)]">
+                  <SmartImage src={img} alt={t("{name} - Foto {n}", { name: restaurant.name, n: i + 2 })} sizes="(min-width: 1280px) 400px, 33vw" className="object-cover" />
                 </button>
               ))}
               <button
@@ -122,27 +125,29 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
                 onClick={() => openLightbox(0)}
                 className="absolute right-3 bottom-3 flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-medium"
               >
-                {`Ver as ${allImages.length} fotos`}
+                {allImages.length === 1
+                  ? t("Ver a foto")
+                  : t("Ver as {total} fotos", { total: allImages.length })}
               </button>
             </div>
             <div
               ref={trackRef}
               onScroll={onScroll}
               className="flex gap-1.5 overflow-x-auto snap-x snap-mandatory scrollbar-hide h-[260px] md:h-[420px] lg:hidden"
-              aria-roledescription="carrossel"
-              aria-label={`Fotos de ${restaurant.name}`}
+              aria-roledescription={t("carrossel")}
+              aria-label={t("Fotos de {name}", { name: restaurant.name })}
             >
               {allImages.map((img, i) => (
                 <button
                   key={img + i}
                   type="button"
                   onClick={() => openLightbox(i)}
-                  aria-label={`Abrir foto ${i + 1} de ${allImages.length}`}
+                  aria-label={t("Abrir foto {n} de {total}", { n: i + 1, total: allImages.length })}
                   className="relative h-full flex-none snap-center w-[88%] md:w-[70%] lg:w-[60%] first:ml-0 overflow-hidden bg-[var(--card-bg)]"
                 >
                   <SmartImage
                     src={img}
-                    alt={i === 0 ? restaurant.name : `${restaurant.name} - Foto ${i + 1}`}
+                    alt={i === 0 ? restaurant.name : t("{name} - Foto {n}", { name: restaurant.name, n: i + 1 })}
                     sizes="(min-width: 1024px) 60vw, (min-width: 768px) 70vw, 88vw"
                     priority={i === startIndex}
                     className="object-cover"
@@ -153,7 +158,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
             <button
               type="button"
               onClick={() => openLightbox(slide)}
-              aria-label="Ver fotos em ecrã inteiro"
+              aria-label={t("Ver fotos em ecrã inteiro")}
               className="lg:hidden absolute left-3 bottom-3 flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-medium"
             >
               {slide + 1} / {allImages.length}
@@ -180,7 +185,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
                 key={img + i}
                 type="button"
                 onClick={() => goTo(i)}
-                aria-label={`Ir para a foto ${i + 1}`}
+                aria-label={t("Ir para a foto {n}", { n: i + 1 })}
                 className={
                   "relative flex-none h-11 w-11 rounded-lg overflow-hidden ring-2 transition-opacity " +
                   (i === slide ? "ring-amber-500" : "ring-transparent opacity-60 hover:opacity-100")
@@ -200,7 +205,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
       <div className="max-w-7xl mx-auto px-4 pt-4 pb-2 lg:p-0">
         {restaurant.creator_name && (
           <div className="text-sm text-white/45">
-            Por <span className="text-white/70 font-medium"><CreatorLink creatorId={restaurant.creator_user_code || restaurant.creator_id} name={restaurant.creator_display_name || restaurant.creator_name} /></span>
+            {t("Por")} <span className="text-white/70 font-medium"><CreatorLink creatorId={restaurant.creator_user_code || restaurant.creator_id} name={restaurant.creator_display_name || restaurant.creator_name} /></span>
           </div>
         )}
         <h1 className="mt-1 text-3xl md:text-5xl font-bold text-white tracking-tight leading-[1.1] text-balance">
@@ -218,7 +223,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
           {restaurant.price_per_person != null && restaurant.price_per_person > 0 && (
             <span className="flex items-center gap-1.5">
               <span className="font-semibold text-amber-400">{"€".repeat(priceCategory.level)}</span>
-              <span>€{restaurant.price_per_person.toFixed(0)} por pessoa</span>
+              <span>€{restaurant.price_per_person.toFixed(0)} {t("por pessoa")}</span>
             </span>
           )}
           {restaurant.location && <span className="truncate max-w-[14rem]">{restaurant.location}</span>}
@@ -235,7 +240,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
                 }}
                 className={chipClass}
               >
-                <PinIcon size={18} />Mapa
+                <PinIcon size={18} />{t("Mapa")}
               </a>
             )}
             {hasMenuImages ? (
@@ -244,16 +249,16 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
                 onClick={() => document.getElementById("menu")?.scrollIntoView({ behavior: "smooth", block: "start" })}
                 className={chipClass}
               >
-                <MenuBookIcon size={18} />Menu
+                <MenuBookIcon size={18} />{t("Menu")}
               </button>
             ) : menuHref && (
-              <a href={menuHref} target="_blank" rel="noopener noreferrer" className={chipClass}><MenuBookIcon size={18} />Menu</a>
+              <a href={menuHref} target="_blank" rel="noopener noreferrer" className={chipClass}><MenuBookIcon size={18} />{t("Menu")}</a>
             )}
             {phone && (
-              <a href={`tel:${phone}`} className={chipClass}><PhoneIcon size={18} />Ligar</a>
+              <a href={`tel:${phone}`} className={chipClass}><PhoneIcon size={18} />{t("Ligar")}</a>
             )}
             {restaurant.source_url && (
-              <a href={restaurant.source_url} target="_blank" rel="noopener noreferrer" className={chipClass}><GlobeIcon size={18} />Site</a>
+              <a href={restaurant.source_url} target="_blank" rel="noopener noreferrer" className={chipClass}><GlobeIcon size={18} />{t("Site")}</a>
             )}
           </div>
         )}
@@ -265,7 +270,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
           <RestaurantActions
             onReview={onReview ?? (() => undefined)}
             hideReview={!onReview}
-            reviewHref="/auth/signin"
+            reviewHref={reviewHref}
             onSchedule={onSchedule}
             onShare={onShare}
             onEdit={isOwner ? onEdit : undefined}
@@ -276,7 +281,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
         </div>
         {listAction && <div className="hidden lg:block mt-2 [&>*]:w-full">{listAction}</div>}
         {!onReview && (
-          <p className="mt-2 text-sm text-white/55">Inicie sessão para avaliar e guardar em listas.</p>
+          <p className="mt-2 text-sm text-white/55">{t("Inicia sessão para avaliar e guardar em listas.")}</p>
         )}
       </div>
       </div>
@@ -293,24 +298,24 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
         onClose={closeLightbox}
         variant="full-screen"
         closeOnBackdrop={false}
-        ariaLabel="Lightbox de imagens do restaurante"
+        ariaLabel={t("Lightbox de imagens do restaurante")}
       >
         <div className="relative w-full h-full flex items-center justify-center p-4">
-          <button onClick={closeLightbox} aria-label="Fechar" className="absolute top-4 right-4 z-50 w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.15] transition-all duration-200 flex items-center justify-center cursor-pointer">
+          <button onClick={closeLightbox} aria-label={t("Fechar")} className="absolute top-4 right-4 z-50 w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.15] transition-all duration-200 flex items-center justify-center cursor-pointer">
             <Icon name="fechar" className="h-5 w-5" />
           </button>
           {allImages.length > 1 && (
             <>
-              <button onClick={prevImg} aria-label="Foto anterior" className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.15] transition-all duration-200 flex items-center justify-center">
+              <button onClick={prevImg} aria-label={t("Foto anterior")} className="absolute left-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.15] transition-all duration-200 flex items-center justify-center">
                 <Icon name="chevron-esq" className="h-6 w-6" />
               </button>
-              <button onClick={nextImg} aria-label="Foto seguinte" className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.15] transition-all duration-200 flex items-center justify-center">
+              <button onClick={nextImg} aria-label={t("Foto seguinte")} className="absolute right-4 top-1/2 -translate-y-1/2 z-10 w-11 h-11 rounded-full bg-white/[0.08] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.15] transition-all duration-200 flex items-center justify-center">
                 <Icon name="chevron-dir" className="h-6 w-6" />
               </button>
             </>
           )}
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src={allImages[lightboxIndex]} alt={`${restaurant.name} - Foto ${lightboxIndex + 1}`} className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl" />
+          <img src={allImages[lightboxIndex]} alt={t("{name} - Foto {n}", { name: restaurant.name, n: lightboxIndex + 1 })} className="max-w-full max-h-[85vh] object-contain rounded-2xl shadow-2xl" />
           <div className="absolute bottom-4 left-1/2 -translate-x-1/2 bg-black/40 backdrop-blur-xl text-white px-4 py-2 rounded-full text-sm font-medium border border-white/[0.08]">
             {lightboxIndex + 1} / {allImages.length}
           </div>

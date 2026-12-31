@@ -1,10 +1,13 @@
+'use client';
+
 import React from 'react';
 import Link from 'next/link';
 import { Container } from '@/components/ui/Container';
 import { PageHeader } from '@/components/ui/PageHeader';
 import AppIcon from '@/components/ui/icons/Icon';
-import { FILTER_GROUPS } from '@/libs/notifications/filters';
+import { FILTER_GROUPS, FILTER_LABELS } from '@/libs/notifications/filters';
 import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
+import { useLanguage } from '@/contexts';
 
 const ITEM_COUNT = 3;
 
@@ -31,19 +34,20 @@ export function NotificationsListSkeleton() {
 }
 
 export default function NotificationsFeedSkeleton() {
+  const { t } = useLanguage();
   return (
-    <SkeletonStatus text="A carregar notificações...">
+    <SkeletonStatus text={t('A carregar notificações...')}>
       <div className="min-h-page bg-[var(--background)]">
         <Container variant="wide" className="py-6 sm:py-10">
           <PageHeader
-            title="Notificações"
+            title={t('Notificações')}
             subtitle="Todas lidas"
             backLink="/restaurants"
             action={
               <div className="flex items-center gap-2">
                 <Link
                   href="/users/settings/notifications"
-                  aria-label="Preferências de notificações"
+                  aria-label={t('Preferências de notificações')}
                   className="w-11 h-11 grid place-items-center rounded-full border border-white/[0.1] text-white/60 hover:text-white hover:bg-white/[0.06] transition-colors"
                 >
                   <AppIcon name="definicoes" className="h-5 w-5" />
@@ -53,7 +57,7 @@ export default function NotificationsFeedSkeleton() {
           />
 
           <div className="mt-6 lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-10 lg:items-start">
-            <nav aria-label="Filtros" className="mb-5 lg:mb-0 lg:sticky lg:top-28">
+            <nav aria-label={t('Filtros')} className="mb-5 lg:mb-0 lg:sticky lg:top-28">
               <div className="flex gap-2 overflow-x-auto pb-2 scrollbar-hide lg:flex-col lg:gap-1 lg:overflow-visible lg:pb-0">
                 {FILTER_GROUPS.map((tab, i) => (
                   <div
@@ -64,7 +68,7 @@ export default function NotificationsFeedSkeleton() {
                         : 'bg-white/[0.04] text-white/60 lg:bg-transparent'
                     }`}
                   >
-                    {tab.label}
+                    {t(FILTER_LABELS[tab.key])}
                     <span className="text-xs font-mono opacity-70">0</span>
                   </div>
                 ))}
@@ -73,7 +77,7 @@ export default function NotificationsFeedSkeleton() {
                 href="/users/settings/notifications"
                 className="hidden lg:flex items-center gap-2 min-h-[44px] mt-3 pt-3 border-t border-white/[0.06] px-4 text-[13px] text-white/50"
               >
-                <AppIcon name="definicoes" className="h-4 w-4" /> Preferências de notificações
+                <AppIcon name="definicoes" className="h-4 w-4" />{' '}{t('Preferências de notificações')}
               </Link>
             </nav>
 

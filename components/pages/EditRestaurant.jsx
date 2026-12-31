@@ -9,21 +9,23 @@ import { toast } from 'react-toastify';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import RestaurantForm from '@/components/restaurant/RestaurantForm';
 import ToviLoader from "@/components/loading/ToviLoader";
+import { useLanguage } from '@/contexts/LanguageContext';
 
 // Auth guard component
 function AuthGuard({ children }) {
   const { user, loading } = useAuthUser();
+  const { t } = useLanguage();
   const router = useRouter();
 
   React.useEffect(() => {
     if (!loading && !user) {
-      toast.error('Você precisa estar logado para editar restaurantes.', {
+      toast.error(t('Precisas de estar logado para editares restaurantes.'), {
         position: "top-center",
         autoClose: 3000
       });
       router.push('/auth/signin');
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, t]);
 
   if (loading) {
     return (
@@ -59,7 +61,7 @@ export default function EditRestaurant({ restaurantId }) {
 
   const getBackLabel = () => {
     const source = searchParams.get('source');
-    return source === 'profile' ? 'Voltar para Perfil do Usuário' : 'Voltar para Detalhes do Restaurante';
+    return source === 'profile' ? 'Voltar para Perfil do Utilizador' : 'Voltar para Detalhes do Restaurante';
   };
 
   return (

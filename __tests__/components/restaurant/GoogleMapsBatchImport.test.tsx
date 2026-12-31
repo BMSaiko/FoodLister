@@ -3,6 +3,12 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import GoogleMapsBatchImport from '@/components/restaurant/GoogleMapsBatchImport';
 import { extractBatch } from '@/utils/googleMapsBatchExtractor';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 jest.mock('@/utils/googleMapsBatchExtractor', () => ({
   parseUrlInput: (input: string) =>
     input
@@ -59,7 +65,7 @@ async function extractOne() {
   render(
     <GoogleMapsBatchImport isOpen onClose={jest.fn()} onImportComplete={jest.fn()} />,
   );
-  fireEvent.change(screen.getByPlaceholderText(/Cole URLs do Google Maps/), {
+  fireEvent.change(screen.getByPlaceholderText(/Cola URLs do Google Maps/), {
     target: { value: 'https://maps.google.com/x' },
   });
   fireEvent.click(screen.getByRole('button', { name: /Extrair dados/ }));

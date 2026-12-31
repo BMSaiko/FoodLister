@@ -4,6 +4,12 @@ import { toast } from 'react-toastify';
 import UserRestaurantsSection from '@/components/ui/profile/sections/restaurants/UserRestaurantsSection';
 import { createTestClient, withClient } from '../../helpers/queryWrapper';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 const empty = { ok: true, status: 200, json: async () => ({ data: [], total: 0 }) };
 const withData = { ok: true, status: 200, json: async () => ({ data: [{ id: 'r1', name: 'Tasca' }, { id: 'r2', name: 'Mar' }], total: 2 }) };
 const get = jest.fn();

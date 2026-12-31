@@ -1,6 +1,9 @@
+'use client';
+
 import React from 'react';
 import { useProfilePages } from '@/hooks/users/useProfilePages';
 import { useShare } from '@/hooks/utilities/useShare';
+import { useLanguage } from '@/contexts/LanguageContext';
 import {
   ProfileCard,
   ListIconBadge,
@@ -35,11 +38,12 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
   const { items: lists, total, hasMore, loadingMore: isLoadingMore, loadMore } = useProfilePages('lists', userId, initialLists, initialTotal);
   const { navigate } = useAppNavigation();
   const { share } = useShare();
+  const { t } = useLanguage();
 
   const handleShareList = async (listId: string, listName: string, listDescription?: string) => {
     await share({
       title: listName,
-      text: listDescription || `Vê a lista "${listName}" no FoodLister!`,
+      text: listDescription || t('Vê a lista "{name}" no FoodLister!', { name: listName }),
       url: `/lists/${listId}`,
     });
   };
@@ -48,14 +52,14 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
   if (lists.length === 0) {
     return (
       <EmptyState
-        title={isOwnProfile ? 'Ainda não criaste nenhuma lista' : 'Este utilizador ainda não criou nenhuma lista'}
+        title={isOwnProfile ? t('Ainda não criaste nenhuma lista') : t('Este utilizador ainda não criou nenhuma lista')}
         description={isOwnProfile
           ? 'Começa a organizar os teus restaurantes favoritos.'
           : 'As listas criadas por este utilizador aparecem aqui.'}
         action={
           <button type="button" onClick={() => navigate(isOwnProfile ? '/lists/create' : '/lists')} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
             <AppIcon name="lista" className="h-4 w-4" />
-            {isOwnProfile ? 'Criar primeira lista' : 'Explorar listas'}
+            {isOwnProfile ? t('Criar primeira lista') : t('Explorar listas')}
           </button>
         }
       />
@@ -96,13 +100,13 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
               
               <div className="flex flex-wrap gap-2 sm:gap-4 text-sm text-[var(--gray-600)]">
                 <RestaurantCountBadge count={list.restaurantCount} />
-                <DateBadge date={list.createdAt} prefix="Criada em" />
+                <DateBadge date={list.createdAt} prefix={t("Criada em")} />
               </div>
 
               {/* Footer */}
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-0 items-start sm:items-center justify-between mt-4">
                 <div className="flex items-center gap-2 text-sm text-[var(--gray-500)]">
-                  <span>Ver lista completa</span>
+                  <span>{t("Ver lista completa")}</span>
                   <AppIcon name="chevron-dir" className="h-4 w-4 text-[var(--gray-400)]" />
                 </div>
                 <div className="flex items-center gap-2">
@@ -113,10 +117,10 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
                       handleShareList(list.id, list.name, list.description);
                     }}
                     className="flex items-center gap-1 text-sm text-[var(--blue-500)] hover:text-[var(--blue-600)] hover:bg-[var(--blue-50)] px-3 py-1.5 rounded-lg transition-colors"
-                    aria-label={`Partilhar lista ${list.name}`}
+                    aria-label={t("Partilhar lista {name}", { name: list.name })}
                   >
                     <AppIcon name="partilhar" className="h-4 w-4" />
-                    <span>Partilhar</span>
+                    <span>{t("Partilhar")}</span>
                   </button>
 
                 </div>
@@ -138,7 +142,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
             icon={isLoadingMore ? undefined : <AppIcon name="lista" className="h-4 w-4" />}
             fullWidth={false}
           >
-            {isLoadingMore ? 'Carregando...' : 'Carregar mais listas'}
+            {isLoadingMore ? t('A carregar...') : t('Carregar mais listas')}
           </TouchButton>
         </div>
       )}
@@ -146,7 +150,7 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
       {/* Total Count */}
       {total > lists.length && (
         <div className="text-center text-[var(--gray-500)] text-sm ios-safe-padding-top">
-          Mostrando {lists.length} de {total} listas
+          {t("{shown} de {total} listas", { shown: lists.length, total })}
         </div>
       )}
     </div>

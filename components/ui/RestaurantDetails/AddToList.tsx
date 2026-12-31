@@ -208,7 +208,7 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
         aria-expanded={open}
         className="flex items-center gap-2 px-3 sm:px-4 py-2 sm:py-2.5 rounded-full bg-white/[0.06] backdrop-blur-xl border border-white/[0.1] text-white/80 hover:bg-white/[0.12] transition-all duration-200 text-sm font-medium min-h-[44px] hover:scale-105"
       >
-        <Icon name="lista-mais" className="h-4 w-4" /><span className="hidden sm:inline">Listas</span><Icon name="chevron-baixo" className="h-3.5 w-3.5" />
+        <Icon name="lista-mais" className="h-4 w-4" /><span className="hidden sm:inline">{t("Listas")}</span><Icon name="chevron-baixo" className="h-3.5 w-3.5" />
       </button>
 
       {createPortal(menu, document.body)}

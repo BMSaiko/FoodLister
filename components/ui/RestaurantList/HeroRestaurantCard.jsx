@@ -8,9 +8,12 @@ import { useHeroRestaurant } from '@/hooks/restaurants/useHeroRestaurant';
 import RestaurantImagePlaceholder from '@/components/ui/RestaurantCard/RestaurantImagePlaceholder';
 import { CreatorLink } from '@/components/ui/common/CreatorLink';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { hasReviews } from '@/libs/restaurantRating';
 
 
 export default function HeroRestaurantCard() {
+  const { t } = useLanguage();
   const { hero, isLoading } = useHeroRestaurant();
   const [cached] = useState(hero !== null);
   const [imgIdx, setImgIdx] = useState(0);
@@ -98,7 +101,7 @@ export default function HeroRestaurantCard() {
         </h2>
 
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm mb-3">
-          {hero.rating != null && (
+          {hasReviews(hero.rating) && (
             <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 backdrop-blur px-2.5 py-1 text-white/90">
               <Icon name="estrela" className="w-4 h-4 text-amber-400 fill-amber-400" />
               {hero.rating.toFixed(1)}
@@ -120,7 +123,7 @@ export default function HeroRestaurantCard() {
           )}
           {(hero.creator_display_name || hero.creator_name) && (
             <span className="inline-flex items-center gap-1 text-white/50">
-              Criado por{' '}
+              {t("Criado por")}{' '}
               <CreatorLink creatorId={hero.creator_user_code || hero.creator_id} name={(hero.creator_display_name || hero.creator_name) || ''} />
             </span>
           )}
@@ -136,7 +139,7 @@ export default function HeroRestaurantCard() {
           href={`/restaurants/${hero.id}`}
           className="inline-flex items-center gap-2 px-6 py-3 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors w-fit"
         >
-          Ver Restaurante
+          {t("Ver Restaurante")}
           <Icon name="chevron-dir" className="w-4 h-4" />
         </Link>
       </div>

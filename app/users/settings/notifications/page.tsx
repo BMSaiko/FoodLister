@@ -67,7 +67,7 @@ export default function NotificationPreferencesPage() {
             <section>
               <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
                 <Icon name="campainha-toque" className="h-5 w-5 text-amber-500" />
-                {t("Metodo de Entrega")}
+                {t("Método de Entrega")}
               </h2>
               <div className="space-y-3">
                 <PreferenceToggle id="email_notifications" label={t("Notificações por Email")} description={t("Recebe notificações importantes no teu email")} icon={<Icon name="mail" className="h-5 w-5" />} checked={preferences.email_notifications} onChange={() => togglePreference('email_notifications')} disabled={loading} />
@@ -79,19 +79,19 @@ export default function NotificationPreferencesPage() {
             <section>
               <h2 className="text-lg font-semibold text-white mb-3 flex items-center gap-2">
                 <Icon name="definicoes" className="h-5 w-5 text-amber-500" />
-                {t("Tipos de Notificacao")}
+                {t("Tipos de Notificação")}
               </h2>
               <div className="space-y-3">
                 <PreferenceToggle id="meal_invitations" label={t("Convites para Refeições")} description={t("Quando te convidam para uma refeição em grupo")} icon={<Icon name="restaurantes" className="h-5 w-5" />} checked={preferences.meal_invitations} onChange={() => togglePreference('meal_invitations')} disabled={loading} />
-                <PreferenceToggle id="collaborator_updates" label={t("Atualizacoes de Colaboradores")} description={t("Quando alguem colabora nas tuas listas")} icon={<Icon name="utilizadores" className="h-5 w-5" />} checked={preferences.collaborator_updates} onChange={() => togglePreference('collaborator_updates')} disabled={loading} />
-                <PreferenceToggle id="list_activity" label={t("Atividade em Listas")} description={t("Mudancas e comentarios nas tuas listas")} icon={<Icon name="lista" className="h-5 w-5" />} checked={preferences.list_activity} onChange={() => togglePreference('list_activity')} disabled={loading} />
-                <PreferenceToggle id="system_updates" label={t("Atualizacoes do Sistema")} description={t("Novidades, manutencao e avisos importantes")} icon={<Icon name="sino" className="h-5 w-5" />} checked={preferences.system_updates} onChange={() => togglePreference('system_updates')} disabled={loading} />
+                <PreferenceToggle id="collaborator_updates" label={t("Atualizações de Colaboradores")} description={t("Quando alguém colabora nas tuas listas")} icon={<Icon name="utilizadores" className="h-5 w-5" />} checked={preferences.collaborator_updates} onChange={() => togglePreference('collaborator_updates')} disabled={loading} />
+                <PreferenceToggle id="list_activity" label={t("Atividade em Listas")} description={t("Mudanças e comentários nas tuas listas")} icon={<Icon name="lista" className="h-5 w-5" />} checked={preferences.list_activity} onChange={() => togglePreference('list_activity')} disabled={loading} />
+                <PreferenceToggle id="system_updates" label={t("Atualizações do Sistema")} description={t("Novidades, manutenção e avisos importantes")} icon={<Icon name="sino" className="h-5 w-5" />} checked={preferences.system_updates} onChange={() => togglePreference('system_updates')} disabled={loading} />
               </div>
             </section>
 
             <div className="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4">
               <p className="text-sm text-white/50">
-                <strong className="text-amber-400">{t("Nota:")}</strong> {t("As notificações push requerem que o teu navegador tenha permissoes de notificacao ativadas.")}
+                <strong className="text-amber-400">{t("Nota:")}</strong> {t("As notificações push requerem que o teu navegador tenha permissões de notificação ativadas.")}
               </p>
             </div>
         </div>

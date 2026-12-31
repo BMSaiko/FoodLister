@@ -12,6 +12,12 @@ jest.mock('react-toastify', () => ({
   toast: Object.assign(jest.fn(), { success: jest.fn(), error: jest.fn() }),
 }));
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 const existing = { url: 'https://res.cloudinary.com/demo/existing.jpg' };
 
 function makeFile(name: string, sizeMB = 1): File {

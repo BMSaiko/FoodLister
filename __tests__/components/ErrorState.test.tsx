@@ -2,6 +2,12 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ErrorState from '@/components/ui/ErrorState';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 describe('ErrorState', () => {
   it('anuncia-se como alert e mostra título e descrição', () => {
     render(<ErrorState title="Não conseguimos carregar" description="Verifica a ligação." />);

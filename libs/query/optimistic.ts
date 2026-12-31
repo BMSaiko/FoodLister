@@ -174,7 +174,7 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
       if (applied) current.revert(client, variables, revertTarget as TContext);
       const failure = timedOut ? classifyActionError(new ActionTimeoutError()) : classifyActionError(error);
       showActionToast(toastId, {
-        messageKey: failure.messageKey,
+        kind: failure.kind,
         message: current.failureMessage?.(failure),
         retryable: failure.retryable,
         signIn: failure.signIn,

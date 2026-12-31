@@ -4,7 +4,12 @@ import { toast } from 'react-toastify';
 import ReviewForm from '@/components/ui/RestaurantDetails/ReviewForm';
 
 jest.mock('@/contexts/LanguageContext', () => ({
-  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+  useLanguage: () => ({
+    t: (key: string, params?: Record<string, string | number>) =>
+      params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key,
+    lang: 'pt',
+    setLang: jest.fn(),
+  }),
 }));
 
 jest.mock('@/components/ui/icons/Icon', () => ({
@@ -53,13 +58,13 @@ function renderForm(props: Record<string, unknown> = {}) {
 
 function fillForm() {
   fireEvent.click(screen.getByTitle('Classificar 4 estrelas'));
-  fireEvent.change(screen.getByPlaceholderText(/Compartilhe sua experiência/), {
+  fireEvent.change(screen.getByPlaceholderText(/Partilha a tua experiência/), {
     target: { value: 'Muito bom' },
   });
 }
 
 function commentValue() {
-  return (screen.getByPlaceholderText(/Compartilhe sua experiência/) as HTMLTextAreaElement).value;
+  return (screen.getByPlaceholderText(/Partilha a tua experiência/) as HTMLTextAreaElement).value;
 }
 
 describe('ReviewForm', () => {
@@ -98,7 +103,7 @@ describe('ReviewForm', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     expect(toast.error).toHaveBeenCalledWith(
-      'Erro ao enviar avaliação. Tente novamente.',
+      'Erro ao enviar avaliação. Tenta novamente.',
       expect.anything(),
     );
     expect(screen.getByText('4/5')).toBeDefined();
@@ -114,7 +119,7 @@ describe('ReviewForm', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     expect(toast.error).toHaveBeenCalledWith(
-      'Erro ao enviar avaliação. Tente novamente.',
+      'Erro ao enviar avaliação. Tenta novamente.',
       expect.anything(),
     );
     expect(screen.getByText('4/5')).toBeDefined();
@@ -133,7 +138,7 @@ describe('ReviewForm', () => {
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1));
     expect(toast.error).toHaveBeenCalledWith(
-      'Erro ao atualizar avaliação. Tente novamente.',
+      'Erro ao atualizar avaliação. Tenta novamente.',
       expect.anything(),
     );
     expect(screen.getByText('3/5')).toBeDefined();

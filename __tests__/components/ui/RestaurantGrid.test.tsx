@@ -2,6 +2,12 @@ import { act, render } from '@testing-library/react';
 import { RestaurantGrid } from '@/components/ui/RestaurantList/RestaurantGrid';
 import type { RestaurantWithDetails } from '@/libs/types';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 jest.mock('@/components/ui/RestaurantCard', () => ({
   __esModule: true,
   default: ({ restaurant }: { restaurant: { id: string } }) => <article>{restaurant.id}</article>,

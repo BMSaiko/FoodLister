@@ -8,6 +8,7 @@ import { createClient } from '@/libs/supabase/client';
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import { toast } from 'react-toastify';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface ListFormData {
   name: string;
@@ -40,6 +41,7 @@ const DEFAULT_FORM_DATA: ListFormData = {
 
 export function useListForm(options: UseListFormOptions = {}) {
   const { listId, onSuccess, onError } = options;
+  const { t } = useLanguage();
   
   const [formData, setFormData] = useState<ListFormData>(DEFAULT_FORM_DATA);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -197,7 +199,7 @@ export function useListForm(options: UseListFormOptions = {}) {
         // Update restaurant relations
         await updateListRestaurants(listId as string);
 
-        toast.success('Lista atualizada com sucesso!', { position: "top-center", autoClose: 3000 });
+        toast.success(t('Lista atualizada com sucesso!'), { position: "top-center", autoClose: 3000 });
         onSuccess?.(listId);
         return listId;
       } else {
@@ -247,7 +249,7 @@ export function useListForm(options: UseListFormOptions = {}) {
               clearClientId();
               written = true;
 
-              toast.success('Lista criada com sucesso!', { position: "top-center", autoClose: 3000 });
+              toast.success(t('Lista criada com sucesso!'), { position: "top-center", autoClose: 3000 });
               onSuccess?.(existing.id);
               return existing.id;
             }
@@ -276,7 +278,7 @@ export function useListForm(options: UseListFormOptions = {}) {
           if (relationError) throw relationError;
         }
 
-        toast.success('Lista criada com sucesso!', { position: "top-center", autoClose: 3000 });
+        toast.success(t('Lista criada com sucesso!'), { position: "top-center", autoClose: 3000 });
         onSuccess?.(newListId);
         return newListId;
       }
@@ -284,11 +286,11 @@ export function useListForm(options: UseListFormOptions = {}) {
       console.error('Error saving list:', err);
       
       if (err.code === '42501' || err.message?.includes('row-level security policy')) {
-        const errorMsg = 'Erro de permissão: O usuário atual não tem permissões para editar listas.';
+        const errorMsg = 'Erro de permissão: não tens permissões para editar listas.';
         setError(errorMsg);
         toast.error(errorMsg, { position: "top-center", autoClose: 5000 });
       } else {
-        const errorMsg = 'Erro ao salvar lista. Por favor, tente novamente.';
+        const errorMsg = 'Erro ao gravar lista. Por favor, tenta novamente.';
         setError(errorMsg);
         toast.error(errorMsg, { position: "top-center", autoClose: 5000 });
       }
@@ -299,7 +301,7 @@ export function useListForm(options: UseListFormOptions = {}) {
       if (written) void afterWrite('list');
       setSaving(false);
     }
-  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError, afterWrite, getClientId, clearClientId]);
+  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError, afterWrite, getClientId, clearClientId, t]);
 
   // Helper to update list restaurants (delete + insert)
   const updateListRestaurants = async (listId: string) => {

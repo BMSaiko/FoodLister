@@ -17,8 +17,8 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "FoodLister - Organize seus restaurantes favoritos",
-  description: "Aplicativo para organizar e descobrir restaurantes",
+  title: "FoodLister - Organiza os teus restaurantes favoritos",
+  description: "Aplicação para organizar e descobrir restaurantes",
   manifest: '/manifest.json',
   icons: {
     icon: [

@@ -14,6 +14,8 @@ import { textField, useUrlState } from "@/hooks/navigation/useUrlState";
 import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { hasReviews } from "@/libs/restaurantRating";
+import { useLanguage } from "@/contexts";
 import { thumbFor, toviFor } from "@/utils/restaurantThumb";
 import ErrorState from "@/components/ui/ErrorState";
 import { logError } from "@/utils/logger";
@@ -31,6 +33,7 @@ type Sheet = 0 | 1 | 2; // fechada / meia / cheia
 const searchSchema = { search: textField("search") };
 
 function MapContent() {
+  const { t } = useLanguage();
   usePageTitle("Mapa - FoodLister");
   const { restaurants, loading, error, refetch } = useAllRestaurants();
 
@@ -117,7 +120,7 @@ function MapContent() {
           ) : error ? (
             <div className="h-full flex items-center justify-center">
               <ErrorState
-                title="Não conseguimos carregar o mapa"
+                title={t('Não conseguimos carregar o mapa')}
                 description="Verifica a tua ligação e tenta de novo."
                 onRetry={refetch}
               />
@@ -141,8 +144,8 @@ function MapContent() {
               key={searchVersion}
               ref={searchRef}
               type="text"
-              aria-label="Pesquisar restaurante"
-              placeholder="Pesquisar restaurante... ( / )"
+              aria-label={t("Pesquisar restaurante")}
+              placeholder={t("Pesquisar restaurante... ( / )")}
               value={searchQuery}
               onCommit={(search) => setSearch({ search })}
               className={`w-full min-h-[44px] pl-10 pr-10 rounded-full bg-[#0d0d0d]/95 backdrop-blur border border-white/[0.08] text-sm text-white/90 placeholder:text-white/40 ${focusRing}`}
@@ -151,7 +154,7 @@ function MapContent() {
             {searchQuery && (
               <button
                 onClick={() => { setSearchVersion((version) => version + 1); setSearch({ search: "" }); }}
-                aria-label="Limpar pesquisa"
+                aria-label={t("Limpar pesquisa")}
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center text-white/50 hover:text-white/90"
               >
                 <Ico name="x" className="h-4 w-4" />
@@ -173,24 +176,24 @@ function MapContent() {
               className={`self-start inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-[13px] bg-[#0d0d0d]/95 backdrop-blur border border-amber-500/30 text-amber-300 ${focusRing}`}
             >
               <Ico name="pin" className="h-4 w-4" />
-              {restaurantsWithoutCoords.length} sem localização
+              {restaurantsWithoutCoords.length} {t("sem localização")}
             </button>
           )}
         </div>
 
         {/* Folha com 3 alturas (mobile) / cartão à esquerda (desktop) */}
         <section
-          aria-label="Restaurantes no mapa"
+          aria-label={t("Restaurantes no mapa")}
           className={`absolute z-[1000] inset-x-0 bottom-0 ${sheetHeight} lg:inset-x-auto lg:left-4 lg:top-4 lg:bottom-4 lg:w-96 ${
             sheet === 0 ? "lg:h-14 lg:bottom-auto" : "lg:h-auto"
           } flex flex-col rounded-t-2xl lg:rounded-2xl bg-[#0d0d0d]/95 backdrop-blur border border-white/[0.08] shadow-2xl transition-[height] duration-200 motion-reduce:transition-none`}
         >
           <button
             onClick={() => setSheet((s) => ((s + 1) % 3) as Sheet)}
-            aria-label="Alterar altura da lista"
+            aria-label={t("Alterar altura da lista")}
             className={`flex items-center justify-between gap-3 px-4 min-h-[56px] flex-shrink-0 text-left rounded-t-2xl ${focusRing}`}
           >
-            <span className="text-sm font-bold text-white/90">Restaurantes no Mapa</span>
+            <span className="text-sm font-bold text-white/90">{t("Restaurantes no Mapa")}</span>
             <span className="flex items-center gap-2">
               <span aria-live="polite" className="text-xs text-white/60 bg-white/[0.06] px-2.5 py-1 rounded-full">
                 {mapRestaurants.length}
@@ -207,14 +210,14 @@ function MapContent() {
                 ))
               ) : error ? (
                 <div className="p-2" role="alert">
-                  <p className="text-sm text-white/60 mb-2">Não foi possível carregar os restaurantes.</p>
-                  <button onClick={refetch} className={retryBtn}>Tentar de novo</button>
+                  <p className="text-sm text-white/60 mb-2">{t('Não foi possível carregar os restaurantes.')}</p>
+                  <button onClick={refetch} className={retryBtn}>{t('Tentar de novo')}</button>
                 </div>
               ) : nearbyStatus ? (
-                <p className="text-sm text-white/60 p-2">{nearby.loading ? "A localizar..." : nearby.error}</p>
+                <p className="text-sm text-white/60 p-2">{nearby.loading ? t("A localizar...") : nearby.error}</p>
               ) : mapRestaurants.length === 0 ? (
                 <p className="text-sm text-white/60 p-2">
-                  {searchQuery ? "Nenhum resultado." : "Ainda não há restaurantes com localização."}
+                  {searchQuery ? t("Nenhum resultado.") : t("Ainda não há restaurantes com localização.")}
                 </p>
               ) : (
                 mapRestaurants.map((r) => (
@@ -237,9 +240,9 @@ function MapContent() {
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-white/90 truncate group-hover:text-amber-400 transition-colors">{r.name}</p>
-                      <p className="text-xs text-white/50 truncate">{r.location || "Sem localização"}</p>
+                      <p className="text-xs text-white/50 truncate">{r.location || t("Sem localização")}</p>
                     </div>
-                    {r.rating != null && (
+                    {hasReviews(r.rating) && (
                       <span className="text-xs text-amber-400/80 ml-auto flex-shrink-0">★ {r.rating.toFixed(1)}</span>
                     )}
                   </button>
@@ -247,9 +250,9 @@ function MapContent() {
               )}
               {restaurantsWithoutCoords.length > 0 && (
                 <p className="text-xs text-amber-400/80 pt-2 px-1">
-                  {restaurantsWithoutCoords.length} restaurante(s) sem coordenadas —{" "}
+                  {restaurantsWithoutCoords.length} {t("restaurante(s) sem coordenadas —")}{" "}
                   <Link href="/restaurants/no-coords" className="underline font-medium text-amber-400">
-                    ver lista completa
+                    {t("ver lista completa")}
                   </Link>
                 </p>
               )}

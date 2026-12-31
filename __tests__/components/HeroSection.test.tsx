@@ -2,7 +2,13 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import HeroSection from '@/components/ui/RestaurantDetails/HeroSection';
 
-jest.mock('@/components/ui/Modal', () => ({ __esModule: true, default: ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null) }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
+jest.mock('@/components/ui/Modal',() => ({ __esModule: true, default: ({ isOpen, children }: any) => (isOpen ? <div>{children}</div> : null) }));
 jest.mock('@/components/ui/common/CreatorLink', () => ({ CreatorLink: ({ name }: any) => <span>{name}</span> }));
 
 const restaurant = {
@@ -28,15 +34,15 @@ describe('HeroSection', () => {
     expect(screen.queryByRole('button', { name: /Ver as/ })).not.toBeInTheDocument();
   });
 
-  it('visitante vê «Avaliar» para /auth/signin e a nota de sessão', () => {
+  it('visitante vê «Avaliar» para o login com regresso ao restaurante e a nota de sessão', () => {
     render(<HeroSection restaurant={restaurant} {...handlers} />);
-    expect(screen.getByRole('link', { name: 'Avaliar' })).toHaveAttribute('href', '/auth/signin');
-    expect(screen.getByText('Inicie sessão para avaliar e guardar em listas.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Avaliar' })).toHaveAttribute('href', '/auth/signin?redirect=%2Frestaurants%2Fr1&motivo=avaliar');
+    expect(screen.getByText('Inicia sessão para avaliar e guardar em listas.')).toBeInTheDocument();
   });
 
   it('com sessão não mostra a nota', () => {
     render(<HeroSection restaurant={restaurant} {...handlers} onReview={jest.fn()} />);
-    expect(screen.queryByText(/Inicie sessão/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Inicia sessão/)).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Avaliar' })).toBeInTheDocument();
   });
 });
