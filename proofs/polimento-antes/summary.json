@@ -212,7 +212,7 @@
     "auth": "bruno",
     "status": "ok-with-notes",
     "notes": [
-      "review-button-not-found"
+      "review-modal-open: true"
     ],
     "overflow": {
       "scrollWidth": 1440,
@@ -226,7 +226,7 @@
     "auth": "bruno",
     "status": "ok-with-notes",
     "notes": [
-      "schedule-button-not-found"
+      "schedule-modal-open: true"
     ],
     "overflow": {
       "scrollWidth": 1440,
@@ -446,7 +446,7 @@
     "auth": "bruno",
     "status": "ok-with-notes",
     "notes": [
-      "review-button-not-found"
+      "review-modal-open: true"
     ],
     "overflow": {
       "scrollWidth": 390,
@@ -460,7 +460,7 @@
     "auth": "bruno",
     "status": "ok-with-notes",
     "notes": [
-      "schedule-button-not-found"
+      "schedule-modal-open: true"
     ],
     "overflow": {
       "scrollWidth": 390,
