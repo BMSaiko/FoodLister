@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic';
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "@/components/layouts/ClientLayout";
+import { isPwaDisabled } from "@/libs/pwa/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -40,7 +41,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt" data-theme="dark" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="antialiased mesh-gradient-bg">
-        <ClientLayout>{children}</ClientLayout>
+        <ClientLayout pwaDisabled={isPwaDisabled()}>{children}</ClientLayout>
       </body>
     </html>
   );

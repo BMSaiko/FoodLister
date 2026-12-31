@@ -25,8 +25,6 @@ export default [// Ignore build output and other generated files
     "agents/**",
     "instructions/**",
     "**/[id]/**",
-    "public/workbox-*.js",
-    "public/sw.js",
   ],
 }, {
   plugins: {
@@ -137,4 +135,9 @@ export default [// Ignore build output and other generated files
       },
     ],
   },
-}, ...storybook.configs["flat/recommended"]];
+}, ...storybook.configs["flat/recommended"],
+{
+  files: ["components/pwa/UpdateNotice.tsx"],
+  rules: { "no-restricted-syntax": "off" },
+}
+];

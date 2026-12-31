@@ -63,6 +63,7 @@ Marcados aqui para o inventário ficar completo; não são cobertos por este SP.
 | Preços | `app/pricing/` |
 | Subscrições | `libs/stripe.ts` |
 | IA | `libs/ai.ts` |
+| Service worker (sem escritas de dados) | `components/pwa/ServiceWorkerManager.tsx` |
 
 ## Lado do servidor (não é escrita do browser)
 
