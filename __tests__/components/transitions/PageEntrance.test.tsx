@@ -36,4 +36,15 @@ describe('PageEntrance', () => {
     expect(wrapper).not.toBeNull();
     expect(wrapper?.textContent).toBe('lists');
   });
+
+  it('animates when returning to the first route', () => {
+    const { container, rerender } = render(
+      <PageEntrance><div>home</div></PageEntrance>
+    );
+    mockUsePathname.mockReturnValue('/lists');
+    rerender(<PageEntrance><div>lists</div></PageEntrance>);
+    mockUsePathname.mockReturnValue('/');
+    rerender(<PageEntrance><div>home</div></PageEntrance>);
+    expect(container.querySelector('.page-enter')?.textContent).toBe('home');
+  });
 });
