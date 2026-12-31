@@ -4,17 +4,17 @@
 | Feature | Status | Code | Tests | API | Data | Events | SP |
 |---|---|---|---|---|---|---|---|
 | .storybook | wip | `.storybook/` | `.gitattributes` | - | - | - | - |
-| __tests__ | wip | `__tests__/` | `__tests__/MOC.md`, `__tests__/libs/search.test.ts`, `__tests__/app/roulettePage.test.tsx`, `__tests__/i18n/check-i18n.test.ts` | - | - | - | foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26 |
-| app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/app/roulettePage.test.tsx`, `__tests__/api/restaurants-filters.test.ts` | - | - | - | foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26 |
-| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/components/navigation/navbarPendingRender.test.tsx`, `__tests__/components/common/actionToast.test.tsx`, `__tests__/components/RestaurantRoulette.test.tsx`, `e2e/perf/navigation.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22, foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26 |
-| contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | foodlister-ingles-2026-12-26 |
+| __tests__ | wip | `__tests__/` | `__tests__/MOC.md`, `__tests__/libs/search.test.ts`, `__tests__/app/roulettePage.test.tsx`, `__tests__/i18n/check-i18n.test.ts` | - | - | - | foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
+| app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/app/roulettePage.test.tsx`, `__tests__/api/restaurants-filters.test.ts` | - | - | - | foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
+| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/components/navigation/navbarPendingRender.test.tsx`, `__tests__/components/common/actionToast.test.tsx`, `__tests__/components/RestaurantRoulette.test.tsx`, `e2e/perf/navigation.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22, foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
+| contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
 | docs | wip | `docs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | foodlister-polimento-2026-12-26 |
 | eslint.config | wip | `eslint.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx`, `__tests__/hooks/forms/useSubmitGuard.test.tsx`, `__tests__/hooks/forms/useFormDraft.test.tsx`, `__tests__/hooks/forms/useStableClientId.test.tsx`, `__tests__/hooks/data/useGlobalSearch.test.tsx` | - | - | - | foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26 |
+| hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx`, `__tests__/hooks/forms/useSubmitGuard.test.tsx`, `__tests__/hooks/forms/useFormDraft.test.tsx`, `__tests__/hooks/forms/useStableClientId.test.tsx`, `__tests__/hooks/data/useGlobalSearch.test.tsx` | - | - | - | foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
 | jest.config | wip | `jest.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | jest.setup | wip | `jest.setup.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| libs | wip | `libs/` | `__tests__/libs/query/query.test.ts`, `__tests__/libs/query/optimistic.test.tsx`, `__tests__/libs/query/desiredState.test.ts`, `__tests__/libs/search.test.ts` | - | - | - | foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26 |
+| libs | wip | `libs/` | `__tests__/libs/query/query.test.ts`, `__tests__/libs/query/optimistic.test.tsx`, `__tests__/libs/query/desiredState.test.ts`, `__tests__/libs/search.test.ts` | - | - | - | foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
 | middleware | wip | `middleware.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | next.config | wip | `next.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | playwright.config | wip | `playwright.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
