@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import Link from 'next/link';
 import { useLanguage } from '@/contexts';
 
@@ -15,7 +16,7 @@ export default function NotFoundPage({ profile }: NotFoundPageProps) {
       style={{ backgroundImage: "radial-gradient(600px 300px at 50% 0, rgba(245,158,11,.08), transparent)" }}
     >
       <div className="w-full max-w-[440px] text-center">
-        <img src="/mascot/tovi-surpreendida.svg" alt="" className="block w-[96px] h-[96px] mx-auto mb-4" />
+        <Image src="/mascot/tovi-surpreendida.svg" alt="" width={96} height={96} className="block w-[96px] h-[96px] mx-auto mb-4" />
         <h1 className="text-2xl sm:text-[28px] font-semibold tracking-[-0.02em] text-white mb-2">
           {profile ? t('Perfil não disponível') : t('Página não encontrada')}
         </h1>
