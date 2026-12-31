@@ -33,7 +33,7 @@ export default function CreateList() {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error(t("Precisa de estar autenticado para criar listas."), {
+      toast.error(t("Precisas de estar autenticado para criares listas."), {
         position: "top-center",
         autoClose: 3000,
         theme: "dark"
@@ -44,7 +44,7 @@ export default function CreateList() {
 
   const handleSubmit = async () => {
     if (!user) {
-      toast.error(t("Precisa de estar autenticado para criar uma lista."), {
+      toast.error(t("Precisas de estar autenticado para criares uma lista."), {
         position: "top-center",
         autoClose: 4000,
         theme: "dark"

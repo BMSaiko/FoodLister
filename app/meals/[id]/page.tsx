@@ -241,7 +241,7 @@ export default function MealDetailsPage() {
 
   const mealDateTime = new Date(`${meal.mealDate}T${meal.mealTime}`);
   const isMealPast = mealDateTime < new Date();
-  const canRespond = !isMealPast && (meal.isOrganizer || (meal.participantStatus !== null && meal.participantStatus !== undefined));
+  const canRespond = !isMealPast && meal.participantStatus !== null && meal.participantStatus !== undefined;
   const timeLabel = (() => {
     const start = (meal.mealTime || '').slice(0, 5);
     if (!start || !meal.durationMinutes) return start;

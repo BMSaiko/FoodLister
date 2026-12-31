@@ -186,7 +186,7 @@ export default function RestaurantFilters({ restaurants = EMPTY_RESTAURANTS, onF
           }`}
         >
           <Icon name="ajustes" className="h-4 w-4" />
-          <span>{t("Filtros Avancados")}</span>
+          <span>{t("Filtros Avançados")}</span>
           {activeCount > 0 && (
             <span className="w-5 h-5 rounded-full bg-amber-500 text-black text-[10px] font-bold flex items-center justify-center">{activeCount}</span>
           )}

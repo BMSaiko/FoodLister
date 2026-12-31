@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts';
+import { hasReviews } from '@/libs/restaurantRating';
 
 interface RestaurantCardProps {
   restaurant: {
@@ -50,7 +51,7 @@ const RestaurantCard: React.FC<RestaurantCardProps> = ({
             </div>
           )}
           {/* Rating badge */}
-          {restaurant.rating != null && (
+          {hasReviews(restaurant.rating) && (
             <div className="absolute top-2 left-2 flex items-center gap-1 bg-black/50 backdrop-blur-sm rounded-lg px-2 py-1">
               <Icon name="estrela" className="h-3 w-3 text-amber-400 fill-current" />
               <span className="text-xs font-semibold text-white">{restaurant.rating.toFixed(1)}</span>

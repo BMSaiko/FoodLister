@@ -27,7 +27,7 @@ describe('EmailVerification', () => {
 
   it('should render verification form', () => {
     render(<LanguageProvider><EmailVerification /></LanguageProvider>);
-    expect(screen.getByPlaceholderText('seu@email.com')).toBeDefined();
+    expect(screen.getByPlaceholderText('nome@exemplo.pt')).toBeDefined();
     expect(screen.getByText('Reenviar Email de Verificação')).toBeDefined();
   });
 
@@ -38,7 +38,7 @@ describe('EmailVerification', () => {
       error: null,
     });
     render(<LanguageProvider><EmailVerification /></LanguageProvider>);
-    const button = screen.getByText('Enviando...') as HTMLButtonElement;
+    const button = screen.getByText('A enviar...') as HTMLButtonElement;
     expect(button.disabled).toBe(true);
   });
 

@@ -45,7 +45,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   };
 
   const handleDeleteRestaurant = (restaurantId: string, restaurantName: string) => {
-    if (!confirm(t('Tem certeza que deseja eliminar o restaurante "{name}"? Esta ação não pode ser desfeita.', { name: restaurantName }))) {
+    if (!confirm(t('Tens a certeza que desejas eliminar o restaurante "{name}"? Esta ação não pode ser desfeita.', { name: restaurantName }))) {
       return;
     }
     deleteRestaurant(restaurantId);
@@ -110,7 +110,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
       <RestaurantSkeletonLoader
         count={total || 12}
         showProgress={true}
-        message={t('Carregando todos os restaurantes...')}
+        message={t('A carregar todos os restaurantes...')}
       />
     );
   }
@@ -154,7 +154,7 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
         {/* Total Count - Always show if we have a total count */}
         {total > 0 && (
         <div className="text-center text-[var(--gray-500)] text-sm ios-safe-padding-top">
-          {t('Mostrando {shown} de {total} restaurantes', { shown: restaurants.length, total })}
+          {t('A mostrar {shown} de {total} restaurantes', { shown: restaurants.length, total })}
           </div>
         )}
       </div>
@@ -168,8 +168,8 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
         icon={<Icon name="restaurantes" className="h-8 w-8 text-[var(--gray-400)]" />}
         title={t('Nenhum restaurante encontrado')}
         description={isOwnProfile
-          ? t('Você ainda não adicionou nenhum restaurante. Comece a explorar e adicionar seus restaurantes favoritos!')
-          : t('Este usuário ainda não adicionou nenhum restaurante.')
+          ? t('Ainda não adicionaste nenhum restaurante. Começa a explorar e adicionar os teus restaurantes favoritos!')
+          : t('Este utilizador ainda não adicionou nenhum restaurante.')
         }
         action={isOwnProfile ? {
           label: t('Explorar restaurantes'),

@@ -17,7 +17,7 @@ export const FilterStats = React.memo<FilterStatsProps>(({ activeFilters, totalR
     <div className="text-sm text-[var(--foreground-muted)] mb-4 flex items-center">
       <Icon name="filtros" className="h-3 w-3 mr-1 text-[var(--primary)]" />
       <span>
-        {t("Mostrando {count} de {total} restaurantes", { count: filteredCount, total: totalRestaurants })}
+        {t("A mostrar {count} de {total} restaurantes", { count: filteredCount, total: totalRestaurants })}
       </span>
     </div>
   );

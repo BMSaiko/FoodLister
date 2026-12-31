@@ -25,7 +25,7 @@ export default function FAQSection({
       <div className="max-w-3xl mx-auto px-4 sm:px-6">
         <div className="text-center mb-12">
           <span className="text-xs uppercase tracking-[0.2em] text-[var(--primary)] font-mono mb-4 block">
-            {t("Duvidas")}
+            {t("Dúvidas")}
           </span>
           <h2 className="text-3xl md:text-5xl font-bold text-[var(--foreground)] tracking-tighter">
             {title}

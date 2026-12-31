@@ -128,7 +128,7 @@ export const useProfileForm = (options: UseProfileFormOptions) => {
     }
 
     if (!validateForm()) {
-      toast.error(t('Por favor, corrija os erros no formulário'));
+      toast.error(t('Por favor, corrige os erros no formulário'));
       return false;
     }
 
@@ -147,7 +147,7 @@ export const useProfileForm = (options: UseProfileFormOptions) => {
       return success;
     } catch (error) {
       console.error('Error saving profile:', error);
-      toast.error(t('Erro ao salvar perfil'));
+      toast.error(t('Erro ao gravar perfil'));
       return false;
     } finally {
       setIsSubmitting(false);

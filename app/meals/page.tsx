@@ -133,7 +133,7 @@ function MealsContent() {
     return (
       <div className="min-h-page bg-[var(--background)]">
         <div className="max-w-4xl mx-auto px-4 py-16 text-center">
-          <p className="text-white/50">{t("Precisa de estar autenticado para ver as suas refeições.")}</p>
+          <p className="text-white/50">{t("Precisas de estar autenticado para ver as tuas refeições.")}</p>
         </div>
       </div>
     );

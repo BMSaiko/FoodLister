@@ -54,3 +54,34 @@ describe('RestaurantMap popup link', () => {
     expect(mockNavigate).not.toHaveBeenCalled();
   });
 });
+
+describe('RestaurantMap popup nota', () => {
+  function popupContentFor(restaurant: Record<string, unknown>): HTMLElement {
+    jest.restoreAllMocks();
+    jest.spyOn(L.Popup.prototype, 'setContent').mockImplementation(function (this: L.Popup, content) {
+      mockContent = content as HTMLElement;
+      return this;
+    });
+    jest.spyOn(L.Popup.prototype, 'openOn').mockReturnThis();
+    render(<RestaurantMap restaurants={[restaurant as never]} selectedId={restaurant.id as string} />);
+    return mockContent;
+  }
+
+  it('mostra «Sem avaliações» e nunca «0.0» quando rating é 0', () => {
+    const content = popupContentFor({ id: 'r0', name: 'Zero', latitude: 41.1, longitude: -8.6, rating: 0 });
+    expect(content.textContent).toContain('Sem avaliações');
+    expect(content.textContent).not.toContain('0.0');
+  });
+
+  it('mostra «Sem avaliações» quando rating é null', () => {
+    const content = popupContentFor({ id: 'rn', name: 'Null', latitude: 41.1, longitude: -8.6, rating: null });
+    expect(content.textContent).toContain('Sem avaliações');
+    expect(content.textContent).not.toContain('0.0');
+  });
+
+  it('mostra a nota quando há avaliações', () => {
+    const content = popupContentFor({ id: 'r45', name: 'Quatro', latitude: 41.1, longitude: -8.6, rating: 4.5 });
+    expect(content.textContent).toContain('4.5');
+    expect(content.textContent).not.toContain('Sem avaliações');
+  });
+});

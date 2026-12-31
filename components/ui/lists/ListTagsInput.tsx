@@ -79,7 +79,7 @@ export default function ListTagsInput({ tags, onChange, placeholder }: ListTagsI
       </div>
       
       <p className="text-xs text-[var(--gray-500)]">
-        {t("Pressione Enter para adicionar, Backspace para remover")}
+        {t("Prime Enter para adicionar, Backspace para remover")}
       </p>
     </div>
   );

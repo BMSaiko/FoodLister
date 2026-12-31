@@ -1,5 +1,9 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 
+export function hasReviews(rating?: number | null): rating is number {
+  return rating != null && rating > 0;
+}
+
 /**
  * Recalculates a restaurant's rating as the average of its reviews.
  */

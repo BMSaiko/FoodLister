@@ -238,6 +238,15 @@ code, pre {
   display: none;
 }
 
+/* Esconde a barra de scroll mantendo o scroll por gestos/roda (Firefox + WebKit/Blink) */
+.scrollbar-hide {
+  scrollbar-width: none;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
 .scroll-snap-x > * {
   scroll-snap-align: start;
   flex-shrink: 0;

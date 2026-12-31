@@ -5,6 +5,7 @@ import Link from "next/link";
 import Modal from "./Modal";
 import Icon from "@/components/ui/icons/Icon";
 import { useLanguage } from "@/contexts";
+import { hasReviews } from "@/libs/restaurantRating";
 
 interface Restaurant {
   id: string;
@@ -280,7 +281,7 @@ export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }
             </div>
             <h3 className="mt-3 text-2xl font-bold text-white break-words">{selected.name}</h3>
             <div className="mt-1 flex items-center justify-center gap-4 text-sm text-white/60">
-              {selected.rating != null && (
+              {hasReviews(selected.rating) && (
                 <span className="flex items-center gap-1.5">
                   <Icon name="estrela" className="h-4 w-4 text-amber-400 fill-current" />
                   <span className="font-medium">{selected.rating.toFixed(1)}</span>

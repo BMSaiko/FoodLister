@@ -177,11 +177,11 @@ export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
    */
   const validateForm = useCallback((): string | null => {
     if (!form.date || !form.time) {
-      return t("Por favor, selecione data e hora.");
+      return t("Por favor, seleciona data e hora.");
     }
 
     if (!form.mealType) {
-      return t("Por favor, selecione o tipo de refeição.");
+      return t("Por favor, seleciona o tipo de refeição.");
     }
 
     // Validate date/time is not in the past
@@ -270,7 +270,7 @@ export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
     // Open Google Calendar
     const newWindow = openGoogleCalendarEvent(calendarUrl);
     if (!newWindow) {
-      toast.error(t('A janela popup foi bloqueada pelo navegador. Por favor, permita popups para este site e tente novamente.'));
+      toast.error(t('A janela popup foi bloqueada pelo navegador. Por favor, permite popups para este site e tenta novamente.'));
       return false;
     }
 

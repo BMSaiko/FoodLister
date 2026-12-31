@@ -46,7 +46,7 @@ export const VisibilityToggle: React.FC<VisibilityToggleProps> = ({ isPublic, on
       {isPublic ? (
         <><Icon name="globo" className="h-3 w-3" /> {t("Qualquer pessoa pode ver esta lista")}</>
       ) : (
-        <><Icon name="privado" className="h-3 w-3" /> {t("Apenas você pode ver esta lista")}</>
+        <><Icon name="privado" className="h-3 w-3" /> {t("Apenas tu podes ver esta lista")}</>
       )}
     </p>
   </div>

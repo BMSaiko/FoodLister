@@ -121,7 +121,7 @@ export default function MapSelectorModal() {
           )}
 
           <p className="text-sm text-white/60 mb-3 sm:mb-4 text-center">
-            {t("Escolha o aplicativo de mapas:")}
+            {t("Escolhe a aplicação de mapas:")}
           </p>
 
           {/* Data validation warnings */}
@@ -129,13 +129,13 @@ export default function MapSelectorModal() {
             <div className="bg-[var(--yellow-50)] border border-[var(--yellow-200)] rounded-lg p-3 mb-3 sm:mb-4">
               <div className="text-[var(--yellow-600)] text-sm">
                 {!validLocation && !hasValidCoords && (
-                  <p>{t("• Localização e coordenadas inválidas - abrindo mapas gerais")}</p>
+                  <p>{t("• Localização e coordenadas inválidas - a abrir mapas gerais")}</p>
                 )}
                 {!validLocation && hasValidCoords && (
-                  <p>{t("• Localização inválida - usando apenas coordenadas")}</p>
+                  <p>{t("• Localização inválida - a usar apenas coordenadas")}</p>
                 )}
                 {validLocation && !hasValidCoords && (
-                  <p>{t("• Coordenadas inválidas - usando apenas localização")}</p>
+                  <p>{t("• Coordenadas inválidas - a usar apenas localização")}</p>
                 )}
               </div>
             </div>

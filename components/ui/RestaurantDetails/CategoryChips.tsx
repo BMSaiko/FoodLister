@@ -66,7 +66,7 @@ export default function CategoryChips({ cuisineTypes = [], dietaryOptions = [], 
 
         {features.length > 0 && (
           <div>
-            <span className="text-[10px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2 block">{t("Caracteristicas")}</span>
+            <span className="text-[10px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2 block">{t("Características")}</span>
             <div className="flex flex-wrap gap-2">
               {features.map((feat, i) => (
                 <span

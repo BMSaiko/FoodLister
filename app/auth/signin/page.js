@@ -7,6 +7,7 @@ import Link from "next/link";
 import FadeLink from "@/components/auth/FadeLink";
 import { useRouter } from "next/navigation";
 import {useLanguage, useAuth } from "@/contexts";
+import { safeRedirect } from "@/libs/safeRedirect";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useRandomToviMood } from "@/hooks/useRandomToviMood";
 import ToviLoader from "@/components/loading/ToviLoader";
@@ -28,6 +29,8 @@ function SignInForm() {
   const [unexpected, setUnexpected] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const [egg, setEgg] = useState({ n: 0, mood: null });
+  const [redirect, setRedirect] = useState("/restaurants");
+  const [motivo, setMotivo] = useState("");
   const idleMood = useRandomToviMood();
   const { signIn } = useAuth();
   const { t } = useLanguage();
@@ -36,6 +39,8 @@ function SignInForm() {
   useEffect(() => {
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get("message") === "check-email") setCheckEmail(true);
+    setRedirect(safeRedirect(urlParams.get("redirect"), "/restaurants"));
+    if (urlParams.get("motivo") === "avaliar") setMotivo("avaliar");
   }, []);
 
   const handleSubmit = async (e) => {
@@ -45,8 +50,8 @@ function SignInForm() {
     setUnexpected(false);
     try {
       const { error } = await signIn(email, password);
-      if (error) { setLoginError(error.message || t("Tente novamente")); return; }
-      router.push("/restaurants");
+      if (error) { setLoginError(error.message || t("Tenta novamente")); return; }
+      router.push(redirect);
     } catch (err) {
       setUnexpected(true);
     } finally { setIsLoading(false); }
@@ -72,9 +77,14 @@ function SignInForm() {
         </div>
 
         <div className="p-5 sm:p-7 border border-white/[0.08] rounded-2xl bg-white/[0.02] transition-colors hover:border-white/[0.14]">
+          {motivo === "avaliar" && (
+            <div role="status" className={`${banner} border-[var(--primary)]/30 bg-[var(--primary)]/[0.08] text-amber-300`}>
+              {t("Inicia sessão para avaliares este restaurante.")}
+            </div>
+          )}
           {checkEmail && (
             <div role="status" className={`${banner} border-[var(--primary)]/30 bg-[var(--primary)]/[0.08] text-amber-300`}>
-              {t("Verifique o seu email e clique no link de confirmação antes de fazer login.")}
+              {t("Verifica o teu email e clica no link de confirmação antes de fazeres login.")}
             </div>
           )}
           {loginError && (
@@ -84,7 +94,7 @@ function SignInForm() {
           )}
           {unexpected && (
             <div role="alert" className={`${banner} border-red-400/30 bg-red-400/[0.08] text-red-400`}>
-              {t("Erro inesperado. Tente novamente.")}
+              {t("Erro inesperado. Tenta novamente.")}
             </div>
           )}
 
@@ -97,14 +107,14 @@ function SignInForm() {
                 placeholder={t("nome@exemplo.pt")}
                 value={email} onChange={(e) => setEmail(e.target.value)}
               />
-              {bad && <p className="text-[13px] text-red-400 mt-1.5">{t("Verifique o email.")}</p>}
+              {bad && <p className="text-[13px] text-red-400 mt-1.5">{t("Verifica o email.")}</p>}
             </div>
 
             <div className="mt-3.5">
               <div className="flex justify-between items-baseline">
                 <label htmlFor="password" className="block text-[13px] text-white/45 mb-1.5">{t("Password")}</label>
                 <Link href="/auth/reset-password" className="text-[13px] text-[var(--primary)] hover:text-[var(--primary-hover)] transition-colors">
-                  {t("Esqueceu a password?")}
+                  {t("Esqueceste a password?")}
                 </Link>
               </div>
               <div className="relative">
@@ -141,9 +151,9 @@ function SignInForm() {
           </form>
 
           <p className="text-center text-sm text-white/45 mt-3">
-            {t("Não tem conta?")}{" "}
+            {t("Não tens conta?")}{" "}
             <FadeLink href="/auth/signup" className="inline-flex items-center min-h-[44px] text-[var(--primary)] hover:text-[var(--primary-hover)] font-medium transition-colors">
-              {t("Crie uma gratuita")}
+              {t("Cria uma gratuita")}
             </FadeLink>
           </p>
         </div>

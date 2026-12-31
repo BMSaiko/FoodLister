@@ -111,7 +111,7 @@ export default function ListStatistics({ restaurants }: ListStatisticsProps) {
 
         {stats.priceRanges.length > 0 && (
           <div>
-            <div className="mb-2 text-xs text-white/50">{t('Distribuicao de precos')}</div>
+            <div className="mb-2 text-xs text-white/50">{t('Distribuição de preços')}</div>
             <div className="space-y-2.5">
               {stats.priceRanges.map(r => {
                 const pct = (r.count / stats.totalRestaurants) * 100;

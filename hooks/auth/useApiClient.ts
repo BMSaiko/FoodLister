@@ -144,7 +144,7 @@ export const useApiClient = () => {
       } catch {
         if (generation !== sessionGeneration()) throw new HttpError(401, 'Session changed');
         clearAuthData();
-        toast.error(t('Sessão expirada. Por favor, faça login novamente.'));
+        toast.error(t('Sessão expirada. Por favor, inicia sessão novamente.'));
         router.push('/auth/signin');
         throw new HttpError(401, 'No authentication session');
       }
@@ -174,7 +174,7 @@ export const useApiClient = () => {
         if (generation !== sessionGeneration()) throw new HttpError(401, 'Session changed');
         // Clear auth data and redirect
         clearAuthData();
-        toast.error(t('Sessão expirada. Por favor, faça login novamente.'));
+        toast.error(t('Sessão expirada. Por favor, inicia sessão novamente.'));
         router.push('/auth/signin');
         throw new HttpError(401, 'Authentication expired');
       }

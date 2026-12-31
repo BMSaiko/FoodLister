@@ -101,6 +101,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
   const phone = restaurant.phone_numbers?.[0];
   const hasRating = restaurant.rating != null && (reviewCount ?? restaurant.review_count ?? 0) > 0;
   const count = reviewCount ?? restaurant.review_count ?? 0;
+  const reviewHref = `/auth/signin?redirect=${encodeURIComponent(`/restaurants/${restaurant.id}`)}&motivo=avaliar`;
 
   return (
     <div className="lg:max-w-7xl lg:mx-auto lg:px-4 lg:pt-6 lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-x-8 lg:items-start">
@@ -124,7 +125,9 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
                 onClick={() => openLightbox(0)}
                 className="absolute right-3 bottom-3 flex items-center gap-2 min-h-[44px] px-4 rounded-full bg-black/60 backdrop-blur-md text-white text-sm font-medium"
               >
-                {t("Ver as {total} fotos", { total: allImages.length })}
+                {allImages.length === 1
+                  ? t("Ver a foto")
+                  : t("Ver as {total} fotos", { total: allImages.length })}
               </button>
             </div>
             <div
@@ -267,7 +270,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
           <RestaurantActions
             onReview={onReview ?? (() => undefined)}
             hideReview={!onReview}
-            reviewHref="/auth/signin"
+            reviewHref={reviewHref}
             onSchedule={onSchedule}
             onShare={onShare}
             onEdit={isOwner ? onEdit : undefined}
@@ -278,7 +281,7 @@ export default function HeroSection({ restaurant, reviewImages, reviewCount, chi
         </div>
         {listAction && <div className="hidden lg:block mt-2 [&>*]:w-full">{listAction}</div>}
         {!onReview && (
-          <p className="mt-2 text-sm text-white/55">{t("Inicie sessão para avaliar e guardar em listas.")}</p>
+          <p className="mt-2 text-sm text-white/55">{t("Inicia sessão para avaliar e guardar em listas.")}</p>
         )}
       </div>
       </div>

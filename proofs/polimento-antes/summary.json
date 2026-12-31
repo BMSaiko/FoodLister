@@ -1,0 +1,470 @@
+[
+  {
+    "viewport": "desktop",
+    "page": "home",
+    "route": "/",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "restaurants",
+    "route": "/restaurants",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "restaurant-detail",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "restaurant-detail-rating-zero",
+    "route": "/restaurants/77777777-7777-7777-7777-777777777777",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "restaurant-detail-rating-null",
+    "route": "/restaurants/88888888-8888-8888-8888-888888888888",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "lists-guest",
+    "route": "/lists",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "map",
+    "route": "/map",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "meals-guest",
+    "route": "/meals",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "signin",
+    "route": "/auth/signin",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "signup",
+    "route": "/auth/signup",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "not-found",
+    "route": "/rota-que-nao-existe",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "lists-auth",
+    "route": "/lists",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "lists-auth-chef",
+    "route": "/lists",
+    "auth": "chef",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "restaurant-create",
+    "route": "/restaurants/create",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "meals-auth-chef",
+    "route": "/meals",
+    "auth": "chef",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "meal-detail-organizer",
+    "route": "/meals/bbbbbbbb-0000-0000-0000-000000000001",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "profile",
+    "route": "/users/eaf57509-76d8-4baf-9142-e8249b2f6e77",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "home-release-popup",
+    "route": "/",
+    "status": "ok-with-notes",
+    "notes": [
+      "release-popup-visible: true"
+    ],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "review-modal",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "auth": "bruno",
+    "status": "ok-with-notes",
+    "notes": [
+      "review-modal-open: true"
+    ],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "desktop",
+    "page": "schedule-modal",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "auth": "bruno",
+    "status": "ok-with-notes",
+    "notes": [
+      "schedule-modal-open: true"
+    ],
+    "overflow": {
+      "scrollWidth": 1440,
+      "clientWidth": 1440
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "home",
+    "route": "/",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "restaurants",
+    "route": "/restaurants",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "restaurant-detail",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "restaurant-detail-rating-zero",
+    "route": "/restaurants/77777777-7777-7777-7777-777777777777",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "restaurant-detail-rating-null",
+    "route": "/restaurants/88888888-8888-8888-8888-888888888888",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "lists-guest",
+    "route": "/lists",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "map",
+    "route": "/map",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "meals-guest",
+    "route": "/meals",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "signin",
+    "route": "/auth/signin",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "signup",
+    "route": "/auth/signup",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "not-found",
+    "route": "/rota-que-nao-existe",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "lists-auth",
+    "route": "/lists",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "lists-auth-chef",
+    "route": "/lists",
+    "auth": "chef",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "restaurant-create",
+    "route": "/restaurants/create",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "meals-auth-chef",
+    "route": "/meals",
+    "auth": "chef",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "meal-detail-organizer",
+    "route": "/meals/bbbbbbbb-0000-0000-0000-000000000001",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "profile",
+    "route": "/users/eaf57509-76d8-4baf-9142-e8249b2f6e77",
+    "auth": "bruno",
+    "status": "ok",
+    "notes": [],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "home-release-popup",
+    "route": "/",
+    "status": "ok-with-notes",
+    "notes": [
+      "release-popup-visible: true"
+    ],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "review-modal",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "auth": "bruno",
+    "status": "ok-with-notes",
+    "notes": [
+      "review-modal-open: true"
+    ],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  },
+  {
+    "viewport": "mobile",
+    "page": "schedule-modal",
+    "route": "/restaurants/11111111-1111-1111-1111-111111111111",
+    "auth": "bruno",
+    "status": "ok-with-notes",
+    "notes": [
+      "schedule-modal-open: true"
+    ],
+    "overflow": {
+      "scrollWidth": 390,
+      "clientWidth": 390
+    }
+  }
+]

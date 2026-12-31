@@ -3,6 +3,7 @@
 import React from "react";
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { hasReviews } from '@/libs/restaurantRating';
 
 interface Restaurant {
   id: string;
@@ -87,7 +88,7 @@ export default function ListFormPreview({ name, description, isPublic, coverImag
                       <p className="text-xs font-medium text-white/70 truncate">{r.name}</p>
                       {r.location && <p className="text-[10px] text-white/25 truncate">{r.location}</p>}
                     </div>
-                    {r.rating != null && (
+                    {hasReviews(r.rating) && (
                       <span className="flex items-center gap-0.5 text-[10px] text-amber-400/60 flex-shrink-0">
                         <Icon name="estrela" className="w-2.5 h-2.5 fill-current" />{r.rating.toFixed(1)}
                       </span>

@@ -34,7 +34,7 @@ export default function EditList({ listId }) {
 
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error(t("Precisa de estar autenticado para editar listas."), {
+      toast.error(t("Precisas de estar autenticado para editares listas."), {
         position: "top-center",
         autoClose: 3000,
         theme: "dark"
@@ -45,7 +45,7 @@ export default function EditList({ listId }) {
 
   const handleSubmit = async () => {
     if (!user) {
-      toast.error(t("Precisa de estar autenticado para editar uma lista."), {
+      toast.error(t("Precisas de estar autenticado para editares uma lista."), {
         position: "top-center",
         autoClose: 4000,
         theme: "dark"

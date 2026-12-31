@@ -167,7 +167,7 @@ export default function GlobalSearch() {
         )}
         {!query.trim() && results.length === 0 && (
           <div className="px-4 py-10 text-center text-sm text-white/40">
-            {t("Escreva para pesquisar restaurantes, listas e utilizadores")}
+            {t("Escreve para pesquisar restaurantes, listas e utilizadores")}
           </div>
         )}
         {loading && (

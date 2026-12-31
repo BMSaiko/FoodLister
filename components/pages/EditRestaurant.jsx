@@ -19,7 +19,7 @@ function AuthGuard({ children }) {
 
   React.useEffect(() => {
     if (!loading && !user) {
-      toast.error(t('Você precisa estar logado para editar restaurantes.'), {
+      toast.error(t('Precisas de estar logado para editares restaurantes.'), {
         position: "top-center",
         autoClose: 3000
       });
@@ -61,7 +61,7 @@ export default function EditRestaurant({ restaurantId }) {
 
   const getBackLabel = () => {
     const source = searchParams.get('source');
-    return source === 'profile' ? 'Voltar para Perfil do Usuário' : 'Voltar para Detalhes do Restaurante';
+    return source === 'profile' ? 'Voltar para Perfil do Utilizador' : 'Voltar para Detalhes do Restaurante';
   };
 
   return (

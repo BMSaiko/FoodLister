@@ -85,7 +85,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
         onShare(e);
       }
     } catch {
-      toast.error(t("Erro ao compartilhar avaliação"));
+      toast.error(t("Erro ao partilhar avaliação"));
     } finally {
       setIsSharing(false);
     }
@@ -114,7 +114,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
         className={`bg-white/[0.08] hover:bg-white/[0.12] p-2 rounded-full transition-all duration-200 hover:shadow-lg flex items-center justify-center gap-1 ${
           isSharing ? 'opacity-50 cursor-not-allowed' : ''
         }`}
-        title={isSharing ? t("Compartilhando...") : t("Compartilhar avaliação")}
+        title={isSharing ? t("A partilhar...") : t("Compartilhar avaliação")}
       >
         {isSharing ? (
           <ToviSpinner className="h-4 w-4" />
@@ -122,7 +122,7 @@ const ReviewCardActions: React.FC<ReviewCardActionsProps> = ({
           <Icon name="partilhar" className="h-4 w-4 text-gray-600" />
         )}
         <span className="text-xs font-medium hidden sm:inline text-gray-600">
-          {isSharing ? t("Compartilhando") : t("Compartilhar")}
+          {isSharing ? t("A partilhar") : t("Compartilhar")}
         </span>
       </button>
     </div>

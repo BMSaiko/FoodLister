@@ -60,7 +60,7 @@ export default function GoogleMapsBatchImport({
     }
 
     if (urls.length === 0) {
-      setError(t("Nenhuma URL válida encontrada. Cole URLs do Google Maps (uma por linha)."));
+      setError(t("Nenhuma URL válida encontrada. Cola URLs do Google Maps (uma por linha)."));
       return;
     }
 
@@ -201,8 +201,8 @@ export default function GoogleMapsBatchImport({
             <div className="absolute right-0 top-full mt-2 w-72 p-3 bg-[var(--card-bg)] border border-white/[0.08] rounded-xl shadow-xl z-50 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 text-xs text-white/60 leading-relaxed">
               <p className="font-medium text-white/80 mb-2">{t("Como usar")}</p>
               <ul className="space-y-1 list-disc list-inside">
-                <li>{t("Cole URLs do Google Maps, uma por linha")}</li>
-                <li>{t("Ou faça upload de um ficheiro CSV/JSON")}</li>
+                <li>{t("Cola URLs do Google Maps, uma por linha")}</li>
+                <li>{t("Ou faz upload de um ficheiro CSV/JSON")}</li>
                 <li>{t("Limite de 1000 URLs por importação")}</li>
                 <li>{t("Shortlinks (goo.gl) são resolvidos automaticamente")}</li>
                 <li>{t("Coordenadas são obtidas via Nominatim (1 req/s)")}</li>
@@ -268,7 +268,7 @@ export default function GoogleMapsBatchImport({
           <textarea
             value={rawInput}
             onChange={(e) => setRawInput(e.target.value)}
-            placeholder={t("Cole URLs do Google Maps, uma por linha\nEx: https://www.google.com/maps/place/Restaurante/@41.15,-8.62")}
+            placeholder={t("Cola URLs do Google Maps, uma por linha\nEx: https://www.google.com/maps/place/Restaurante/@41.15,-8.62")}
             className="w-full h-40 bg-white/[0.03] border border-white/[0.06] rounded-xl p-4 text-sm text-white/80 placeholder-white/30 focus:outline-none focus:border-[var(--primary)] transition-colors resize-none"
           />
         ) : (
@@ -465,7 +465,7 @@ export default function GoogleMapsBatchImport({
         {showPostImportPrompt && (
           <div className="mt-4 p-4 bg-white/[0.03] border border-white/[0.08] rounded-xl">
             <p className="text-sm text-white/70 mb-3">
-              {t("Importação concluída! Escolha um restaurante para editar:")}
+              {t("Importação concluída! Escolhe um restaurante para editar:")}
             </p>
             <div className="space-y-2 max-h-48 overflow-auto mb-3">
               {(importResults ?? []).map((result, idx) => (

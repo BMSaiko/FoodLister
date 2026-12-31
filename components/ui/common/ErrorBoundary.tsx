@@ -20,7 +20,7 @@ const ErrorFallback = ({ error, onRetry }: { error: Error | null; onRetry: () =>
       <div className="text-[var(--error)] text-4xl mb-4">⚠️</div>
       <h2 className="text-xl font-bold text-[var(--foreground)] mb-2">{t('Algo correu mal')}</h2>
       <p className="text-[var(--foreground-secondary)] text-center mb-4">
-        {t('Ocorreu um erro inesperado. Por favor, tente novamente.')}
+        {t('Ocorreu um erro inesperado. Por favor, tenta novamente.')}
       </p>
       <button
         onClick={onRetry}

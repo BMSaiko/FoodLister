@@ -117,7 +117,7 @@ export default function ScheduleMealModal({
         data = JSON.parse(text);
       } catch {
         console.error("Non-JSON response:", text);
-        throw new Error(t("Resposta invalida do servidor"));
+        throw new Error(t("Resposta inválida do servidor"));
       }
 
       if (!response.ok || data.error) {
@@ -127,7 +127,7 @@ export default function ScheduleMealModal({
       // Extract meal ID from response (handle both formats)
       const mealId = data?.data?.id || data?.id || data?.data?.meal?.id;
 
-      toast.success(t("Refeicao agendada com sucesso!"), {
+      toast.success(t("Refeição agendada com sucesso!"), {
         position: "top-right",
         autoClose: 4000,
         hideProgressBar: false,

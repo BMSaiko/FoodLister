@@ -214,6 +214,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                         onChange={handleChange}
                         icon="pin"
                         helperText="Endereço ou coordenadas GPS"
+                        required
                       />
                     </div>
                   </FormSection>

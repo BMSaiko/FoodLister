@@ -66,12 +66,12 @@ export default function MenuManager({
   const handleAddLink = () => {
     const trimmedLink = linkInput.trim();
     if (!trimmedLink) {
-      setLinkError('Por favor, insira um link válido');
+      setLinkError('Por favor, insere um link válido');
       return;
     }
 
     if (!validateUrl(trimmedLink)) {
-      setLinkError('Por favor, insira um URL válido (começando com http:// ou https://)');
+      setLinkError('Por favor, insere um URL válido (que comece por http:// ou https://)');
       return;
     }
 
@@ -233,7 +233,7 @@ export default function MenuManager({
               <div className="text-center py-8 px-6 bg-[rgba(var(--amber-50),0.5)] rounded-xl border-2 border-dashed border-[var(--amber-200)]">
                 <Icon name="globo" className="h-8 w-8 mx-auto text-[var(--amber-400)] mb-3" />
                 <h3 className="text-lg font-semibold text-[var(--amber-800)] mb-2">{t('Nenhum link adicionado')}</h3>
-                <p className="text-sm text-[var(--amber-600)]">{t('Adicione links externos para menus do restaurante')}</p>
+                <p className="text-sm text-[var(--amber-600)]">{t('Adiciona links externos para menus do restaurante')}</p>
               </div>
             )}
           </div>
@@ -279,7 +279,7 @@ export default function MenuManager({
               <div className="text-center py-8 px-6 bg-[rgba(var(--amber-50),0.5)] rounded-xl border-2 border-dashed border-[var(--amber-200)]">
                 <Icon name="imagem" className="h-8 w-8 mx-auto text-[var(--amber-400)] mb-3" />
                 <h3 className="text-lg font-semibold text-[var(--amber-800)] mb-2">{t('Nenhuma imagem adicionada')}</h3>
-                <p className="text-sm text-[var(--amber-600)]">{t('Faça upload de imagens dos menus do restaurante')}</p>
+                <p className="text-sm text-[var(--amber-600)]">{t('Faz upload de imagens dos menus do restaurante')}</p>
               </div>
             )}
           </div>
@@ -290,7 +290,7 @@ export default function MenuManager({
       <div className="text-xs text-[var(--gray-500)] text-center space-y-1 bg-[var(--gray-50)] p-3 rounded-lg">
         <p>{t("• Links externos: {count}/5 máximo", { count: safeMenuLinks.length })}</p>
         <p>{t("• Imagens do menu: {count}/10 máximo", { count: localImages.length })}</p>
-        <p>{t("• Menus são opcionais - você pode adicionar links, imagens ou ambos")}</p>
+        <p>{t("• Menus são opcionais - podes adicionar links, imagens ou ambos")}</p>
       </div>
     </div>
   );

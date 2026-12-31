@@ -222,6 +222,10 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       return 'Por favor, preencha o nome do restaurante.';
     }
 
+    if (!formData.location || formData.location.trim().length === 0) {
+      return 'Por favor, preencha a localização do restaurante.';
+    }
+
     const nonEmptyPhones = formData.phone_numbers.filter(p => p.trim().length > 0);
     if (nonEmptyPhones.length > 0) {
       const invalidPhones = nonEmptyPhones.filter(p => !validatePhoneNumber(p.trim()));
@@ -231,7 +235,7 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
     }
 
     return null;
-  }, [formData.name, formData.phone_numbers]);
+  }, [formData.name, formData.location, formData.phone_numbers]);
 
   // Save restaurant (create or update)
   const saveRestaurant = useCallback(async (isEdit: boolean = false, userId?: string | null): Promise<Restaurant | null> => {
@@ -339,12 +343,12 @@ export function useRestaurantForm(options: UseRestaurantFormOptions = {}) {
       console.error('Error saving restaurant:', error);
       
       if (error instanceof Error && (error as any).code === '42501') {
-        toast.error(t('Erro de permissão. Verifique suas configurações de acesso.'), {
+        toast.error(t('Erro de permissão. Verifica as tuas configurações de acesso.'), {
           position: "top-center",
           autoClose: 6000
         });
       } else {
-        toast.error(t('Erro ao salvar restaurante. Tente novamente.'), {
+        toast.error(t('Erro ao gravar restaurante. Tenta novamente.'), {
           position: "top-center",
           autoClose: 5000
         });

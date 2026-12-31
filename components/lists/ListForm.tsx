@@ -10,6 +10,7 @@ import ListFormPreview from "./ListFormPreview";
 import ListFormCelebration from "./ListFormCelebration";
 import { useLanguage } from '@/contexts/LanguageContext';
 import ToviLoader from "@/components/loading/ToviLoader";
+import { hasReviews } from "@/libs/restaurantRating";
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
@@ -261,7 +262,7 @@ export default function ListForm({
                               <p className="text-sm font-medium text-white/75 truncate">{r.name}</p>
                               {r.location && <p className="text-xs text-white/30 truncate">{r.location}</p>}
                             </div>
-                            {r.rating != null && (
+                            {hasReviews(r.rating) && (
                               <span className="flex items-center gap-0.5 text-xs text-amber-400/50 flex-shrink-0">
                                 <Icon name="estrela" className="w-3 h-3 fill-current" />{r.rating.toFixed(1)}
                               </span>
@@ -337,7 +338,7 @@ export default function ListForm({
                             <p className="text-sm font-medium text-white/75 truncate">{r.name}</p>
                             {r.location && <p className="text-xs text-white/30 truncate">{r.location}</p>}
                           </div>
-                          {r.rating != null && (
+                          {hasReviews(r.rating) && (
                             <span className="flex items-center gap-0.5 text-xs text-amber-400/50 flex-shrink-0">
                               <Icon name="estrela" className="w-3 h-3 fill-current" />{r.rating.toFixed(1)}
                             </span>

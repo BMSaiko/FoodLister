@@ -58,7 +58,7 @@ export default function CuisineSelector({
 
       {loading ? (
         <div className="text-center py-6 text-[var(--gray-500)] bg-[var(--card-bg)] rounded-lg border border-[var(--gray-200)]">
-          {t("Carregando tipos de culinária...")}
+          {t("A carregar tipos de culinária...")}
         </div>
       ) : (
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-48 overflow-y-auto bg-[var(--card-bg)] p-4 rounded-lg border border-[var(--gray-200)] mb-4">
