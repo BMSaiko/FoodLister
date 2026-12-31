@@ -114,7 +114,7 @@ export const EN: Record<string, string> = {
   "Password": "Password",
   "Mostrar password": "Show password",
   "Ocultar password": "Hide password",
-  "Esqueceu a password?": "Forgot your password?",
+  "Esqueceste a password?": "Forgot your password?",
   "Entrar": "Sign in",
   "Não tens conta?": "Don't have an account?",
   "Cria uma gratuita": "Create one for free",

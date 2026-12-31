@@ -114,7 +114,7 @@ function SignInForm() {
               <div className="flex justify-between items-baseline">
                 <label htmlFor="password" className="block text-[13px] text-white/45 mb-1.5">{t("Password")}</label>
                 <Link href="/auth/reset-password" className="text-[13px] text-[var(--primary)] hover:text-[var(--primary-hover)] transition-colors">
-                  {t("Esqueceu a password?")}
+                  {t("Esqueceste a password?")}
                 </Link>
               </div>
               <div className="relative">
