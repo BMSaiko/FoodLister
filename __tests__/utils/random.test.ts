@@ -3,8 +3,23 @@ import { shuffleArray, pickSeeded, hashString } from '@/utils/random';
 describe('seeded random (T76)', () => {
   const ids = ['a', 'b', 'c', 'd', 'e', 'f'].map((x, i) => ({ id: String(i), name: x }));
 
-  it('same (user, day) -> same order (deterministic)', () => {
-    expect(shuffleArray(ids, 'user1')).toEqual(shuffleArray(ids, 'user1'));
+  it('same (user, second) -> same order (deterministic)', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 11, 29, 12, 0, 0));
+    const first = shuffleArray(ids, 'user1');
+    const second = shuffleArray(ids, 'user1');
+    jest.useRealTimers();
+    expect(first).toEqual(second);
+  });
+
+  it('different second -> (usually) different seed', () => {
+    jest.useFakeTimers();
+    jest.setSystemTime(new Date(2026, 11, 29, 12, 0, 0));
+    const atSecondZero = shuffleArray(ids, 'user1');
+    jest.setSystemTime(new Date(2026, 11, 29, 12, 0, 1));
+    const atSecondOne = shuffleArray(ids, 'user1');
+    jest.useRealTimers();
+    expect(atSecondZero).not.toEqual(atSecondOne);
   });
 
   it('different users -> (usually) different order', () => {

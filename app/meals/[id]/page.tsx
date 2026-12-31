@@ -7,11 +7,13 @@ import { usePageTitle } from '@/hooks/usePageTitle';
 import Link from 'next/link';
 import { useMeal, type MealAnswer, type MealDetail } from '@/hooks/data/useMeal';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
 import { toast } from 'react-toastify';
 import { useLanguage } from "@/contexts";
 import { localeForLang } from "@/libs/languages";
 import Modal from '@/components/ui/Modal';
-import ToviLoader from "@/components/loading/ToviLoader";
+import MealDetailSkeleton from "@/components/skeletons/MealDetailSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 import type { IconName } from '@/components/ui/icons/names';
 import { useOptimisticAction } from '@/libs/query/optimistic';
@@ -35,7 +37,7 @@ export default function MealDetailsPage() {
   const { navigateBack } = useSmartBackNavigation({ fallbackRoute: '/meals' });
   const mealId = params.id as string;
 
-  const { meal, loading, queryKey, onEdited } = useMeal(mealId);
+  const { meal, status, queryKey, onEdited, reload } = useMeal(mealId);
   usePageTitle(meal?.restaurant?.name ? `${meal.restaurant.name} - FoodLister` : t("FoodLister - Refeição"));
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
@@ -201,39 +203,48 @@ export default function MealDetailsPage() {
     }
   };
 
-  if (loading) {
+  if (status === 'loading') {
+    return (
+      <ErrorBoundary pageName="MealDetails">
+        <MealDetailSkeleton />
+      </ErrorBoundary>
+    );
+  }
+
+  if (status === 'error') {
     return (
       <ErrorBoundary pageName="MealDetails">
         <div className="min-h-page bg-[var(--background)]">
-          <div className="container mx-auto px-4 py-8">
-            <div className="flex items-center justify-center py-20">
-              <ToviLoader size="sm" />
-              <span className="ml-3 text-white/50">{t("A carregar detalhes da refeição...")}</span>
-            </div>
-          </div>
+          <ErrorState
+            title={t("Não conseguimos carregar a refeição")}
+            description={t("Verifica a ligação e tenta de novo.")}
+            onRetry={reload}
+            backHref="/meals"
+            backLabel={t("Voltar às refeições")}
+          />
         </div>
       </ErrorBoundary>
     );
   }
 
-  if (!meal) {
+  if (status === 'notFound' || !meal) {
     return (
       <ErrorBoundary pageName="MealDetails">
         <div className="min-h-page bg-[var(--background)]">
-          <div className="container mx-auto px-4 py-8">
-            <div className="text-center py-20">
-              <Icon name="restaurantes" className="h-16 w-16 text-gray-300 mx-auto mb-4" />
-              <h2 className="text-xl font-semibold text-white/90 mb-2">{t("Refeição não encontrada")}</h2>
-              <p className="text-gray-500 mb-6">{t("A refeição que procuras não existe ou foi removida.")}</p>
+          <EmptyState
+            mascot="triste"
+            title={t("Refeição não encontrada")}
+            description={t("A refeição que procuras não existe ou foi removida.")}
+            action={
               <Link
                 href="/meals"
-                className="inline-flex items-center px-6 py-3 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors font-medium"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-colors"
               >
-                <Icon name="seta-esq" className="h-4 w-4 mr-2" />
+                <Icon name="seta-esq" className="h-4 w-4" />
                 {t("Voltar às refeições")}
               </Link>
-            </div>
-          </div>
+            }
+          />
         </div>
       </ErrorBoundary>
     );

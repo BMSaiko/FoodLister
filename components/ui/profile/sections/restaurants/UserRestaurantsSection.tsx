@@ -1,10 +1,14 @@
+'use client';
+
 import React, { useEffect, useRef, useCallback } from 'react';
 import { useProfileRestaurants } from '@/hooks/users/useProfileRestaurants';
 import { useDeleteRestaurant } from '@/hooks/restaurants/useDeleteRestaurant';
 import { useShare } from '@/hooks/utilities/useShare';
-import { SkeletonLoader, EmptyState } from '../shared';
+import EmptyState from '@/components/ui/EmptyState';
+import ErrorState from '@/components/ui/ErrorState';
 import RestaurantCard from './RestaurantCard';
-import RestaurantSkeletonLoader from './RestaurantSkeletonLoader';
+import Skeleton from '@/components/ui/Skeleton';
+import SkeletonStatus from '@/components/skeletons/SkeletonStatus';
 import { useScrollLock } from '@/utils/scrollLock';
 import Icon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
@@ -105,21 +109,15 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
     return () => clearTimeout(timer);
   }, [restaurants, complete, loading, loadingAll, loadAll, scrollToRestaurant]);
 
-  if (loadingAll) {
+  if (loadingAll || loading) {
     return (
-      <RestaurantSkeletonLoader
-        count={total || 12}
-        showProgress={true}
-        message={t('A carregar todos os restaurantes...')}
-      />
-    );
-  }
-
-  if (loading) {
-    return (
-      <div className="space-y-6">
-        <SkeletonLoader type="restaurant" count={4} />
-      </div>
+      <SkeletonStatus text={t('A carregar restaurantes...')}>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          {Array.from({ length: 6 }).map((_, index) => (
+            <Skeleton key={index} variant="restaurant-card" />
+          ))}
+        </div>
+      </SkeletonStatus>
     );
   }
 
@@ -165,33 +163,26 @@ const UserRestaurantsSection: React.FC<UserRestaurantsSectionProps> = ({
   if (!error) {
     return (
       <EmptyState
-        icon={<Icon name="restaurantes" className="h-8 w-8 text-[var(--gray-400)]" />}
-        title={t('Nenhum restaurante encontrado')}
+        title={isOwnProfile ? t('Ainda não adicionaste restaurantes') : t('Este utilizador ainda não adicionou restaurantes')}
         description={isOwnProfile
-          ? t('Ainda não adicionaste nenhum restaurante. Começa a explorar e adicionar os teus restaurantes favoritos!')
-          : t('Este utilizador ainda não adicionou nenhum restaurante.')
+          ? 'Começa a explorar e adiciona os teus restaurantes favoritos.'
+          : 'Os restaurantes adicionados por este utilizador aparecem aqui.'}
+        action={
+          <button type="button" onClick={() => navigate('/restaurants')} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+            <Icon name="restaurantes" className="h-4 w-4" />
+            {t('Explorar restaurantes')}
+          </button>
         }
-        action={isOwnProfile ? {
-          label: t('Explorar restaurantes'),
-          onClick: () => navigate('/restaurants'),
-          icon: <Icon name="restaurantes" className="h-4 w-4" />
-        } : undefined}
       />
     );
   }
 
   return (
-    <div className="text-center py-8">
-      <div className="text-6xl mb-4">⚠️</div>
-      <h3 className="text-lg font-semibold text-[var(--gray-800)] mb-2">{t('Erro ao carregar restaurantes')}</h3>
-      <p className="text-[var(--gray-600)] mb-4">{error}</p>
-      <button
-        onClick={() => void loadAll()}
-        className="bg-[var(--amber-500)] text-white px-6 py-2 rounded-lg hover:bg-[var(--amber-600)] transition-colors"
-      >
-        {t('Tentar Novamente')}
-      </button>
-    </div>
+    <ErrorState
+      title={t('Não conseguimos carregar os restaurantes')}
+      description="Verifica a tua ligação e tenta de novo."
+      onRetry={() => void loadAll()}
+    />
   );
 };
 

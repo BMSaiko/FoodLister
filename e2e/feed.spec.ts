@@ -50,14 +50,14 @@ test.describe('/feed', () => {
     await expect(page.locator('article a[href="/restaurants"]').first()).toBeAttached();
   });
 
-  test('erro ao carregar mais: mostra aviso, não repete em ciclo e «Tentar novamente» retoma', async ({ page }) => {
+  test('erro ao carregar mais: mostra aviso, não repete em ciclo e «Tentar de novo» retoma', async ({ page }) => {
     await mockFeed(page, { failPage2Once: true });
     await page.goto('/feed');
     await expect(page.locator('article').first()).toBeVisible({ timeout: 30000 });
     await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-    await expect(page.getByRole('alert').filter({ hasText: 'API 500' })).toBeVisible();
+    await expect(page.getByRole('alert').filter({ hasText: 'Não foi possível carregar mais atividade' })).toBeVisible();
     await expect(page.locator('article')).toHaveCount(15);
-    await page.getByRole('button', { name: /tentar novamente/i }).click();
+    await page.getByRole('button', { name: /tentar de novo/i }).click();
     await expect(page.locator('article')).toHaveCount(30, { timeout: 15000 });
   });
 

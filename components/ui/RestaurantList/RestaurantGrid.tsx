@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import RestaurantCard from "@/components/ui/RestaurantCard";
 import { RestaurantWithDetails } from "@/libs/types";
-import { EmptyState } from "@/components/ui/common/EmptyState";
+import EmptyState from "@/components/ui/EmptyState";
+import Link from "next/link";
 import Skeleton from "@/components/ui/Skeleton";
 import { useOffScreenCards } from "@/hooks/ui/useOffScreenCards";
+import { useLanguage } from '@/contexts';
 
 interface RestaurantGridProps {
   restaurants: RestaurantWithDetails[];
@@ -108,6 +110,7 @@ export function RestaurantGrid({
   loadingMore,
   onLoadMore,
 }: RestaurantGridProps) {
+  const { t } = useLanguage();
   // ponytail: IntersectionObserver sentinel at the end drives server pagination
   const sentinelRef = useRef<HTMLDivElement | null>(null);
   useEffect(() => {
@@ -124,7 +127,28 @@ export function RestaurantGrid({
   }, [hasMore, onLoadMore]);
 
   if (!restaurants || restaurants.length === 0) {
-    return <EmptyState searchQuery={searchQuery || null} />;
+    return searchQuery ? (
+      <EmptyState
+        mascot="a-pensar"
+        title={t('Sem resultados')}
+        description={`Não encontramos restaurantes que correspondam a "${searchQuery}".`}
+        action={
+          <Link href="/restaurants" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
+            {t('Limpar pesquisa')}
+          </Link>
+        }
+      />
+    ) : (
+      <EmptyState
+        title={t('Ainda não há restaurantes')}
+        description="Começa a explorar restaurantes para criares a tua coleção."
+        action={
+          <Link href="/restaurants/create" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+            {t('Criar restaurante')}
+          </Link>
+        }
+      />
+    );
   }
 
   const chunks: RestaurantWithDetails[][] = [];

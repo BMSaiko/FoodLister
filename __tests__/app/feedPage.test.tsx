@@ -61,7 +61,7 @@ describe('FeedPage', () => {
     expect(await screen.findByRole('alert')).toBeTruthy();
     expect(screen.getByText('Actor a')).toBeTruthy();
     failing = false;
-    fireEvent.click(screen.getByRole('button', { name: 'Tentar novamente' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Tentar de novo' }));
     await screen.findByText('Actor b');
     await waitFor(() => expect(screen.queryByRole('alert')).toBeNull());
   });
@@ -69,7 +69,7 @@ describe('FeedPage', () => {
   it('recovers from a failed first load', async () => {
     failing = true;
     render();
-    const retry = await screen.findByRole('button', { name: 'Tentar novamente' });
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
     failing = false;
     fireEvent.click(retry);
     expect(await screen.findByText('Actor a')).toBeTruthy();

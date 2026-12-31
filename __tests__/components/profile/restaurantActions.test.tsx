@@ -38,7 +38,7 @@ describe('profile restaurant actions', () => {
     mockGet.mockRejectedValue(new Error('offline'));
     render(<UserRestaurantsSection {...base} initialTotal={0} />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => expect(mockGet.mock.calls.some(([url]) => String(url).includes('loadAll=true'))).toBe(true));
-    const retry = await screen.findByRole('button', { name: 'Tentar Novamente' });
+    const retry = await screen.findByRole('button', { name: 'Tentar de novo' });
     const calls = mockGet.mock.calls.length;
     fireEvent.click(retry);
     await waitFor(() => expect(mockGet.mock.calls.length).toBeGreaterThan(calls));

@@ -91,7 +91,7 @@ export default function Home() {
   const scaleX = reduceMotion ? scrollYProgress : spring;
   const { user } = useAuthUser();
 
-  const { home, status } = useHomeStats();
+  const { home, status, reload } = useHomeStats();
 
   const cta = user ? (
     <Link href="/restaurants" className={btnPrimary}>
@@ -129,6 +129,7 @@ export default function Home() {
             loading={status === 'loading'}
             error={status === 'error'}
             anon={!user}
+            onRetry={reload}
           >
             {cta}
           </RoletaDeck>

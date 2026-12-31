@@ -32,7 +32,7 @@ function sample(list, n, avoid) {
  * Roleta da home: baralho de 5 cartas sorteadas dos restaurantes recebidos
  * (top por rating). "Girar" baralha e revela outra no centro.
  */
-export default function RoletaDeck({ restaurants = [], loading = false, error = false, anon = true, onPick, children }) {
+export default function RoletaDeck({ restaurants = [], loading = false, error = false, anon = true, onPick, onRetry, children }) {
   const { t } = useLanguage();
   const [cards, setCards] = useState([]);
   const [phase, setPhase] = useState('idle'); // idle | hide | stack | riff | reveal
@@ -92,12 +92,31 @@ export default function RoletaDeck({ restaurants = [], loading = false, error = 
   }
   if (error || restaurants.length === 0) {
     return (
-      <div className="roleta-fb">
-        <p>
-          {t("A roleta precisa de restaurantes.")}<br />
-          <Link href="/restaurants/create" className="roleta-link">{t("Sugere o primeiro")}</Link>
-        </p>
-        <div className="roleta-ctas">{children}</div>
+      <div className="roleta">
+        <div className="roleta-fb">
+          {error ? (
+            <>
+              <p>{t('Não conseguimos carregar os restaurantes.')}</p>
+              {onRetry && (
+                <button type="button" onClick={onRetry} className="roleta-link">
+                  {t('Tentar de novo')}
+                </button>
+              )}
+            </>
+          ) : (
+            <p>
+              {t('A roleta precisa de restaurantes.')}<br />
+              <Link href="/restaurants/create" className="roleta-link">{t('Sugere o primeiro')}</Link>
+            </p>
+          )}
+        </div>
+        <div className="roleta-pick" />
+        <div className="roleta-ctas">
+          <button type="button" className="roleta-spin" disabled>
+            <Ico name="dice" />{' '}{t('Girar')}
+          </button>
+          {children}
+        </div>
       </div>
     );
   }

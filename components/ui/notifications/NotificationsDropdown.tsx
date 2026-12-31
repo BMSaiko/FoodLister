@@ -4,7 +4,7 @@ import React, { useState, useEffect, useRef, useCallback } from "react";
 import useNotifications from "@/hooks/data/useNotifications";
 import type { Notification } from "@/types/notification";
 import NotificationGroup, { groupByDate } from "./NotificationGroup";
-import NotificationEmptyState from "./NotificationEmptyState";
+import EmptyState from "@/components/ui/EmptyState";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from "@/contexts";
@@ -92,7 +92,11 @@ export default function NotificationsDropdown() {
           {/* Content */}
           <div className="overflow-y-auto overscroll-contain" style={{ maxHeight: "min(50vh, 360px)" }}>
             {!hasNotifications && !loading ? (
-              <NotificationEmptyState />
+              <EmptyState
+                mascot="a-celebrar"
+                title={t('Tudo limpo!')}
+                description="As tuas notificações aparecem aqui."
+              />
             ) : loading && !hasNotifications ? (
               <div className="flex items-center justify-center py-12">
                 <ToviSpinner className="w-5 h-5" />

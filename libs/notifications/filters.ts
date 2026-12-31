@@ -11,6 +11,15 @@ export const FILTER_GROUPS: { key: FilterKey; types?: NotificationType[] }[] = [
   { key: 'system', types: ['system', 'release'] },
 ];
 
+export const FILTER_LABELS: Record<FilterKey, string> = {
+  all: 'Todas',
+  unread: 'Não lidas',
+  meals: 'Refeições',
+  social: 'Social',
+  lists: 'Listas',
+  system: 'Sistema',
+};
+
 export function matchesFilter(n: Pick<Notification, 'type' | 'read'>, key: FilterKey): boolean {
   if (key === 'all') return true;
   if (key === 'unread') return !n.read;

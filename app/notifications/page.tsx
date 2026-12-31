@@ -3,13 +3,16 @@
 import React, { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { m as motion, AnimatePresence } from 'motion/react';
-import { FILTER_GROUPS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
+import { FILTER_GROUPS, FILTER_LABELS, matchesFilter, countFor, type FilterKey } from '@/libs/notifications/filters';
 import Link from 'next/link';
 import EmptyState from '@/components/ui/EmptyState';
+import ErrorState from '@/components/ui/ErrorState';
 import { Container } from '@/components/ui/Container';
+import { NotificationsListSkeleton } from '@/components/skeletons/NotificationsFeedSkeleton';
 import { PageHeader } from '@/components/ui/PageHeader';
 import useNotifications from '@/hooks/data/useNotifications';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
+import { logError } from '@/utils/logger';
 import type { Notification } from '@/types/notification';
 import { NOTIFICATION_TYPE_CONFIG } from '@/types/notification';
 import { usePageTitle } from "@/hooks/usePageTitle";
@@ -19,15 +22,6 @@ import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 const ITEM_VARIANTS = { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0 } };
 const ITEM_TRANSITION = { duration: 0.25, ease: [0.16, 1, 0.3, 1] as const };
-
-const FILTER_LABELS: Record<FilterKey, string> = {
-  all: 'Todas',
-  unread: 'Não lidas',
-  meals: 'Refeições',
-  social: 'Social',
-  lists: 'Listas',
-  system: 'Sistema',
-};
 
 const TYPE_LABELS: Record<string, string> = {
   meal_invitation: 'Convite para refeição',
@@ -260,23 +254,15 @@ const NotificationItem = React.memo(function NotificationItem({ notification, on
   );
 });
 
-function SkeletonItem() {
-  return (
-    <div className="flex items-start gap-3 p-4 border-b border-white/[0.06] animate-pulse">
-      <div className="w-10 h-10 rounded-xl bg-white/[0.04] flex-shrink-0" />
-      <div className="flex-1 space-y-2.5">
-        <div className="h-4 bg-white/[0.04] rounded w-2/3" />
-        <div className="h-3 bg-white/[0.03] rounded w-full" />
-      </div>
-    </div>
-  );
-}
-
 export default function NotificationsPage() {
   usePageTitle("Notificações - FoodLister");
   const { lang, t } = useLanguage();
-  const { notifications, unreadCount, loading, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
+  const { notifications, unreadCount, loading, error, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, previewMarkAsRead, cancelReadPreview, previewDelete, cancelDeletePreview } = useNotifications();
   const [activeFilter, setActiveFilter] = useState<FilterKey>('all');
+
+  useEffect(() => {
+    if (error) logError('Notifications load failed', error);
+  }, [error]);
 
   const displayNotifications = notifications.filter((n) => matchesFilter(n, activeFilter));
 
@@ -356,10 +342,14 @@ export default function NotificationsPage() {
             </nav>
 
             <div>
-              {loading && displayNotifications.length === 0 ? (
-                <div className="rounded-[18px] border border-white/[0.08] bg-white/[0.02] overflow-hidden">
-                  {[...Array(3)].map((_, i) => <SkeletonItem key={i} />)}
-                </div>
+              {error && displayNotifications.length === 0 ? (
+                <ErrorState
+                  title={t('Não conseguimos carregar as notificações')}
+                  description="Verifica a tua ligação e tenta de novo."
+                  onRetry={() => { void fetchNotifications(); }}
+                />
+              ) : loading && displayNotifications.length === 0 ? (
+                <NotificationsListSkeleton />
               ) : displayNotifications.length === 0 ? (
                 <EmptyState
                   mascot={activeFilter === 'unread' ? 'feliz' : 'a-dormir'}

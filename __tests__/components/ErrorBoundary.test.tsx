@@ -43,7 +43,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     );
     expect(screen.getByText('Algo correu mal')).toBeInTheDocument();
-    expect(screen.getByText('Ocorreu um erro inesperado. Por favor, tenta recarregar a página.')).toBeInTheDocument();
+    expect(screen.getByText('Ocorreu um erro inesperado. Tenta de novo.')).toBeInTheDocument();
   });
 
   it('renders custom fallback when provided', () => {
@@ -56,7 +56,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('Custom error')).toBeInTheDocument();
   });
 
-  it('resets error state when "Tentar novamente" is clicked', () => {
+  it('resets error state when "Tentar de novo" is clicked', () => {
     // Use a controllable component
     let shouldThrow = true;
     function ControllableThrow() {
@@ -74,7 +74,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('Algo correu mal')).toBeInTheDocument();
 
     // Click reset button — this clears the error state
-    fireEvent.click(screen.getByText('Tentar novamente'));
+    fireEvent.click(screen.getByText('Tentar de novo'));
 
     // Now the boundary re-renders its children, but ControllableThrow
     // still throws because shouldThrow is still true. We need to flip it
@@ -107,7 +107,7 @@ describe('ErrorBoundary', () => {
         <ThrowError />
       </ErrorBoundary>
     );
-    expect(screen.getByText('Tentar novamente')).toBeInTheDocument();
+    expect(screen.getByText('Tentar de novo')).toBeInTheDocument();
   });
 
   it('uses pageName in error logging', () => {

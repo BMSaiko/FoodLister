@@ -1,15 +1,17 @@
+'use client';
+
 import React from 'react';
 import { useProfilePages } from '@/hooks/users/useProfilePages';
 import { useShare } from '@/hooks/utilities/useShare';
 import { useLanguage } from '@/contexts/LanguageContext';
-import { 
-  ProfileCard, 
-  ListIconBadge, 
-  RestaurantCountBadge, 
+import {
+  ProfileCard,
+  ListIconBadge,
+  RestaurantCountBadge,
   DateBadge,
-  TouchButton,
-  EmptyState 
+  TouchButton
 } from '../shared';
+import EmptyState from '@/components/ui/EmptyState';
 import AppIcon from '@/components/ui/icons/Icon';
 import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 
@@ -50,17 +52,16 @@ const UserListsSection: React.FC<UserListsSectionProps> = ({
   if (lists.length === 0) {
     return (
       <EmptyState
-        icon={<AppIcon name="lista" className="h-8 w-8 text-[var(--gray-400)]" />}
-        title={t("Nenhuma lista encontrada")}
+        title={isOwnProfile ? t('Ainda não criaste nenhuma lista') : t('Este utilizador ainda não criou nenhuma lista')}
         description={isOwnProfile
-          ? t('Ainda não criaste nenhuma lista. Começa a organizar os teus restaurantes favoritos!')
-          : t('Este utilizador ainda não criou nenhuma lista.')
+          ? 'Começa a organizar os teus restaurantes favoritos.'
+          : 'As listas criadas por este utilizador aparecem aqui.'}
+        action={
+          <button type="button" onClick={() => navigate(isOwnProfile ? '/lists/create' : '/lists')} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+            <AppIcon name="lista" className="h-4 w-4" />
+            {isOwnProfile ? t('Criar primeira lista') : t('Explorar listas')}
+          </button>
         }
-        action={isOwnProfile ? {
-          label: t('Criar primeira lista'),
-          onClick: () => navigate('/lists/create'),
-          icon: <AppIcon name="lista" className="h-4 w-4" />
-        } : undefined}
       />
     );
   }

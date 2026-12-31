@@ -167,8 +167,44 @@ Em falha, `retryWarnings` é 1 em todas as ações (o «antes» era 0) e o INP c
 
 Dogfood manual, com as respostas intercetadas (nenhuma escrita real): 5 toques rápidos no like produzem 1 POST, porque a fila `DesiredStateQueue` coalesce para o último estado desejado, e o estado final fica consistente; em falha, o estado reverte e o toast oferece repetição; em rede lenta (60 ms) o ponto de feedback aparece na hora.
 
+## Estados e transições: antes
+
+- **Data:** 2026-12-27
+- **Commit da app:** `f83f982` (ramo `agent/foodlister-fluidez-estados-transicoes`, a partir de `dev`)
+- **Comando:** `npx playwright test -c playwright.perf.config.ts e2e/perf/states.spec.ts`
+- **Condições:** as mesmas de cima, com `/api` e Supabase intercetados (`mockBackend`, com sessão iniciada via `signIn`) e respostas `_rsc` atrasadas 1500 ms; CPU 4x mais lenta; os 4 separadores principais com 10 repetições, as outras 9 rotas com 1 passagem
+- **Instrumento:** `armShift`/`readShift`/`measureShift` em `e2e/perf/interaction.ts` (PerformanceObserver de `layout-shift`, sem input recente). Skeleton = primeiro `.animate-pulse` ou `[role="status"]` visível após o `goto`, com teto de 4 s. Título = posição e largura do `h1` no skeleton vs no conteúdo.
+
+Orçamento do SP (§4): skeleton visível em < 100 ms (p95); soma dos `layout-shift` ≤ 0,02 por rota; título e primeiro bloco desviam-se ≤ 4 px na posição e ≤ 8 px na largura.
+
+| Rota | Skeleton p50 (ms) | Skeleton p95 (ms) | CLS p50 | CLS pior | Título Δy (px) | Δlargura (px) |
+|---|---|---|---|---|---|---|
+| Home `/` | 804 | 2271 | 0 | 0.1085 | 0 | 0 |
+| Restaurantes `/restaurants` | 731 | 785 | 0 | 0.2639 | 0 | 0 |
+| Listas `/lists` | 638 | 664 | 0 | 0.002 | 0 | 0 |
+| Mapa `/map` | 701 | 735 | 0 | 0.0042 | n/d | n/d |
+| Restaurante [id] | 701 | 701 | 0 | 0.002 | n/d | n/d |
+| Lista [id] | 728 | 728 | 0 | 0.1261 | n/d | n/d |
+| Feed `/feed` | 715 | 715 | 0 | 0.002 | 0 | 0 |
+| Refeições `/meals` | 1102 | 1102 | 0 | 0.002 | 0 | 0 |
+| Refeição [id] | 677 | 677 | 0 | 0.002 | n/d | n/d |
+| Roleta `/roulette` | 738 | 738 | 0 | 0.1234 | 0 | 0 |
+| Notificações `/notifications` | 680 | 680 | 0 | 0.002 | 0 | 0 |
+| Utilizador [id] | 703 | 703 | 0 | 0.002 | n/d | n/d |
+| Definições `/users/settings` | 658 | 658 | 0 | 0.3783 | n/d | n/d |
+
+Notas:
+
+- Os skeleton ficam muito acima do orçamento de < 100 ms: o sinal só aparece depois da hidratação com CPU 4x mais lenta (p50 ~640–1100 ms). É o que o passo 4 (skeletons) corrige.
+- CLS p50 é 0 em todas as rotas; os saltos reais estão no pior caso: Definições 0.3783, Restaurantes 0.2639, Lista [id] 0.1261, Roleta 0.1234 e Home 0.1085, acima do orçamento de 0.02. O título não desloca (Δy 0 px onde existe `h1`): os saltos vêm de outros blocos.
+- «n/d»: o `h1` não está presente no skeleton ou no conteúdo (Mapa, Restaurante [id], Lista [id], Refeição [id], Utilizador [id], Definições).
+- As rotas de detalhe medem skeleton→vazio: o mock não serve `/api/[id]`, por isso o detalhe nunca chega a ter conteúdo.
+- Refeições: com sessão iniciada o skeleton aparece (p50 1102 ms). Sem sessão a página mostra o portão «Precisa de estar autenticado» e nenhum sinal de carregamento — a primeira corrida anónima saiu assim e foi repetida com `signIn`.
+- Detecção de saltos provada por injeção: em `/lists` (CLS natural ~0.002), um spacer de 20 px no topo de `main`, depois do conteúdo aparecer, dá CLS 0.024 contra 0.002 limpo (+0.022, acima do limiar de 0.008 do teste). A injeção não pode ir para o `body` nem para o `h1`: o `padding-top` no `body` só move o `header` (barra fina, impacto CLS ~0.002) porque o conteúdo (`main`) não está no fluxo do `body`, e um `h1` de altura fixa com `border-box` absorve o padding sem reflow. As duas primeiras versões do teste comparavam ruído natural (~0.26 em `/restaurants`) com a injeção; a versão actual mede a injeção por cima de uma rota de ruído quase nulo.
+- Capturas em `docs/reference/fluidez-capturas/`, com sessão iniciada e CPU 4x mais lenta na de carregamento: 13 carregamento, 6 vazio (`mockBackend` modo `empty`) e 9 erro (modo `error`). A de carregamento usa `goto` com `waitUntil: 'commit'` e a API mock atrasada 2500 ms (`mockBackend` com `apiDelayMs`): sem throttling a janela de skeleton é curta demais para o sinal ser apanhado, e com throttling a captura do screenshot ainda apanhava o conteúdo final — o atraso alarga a janela para além da captura. Em Notificações e Roleta, erro e vazio dão capturas idênticas: a página ainda não distingue os dois estados — é o que o passo 5 separa.
+
 ## Reutilizar
 
-`e2e/perf/interaction.ts` exporta `mockBackend`, `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp` e `collectInp`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
+`e2e/perf/interaction.ts` exporta `mockBackend` (modos `data`, `empty` e `error`), `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp`, `collectInp`, `armShift`/`readShift`/`measureShift` (layout-shift) e `percentile`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
 
 `e2e/perf/backend.ts` exporta `pagedBackend`: API paginada simulada, com registo de pedidos, atraso ajustável e troca de utilizador.

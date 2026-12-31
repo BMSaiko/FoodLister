@@ -11,4 +11,7 @@ export const EXCEPTIONS: Exception[] = [
   { text: 'Ctrl K', reason: 'keyboard shortcut' },
   { text: '⌘K', reason: 'keyboard shortcut' },
   { text: '.ics', reason: 'file extension, identical in EN' },
+  { text: 'Algo correu mal', reason: 'global-error cannot depend on providers', file: 'app/global-error.tsx' },
+  { text: 'Ocorreu um erro inesperado na aplicação. Tenta de novo ou volta ao início.', reason: 'global-error cannot depend on providers', file: 'app/global-error.tsx' },
+  { text: 'Tentar de novo', reason: 'global-error cannot depend on providers', file: 'app/global-error.tsx' },
 ];

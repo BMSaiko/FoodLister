@@ -6,12 +6,13 @@ import dynamic from 'next/dynamic';
 
 const GrowthChart = dynamic(() => import('@/components/admin/GrowthChart'), { ssr: false });
 import { usePageTitle } from "@/hooks/usePageTitle";
+import AdminStatisticsSkeleton from '@/components/skeletons/AdminStatisticsSkeleton';
 
 export default function AdminStatisticsPage() {
   usePageTitle("Admin · Estatísticas - FoodLister");
   const { stats, loading, error } = useAdminStats();
 
-  if (loading) return <p className="text-foreground-muted">A carregar estatísticas...</p>;
+  if (loading) return <AdminStatisticsSkeleton />;
   if (error) return <p className="text-red-400">Erro: {error}</p>;
   if (!stats) return <p className="text-foreground-muted">Sem dados disponíveis</p>;
 

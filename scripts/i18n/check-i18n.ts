@@ -65,6 +65,7 @@ const EXCLUDED_PREFIXES = [
   'app/admin/',
   'app/marketing/',
   'components/admin/',
+  'components/skeletons/Admin',
   'components/marketing/',
   'app/auth/debug/',
   'app/api/',

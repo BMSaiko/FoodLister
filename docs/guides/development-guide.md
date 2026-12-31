@@ -631,7 +631,6 @@ components/ui/profile/
     ├── shared/
     │   ├── ProfileCard.tsx        # Base card component for all profile items
     │   ├── TouchButton.tsx        # Touch-optimized button component
-    │   ├── SkeletonLoader.tsx     # Loading skeleton for all content types
     │   └── index.ts               # Shared exports
     ├── reviews/
     │   ├── ReviewCard.tsx         # Review card with edit/delete functionality
@@ -645,7 +644,6 @@ components/ui/profile/
     │   ├── RestaurantCardContent.tsx
     │   ├── RestaurantCardFooter.tsx
     │   ├── RestaurantCardActions.tsx
-    │   ├── RestaurantSkeletonLoader.tsx
     │   └── UserRestaurantsSection.tsx
     └── lists/
         └── UserListsSection.tsx   # Lists grid with pagination

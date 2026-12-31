@@ -26,15 +26,15 @@ it('the hero is there on the first frame when coming back and survives a refresh
   fetchMock.mockImplementation(async (url: string) =>
     json({ restaurants: [{ id: `r${param(url, 'page')}` }], pagination: { total: 40 } }));
   const first = mount(useHeroRestaurant);
-  await waitFor(() => expect(first.result.current).not.toBeNull());
-  const id = first.result.current?.id;
+  await waitFor(() => expect(first.result.current.hero).not.toBeNull());
+  const id = first.result.current.hero?.id;
   first.unmount();
   const calls = fetchMock.mock.calls.length;
   const back = mount(useHeroRestaurant);
-  expect(back.result.current?.id).toBe(id);
+  expect(back.result.current.hero?.id).toBe(id);
   expect(fetchMock.mock.calls.length).toBe(calls);
   await act(async () => { await client.invalidateQueries(); });
-  expect(back.result.current?.id).toBe(id);
+  expect(back.result.current.hero?.id).toBe(id);
 });
 
 it('cuisines are requested once', async () => {

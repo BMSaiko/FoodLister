@@ -14,7 +14,7 @@ import { hasReviews } from '@/libs/restaurantRating';
 
 export default function HeroRestaurantCard() {
   const { t } = useLanguage();
-  const hero = useHeroRestaurant();
+  const { hero, isLoading } = useHeroRestaurant();
   const [cached] = useState(hero !== null);
   const [imgIdx, setImgIdx] = useState(0);
   const { scrollY } = useScroll();
@@ -28,6 +28,14 @@ export default function HeroRestaurantCard() {
     return () => clearInterval(id);
   }, [imgCount]);
 
+  if (isLoading) {
+    return (
+      <div
+        aria-hidden="true"
+        className="rounded-3xl overflow-hidden mb-8 md:mb-12 min-h-[240px] md:min-h-[300px] bg-white/[0.05] animate-pulse"
+      />
+    );
+  }
   if (!hero) return null;
 
   const imgs = (hero.images || []).filter((u) => u && !u.includes('placeholder'));

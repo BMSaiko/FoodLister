@@ -1,9 +1,5 @@
-import ToviLoader from "@/components/loading/ToviLoader";
+import RouletteSkeleton from '@/components/skeletons/RouletteSkeleton';
 
 export default function Loading() {
-  return (
-    <div className="flex items-center justify-center min-h-[60vh]">
-      <ToviLoader size="md" rotateMessages />
-    </div>
-  );
+  return <RouletteSkeleton />;
 }

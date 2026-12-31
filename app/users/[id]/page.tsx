@@ -1,9 +1,10 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useViewerId } from '@/hooks/auth/useViewerId';
-import { useRouter, useParams } from "next/navigation";
+import { useParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
 import { useFollow } from "@/hooks/users/useFollow";
@@ -25,8 +26,11 @@ import UserReviewsSection from "@/components/ui/profile/sections/reviews/UserRev
 import UserListsSection from "@/components/ui/profile/sections/lists/UserListsSection";
 import UserRestaurantsSection from "@/components/ui/profile/sections/restaurants/UserRestaurantsSection";
 import ScheduledMealsSection from "@/components/ui/profile/sections/meals/ScheduledMealsSection";
-import UserLoadingPage from "./loading";
+import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton";
+import ErrorState from "@/components/ui/ErrorState";
+import EmptyState from "@/components/ui/EmptyState";
 import Icon from '@/components/ui/icons/Icon';
+import { logError } from '@/utils/logger';
 
 const TABS = ["reviews", "lists", "restaurants", "meals", "activity"] as const;
 const viewSchema = { tab: choiceField("tab", TABS, "reviews") };
@@ -34,7 +38,6 @@ const viewSchema = { tab: choiceField("tab", TABS, "reviews") };
 const UserProfilePage = () => {
   const { t, lang } = useLanguage();
   const { user, loading: authLoading } = useAuthUser();
-  const router = useRouter();
   const params = useParams();
   const userId = params.id as string;
 
@@ -42,8 +45,12 @@ const UserProfilePage = () => {
   const [copySuccess, setCopySuccess] = useState(false);
   const totalMeals = useMealsCount();
 
-  const { profile, loading, error } = useUserProfile(userId);
+  const { profile, loading, error, notFound, refetch } = useUserProfile(userId);
   useProfileRestaurants(userId);
+
+  useEffect(() => {
+    if (error) logError('Profile load failed', error);
+  }, [error]);
 
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
@@ -120,19 +127,40 @@ const UserProfilePage = () => {
   };
 
   // Loading
-  if (authLoading || (loading && !profile)) return <UserLoadingPage />;
+  if (authLoading || (loading && !profile)) return <ProfileSkeleton />;
 
   // Error
-  if (error || !profile) {
+  if (error && !notFound) {
     return (
       <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
-        <div className="text-center max-w-sm">
-          <Icon name="alerta-circulo" className="h-12 w-12 text-red-400/60 mx-auto" />
-          <h1 className="text-xl font-bold text-white/70 mt-4">{error || t("Perfil não encontrado")}</h1>
-          <button onClick={() => router.push("/restaurants")} className="mt-4 px-5 py-2.5 bg-purple-500/15 text-purple-400 rounded-xl hover:bg-purple-500/25 transition-colors text-sm font-medium">
-            {t("Explorar Restaurantes")}
-          </button>
-        </div>
+        <ErrorState
+          title={t("Não conseguimos carregar o perfil")}
+          description={t("Verifica a ligação e tenta de novo.")}
+          onRetry={refetch}
+          backHref="/restaurants"
+          backLabel={t("Explorar Restaurantes")}
+        />
+      </div>
+    );
+  }
+
+  // Not found
+  if (notFound || !profile) {
+    return (
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
+        <EmptyState
+          mascot="triste"
+          title={t("Perfil não encontrado")}
+          description={t("Este perfil não existe ou está privado.")}
+          action={
+            <Link
+              href="/restaurants"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition-colors"
+            >
+              {t("Explorar Restaurantes")}
+            </Link>
+          }
+        />
       </div>
     );
   }

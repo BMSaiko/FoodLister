@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { AdminTableSkeleton } from '@/components/skeletons/AdminListSkeleton';
 
 export default function AdminListsPage() {
   usePageTitle("Admin · Listas - FoodLister");
@@ -46,6 +47,17 @@ export default function AdminListsPage() {
 
   const totalPages = Math.ceil(total / limit);
 
+  if (loading) {
+    return (
+      <AdminTableSkeleton
+        title="Listas"
+        searchPlaceholder="Pesquisar listas..."
+        searchValue={search}
+        columns={["Nome", "Criador", "Visibilidade", "Data", "Ações"]}
+      />
+    );
+  }
+
   return (
     <div className="space-y-6">
       <h1 className="text-2xl font-bold text-foreground">Listas</h1>
@@ -69,9 +81,7 @@ export default function AdminListsPage() {
             </tr>
           </thead>
           <tbody>
-            {loading ? (
-              <tr><td className="p-6 text-foreground-muted" colSpan={5}>A carregar...</td></tr>
-            ) : lists.length === 0 ? (
+            {lists.length === 0 ? (
               <tr><td className="p-6 text-foreground-muted" colSpan={5}>Nenhuma lista encontrada.</td></tr>
             ) : lists.map((l) => (
               <tr key={l.id} className="border-b border-white/5">

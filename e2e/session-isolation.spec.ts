@@ -79,7 +79,7 @@ async function visitWithin(page: Page, path: string) {
 }
 
 async function signOutFromMenu(page: Page) {
-  await page.getByRole('button', { name: 'Menu do usuário' }).click();
+  await page.getByRole('button', { name: 'Menu do utilizador' }).click();
   await page.getByRole('button', { name: 'Sair' }).click();
   await page.waitForURL((url) => url.pathname === '/');
   await expect(page.getByRole('link', { name: 'Entrar' }).first()).toBeVisible();
@@ -91,7 +91,7 @@ async function signInFromForm(page: Page, user: FixtureUser) {
   await page.locator('#password').fill('fixture-password');
   await page.locator('form button[type="submit"]').click();
   await page.waitForURL((url) => url.pathname === '/restaurants');
-  await expect(page.getByRole('button', { name: 'Menu do usuário' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Menu do utilizador' })).toBeVisible();
 }
 
 const legacyKeys = (page: Page) =>

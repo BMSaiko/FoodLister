@@ -33,6 +33,7 @@ interface UsePaginatedRestaurantsReturn {
   error: string | null;
   hasNext: boolean;
   total: number;
+  reload: () => void;
   loadMore: () => void;
   reshuffle: () => void;
 }
@@ -101,7 +102,7 @@ export function usePaginatedRestaurants(options: UsePaginatedRestaurantsOptions 
   const queryKey = queryKeys.public("restaurants", sortBy, request(1));
 
   const {
-    data, error, isPending, isFetching, isFetchingNextPage, hasNextPage, fetchNextPage,
+    data, error, isPending, isFetching, isFetchingNextPage, hasNextPage, fetchNextPage, refetch,
   } = useInfiniteQuery({
     queryKey,
     staleTime: STALE_TIME.public,
@@ -141,6 +142,7 @@ export function usePaginatedRestaurants(options: UsePaginatedRestaurantsOptions 
     error: error && !data ? error.message : null,
     hasNext: hasNextPage,
     total: pages?.at(-1)?.total ?? 0,
+    reload: refetch,
     loadMore,
     reshuffle,
   };

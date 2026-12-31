@@ -299,8 +299,16 @@ code, pre {
 .tab-bar-enter[data-entered] { animation: tab-bar-enter 0.3s cubic-bezier(0.16, 1, 0.3, 1) 0.5s backwards; }
 .progress-fill { animation: progress-fill 1.5s cubic-bezier(0.32, 0.72, 0, 1); }
 
+@keyframes page-enter {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.page-enter { animation: page-enter 0.2s cubic-bezier(0.16, 1, 0.3, 1); }
+
 @media (prefers-reduced-motion: reduce) {
   .fab-enter, .reveal[data-revealed], .tab-bar-enter[data-entered] { animation: none; }
+  .page-enter { animation-duration: 0.15s; }
 }
 
 ::-webkit-scrollbar { width: 6px; }
@@ -860,3 +868,14 @@ code, pre {
 .Toastify__toast--error { border-color: rgba(248, 113, 113, 0.4); }
 .Toastify__toast--info, .Toastify__toast--warning { border-color: rgba(245, 158, 11, 0.4); }
 .Toastify__close-button { color: rgba(255, 255, 255, 0.5); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

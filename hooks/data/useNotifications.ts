@@ -90,7 +90,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     return `/api/notifications?${params.toString()}`;
   }, [limit, unreadOnly, typeKey]);
 
-  const { data, isFetching, refetch } = useQuery<NotificationsCache>({
+  const { data, error: queryError, isFetching, refetch } = useQuery<NotificationsCache>({
     queryKey,
     enabled: Boolean(user),
     queryFn: async ({ signal }) => {
@@ -305,11 +305,17 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     previewDeleteAction({ id: notificationId });
   }, [previewDeleteAction]);
 
+  const queryErrorMessage = queryError
+    ? queryError instanceof Error
+      ? queryError.message
+      : 'Erro ao carregar notificações'
+    : null;
+
   return {
     notifications,
     unreadCount,
     loading: isFetching,
-    error,
+    error: queryErrorMessage ?? error,
     fetchNotifications,
     markAsRead,
     markAllAsRead,

@@ -12,7 +12,9 @@ import Link from "next/link";
 import { toast } from "react-toastify";
 import { useShare } from "@/hooks/utilities/useShare";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
-import Skeleton from "@/components/ui/Skeleton";
+import ErrorState from "@/components/ui/ErrorState";
+import EmptyState from "@/components/ui/EmptyState";
+import ListDetailSkeleton from "@/components/skeletons/ListDetailSkeleton";
 import ListSidePanel from "@/components/ui/lists/ListSidePanel";
 import dynamic from "next/dynamic";
 
@@ -50,7 +52,7 @@ export default function ListDetails() {
   const highlightCommentId = searchParams?.get('comment') || undefined;
   const router = useRouter();
   const { t } = useLanguage();
-  const { list, restaurants: listed, userRole, loading, dropRestaurant } = useListDetail(id);
+  const { list, restaurants: listed, userRole, status, dropRestaurant, reload } = useListDetail(id);
 usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
   const [applied, setApplied] = useState<{ listId: string; restaurants: ListRestaurant[] } | null>(null);
   const restaurants = applied?.listId === id ? applied.restaurants : listed;
@@ -184,32 +186,48 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     };
   }, [restaurants]);
 
-  if (loading) {
+  if (status === 'loading') {
+    return (
+      <ErrorBoundary pageName="ListDetails">
+        <ListDetailSkeleton />
+      </ErrorBoundary>
+    );
+  }
+
+  if (status === 'error') {
     return (
       <ErrorBoundary pageName="ListDetails">
         <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="animate-pulse h-[40dvh] rounded-3xl bg-white/[0.04] mb-6" />
-            <div className="animate-pulse h-20 rounded-2xl bg-white/[0.04] mb-6" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(6)].map((_, i) => <Skeleton key={i} variant="restaurant-card" />)}
-            </div>
-          </div>
+          <ErrorState
+            title={t('Não conseguimos carregar a lista')}
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={reload}
+            backHref="/lists"
+            backLabel="Voltar às listas"
+          />
         </div>
       </ErrorBoundary>
     );
   }
 
-  if (!list) {
+  if (status === 'notFound' || !list) {
     return (
       <ErrorBoundary pageName="ListDetails">
         <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
-          <div className="min-h-[60dvh] flex items-center justify-center">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-white/60 mb-4">{t("Lista não encontrada")}</h2>
-              <Link href="/lists" className="text-amber-400 hover:text-amber-300 transition-colors">{t("Voltar as listas")}</Link>
-            </div>
-          </div>
+          <EmptyState
+            mascot="triste"
+            title={t('Lista não encontrada')}
+            description="Esta lista não existe ou foi removida."
+            action={
+              <Link
+                href="/lists"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-colors"
+              >
+                <Icon name="seta-esq" className="h-4 w-4" />
+                {t('Voltar às listas')}
+              </Link>
+            }
+          />
         </div>
       </ErrorBoundary>
     );

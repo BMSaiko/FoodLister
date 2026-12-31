@@ -13,6 +13,8 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
 import { useOffScreenCards } from '@/hooks/ui/useOffScreenCards';
 import { choiceField, textField, useUrlState } from '@/hooks/navigation/useUrlState';
+import ListsSkeleton, { ListsGridSkeleton } from '@/components/skeletons/ListsSkeleton';
+import EmptyState from '@/components/ui/EmptyState';
 
 const likesOf = (l) => {
   const lc = l.like_count;
@@ -81,7 +83,8 @@ function ListGrid({ lists, restored, userId, onDelete }) {
 }
 
 function ListsContent() {
-  const { user } = useAuthUser();
+  const { user, loading: authLoading } = useAuthUser();
+  const signedIn = authLoading || Boolean(user);
   const { t } = useLanguage();
   const SORTS = {
     recent: { label: t('Mais recentes'), fn: sortFns.recent },
@@ -160,14 +163,14 @@ function ListsContent() {
                 <h1 className="text-3xl md:text-4xl font-extrabold text-[var(--foreground)] tracking-tighter leading-tight">
                   {searchQuery
                     ? t('Resultados para "{q}"', { q: searchQuery })
-                    : user
+                    : signedIn
                       ? t('As Tuas Listas')
                       : t('Listas públicas')}
                 </h1>
-                <p className="text-[var(--foreground-secondary)] mt-1.5">
+                <p className="text-[var(--foreground-secondary)] mt-1.5 min-h-[2lh] sm:min-h-0">
                   {searchQuery
                     ? t('{count} lista(s) encontrada(s)', { count: filteredLists.length })
-                    : user
+                    : signedIn
                       ? t('Organiza os teus restaurantes em listas personalizadas')
                       : t('Restaurantes organizados pela comunidade')}
                 </p>
@@ -202,16 +205,7 @@ function ListsContent() {
 
             {/* Grid */}
             {loading ? (
-              <div className={GRID_CLASS} aria-busy="true">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="grid gap-3.5 animate-pulse">
-                    <div className="aspect-[16/10] rounded-2xl bg-white/[0.06]" />
-                    <div className="h-3.5 w-[30%] rounded bg-white/[0.06]" />
-                    <div className="h-5 w-3/4 rounded bg-white/[0.06]" />
-                    <div className="h-3 w-[55%] rounded bg-white/[0.06]" />
-                  </div>
-                ))}
-              </div>
+              <ListsGridSkeleton />
             ) : error ? (
               <div className="text-center py-20" role="alert">
                 <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">{t('Não foi possível carregar as listas')}</h2>
@@ -228,35 +222,25 @@ function ListsContent() {
             ) : gridLists.length > 0 ? (
               <ListGrid lists={gridLists} restored={restored} userId={user?.id} onDelete={removeList} />
             ) : (
-              <div className="text-center py-20">
-                <div className="w-20 h-20 rounded-full bg-amber-500/10 flex items-center justify-center mx-auto mb-6 empty-state-icon">
-                  {searchQuery ? (
-                    <Icon name="pesquisa" className="w-8 h-8 text-amber-400" />
-                  ) : (
-                    <Icon name="lista-ok" className="w-8 h-8 text-amber-400" />
-                  )}
-                </div>
-                <h2 className="text-2xl font-bold text-[var(--foreground)] mb-3">
-                  {searchQuery ? t('Sem resultados') : user ? t('Nenhuma lista criada') : t('Ainda não há listas públicas')}
-                </h2>
-                <p className="text-[var(--foreground-secondary)] mb-6 max-w-md mx-auto">
-                  {searchQuery
-                    ? t('Não encontramos listas que correspondam a "{q}".', { q: searchQuery })
-                    : user
-                      ? t('Cria a tua primeira lista para organizar os teus restaurantes favoritos.')
-                      : t('Quando alguém criar uma lista pública, ela aparece aqui.')}
-                </p>
-                {searchQuery ? (
+              <EmptyState
+                mascot={searchQuery ? 'a-pensar' : 'a-dormir'}
+                title={searchQuery ? t('Sem resultados') : user ? t('Ainda não tens listas') : t('Ainda não há listas públicas')}
+                description={searchQuery
+                  ? t('Não encontramos listas que correspondam a "{q}".', { q: searchQuery })
+                  : user
+                    ? t('Cria a tua primeira lista para organizar os teus restaurantes favoritos.')
+                    : t('Quando alguém criar uma lista pública, ela aparece aqui.')}
+                action={searchQuery ? (
                   <Link href="/lists" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
                     {t('Limpar pesquisa')}
                   </Link>
                 ) : user ? (
                   <Link href="/lists/create" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
                     <Icon name="mais" className="w-4 h-4" />
-                    {t('Criar Nova Lista')}
+                    {t('Criar lista')}
                   </Link>
                 ) : null}
-              </div>
+              />
             )}
 
             {splitting && othersLists.length > 0 && (
@@ -286,7 +270,7 @@ function ListsContent() {
 export default function ListsPage() {
   usePageTitle("Listas - FoodLister");
   return (
-    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+    <Suspense fallback={<ListsSkeleton />}>
       <ListsContent />
     </Suspense>
   );

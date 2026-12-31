@@ -6,7 +6,7 @@ import EmptyState from "@/components/ui/EmptyState";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/contexts";
 import { localeForLang } from "@/libs/languages";
-import ToviLoader from "@/components/loading/ToviLoader";
+import MealsSkeleton, { MealsAgendaSkeleton } from "@/components/skeletons/MealsSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 import { useMeals } from "@/hooks/data/useMeals";
 import { ANONYMOUS_VIEWER } from "@/libs/query/keys";
@@ -127,7 +127,7 @@ function MealsContent() {
     [meals, role, today]
   );
 
-  if (viewerId === undefined) return null;
+  if (viewerId === undefined) return <MealsSkeleton />;
 
   if (viewerId === ANONYMOUS_VIEWER) {
     return (
@@ -154,9 +154,7 @@ function MealsContent() {
         </div>
 
         {loading ? (
-          <div className="flex items-center justify-center py-16" role="status">
-            <ToviLoader size="sm" />
-          </div>
+          <MealsAgendaSkeleton />
         ) : error ? (
           <div className="flex flex-col items-center text-center gap-3 py-14" role="alert">
             <Icon name="erro-circulo" className="h-8 w-8 text-red-400" />
@@ -194,12 +192,16 @@ function MealsContent() {
             </div>
 
             {groups.length === 0 ? (
-              <div className="flex flex-col items-center gap-3 py-12 text-center">
-                <p className="text-white/50 text-sm">{t("Nenhuma refeição nesta vista.")}</p>
-                <button type="button" onClick={() => setView({ role: "all" })} className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">
-                  {t("Ver todas")}
-                </button>
-              </div>
+              <EmptyState
+                mascot="a-pensar"
+                title={t("Sem resultados com estes filtros")}
+                description={t("Nenhuma refeição corresponde ao filtro escolhido.")}
+                action={
+                  <button type="button" onClick={() => setView({ role: "all" })} className="inline-flex items-center justify-center min-h-11 px-5 rounded-xl bg-[var(--primary)] text-white text-sm font-medium hover:bg-[var(--primary-hover)] transition-colors">
+                    {t("Ver todas")}
+                  </button>
+                }
+              />
             ) : (
               groups.map((g) => (
                 <section key={g.key}>
@@ -225,7 +227,7 @@ function MealsContent() {
 
 export default function MealsPage() {
   return (
-    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+    <Suspense fallback={<MealsSkeleton />}>
       <MealsContent />
     </Suspense>
   );

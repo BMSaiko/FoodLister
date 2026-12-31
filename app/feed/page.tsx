@@ -1,16 +1,18 @@
 "use client";
 
-import React from "react";
+import React, { useEffect } from "react";
 import Link from "next/link";
 import SmartImage from "@/components/ui/common/SmartImage";
 import EmptyState from "@/components/ui/EmptyState";
+import ErrorState from "@/components/ui/ErrorState";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { useFeed, type FeedItem } from "@/hooks/data/useFeed";
 import { useInfiniteScroll } from "@/hooks/ui/useInfiniteScroll";
-import ToviLoader from "@/components/loading/ToviLoader";
 import Icon from "@/components/ui/icons/Icon";
+import FeedSkeleton, { FeedCardSkeleton } from "@/components/skeletons/FeedSkeleton";
 import { formatTimeAgo } from "@/utils/formatters";
 import { useLanguage } from "@/contexts";
+import { logError } from "@/utils/logger";
 
 const TYPE_META = {
   review: { icon: "estrela" },
@@ -92,21 +94,6 @@ function FeedCard({ item }: { item: FeedItem }) {
   );
 }
 
-function CardSkeleton({ media }: { media?: boolean }) {
-  return (
-    <div className="animate-pulse rounded-2xl border border-white/[0.08] bg-[var(--card-bg)] px-4 py-3.5" aria-hidden="true">
-      <div className="flex gap-3">
-        <div className="h-10 w-10 rounded-full bg-white/[0.06]" />
-        <div className="flex-1 space-y-2 pt-1">
-          <div className="h-3 rounded bg-white/[0.06]" />
-          <div className="h-3 w-2/5 rounded bg-white/[0.06]" />
-        </div>
-      </div>
-      {media && <div className="mt-3 h-40 rounded-xl bg-white/[0.05]" />}
-    </div>
-  );
-}
-
 export default function FeedPage() {
   const { t } = useLanguage();
   usePageTitle("Feed");
@@ -123,6 +110,14 @@ export default function FeedPage() {
 
   const fatal = !!error && !loading && items.length === 0;
 
+  useEffect(() => {
+    if (error) logError('Feed load failed', error);
+  }, [error]);
+
+  if (loading && items.length === 0) {
+    return <FeedSkeleton />;
+  }
+
   return (
     <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
       <div className="mx-auto max-w-3xl px-4 py-8">
@@ -135,16 +130,11 @@ export default function FeedPage() {
         </div>
 
         {fatal ? (
-          <EmptyState
-            mascot="triste"
-            title={t("Não conseguimos carregar o feed")}
-            description={t("Erro ao carregar atividade: {error}", { error: error ?? "" })}
-            action={<button onClick={reload} className="inline-flex items-center justify-center gap-2 rounded-xl bg-[var(--primary)] px-5 text-sm font-medium text-white transition-colors hover:bg-[var(--primary-hover)]">{t("Tentar novamente")}</button>}
+          <ErrorState
+            title={t('Não conseguimos carregar o feed')}
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={reload}
           />
-        ) : loading && items.length === 0 ? (
-          <div className="flex items-center justify-center py-12" role="status" aria-label={t("A carregar")}>
-            <ToviLoader size="sm" />
-          </div>
         ) : items.length === 0 ? (
           <EmptyState
             mascot="a-dormir"
@@ -164,16 +154,16 @@ export default function FeedPage() {
 
             {loadingMore && (
               <div className="mt-3.5 grid gap-3.5">
-                <CardSkeleton />
-                <CardSkeleton media />
+                <FeedCardSkeleton />
+                <FeedCardSkeleton media />
               </div>
             )}
 
             {error && (
               <div role="alert" className="mt-4 rounded-xl border border-[var(--error)]/30 bg-[var(--error)]/10 p-3 text-center text-sm text-[var(--error)]">
-                {t("Erro ao carregar atividade: {error}", { error })}
+                {t('Não foi possível carregar mais atividade.')}
                 <button onClick={loadMore} className="mt-2 flex min-h-[44px] w-full items-center justify-center rounded-xl border border-white/[0.08] text-[var(--primary)] hover:border-[var(--primary)]/50">
-                  {t("Tentar novamente")}
+                  {t("Tentar de novo")}
                 </button>
               </div>
             )}

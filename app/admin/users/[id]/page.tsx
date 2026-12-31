@@ -6,7 +6,7 @@ import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import Link from 'next/link';
 import ConfirmModal from '@/components/admin/ConfirmModal';
 import { useState } from 'react';
-import ToviLoader from "@/components/loading/ToviLoader";
+import AdminUserDetailSkeleton from "@/components/skeletons/AdminUserDetailSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 
 interface UserDetailPageProps {
@@ -35,11 +35,7 @@ export default function UserDetailPage({ params }: UserDetailPageProps) {
   };
 
   if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-[60vh]">
-        <ToviLoader size="sm" />
-      </div>
-    );
+    return <AdminUserDetailSkeleton />;
   }
 
   if (error || !user) {

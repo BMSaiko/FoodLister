@@ -15,23 +15,14 @@ import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import { hasReviews } from "@/libs/restaurantRating";
-import ToviLoader from "@/components/loading/ToviLoader";
-import { thumbFor, toviFor } from "@/utils/restaurantThumb";
 import { useLanguage } from "@/contexts";
-
-function MapLoading() {
-  const { t } = useLanguage();
-  return (
-    <div className="h-full bg-[var(--background)] flex flex-col items-center justify-center">
-      <ToviLoader size="sm" />
-      <p className="text-[11px] text-white/50 mt-3">{t("A carregar mapa...")}</p>
-    </div>
-  );
-}
+import { thumbFor, toviFor } from "@/utils/restaurantThumb";
+import ErrorState from "@/components/ui/ErrorState";
+import { logError } from "@/utils/logger";
 
 const RestaurantMap = dynamic(() => import("@/components/ui/RestaurantMap/RestaurantMap"), {
   ssr: false,
-  loading: () => <MapLoading />,
+  loading: () => <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />,
 });
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300";
@@ -45,6 +36,10 @@ function MapContent() {
   const { t } = useLanguage();
   usePageTitle("Mapa - FoodLister");
   const { restaurants, loading, error, refetch } = useAllRestaurants();
+
+  useEffect(() => {
+    if (error) logError('Map load failed', error);
+  }, [error]);
   const [sheet, setSheet] = useState<Sheet>(1);
   const [{ search: searchQuery }, setSearch] = useUrlState(searchSchema);
   const [searchVersion, setSearchVersion] = useState(0);
@@ -121,13 +116,14 @@ function MapContent() {
         {/* Mapa a toda a largura */}
         <div className="absolute inset-0">
           {loading ? (
-            <div className="h-full bg-[var(--background-secondary)] flex items-center justify-center">
-              <ToviLoader size="sm" />
-            </div>
+            <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />
           ) : error ? (
-            <div className="h-full flex flex-col items-center justify-center gap-3" role="alert">
-              <p className="text-red-400 text-sm">{t("Erro ao carregar mapa:")} {error}</p>
-              <button onClick={refetch} className={retryBtn}>{t("Tentar novamente")}</button>
+            <div className="h-full flex items-center justify-center">
+              <ErrorState
+                title={t('Não conseguimos carregar o mapa')}
+                description="Verifica a tua ligação e tenta de novo."
+                onRetry={refetch}
+              />
             </div>
           ) : (
             <RestaurantMap
@@ -214,8 +210,8 @@ function MapContent() {
                 ))
               ) : error ? (
                 <div className="p-2" role="alert">
-                  <p className="text-sm text-red-400 mb-2">{t("Erro:")} {error}</p>
-                  <button onClick={refetch} className={retryBtn}>{t("Tentar novamente")}</button>
+                  <p className="text-sm text-white/60 mb-2">{t('Não foi possível carregar os restaurantes.')}</p>
+                  <button onClick={refetch} className={retryBtn}>{t('Tentar de novo')}</button>
                 </div>
               ) : nearbyStatus ? (
                 <p className="text-sm text-white/60 p-2">{nearby.loading ? t("A localizar...") : nearby.error}</p>

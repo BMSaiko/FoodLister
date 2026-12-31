@@ -8,10 +8,15 @@ import Link from 'next/link';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import AdminMarketingSkeleton from '@/components/skeletons/AdminMarketingSkeleton';
 
 export default function AdminMarketingPage() {
   usePageTitle("Admin · Marketing - FoodLister");
   const { data, loading, error, refresh } = useMarketingAnalytics();
+
+  if (loading && !data) {
+    return <AdminMarketingSkeleton />;
+  }
 
   return (
     <ErrorBoundary pageName="Marketing">

@@ -39,16 +39,21 @@ function run(body: string): Record<string, string> {
   return map;
 }
 
+const userIds = (n: number) =>
+  Array.from({ length: n }, (_, i) => `00000000-0000-0000-0000-00000000000${i + 1}`);
+
+const inList = (ids: string[]) => ids.map((id) => `'${id}'`).join(', ');
+
 const users = (n: number) =>
-  Array.from({ length: n }, (_, i) =>
-    `INSERT INTO auth.users (id, email) VALUES ('00000000-0000-0000-0000-00000000000${i + 1}', 'u${i + 1}@teste.local');`,
-  ).join('\n');
+  userIds(n)
+    .map((id, i) => `INSERT INTO auth.users (id, email) VALUES ('${id}', 'u${i + 1}@teste.local');`)
+    .join('\n');
 
 const release = (v: string) =>
   `INSERT INTO public.release_notes (version, released_at, title) VALUES ('${v}', '2026-11-27', 'Versão ${v}');`;
 
-const count = (v: string) =>
-  `SELECT 'n=' || count(*) FROM public.notifications WHERE type = 'release' AND link = '/novidades/${v}' AND user_id::text LIKE '00000000-0000-0000-0000-%';`;
+const count = (v: string, ids: string[]) =>
+  `SELECT 'n=' || count(*) FROM public.notifications WHERE type = 'release' AND link = '/novidades/${v}' AND user_id IN (${inList(ids)});`;
 
 const describeDb = containerUp() ? describe : describe.skip;
 
@@ -63,9 +68,10 @@ describeDb('notify_release (fan-out em release_notes)', () => {
       INSERT INTO public.notification_preferences (user_id, system_updates)
         VALUES ('00000000-0000-0000-0000-000000000003', false);
       ${release('9.9.1')}
-      ${count('9.9.1')}
+      ${count('9.9.1', userIds(3))}
       SELECT 'campos=' || count(*) FROM public.notifications
-        WHERE type = 'release' AND link = '/novidades/9.9.1' AND user_id::text LIKE '00000000-0000-0000-0000-%' AND title <> '' AND message = 'Versão 9.9.1' AND read = false;
+        WHERE type = 'release' AND link = '/novidades/9.9.1' AND title <> '' AND message = 'Versão 9.9.1' AND read = false
+          AND user_id IN (${inList(userIds(3))});
     `);
     expect(r.n).toBe('2');
     expect(r.campos).toBe('2');
@@ -77,7 +83,7 @@ describeDb('notify_release (fan-out em release_notes)', () => {
       ${release('9.9.2')}
       DELETE FROM public.release_notes WHERE version = '9.9.2';
       ${release('9.9.2')}
-      ${count('9.9.2')}
+      ${count('9.9.2', userIds(2))}
     `);
     expect(r.n).toBe('2');
   });
@@ -98,7 +104,7 @@ describeDb('notify_release (fan-out em release_notes)', () => {
       ALTER TABLE public.notifications ADD CONSTRAINT forcar_falha CHECK (false) NOT VALID;
       ${release('9.9.4')}
       SELECT 'release=' || count(*) FROM public.release_notes WHERE version = '9.9.4';
-      ${count('9.9.4')}
+      ${count('9.9.4', userIds(2))}
     `);
     expect(r.release).toBe('1');
     expect(r.n).toBe('0');

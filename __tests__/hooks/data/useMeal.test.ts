@@ -52,6 +52,54 @@ describe('useMeal', () => {
     const { result } = setup();
     await waitFor(() => expect(result.current.loading).toBe(false));
     expect(result.current.meal).toBeNull();
+    expect(result.current.status).toBe('notFound');
+  });
+
+  it('reports a server failure as error, not as not found', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith('/api/meals/scheduled') ? reply(200, { data: [] }) : reply(500, {})
+    );
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.meal).toBeNull();
+    expect(result.current.status).toBe('error');
+  });
+
+  it('reports a forbidden meal as not found, not as error', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith('/api/meals/scheduled') ? reply(200, { data: [] }) : reply(403, {})
+    );
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.meal).toBeNull();
+    expect(result.current.status).toBe('notFound');
+  });
+
+  it('reports an expired session as not found', async () => {
+    fetchMock.mockResolvedValue(reply(401, {}));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.meal).toBeNull();
+    expect(result.current.status).toBe('notFound');
+  });
+
+  it('reports a network failure as error', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    const { result } = setup();
+    await waitFor(() => expect(result.current.loading).toBe(false));
+    expect(result.current.status).toBe('error');
+  });
+
+  it('recovers through retry after a server failure', async () => {
+    fetchMock.mockImplementation(async (url: string) =>
+      url.startsWith('/api/meals/scheduled') ? reply(200, { data: [] }) : reply(500, {})
+    );
+    const { result } = setup();
+    await waitFor(() => expect(result.current.status).toBe('error'));
+    fetchMock.mockResolvedValue(reply(200, { data: meal }));
+    await act(() => result.current.reload());
+    await waitFor(() => expect(result.current.status).toBe('ready'));
+    expect(result.current.meal).toEqual(meal);
   });
 
   it('keeps showing an edited meal while it is confirmed', async () => {

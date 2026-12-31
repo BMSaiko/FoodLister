@@ -11,7 +11,7 @@ import Link from "next/link";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import FormSection from "@/components/ui/common/FormSection";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import ToviLoader from "@/components/loading/ToviLoader";
+import SettingsSkeleton from "@/components/skeletons/SettingsSkeleton";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 
@@ -133,13 +133,7 @@ export default function ProfileSettingsPage() {
   // Loading
   // Só no carregamento inicial: guardar/carregar imagem não pode desmontar o formulário
   if (authLoading || (profileLoading && !profile)) {
-    return (
-      <div className="min-h-page bg-[var(--background)] flex items-center justify-center">
-        <div className="text-center">
-          <ToviLoader size="md" rotateMessages />
-        </div>
-      </div>
-    );
+    return <SettingsSkeleton />;
   }
 
   if (!user) return null;

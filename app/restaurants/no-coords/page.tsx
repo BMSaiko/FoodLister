@@ -3,9 +3,12 @@
 import React from "react";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 import { useLanguage } from '@/contexts/LanguageContext';
+import { logError } from '@/utils/logger';
 
 interface NoCoordsRestaurant {
   id: string;
@@ -21,19 +24,29 @@ export default function NoCoordsPage() {
   const [restaurants, setRestaurants] = React.useState<NoCoordsRestaurant[]>([]);
   const [loading, setLoading] = React.useState(true);
   const [error, setError] = React.useState<string | null>(null);
+  const [reloadKey, setReloadKey] = React.useState(0);
 
   React.useEffect(() => {
+    let cancelled = false;
     fetch(withRestaurantsVersion("/api/restaurants/no-coords"))
-      .then((r) => r.json())
+      .then(async (r) => {
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        return r.json();
+      })
       .then((data) => {
+        if (cancelled) return;
         setRestaurants(data.restaurants || []);
+        setError(null);
         setLoading(false);
       })
       .catch((err) => {
+        if (cancelled) return;
         setError(err.message);
+        logError('No-coords load failed', err);
         setLoading(false);
       });
-  }, []);
+    return () => { cancelled = true; };
+  }, [reloadKey]);
 
   return (
     <main className="min-h-page bg-[var(--background)]">
@@ -54,13 +67,24 @@ export default function NoCoordsPage() {
         )}
 
         {error && (
-          <p className="text-red-400 text-sm">{t("Erro ao carregar:")} {error}</p>
+          <ErrorState
+            title={t('Não conseguimos carregar os restaurantes')}
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
         )}
 
         {!loading && !error && restaurants.length === 0 && (
-          <div className="text-center py-12 text-white/30">
-            {t("Todos os restaurantes têm coordenadas! 🎉")}
-          </div>
+          <EmptyState
+            mascot="a-celebrar"
+            title={t('Todos os restaurantes têm coordenadas')}
+            description="Não há restaurantes por aqui — volta mais tarde."
+            action={
+              <Link href="/restaurants" className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors">
+                {t('Ver restaurantes')}
+              </Link>
+            }
+          />
         )}
 
         {!loading && !error && restaurants.length > 0 && (

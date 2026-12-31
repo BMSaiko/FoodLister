@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAdminRestaurants } from '@/hooks/admin/useAdminRestaurants';
 import RestaurantsTable from '@/components/admin/RestaurantsTable';
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { AdminCardsSkeleton } from '@/components/skeletons/AdminListSkeleton';
 
 export default function AdminRestaurantsPage() {
   usePageTitle("Admin · Restaurantes - FoodLister");
@@ -11,6 +12,16 @@ export default function AdminRestaurantsPage() {
   const [search, setSearch] = useState('');
   const { restaurants, total, loading, error, refresh } = useAdminRestaurants(page, 20, search);
   const totalPages = Math.ceil(total / 20);
+
+  if (loading) {
+    return (
+      <AdminCardsSkeleton
+        title="Restaurantes"
+        searchPlaceholder="Pesquisar restaurantes..."
+        searchValue={search}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -24,7 +35,7 @@ export default function AdminRestaurantsPage() {
         className="w-full max-w-sm px-4 py-2 rounded-lg border text-sm mb-4 bg-[var(--card-bg)] border-white/10 text-foreground placeholder:text-foreground-muted"
       />
       <div className="rounded-xl border border-white/10 bg-card">
-        {loading ? <p className="p-6 text-foreground-muted">A carregar...</p> : <RestaurantsTable restaurants={restaurants} onDeleted={refresh} />}
+        <RestaurantsTable restaurants={restaurants} onDeleted={refresh} />
       </div>
       {totalPages > 1 && (
         <div className="flex justify-center gap-2">

@@ -12,9 +12,14 @@ import { DEFAULT_RESTAURANT_FILTERS, type RestaurantFilterState } from "@/hooks/
 import { useCuisineOptions } from "@/hooks/restaurants/useCuisineOptions";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
+import { RouletteGridPlaceholder } from '@/components/skeletons/RouletteSkeleton';
+import ErrorState from '@/components/ui/ErrorState';
+import EmptyState from '@/components/ui/EmptyState';
+import Link from "next/link";
 import Icon from '@/components/ui/icons/Icon';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 import { useLanguage } from "@/contexts";
+import { logError } from '@/utils/logger';
 
 interface Restaurant {
   id: string;
@@ -46,6 +51,8 @@ export default function RoulettePage() {
   const [userLists, setUserLists] = useState<UserList[]>([]);
   const [listCache, setListCache] = useState<Record<string, Restaurant[]>>({});
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState(false);
+  const [reloadKey, setReloadKey] = useState(0);
   const [listLoading, setListLoading] = useState<string | null>(null);
   const [showRoulette, setShowRoulette] = useState(false);
   const [source, setSource] = useState<"all" | string>("all");
@@ -69,7 +76,7 @@ export default function RoulettePage() {
           const data = await res.json();
           setUserLists(data.lists || []);
         }
-      } catch (e) { console.error("Error fetching lists:", e); }
+      } catch (e) { logError('Roulette lists fetch failed', e); }
     }
     fetchLists();
     return () => { cancelled = true; };
@@ -89,13 +96,22 @@ export default function RoulettePage() {
           const data = await res.json();
           setAllRestaurants(data.restaurants || []);
           setTotalCount(data.pagination?.total || 0);
+          setLoadError(false);
+        } else {
+          setLoadError(true);
+          logError('Roulette restaurants fetch failed', new Error(`HTTP ${res.status}`));
         }
-      } catch (e) { console.error("Error fetching data:", e); }
+      } catch (e) {
+        if (!cancelled) {
+          setLoadError(true);
+          logError('Roulette restaurants fetch failed', e);
+        }
+      }
       finally { if (!cancelled) setLoading(false); }
     }
     fetchRestaurants();
     return () => { cancelled = true; };
-  }, [serverMode, filters]);
+  }, [serverMode, filters, reloadKey]);
 
   // Fetch restaurants for a specific list when selected
   const fetchListRestaurants = useCallback(async (listId: string) => {
@@ -150,6 +166,7 @@ export default function RoulettePage() {
     if (source === "all") return allRestaurants;
     return listCache[source] || [];
   }, [source, allRestaurants, listCache]);
+  const hasSourceData = serverMode || sourceRestaurants.length > 0;
 
   // ponytail: "all" filters on the server; lists/nearby keep the client-mode RestaurantFilters
   const baseForFilter = nearbyActive ? (nearby.restaurants as unknown as Restaurant[]) : sourceRestaurants;
@@ -176,11 +193,11 @@ export default function RoulettePage() {
         <div className="p-4 rounded-3xl bg-white/[0.02] border border-white/[0.06] mb-8 space-y-4">
           {/* Source selector */}
           <div>
-            <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">{t("Fonte")}</span>
-            <div className="flex flex-wrap gap-2">
+            <span className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-2 block">{t('Fonte')}</span>
+            <div className="flex gap-2 overflow-x-auto" style={{ scrollbarWidth: "none" }}>
               <button
                 onClick={() => handleSourceChange("all")}
-                className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
+                className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
                   source === "all"
                     ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/25"
                     : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"
@@ -193,7 +210,7 @@ export default function RoulettePage() {
                   key={list.id}
                   onClick={() => handleSourceChange(list.id)}
                   disabled={listLoading === list.id}
-                  className={`px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
+                  className={`shrink-0 px-4 py-2.5 rounded-xl text-sm font-medium transition-colors duration-150 ${
                     source === list.id
                       ? "bg-amber-500/15 text-amber-400 ring-1 ring-amber-500/25"
                       : "bg-white/[0.04] text-white/50 border border-white/[0.06] hover:bg-white/[0.08]"
@@ -266,23 +283,34 @@ export default function RoulettePage() {
 
         {/* Restaurant preview grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[...Array(6)].map((_, i) => (
-              <div key={i} className="animate-pulse h-64 rounded-2xl bg-white/[0.04]" />
-            ))}
-          </div>
+          <RouletteGridPlaceholder />
+        ) : loadError ? (
+          <ErrorState
+            title={t('Não conseguimos carregar os restaurantes')}
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={() => setReloadKey((key) => key + 1)}
+          />
         ) : poolRestaurants.length === 0 ? (
-          <div className="text-center py-20">
-            <div className="text-6xl mb-4">🎰</div>
-            <h3 className="text-xl font-bold text-white/50 mb-2">
-              {serverMode || sourceRestaurants.length > 0 ? t("Sem resultados") : t("Sem restaurantes")}
-            </h3>
-            <p className="text-white/30">
-              {serverMode || sourceRestaurants.length > 0
-                ? t("Ajuste os filtros para encontrar restaurantes.")
-                : t("Seleciona uma lista com restaurantes ou usa todas.")}
-            </p>
-          </div>
+          <EmptyState
+            mascot={hasSourceData ? "a-pensar" : "a-dormir"}
+            title={hasSourceData ? t('Sem resultados') : t('Ainda não há restaurantes')}
+            description={hasSourceData
+              ? "Ajuste os filtros para encontrar restaurantes."
+              : "Selecione uma lista com restaurantes ou use todos."}
+            action={hasSourceData ? (
+              <button
+                type="button"
+                onClick={() => { setSource("all"); setFilters(DEFAULT_RESTAURANT_FILTERS); }}
+                className="inline-flex items-center gap-2 px-5 py-2.5 bg-white/[0.03] border border-white/[0.08] text-[var(--foreground)] font-medium rounded-full hover:bg-white/[0.06] transition-colors"
+              >
+                {t('Limpar filtros')}
+              </button>
+            ) : (
+              <Link href="/lists" className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+                {t('Ver listas')}
+              </Link>
+            )}
+          />
         ) : (
           <div>
             <h2 className="text-sm font-semibold uppercase tracking-[0.1em] text-white/40 mb-3">{t("Na roleta")}</h2>

@@ -61,12 +61,20 @@ export function toListRestaurant(row: any): ListRestaurant {
   };
 }
 
+export type ListDetailStatus = 'loading' | 'ready' | 'notFound' | 'error';
+
+function listStatus(data: ListDetail | undefined, error: unknown): ListDetailStatus {
+  if (data) return 'ready';
+  if (!error) return 'loading';
+  return error instanceof HttpError && error.status === 404 ? 'notFound' : 'error';
+}
+
 export function useListDetail(id: string) {
   const viewerId = useViewerId();
   const viewer = viewerId ?? ANONYMOUS_VIEWER;
   const queryKey = useMemo(() => queryKeys.viewer(viewer, 'list', id), [viewer, id]);
 
-  const { data, error } = useQuery<ListDetail>({
+  const { data, error, refetch } = useQuery<ListDetail>({
     queryKey,
     enabled: Boolean(id) && viewerId !== undefined,
     queryFn: async ({ signal }) => {
@@ -118,11 +126,14 @@ export function useListDetail(id: string) {
     dropMutate({ restaurantId });
   }, [dropMutate]);
 
+  const status = listStatus(data, error);
   return {
     list: data ?? null,
     restaurants: data?.restaurants ?? NO_RESTAURANTS,
     userRole: data?.userRole || 'none',
-    loading: !data && !error,
+    status,
+    loading: status === 'loading',
     dropRestaurant,
+    reload: refetch,
   };
 }

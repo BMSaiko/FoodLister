@@ -49,7 +49,13 @@ function apiBody(pathname: string): unknown {
   return { data: [], items: [] };
 }
 
-export async function mockBackend(context: BrowserContext): Promise<void> {
+export type BackendMode = 'data' | 'empty' | 'error';
+
+export async function mockBackend(
+  context: BrowserContext,
+  mode: BackendMode = 'data',
+  apiDelayMs = 0,
+): Promise<void> {
   await context.route(
     (url) => url.hostname !== 'localhost',
     (route: Route) => {
@@ -61,7 +67,12 @@ export async function mockBackend(context: BrowserContext): Promise<void> {
   );
   await context.route(
     (url) => url.hostname === 'localhost' && url.pathname.startsWith('/api/'),
-    (route) => route.fulfill({ status: 200, json: apiBody(new URL(route.request().url()).pathname) }),
+    async (route) => {
+      if (apiDelayMs > 0) await new Promise((resolve) => setTimeout(resolve, apiDelayMs));
+      if (mode === 'error') return route.fulfill({ status: 500, json: { error: 'mock failure' } });
+      if (mode === 'empty') return route.fulfill({ status: 200, json: { data: [], items: [] } });
+      return route.fulfill({ status: 200, json: apiBody(new URL(route.request().url()).pathname) });
+    },
   );
 }
 
@@ -159,6 +170,74 @@ export async function measureFeedback(
   }, visibleSignal);
   await action();
   return page.evaluate(() => (window as unknown as { feedbackSample: Promise<number> }).feedbackSample);
+}
+
+export const SHIFT_SETTLE_MS = 1200;
+export const SHIFT_WINDOW_MS = 2500;
+
+export interface ShiftOptions {
+  signal?: string;
+  windowMs?: number;
+  settleMs?: number;
+}
+
+export async function armShift(page: Page, options: ShiftOptions = {}): Promise<void> {
+  const { signal, windowMs = SHIFT_WINDOW_MS, settleMs = SHIFT_SETTLE_MS } = options;
+  await page.addInitScript(
+    ({ signal: selector, windowMs: win, settleMs: settle }) => {
+      const scope = window as unknown as {
+        __shiftTotal: number;
+        __shiftDone: Promise<number>;
+      };
+      scope.__shiftTotal = 0;
+      scope.__shiftDone = new Promise<number>((resolve) => {
+        let settled = false;
+        const finish = () => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(fallback);
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => setTimeout(() => resolve(scope.__shiftTotal), settle)),
+          );
+        };
+        const fallback = setTimeout(finish, win + 4000);
+        new PerformanceObserver((list) => {
+          for (const entry of list.getEntries()) {
+            const shift = entry as PerformanceEntry & { value?: number; hadRecentInput?: boolean };
+            if (!shift.hadRecentInput && typeof shift.value === 'number') scope.__shiftTotal += shift.value;
+          }
+        }).observe({ type: 'layout-shift', buffered: true } as PerformanceObserverInit);
+        if (selector) {
+          const check = () => {
+            if (settled) return;
+            if (document.querySelector(selector)) {
+              finish();
+              return;
+            }
+            requestAnimationFrame(check);
+          };
+          check();
+        } else {
+          window.addEventListener('load', () => setTimeout(finish, win), { once: true });
+        }
+      });
+    },
+    { signal, windowMs, settleMs },
+  );
+}
+
+export async function readShift(page: Page): Promise<number> {
+  return page.evaluate(() => (window as unknown as { __shiftDone: Promise<number> }).__shiftDone);
+}
+
+export async function measureShift(
+  page: Page,
+  action: () => Promise<void>,
+  options: ShiftOptions = {},
+): Promise<number> {
+  await armShift(page, options);
+  await action();
+  return readShift(page);
 }
 
 const recordedInteractions = new WeakMap<Page, Map<string, number>>();

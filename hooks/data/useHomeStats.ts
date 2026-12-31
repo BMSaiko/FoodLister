@@ -16,7 +16,7 @@ interface HomeStats {
 }
 
 export function useHomeStats() {
-  const { data, isPending } = useQuery({
+  const { data, isPending, refetch } = useQuery({
     queryKey: queryKeys.public('home-stats'),
     staleTime: STALE_TIME.public,
     queryFn: async ({ signal }) => {
@@ -27,5 +27,5 @@ export function useHomeStats() {
   });
 
   const status: 'ok' | 'loading' | 'error' = data ? 'ok' : isPending ? 'loading' : 'error';
-  return { home: data ?? null, status };
+  return { home: data ?? null, status, reload: refetch };
 }
