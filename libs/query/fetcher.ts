@@ -1,3 +1,4 @@
+import { connection, type RequestOutcome } from '@/libs/network/connection';
 import { withRestaurantsVersion } from '@/utils/restaurantsVersion';
 
 const DEFAULT_TIMEOUT_MS = 10000;
@@ -44,18 +45,24 @@ export async function fetchJson<T>(url: string, options: FetchJsonOptions = {}):
     controller.abort();
   }, timeout);
 
+  const done = connection.track();
+  let outcome: RequestOutcome = 'cancelled';
+
   try {
     const response = await request(withRestaurantsVersion(url), { signal: controller.signal });
+    outcome = 'response';
     if (!response.ok) {
       const body = await response.json().catch(() => null);
       throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
     }
     return (await response.json()) as T;
   } catch (error) {
+    if (timedOut || error instanceof TypeError) outcome = 'network-failure';
     if (timedOut) throw new Error('Request timeout');
     throw error;
   } finally {
     clearTimeout(timer);
     unlink();
+    done(outcome);
   }
 }

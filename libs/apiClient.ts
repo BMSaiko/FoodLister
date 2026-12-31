@@ -1,3 +1,4 @@
+import { trackedFetch } from '@/libs/network/connection';
 /**
  * Centralized API Client
  * Provides request caching, deduplication, retry logic, and abort support
@@ -182,7 +183,7 @@ async function apiFetch<T = any>(
       try {
         checkRateLimit();
         
-        const response = await fetch(url, fetchOptions);
+        const response = await trackedFetch(url, fetchOptions);
         clearTimeout(timeoutId);
 
         // Apply response interceptors
@@ -279,7 +280,7 @@ async function post<T = any>(
     try {
       checkRateLimit();
       
-      const response = await fetch(url, fetchOptions);
+      const response = await trackedFetch(url, fetchOptions);
       clearTimeout(timeoutId);
 
       for (const interceptor of responseInterceptors) {
@@ -362,7 +363,7 @@ async function del<T = any>(
     fetchOptions = interceptor(url, fetchOptions);
   }
 
-  const response = await fetch(url, fetchOptions);
+  const response = await trackedFetch(url, fetchOptions);
   clearTimeout(timeoutId);
 
   for (const interceptor of responseInterceptors) {

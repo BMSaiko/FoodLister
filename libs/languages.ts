@@ -29,6 +29,12 @@ export const EN: Record<string, string> = {
   'Roleta de Restaurantes': 'Restaurant Roulette',
   Sair: 'Sign out',
   Admin: 'Admin',
+  'Nova versão disponível': 'New version available',
+  Depois: 'Later',
+  Atualizar: 'Update',
+  'Sem ligação.': 'Offline.',
+  'Ligação lenta...': 'Slow connection...',
+  'Ligação reposta': 'Back online',
   // F1 core
   'Nenhum resultado encontrado': 'No results found',
   'Não encontramos nenhum restaurante que corresponda a "{q}".': 'No restaurant matches "{q}".',

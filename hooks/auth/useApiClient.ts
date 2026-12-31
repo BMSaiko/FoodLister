@@ -1,3 +1,4 @@
+import { trackedFetch } from '@/libs/network/connection';
 import { useCallback, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { toast } from 'react-toastify';
@@ -160,7 +161,7 @@ export const useApiClient = () => {
       const unlink = linkSignal(controller, signal);
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-      const response = await fetch(endpoint, {
+      const response = await trackedFetch(endpoint, {
         ...fetchOptions,
         headers: requestHeaders,
         signal: controller.signal

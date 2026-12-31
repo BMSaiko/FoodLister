@@ -18,8 +18,11 @@ import ReleasePopup from '@/components/releases/ReleasePopup';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import LoadingProvider from '@/components/loading/LoadingProvider';
 import PageEntrance from '@/components/transitions/PageEntrance';
+import ServiceWorkerManager from '@/components/pwa/ServiceWorkerManager';
+import ConnectionBanner from '@/components/pwa/ConnectionBanner';
+import UpdateNotice from '@/components/pwa/UpdateNotice';
 
-export default function ClientLayout({ children }) {
+export default function ClientLayout({ children, pwaDisabled = false }) {
   const pathname = usePathname();
   return (
     <LanguageProvider>
@@ -33,6 +36,9 @@ export default function ClientLayout({ children }) {
           {showsNavbar(pathname) && <Navbar />}
           <PageEntrance>{children}</PageEntrance>
           <GlobalSearch />
+          <ServiceWorkerManager disabled={pwaDisabled} />
+          <UpdateNotice />
+          <ConnectionBanner />
           <ReleasePopup />
           <MapSelectorModal />
           <ToastContainer
