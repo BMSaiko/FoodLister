@@ -1,7 +1,7 @@
 'use client';
 
 import React, { type ReactNode } from 'react';
-import { LazyMotion, domAnimation } from 'motion/react';
+import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { NavigationProvider, usePendingPath } from '@/contexts/NavigationContext';
 import PageLoader from './PageLoader';
 
@@ -12,11 +12,13 @@ function NavigationProgress() {
 
 export default function LoadingProvider({ children }: { children: ReactNode }) {
   return (
-    <LazyMotion features={domAnimation}>
-      <NavigationProvider>
-        {children}
-        <NavigationProgress />
-      </NavigationProvider>
-    </LazyMotion>
+    <MotionConfig reducedMotion="user">
+      <LazyMotion features={domAnimation}>
+        <NavigationProvider>
+          {children}
+          <NavigationProgress />
+        </NavigationProvider>
+      </LazyMotion>
+    </MotionConfig>
   );
 }

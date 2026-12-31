@@ -868,3 +868,14 @@ code, pre {
 .Toastify__toast--error { border-color: rgba(248, 113, 113, 0.4); }
 .Toastify__toast--info, .Toastify__toast--warning { border-color: rgba(245, 158, 11, 0.4); }
 .Toastify__close-button { color: rgba(255, 255, 255, 0.5); opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
