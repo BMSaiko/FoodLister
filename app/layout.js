@@ -3,8 +3,6 @@ export const dynamic = 'force-dynamic';
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "@/components/layouts/ClientLayout";
-import ErrorBoundary from "@/components/ui/ErrorBoundary";
-import LoadingProvider from "@/components/loading/LoadingProvider";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,11 +40,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt" data-theme="dark" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="antialiased mesh-gradient-bg">
-        <ErrorBoundary>
-          <LoadingProvider>
-            <ClientLayout>{children}</ClientLayout>
-          </LoadingProvider>
-        </ErrorBoundary>
+        <ClientLayout>{children}</ClientLayout>
       </body>
     </html>
   );

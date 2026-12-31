@@ -15,12 +15,16 @@ import Navbar from '@/components/ui/navigation/Navbar';
 import { showsNavbar } from '@/components/ui/navigation/showsNavbar';
 import GlobalSearch from '@/components/ui/GlobalSearch';
 import ReleasePopup from '@/components/releases/ReleasePopup';
+import ErrorBoundary from '@/components/ui/ErrorBoundary';
+import LoadingProvider from '@/components/loading/LoadingProvider';
 import PageEntrance from '@/components/transitions/PageEntrance';
 
 export default function ClientLayout({ children }) {
   const pathname = usePathname();
   return (
     <LanguageProvider>
+    <ErrorBoundary>
+    <LoadingProvider>
     <AuthProvider>
       <QueryProvider>
       <FiltersProvider>
@@ -50,6 +54,8 @@ export default function ClientLayout({ children }) {
       </FiltersProvider>
       </QueryProvider>
     </AuthProvider>
+    </LoadingProvider>
+    </ErrorBoundary>
     </LanguageProvider>
   );
 }
