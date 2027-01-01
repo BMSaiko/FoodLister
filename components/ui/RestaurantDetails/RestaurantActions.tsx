@@ -48,7 +48,8 @@ export default function RestaurantActions({
   useEffect(() => {
     if (!menuOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMenuOpen(false);
+      const target = e.target as Element;
+      if (wrapRef.current && !wrapRef.current.contains(target) && !target.closest?.('[role="menu"]')) setMenuOpen(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
     document.addEventListener('mousedown', onDown);

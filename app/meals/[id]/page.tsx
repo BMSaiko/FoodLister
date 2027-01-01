@@ -464,7 +464,7 @@ export default function MealDetailsPage() {
 
       {/* RSVP fixo no telemóvel */}
       {rsvp && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-[#050505]/95 px-4 pt-3 backdrop-blur lg:hidden" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] z-40 border-t border-white/[0.06] bg-[#050505]/95 px-4 py-3 backdrop-blur md:bottom-0 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <div className="mx-auto max-w-5xl [&>div]:grid-cols-2">{rsvp}</div>
         </div>
       )}

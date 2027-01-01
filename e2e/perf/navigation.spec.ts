@@ -15,6 +15,8 @@ import {
   withCpuPressure,
 } from './interaction';
 
+test.use({ serviceWorkers: 'allow' });
+
 const RSC_DELAY_MS = 1500;
 const SAMPLES = 10;
 const TABS = [
@@ -35,6 +37,7 @@ const marked = (href: string) => `.bottom-tab-bar a[href="${href}"].active`;
 async function open(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState('networkidle');
+  await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
   await expect(tab(page, path)).toBeVisible();
 }
 
