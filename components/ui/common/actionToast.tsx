@@ -10,9 +10,11 @@ export interface ActionToastContent {
   retryable: boolean;
   signIn?: boolean;
   onRetry?: () => void;
+  retryLabel?: string;
+  onDiscard?: () => void;
 }
 
-export function ActionToast({ kind, message, retryable, onRetry }: ActionToastContent) {
+export function ActionToast({ kind, message, retryable, onRetry, retryLabel, onDiscard }: ActionToastContent) {
   const { t } = useLanguage();
   return (
     <div className="flex items-center gap-3">
@@ -23,7 +25,16 @@ export function ActionToast({ kind, message, retryable, onRetry }: ActionToastCo
           onClick={onRetry}
           className="shrink-0 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm font-medium text-white/90 transition-colors hover:bg-white/20 focus:outline-none focus:ring-2 focus:ring-white/30"
         >
-          {t('Tentar de novo')}
+          {retryLabel ?? t('Tentar de novo')}
+        </button>
+      )}
+      {onDiscard !== undefined && (
+        <button
+          type="button"
+          onClick={onDiscard}
+          className="shrink-0 rounded-full px-4 py-2 text-sm font-medium text-white/60 transition-colors hover:text-white/90 focus:outline-none focus:ring-2 focus:ring-white/30"
+        >
+          {t('Descartar')}
         </button>
       )}
     </div>

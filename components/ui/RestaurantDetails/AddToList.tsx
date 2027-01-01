@@ -9,6 +9,7 @@ import { useLanguage } from '@/contexts/LanguageContext';
 import { useOptimisticAction } from '@/libs/query/optimistic';
 import { HttpError } from '@/libs/query/fetcher';
 import Icon from '@/components/ui/icons/Icon';
+import PendingMark from '@/components/pwa/PendingMark';
 
 interface AddToListProps {
   restaurantId: string;
@@ -144,6 +145,7 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
     event: "list",
     scope: [],
     action: "add-to-list",
+    queueOffline: ({ listId }) => [{ type: "list-item", ids: [listId, restaurantId], desired: true }],
     resourceKey: ({ listId }) => `list:${listId}`,
   });
 
@@ -191,6 +193,7 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
             {alreadyIn(l.id) && (
               <span className="text-xs text-emerald-400 flex items-center gap-1"><Icon name="visto" className="h-3.5 w-3.5" />{t('Na lista')}</span>
             )}
+            <PendingMark type="list-item" ids={[l.id, restaurantId]} />
           </button>
           ));
           })()}

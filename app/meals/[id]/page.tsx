@@ -21,6 +21,7 @@ import { HttpError } from '@/libs/query/fetcher';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import type { AgendaMeal } from '@/libs/meals/agenda';
+import PendingMark from '@/components/pwa/PendingMark';
 
 export default function MealDetailsPage() {
   const { t, lang } = useLanguage();
@@ -82,6 +83,7 @@ export default function MealDetailsPage() {
     event: 'meal',
     scope: [queryKey],
     action: 'meal-rsvp',
+    queueOffline: ({ status }) => [{ type: 'meal-answer', ids: [mealId], desired: status }],
     resourceKey: () => `meal:${mealId}`,
   });
 
@@ -288,6 +290,7 @@ export default function MealDetailsPage() {
         <Icon name="fechar" className="h-5 w-5 !text-current" />
         <span>{meal.participantStatus === 'declined' ? t('Recusado ✓') : t('Recusar')}</span>
       </button>
+      <PendingMark type="meal-answer" ids={[mealId]} />
     </div>
   ) : null;
 

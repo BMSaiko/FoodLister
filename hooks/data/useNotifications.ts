@@ -223,6 +223,7 @@ export function useNotifications(options: UseNotificationsOptions = {}): UseNoti
     event: 'notification',
     scope: [queryKey],
     action: 'read',
+    queueOffline: ({ id }) => [{ type: 'notification-read', ids: [id], desired: true }],
     resourceKey: ({ id }) => `notification:${id}`,
   });
 

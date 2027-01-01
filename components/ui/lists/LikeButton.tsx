@@ -5,6 +5,7 @@ import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useListLike, type LikeVars } from '@/hooks/lists/useListLike';
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts';
+import PendingMark from '@/components/pwa/PendingMark';
 
 // ponytail: like-only popularity. Toggle via /api/lists/[id]/like. No downvote.
 export default function LikeButton({ listId }: { listId: string }) {
@@ -50,6 +51,7 @@ export default function LikeButton({ listId }: { listId: string }) {
     >
       <Icon name="coracao" className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} />
       {count || ''}
+      <PendingMark type="like" ids={[listId]} />
     </button>
   );
 }

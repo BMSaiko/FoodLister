@@ -4,6 +4,7 @@ import { useEffect, useSyncExternalStore } from 'react';
 import { onlineManager, useQueryClient } from '@tanstack/react-query';
 import { useLanguage } from '@/contexts';
 import { connection } from '@/libs/network/connection';
+import { offlineQueue } from '@/libs/query/offlineQueue';
 
 export default function ConnectionBanner() {
   const { t } = useLanguage();
@@ -25,8 +26,11 @@ export default function ConnectionBanner() {
     };
   }, [client]);
 
+  const queued = useSyncExternalStore(offlineQueue.subscribe, () => offlineQueue.pending().length, () => 0);
+  const unsent =
+    queued === 0 ? '' : queued === 1 ? ` ${t('1 ação por enviar.')}` : ` ${t('{count} ações por enviar.', { count: queued })}`;
   const message =
-    status === 'offline' ? t('Sem ligação.') : status === 'slow' ? t('Ligação lenta...') : restored ? t('Ligação reposta') : '';
+    status === 'offline' ? `${t('Sem ligação.')}${unsent}` : status === 'slow' ? t('Ligação lenta...') : restored ? t('Ligação reposta') : '';
 
   return (
     <div role="status" className="pointer-events-none fixed inset-x-0 top-[calc(4rem+env(safe-area-inset-top))] z-40 flex justify-center px-4">

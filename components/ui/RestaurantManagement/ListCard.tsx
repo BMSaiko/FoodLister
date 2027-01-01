@@ -10,6 +10,7 @@ import { useAfterWrite } from '@/hooks/data/useAfterWrite';
 import { useListLike } from '@/hooks/lists/useListLike';
 import { formatNumericDate } from '@/utils/formatters';
 import { useLanguage } from '@/contexts/LanguageContext';
+import PendingMark from '@/components/pwa/PendingMark';
 
 interface ListCardProps {
   list: List & { restaurants?: any[] };
@@ -123,6 +124,8 @@ const ListCard = ({ list, restaurantCount = 0, isAdmin = false, onDelete }: List
         </div>
         <span>{createdDate}</span>
       </div>
+
+      <PendingMark type="like" ids={[list.id]} className="absolute z-[5] top-14 right-2.5 rounded-full bg-black/70 px-2 py-1" />
 
       <div className="absolute z-[5] top-2.5 right-2.5 flex gap-1.5 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity [@media(hover:none)]:opacity-100">
         <button type="button" onClick={handleLike} aria-pressed={liked} aria-label={t("Gostar de {name}", { name: list.name })} className={`${actBtn} ${liked ? 'text-red-400' : ''}`}>

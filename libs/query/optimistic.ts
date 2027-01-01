@@ -6,6 +6,8 @@ import { ActionTimeoutError, classifyActionError, type ActionErrorInfo } from '@
 import { dismissActionToast, showActionToast } from '@/components/ui/common/actionToast';
 import { invalidateAfter, type WriteEvent } from './invalidate';
 import { currentSessionEpoch } from './session';
+import { offlineQueue, type QueuedIntent } from './offlineQueue';
+import { connection } from '@/libs/network/connection';
 
 export const ACTION_TIMEOUT_MS = 15_000;
 
@@ -19,6 +21,7 @@ export interface OptimisticActionOptions<TVariables, TContext = unknown> {
   resourceKey: (variables: TVariables) => string;
   failureMessage?: (error: ActionErrorInfo) => string;
   timeoutMs?: number;
+  queueOffline?: (variables: TVariables) => QueuedIntent[];
 }
 
 export interface OptimisticActionResult<TVariables> {
@@ -159,6 +162,14 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
       context = current.apply(client, variables);
       applied = true;
       if (!hasRevertTarget) revertTarget = context;
+      const intents = current.queueOffline?.(variables);
+      if (intents !== undefined) {
+        if (connection.isOffline() && offlineQueue.enqueue(intents)) {
+          dismissActionToast(toastId);
+          return;
+        }
+        offlineQueue.discard(intents);
+      }
       await withTimeout(
         current.mutationFn(variables, controller.signal),
         current.timeoutMs ?? ACTION_TIMEOUT_MS,
@@ -171,8 +182,13 @@ export function useOptimisticAction<TVariables, TContext = unknown>(
       succeeded = true;
     } catch (error) {
       if (currentSessionEpoch() !== epoch) return;
-      if (applied) current.revert(client, variables, revertTarget as TContext);
       const failure = timedOut ? classifyActionError(new ActionTimeoutError()) : classifyActionError(error);
+      const unsent = applied && failure.kind === 'network' ? current.queueOffline?.(variables) : undefined;
+      if (unsent !== undefined && offlineQueue.enqueue(unsent)) {
+        dismissActionToast(toastId);
+        return;
+      }
+      if (applied) current.revert(client, variables, revertTarget as TContext);
       showActionToast(toastId, {
         kind: failure.kind,
         message: current.failureMessage?.(failure),

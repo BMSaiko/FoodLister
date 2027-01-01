@@ -119,6 +119,7 @@ export function useListDetail(id: string) {
     event: 'list',
     scope: [queryKey],
     action: 'remove-restaurant',
+    queueOffline: ({ restaurantId }) => [{ type: 'list-item', ids: [id, restaurantId], desired: false }],
     resourceKey: ({ restaurantId }) => `restaurant:${restaurantId}`,
   });
 
