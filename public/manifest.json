@@ -1,12 +1,18 @@
 {
-  "name": "FoodLister - Organize seus restaurantes favoritos",
+  "id": "/",
+  "name": "FoodLister - Organiza os teus restaurantes favoritos",
   "short_name": "FoodLister",
-  "description": "Aplicativo para organizar, descobrir e compartilhar restaurantes",
+  "description": "Aplicação para organizar, descobrir e partilhar restaurantes",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "background_color": "#050505",
-  "theme_color": "#f59e0b",
-  "orientation": "portrait-primary",
+  "theme_color": "#050505",
+  "lang": "pt-PT",
+  "categories": [
+    "food",
+    "lifestyle"
+  ],
   "icons": [
     {
       "src": "/icons/icon-72x72.png",
@@ -69,9 +75,55 @@
       "purpose": "maskable"
     }
   ],
-  "categories": [
-    "food",
-    "lifestyle"
+  "shortcuts": [
+    {
+      "name": "Restaurantes",
+      "url": "/restaurants",
+      "icons": [
+        {
+          "src": "/icons/icon-96x96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Listas",
+      "url": "/lists",
+      "icons": [
+        {
+          "src": "/icons/icon-96x96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    },
+    {
+      "name": "Refeições",
+      "url": "/meals",
+      "icons": [
+        {
+          "src": "/icons/icon-96x96.png",
+          "sizes": "96x96",
+          "type": "image/png"
+        }
+      ]
+    }
   ],
-  "lang": "pt-PT"
+  "screenshots": [
+    {
+      "src": "/screenshots/restaurants-narrow.png",
+      "sizes": "780x1688",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Restaurantes no telemóvel"
+    },
+    {
+      "src": "/screenshots/restaurants-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Restaurantes no computador"
+    }
+  ]
 }

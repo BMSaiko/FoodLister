@@ -14,6 +14,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import SettingsSkeleton from "@/components/skeletons/SettingsSkeleton";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import InstallButton from '@/components/pwa/InstallButton';
 
 interface FormErrors {
   display_name?: string;
@@ -176,6 +177,8 @@ export default function ProfileSettingsPage() {
           <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tighter">{t("Definições")}</h1>
           <p className="text-white/35 mt-1 text-sm">{t("Gera as tuas informações pessoais e privacidade")}</p>
         </div>
+
+        <InstallButton className="mb-4 border border-white/[0.08]" />
 
         <div className="md:grid md:grid-cols-[220px_1fr] md:gap-8 md:items-start">
         {/* Separadores: laterais em desktop, horizontais em mobile */}

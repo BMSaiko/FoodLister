@@ -19,6 +19,7 @@ export const metadata = {
   title: "FoodLister - Organiza os teus restaurantes favoritos",
   description: "Aplicação para organizar e descobrir restaurantes",
   manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'FoodLister', statusBarStyle: 'black' },
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },

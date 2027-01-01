@@ -406,6 +406,8 @@ export const EN: Record<string, string> = {
   "Ações do formulário": "Form actions",
   "Caps Lock ligado": "Caps Lock is on",
   "Definições": "Settings",
+  "Instalar app": "Install app",
+  "iPhone: Partilhar > Adicionar ao ecrã principal": "iPhone: Share > Add to Home Screen",
   "Em 2 dias": "In 2 days",
   "Email ou password incorretos.": "Incorrect email or password.",
   "Feed": "Feed",
