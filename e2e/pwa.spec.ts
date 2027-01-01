@@ -158,3 +158,15 @@ test('keeps the screen and warns when a destination is tapped offline', async ({
   await context.setOffline(false);
   await expect(page.getByText('Ligação reposta')).toBeVisible();
 });
+
+test('the production build is installable', async ({ playwright }) => {
+  await serve();
+  const context = await playwright.chromium.launchPersistentContext('', { channel: 'chromium', serviceWorkers: 'allow' });
+  const page = context.pages()[0] ?? (await context.newPage());
+  await page.goto(ORIGIN);
+  await expect(page.locator('head link[rel="manifest"]')).toHaveCount(1);
+  const session = await context.newCDPSession(page);
+  const { installabilityErrors } = await session.send('Page.getInstallabilityErrors');
+  await context.close();
+  expect(installabilityErrors).toEqual([]);
+});
