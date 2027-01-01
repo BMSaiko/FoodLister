@@ -109,7 +109,7 @@ export function createConnection(probeRequest: (signal: AbortSignal) => Promise<
       finished = true;
       clearTimeout(timer);
       if (slow) slowRequests -= 1;
-      if (outcome === 'response') goOnline();
+      if (outcome === 'response' && navigator.onLine !== false) goOnline();
       publish();
       if (outcome === 'network-failure' && !offline) void verify();
     };

@@ -37,6 +37,16 @@ describe('connection', () => {
     expect(connection.getSnapshot().restored).toBe(false);
   });
 
+  it('ignores a late response while the browser reports no network', async () => {
+    const { connection } = setup();
+    const done = connection.track();
+    const onLine = jest.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
+    await fire('offline');
+    done('response');
+    expect(connection.getSnapshot().status).toBe('offline');
+    onLine.mockRestore();
+  });
+
   it('flags a request pending for too long and clears it on response', async () => {
     const { connection } = setup();
     const done = connection.track();

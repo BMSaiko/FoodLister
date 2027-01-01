@@ -5,6 +5,7 @@ export const OFFLINE_ASSETS = [OFFLINE_URL, '/offline.css', '/offline.js', '/off
 export const CACHE_PREFIX = 'foodlister-';
 export const STATIC_CACHE_LIMIT = 150;
 export const SKIP_WAITING_MESSAGE = 'SKIP_WAITING';
+export const DISABLE_MESSAGE = 'DISABLE';
 
 export function workerSource(buildId: string): string {
   return `const PREFIX = ${JSON.stringify(CACHE_PREFIX)};
@@ -13,6 +14,8 @@ const STATIC_PREFIX = PREFIX + 'static-';
 const STATIC_CACHE = STATIC_PREFIX + ${JSON.stringify(buildId)};
 const OFFLINE_ASSETS = ${JSON.stringify(OFFLINE_ASSETS)};
 const classify = ${classifyRequest.toString()};
+const writes = new Set();
+let disabled = false;
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
@@ -36,6 +39,14 @@ self.addEventListener('activate', event => {
 
 self.addEventListener('message', event => {
   if (event.data && event.data.type === ${JSON.stringify(SKIP_WAITING_MESSAGE)}) self.skipWaiting();
+  if (event.data && event.data.type === ${JSON.stringify(DISABLE_MESSAGE)}) {
+    disabled = true;
+    event.waitUntil((async () => {
+      await Promise.allSettled([...writes]);
+      const names = await caches.keys();
+      await Promise.all(names.map(name => caches.delete(name)));
+    })());
+  }
 });
 
 async function navigate(event) {
@@ -57,12 +68,14 @@ async function fromStatic(event) {
   const cached = await caches.match(event.request);
   if (cached) return cached;
   const response = await fetch(event.request);
-  if (response.ok && response.type === 'basic' && !response.redirected) {
+  if (!disabled && response.ok && response.type === 'basic' && !response.redirected) {
     const copy = response.clone();
-    event.waitUntil(caches.open(STATIC_CACHE).then(async cache => {
+    const write = caches.open(STATIC_CACHE).then(async cache => {
       await cache.put(event.request, copy);
       await trim(cache);
-    }));
+    });
+    writes.add(write);
+    event.waitUntil(write.finally(() => writes.delete(write)));
   }
   return response;
 }
