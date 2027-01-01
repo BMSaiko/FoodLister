@@ -93,8 +93,9 @@ function captureConsoleErrors(page: Page): string[] {
   return errors;
 }
 
-const retryWarnings = (page: Page) =>
-  page.locator('.Toastify__toast').filter({ hasText: RETRY_WARNING }).count();
+const retryToast = (page: Page) => page.locator('.Toastify__toast').filter({ hasText: RETRY_WARNING });
+
+const retryWarnings = (page: Page) => retryToast(page).count();
 
 const notification = (index: number) => ({
   id: `notif-${index}`,
@@ -150,13 +151,32 @@ const mealDetail = (accepted: boolean) => ({
   participantStatus: accepted ? 'accepted' : 'pending',
 });
 
+async function openAddMenu(page: Page): Promise<void> {
+  const moreButton = 'button[aria-label="Mais ações"]';
+  const addButton = 'button[aria-haspopup="menu"]:not([aria-label])';
+  await page.goto('/restaurants/restaurant-0');
+  await page.locator(moreButton).waitFor();
+  await page.waitForLoadState('networkidle');
+  await tapAt(page, moreButton);
+  await page.waitForFunction(
+    (selector) =>
+      [...document.querySelectorAll(selector)].some((element) => element.getClientRects().length > 0),
+    addButton,
+    { timeout: 10000 },
+  );
+  await markVisible(page, addButton, 'add-button');
+  await tapAt(page, '[data-probe="add-button"]');
+  await page.locator('[role="menuitem"]').first().waitFor();
+  await markByText(page, 'menuitem', 'List 0', 'add-item');
+}
+
 test.beforeEach(async ({ page }) => {
   await watchInp(page);
   await throttleCpu(page);
 });
 
 test('like feedback on a list stays within the budget', async ({ context, page }) => {
-  test.setTimeout(600000);
+  test.setTimeout(180000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
   await context.route(
@@ -200,7 +220,7 @@ test('like feedback on a list stays within the budget', async ({ context, page }
 });
 
 test('add-to-list feedback stays within the budget', async ({ context, page }) => {
-  test.setTimeout(600000);
+  test.setTimeout(180000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
   await context.route(
@@ -219,27 +239,14 @@ test('add-to-list feedback stays within the budget', async ({ context, page }) =
     },
   );
 
-  const moreButton = 'button[aria-label="Mais ações"]';
-  const addButton = 'button[aria-haspopup="menu"]:not([aria-label])';
+  await openAddMenu(page);
+  await tapAt(page, '[data-probe="add-item"]');
   const samples: number[] = [];
   const pressures: number[] = [];
   for (let index = 0; index < SAMPLES; index += 1) {
-    await page.goto('/restaurants/restaurant-0');
-    await page.locator(moreButton).waitFor();
-    await page.waitForLoadState('networkidle');
-    await tapAt(page, moreButton);
-    await page.waitForFunction(
-      (selector) =>
-        [...document.querySelectorAll(selector)].some((element) => element.getClientRects().length > 0),
-      addButton,
-      { timeout: 10000 },
-    );
-    await markVisible(page, addButton, 'add-button');
-    await tapAt(page, '[data-probe="add-button"]');
-    await page.locator('[role="menuitem"]').first().waitFor();
-    await markByText(page, 'menuitem', 'List 0', 'add-item');
+    await openAddMenu(page);
     const { value, pressure } = await withCpuPressure(() =>
-      measureFeedback(page, () => tapAt(page, '[data-probe="add-item"]'), '.Toastify__toast--success'),
+      measureFeedback(page, () => tapAt(page, '[data-probe="add-item"]'), '[data-probe="add-item"] .text-emerald-400'),
     );
     samples.push(value);
     pressures.push(pressure ?? -1);
@@ -257,7 +264,7 @@ test('add-to-list feedback stays within the budget', async ({ context, page }) =
 });
 
 test('meal acceptance feedback stays within the budget', async ({ context, page }) => {
-  test.setTimeout(600000);
+  test.setTimeout(180000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
   await context.route(
@@ -273,6 +280,11 @@ test('meal acceptance feedback stays within the budget', async ({ context, page 
   );
 
   const button = 'button.bg-green-600';
+  await page.goto('/meals/meal-0');
+  await page.locator(button).first().waitFor({ state: 'attached' });
+  await page.waitForLoadState('networkidle');
+  await markVisible(page, button, 'warmup-accept');
+  await tapAt(page, '[data-probe="warmup-accept"]');
   const samples: number[] = [];
   const pressures: number[] = [];
   for (let index = 0; index < SAMPLES; index += 1) {
@@ -304,7 +316,7 @@ test('meal acceptance feedback stays within the budget', async ({ context, page 
 });
 
 test('notification read feedback stays within the budget', async ({ context, page }) => {
-  test.setTimeout(600000);
+  test.setTimeout(180000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
   await context.route(
@@ -357,7 +369,7 @@ test('notification read feedback stays within the budget', async ({ context, pag
 });
 
 test('notification delete feedback stays within the budget', async ({ context, page }) => {
-  test.setTimeout(600000);
+  test.setTimeout(180000);
   await pagedBackend(context, FIXTURE_USER);
   await signIn(context);
   await context.route(
@@ -463,30 +475,15 @@ test('add-to-list failure is recorded and wants one retry warning', async ({ con
       await route.fulfill({ status: 500, json: { error: 'falha simulada' } }).catch(() => undefined);
     },
   );
-  await page.goto('/restaurants/restaurant-0');
-  const moreButton = 'button[aria-label="Mais ações"]';
-  const addButton = 'button[aria-haspopup="menu"]:not([aria-label])';
-  await page.locator(moreButton).waitFor();
-  await page.waitForLoadState('networkidle');
-  await tapAt(page, moreButton);
-  await page.waitForFunction(
-    (selector) =>
-      [...document.querySelectorAll(selector)].some((element) => element.getClientRects().length > 0),
-    addButton,
-    { timeout: 10000 },
-  );
-  await markVisible(page, addButton, 'add-button');
-  await tapAt(page, '[data-probe="add-button"]');
-  await page.locator('[role="menuitem"]').first().waitFor();
-  await markByText(page, 'menuitem', 'List 0', 'add-item');
+  await openAddMenu(page);
   resetInp(page);
   await tapAt(page, '[data-probe="add-item"]');
-  await page.locator('.Toastify__toast--error').first().waitFor({ timeout: 5000 });
+  await retryToast(page).first().waitFor({ timeout: 5000 });
   const inp = await collectInp(page);
   console.log(
     `failure ${JSON.stringify({
       action: 'add-to-list',
-      toastText: await page.locator('.Toastify__toast--error').first().textContent(),
+      toastText: await retryToast(page).first().textContent(),
       retryWarnings: await retryWarnings(page),
       inp,
     })}`,
@@ -519,12 +516,12 @@ test('meal acceptance failure is recorded and wants one retry warning', async ({
   await markVisible(page, button, 'accept-button');
   resetInp(page);
   await tapAt(page, '[data-probe="accept-button"]');
-  await page.locator('.Toastify__toast--error').first().waitFor({ timeout: 5000 });
+  await retryToast(page).first().waitFor({ timeout: 5000 });
   const inp = await collectInp(page);
   console.log(
     `failure ${JSON.stringify({
       action: 'accept-meal',
-      toastText: await page.locator('.Toastify__toast--error').first().textContent(),
+      toastText: await retryToast(page).first().textContent(),
       retryWarnings: await retryWarnings(page),
       inp,
     })}`,

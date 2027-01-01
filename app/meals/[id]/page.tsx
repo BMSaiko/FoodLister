@@ -17,6 +17,7 @@ import MealDetailSkeleton from "@/components/skeletons/MealDetailSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 import type { IconName } from '@/components/ui/icons/names';
 import { useOptimisticAction } from '@/libs/query/optimistic';
+import { usePressPreview } from '@/libs/query/usePressPreview';
 import { HttpError } from '@/libs/query/fetcher';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import { useViewerId } from '@/hooks/auth/useViewerId';
@@ -47,7 +48,7 @@ export default function MealDetailsPage() {
   const [editForm, setEditForm] = useState({ mealDate: '', mealTime: '', mealType: '', durationMinutes: 0 });
   const [saving, setSaving] = useState(false);
 
-  const { mutate: answerMeal, isPending: answering } = useOptimisticAction<
+  const { mutate: answerMeal, isPending: answering, preview: previewAnswer, cancelPreview: cancelAnswerPreview } = useOptimisticAction<
     { status: MealAnswer },
     { participantStatus: MealDetail['participantStatus']; participants: MealDetail['participants'] } | undefined
   >({
@@ -85,6 +86,12 @@ export default function MealDetailsPage() {
     action: 'meal-rsvp',
     queueOffline: ({ status }) => [{ type: 'meal-answer', ids: [mealId], desired: status }],
     resourceKey: () => `meal:${mealId}`,
+  });
+
+  const bindAnswer = usePressPreview<{ status: MealAnswer }>({
+    preview: previewAnswer,
+    cancelPreview: cancelAnswerPreview,
+    commit: answerMeal,
   });
 
   const mealsKey = queryKeys.viewer(viewer, 'meals');
@@ -267,7 +274,7 @@ export default function MealDetailsPage() {
   const rsvp = canRespond ? (
     <div className="grid grid-cols-1 gap-2.5">
       <button
-        onClick={() => answerMeal({ status: 'accepted' })}
+        {...bindAnswer({ status: 'accepted' })}
         disabled={answering}
         className={`flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-3 font-semibold text-white transition-colors disabled:opacity-50 ${
           meal.participantStatus === 'accepted'
@@ -279,7 +286,7 @@ export default function MealDetailsPage() {
         <span>{meal.participantStatus === 'accepted' ? t('Aceite ✓') : t('Confirmar Presença')}</span>
       </button>
       <button
-        onClick={() => answerMeal({ status: 'declined' })}
+        {...bindAnswer({ status: 'declined' })}
         disabled={answering}
         className={`flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 py-3 font-semibold transition-colors disabled:opacity-50 ${
           meal.participantStatus === 'declined'
