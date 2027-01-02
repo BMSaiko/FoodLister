@@ -8,7 +8,6 @@ test.describe('Novidades', () => {
 
   test('mostra a lista ou o estado vazio', async ({ page }) => {
     await page.goto('/novidades');
-    const cards = page.locator('article');
     await expect(page.locator('article').first()).toBeVisible();
     await expect(page.getByText('Mais recente')).toHaveCount(1);
   });
