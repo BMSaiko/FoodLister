@@ -14,7 +14,8 @@ Como o FoodLister versiona, publica e reverte uma release.
 3. **PR** do ramo para `dev`, depois PR `dev` → `main` (checks obrigatórios; sem push direto). O job **Release version** do CI falha se `package.json` não subiu face a `main` ou se o CHANGELOG não tem a secção (com itens) dessa versão. Local: `node scripts/release/check-version.mjs --base origin/main`.
 4. **Migrations novas** (`supabase/migrations`), antes ou logo após o merge, por decisão do BMS e sempre com backup:
    ```bash
-   node scripts/db-backup.mjs pre-release                      # backup fora do repo
+   supabase link --project-ref <ref>                            # uma vez por worktree
+   kf release-gate backup                                       # link + backup fora do repo, não vazio
    supabase migration list --db-url "$SUPABASE_DB_URL"         # só leitura: o que falta
    supabase db push --db-url "$SUPABASE_DB_URL"                # aplica (destino explícito, sem link)
    ```
@@ -25,7 +26,11 @@ Como o FoodLister versiona, publica e reverte uma release.
    - verifica (só leitura) que não há migrations por aplicar em prod; se houver, o job falha antes de publicar (sem `SUPABASE_DB_URL` fica um aviso);
    - publica em `release_notes` todas as versões do CHANGELOG em falta (`scripts/release/publish-notes.ts`), da mais nova para a mais antiga: o trigger `notify_release` notifica só a mais recente (migration `20261127150000`);
    - se qualquer passo falhar, o job fica vermelho e abre-se uma issue.
-6. **Verificar** `/novidades`: lista todas as versões do CHANGELOG.
+6. **Fechar a release** só com este comando verde (falha se faltar a nota de alguma versão do CHANGELOG em produção):
+   ```bash
+   kf release-gate notes --url https://food-lister.vercel.app
+   ```
+   A página tem cache de 5 minutos.
 
 Repetir o workflow é seguro: a Release existente é saltada e só se inserem versões em falta (2.ª execução = 0 inserções).
 
