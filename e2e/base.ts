@@ -11,4 +11,13 @@ export const test = base.extend({
   },
 });
 
+export function credentials(prefix: 'E2E' | 'E2E_ADMIN') {
+  const email = process.env[`${prefix}_EMAIL`];
+  const password = process.env[`${prefix}_PASSWORD`];
+  if (process.env.CI && (!email || !password)) {
+    throw new Error(`${prefix}_EMAIL and ${prefix}_PASSWORD are required in CI`);
+  }
+  return { email, password };
+}
+
 export { expect };

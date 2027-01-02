@@ -1,36 +1,27 @@
-import { test, expect } from './base';
+import { test, expect, credentials } from './base';
 
 test.describe('Reviews', () => {
   test('should display reviews on restaurant detail', async ({ page }) => {
-    await page.goto('/restaurants');
-    await page.waitForTimeout(2000);
-    const firstCard = page.locator('a[href^="/restaurants/"]:not([href="/restaurants/create"]):not([href^="/restaurants/no-coords"])').first();
-    if (await firstCard.isVisible()) {
-      await firstCard.click();
-      await page.waitForURL(/.*restaurants\/.+/);
-      await page.waitForTimeout(1000);
-      const hasReviews = await page.locator('text=/Review|Avaliação|Comentário/i').count() > 0;
-      expect(typeof hasReviews).toBe('boolean');
-    }
+    await page.goto('/restaurants/e2e00000-0000-4000-8000-000000000010');
+    await expect(page.getByText('Comentario de teste E2E').first()).toBeVisible();
   });
 
   test('should show review form for authenticated users', async ({ page }) => {
-    await page.goto('/restaurants');
-    await page.waitForTimeout(2000);
-    const firstCard = page.locator('a[href^="/restaurants/"]:not([href="/restaurants/create"]):not([href^="/restaurants/no-coords"])').first();
-    if (await firstCard.isVisible()) {
-      await firstCard.click();
-      await page.waitForURL(/.*restaurants\/.+/);
-      const reviewForm = page.locator('form:has(textarea), form:has(input[type="number"])').first();
-      expect(typeof await reviewForm.count()).toBe('number');
-    }
+    const { email, password } = credentials('E2E_ADMIN');
+    test.skip(!email || !password, 'E2E_ADMIN_EMAIL/PASSWORD não definidos');
+    await page.goto('/auth/signin');
+    await page.locator('#email').fill(email!);
+    await page.locator('#password').fill(password!);
+    await page.locator('form button[type="submit"]').click();
+    await page.waitForURL((url) => !url.pathname.startsWith('/auth/signin'));
+    await page.goto('/restaurants/e2e00000-0000-4000-8000-000000000010');
+    await page.getByRole('button', { name: 'Avaliar' }).first().click();
+    await expect(page.locator('textarea').first()).toBeVisible();
   });
 
   test('should display star ratings', async ({ page }) => {
-    await page.goto('/restaurants');
-    await page.waitForTimeout(2000);
-    const stars = page.locator('[class*="star"], [class*="rating"]').first();
-    expect(typeof await stars.count()).toBe('number');
+    await page.goto('/restaurants/e2e00000-0000-4000-8000-000000000010');
+    await expect(page.locator('[class*="star"], [class*="rating"]').first()).toBeVisible();
   });
 });
 

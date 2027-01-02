@@ -9,37 +9,25 @@ test.describe('Restaurants', () => {
 
   test('should display restaurant list or empty state', async ({ page }) => {
     await page.goto('/restaurants');
-    await page.waitForTimeout(2000);
-    const hasCards = await page.locator('article, [class*="card"], [class*="restaurant"]').count() > 0;
-    const hasEmpty = await page.locator('text=/Nenhum|No |empty|vazio/i').count() > 0;
-    expect(hasCards || hasEmpty).toBeTruthy();
+    await expect(page.getByText('Tasca E2E').first()).toBeVisible();
   });
 
   test('should have working search bar', async ({ page }) => {
     await page.goto('/restaurants');
-    const searchInput = page.locator('input[type="search"], input[placeholder*="search" i], input[placeholder*="pesquisar" i], input[name="search"]').first();
-    if (await searchInput.isVisible()) {
-      await searchInput.fill('pizza');
-      await searchInput.press('Enter');
-      await page.waitForTimeout(1000);
-    }
+    await page.getByRole('button', { name: 'Pesquisar' }).click();
+    await page.getByRole('textbox', { name: 'Pesquisa global' }).fill('Tasca');
+    await expect(page.getByRole('dialog').getByText('Tasca E2E').first()).toBeVisible();
   });
 
   test('should have filter options', async ({ page }) => {
     await page.goto('/restaurants');
-    const filterBtn = page.locator('button:has-text("Filter"), button:has-text("Filtro"), [class*="filter"]').first();
-    expect(typeof await filterBtn.count()).toBe('number');
+    await expect(page.getByRole('button', { name: /filt/i }).first()).toBeVisible();
   });
 
   test('should navigate to restaurant detail', async ({ page }) => {
     await page.goto('/restaurants');
-    await page.waitForTimeout(2000);
-    const firstCard = page.locator('a[href^="/restaurants/"]:not([href="/restaurants/create"]):not([href^="/restaurants/no-coords"])').first();
-    if (await firstCard.isVisible()) {
-      await firstCard.click();
-      await page.waitForURL(/.*restaurants\/.+/);
-      await expect(page).toHaveURL(/.*restaurants\/[a-zA-Z0-9-]+/);
-    }
+    await page.getByRole('link', { name: /Tasca E2E/ }).first().click();
+    await expect(page).toHaveURL(/\/restaurants\/[a-zA-Z0-9-]+/);
   });
 });
 

@@ -8,19 +8,14 @@ test.describe('Novidades', () => {
 
   test('mostra a lista ou o estado vazio', async ({ page }) => {
     await page.goto('/novidades');
-    const cards = page.locator('article');
-    await expect(page.locator('article').or(page.getByText('Ainda não há novidades')).first()).toBeVisible();
-    if ((await cards.count()) === 0) {
-      return;
-    }
+    await expect(page.locator('article').first()).toBeVisible();
     await expect(page.getByText('Mais recente')).toHaveCount(1);
   });
 
   test('filtra por categoria e abre o detalhe', async ({ page }) => {
     await page.goto('/novidades');
     const cards = page.locator('article');
-    await expect(page.locator('article').or(page.getByText('Ainda não há novidades')).first()).toBeVisible();
-    test.skip((await cards.count()) === 0, 'sem releases na BD local');
+    await expect(cards.first()).toBeVisible();
 
     const filtro = page.getByRole('button', { name: 'Corrigido' });
     await filtro.click();

@@ -1,7 +1,6 @@
-import { test, expect } from './base';
+import { test, expect, credentials } from './base';
 
-const EMAIL = process.env.E2E_EMAIL;
-const PASSWORD = process.env.E2E_PASSWORD;
+const { email: EMAIL, password: PASSWORD } = credentials('E2E');
 
 test.describe('Detalhe da refeição', () => {
   test.skip(!EMAIL || !PASSWORD, 'definir E2E_EMAIL e E2E_PASSWORD (conta de dev com refeições)');
@@ -35,7 +34,6 @@ test.describe('Detalhe da refeição', () => {
   test('eliminar abre confirmação e cancela sem apagar', async ({ page }) => {
     await abrirPrimeira(page);
     const eliminar = page.getByRole('button', { name: 'Eliminar refeição' });
-    if (!(await eliminar.isVisible())) test.skip(true, 'refeição aberta não é do utilizador');
     await eliminar.click();
     const dialog = page.getByRole('dialog');
     await expect(dialog.getByText('Eliminar refeição?')).toBeVisible();

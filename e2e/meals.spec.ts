@@ -1,7 +1,6 @@
-import { test, expect } from './base';
+import { test, expect, credentials } from './base';
 
-const EMAIL = process.env.E2E_EMAIL;
-const PASSWORD = process.env.E2E_PASSWORD;
+const { email: EMAIL, password: PASSWORD } = credentials('E2E');
 
 test.describe('Refeições', () => {
   test.skip(!EMAIL || !PASSWORD, 'definir E2E_EMAIL e E2E_PASSWORD (conta de dev com refeições)');
