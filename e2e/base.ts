@@ -1,4 +1,4 @@
-import { test as base, expect } from '@playwright/test';
+import { test as base, expect, type Page } from '@playwright/test';
 
 /**
  * `test` com o aviso «Há novidades» desligado: quando a BD tem releases, o cartão
@@ -18,6 +18,14 @@ export function credentials(prefix: 'E2E' | 'E2E_ADMIN') {
     throw new Error(`${prefix}_EMAIL and ${prefix}_PASSWORD are required in CI`);
   }
   return { email, password };
+}
+
+export async function signIn(page: Page, email: string, password: string) {
+  await page.goto('/auth/signin');
+  await page.getByLabel('Email').fill(email);
+  await page.locator('#password').fill(password);
+  await page.locator('form button[type="submit"]').click();
+  await page.waitForURL((url) => !url.pathname.startsWith('/auth/signin'), { timeout: 30000 });
 }
 
 export { expect };

@@ -16,6 +16,8 @@ export default [// Ignore build output and other generated files
 {
   ignores: [
     ".next/**",
+    "playwright-report/**",
+    "test-results/**",
     "**/node_modules/**",
     "out/**",
     "dist/**",

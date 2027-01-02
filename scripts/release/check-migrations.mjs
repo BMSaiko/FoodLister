@@ -42,7 +42,7 @@ function main(argv) {
   if (pendentes.length) {
     console.error(
       `::error::${pendentes.length} migration(s) por aplicar em prod: ${pendentes.join(', ')}. ` +
-        'Backup (node scripts/db-backup.mjs) e supabase db push --db-url <destino> (decisão do BMS) antes de publicar.',
+        'Aplicar com npm run db:promote (faz backup antes do push; decisão do BMS).',
     )
     return 1
   }

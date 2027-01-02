@@ -24,6 +24,7 @@ export default function ReportButton({ targetType, targetId, label }: Props) {
   const [reason, setReason] = useState('');
   const [details, setDetails] = useState('');
   const [busy, setBusy] = useState(false);
+  const [alignLeft, setAlignLeft] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -63,7 +64,10 @@ export default function ReportButton({ targetType, targetId, label }: Props) {
   return (
     <div className="relative inline-block" ref={ref}>
       <button
-        onClick={() => setOpen(o => !o)}
+        onClick={() => {
+          setAlignLeft((ref.current?.getBoundingClientRect().right ?? 0) < 296);
+          setOpen(o => !o);
+        }}
         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-white/50 hover:text-amber-400 hover:bg-white/[0.04] rounded-lg transition-all duration-150"
         aria-label={t('Reportar')}
       >
@@ -71,7 +75,7 @@ export default function ReportButton({ targetType, targetId, label }: Props) {
         {label || t('Reportar')}
       </button>
       {open && (
-        <div className="absolute right-0 z-50 mt-2 w-72 p-4 rounded-2xl border border-white/10 bg-[#0d0d0d] shadow-2xl shadow-black/50">
+        <div className={`absolute ${alignLeft ? 'left-0' : 'right-0'} z-50 mt-2 w-72 p-4 rounded-2xl border border-white/10 bg-[#0d0d0d] shadow-2xl shadow-black/50`}>
           <p className="text-sm font-semibold text-white mb-3">{t('Reportar conteúdo')}</p>
           <div className="space-y-2">
             {reasons.map(r => (
