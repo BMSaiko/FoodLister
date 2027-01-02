@@ -289,11 +289,12 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 
 ## PWA Design
 - `manifest.json` em `/public`
-- `next-pwa` service worker (auto-generated)
+- Service worker próprio, ver `docs/reference/pwa.md`
 - Theme color: `#050505` (status bar match dark)
 - `viewportFit: 'cover'` para safe areas
 - `min-h-[100dvh]` em vez de `100vh`
-- Install prompt no NavbarActions/NotificationsDropdown
+- «Instalar app» nas Definições e no menu do utilizador, só por toque
+- `ConnectionBanner` por baixo da Navbar; `UpdateNotice` acima da barra de separadores
 
 ## Component Conventions
 - **Default Server Component** — `'use client'` só quando necessário

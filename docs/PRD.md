@@ -56,7 +56,7 @@ Dashboard em /marketing com geração de conteúdo para 6 plataformas (Twitter, 
 In-app (NotificationsDropdown + /notifications page). Email (API endpoint). Push (Service Worker + VAPID keys). Preferências por utilizador. Tipos: meal invitations, collaborator updates, list activity, system updates, weekly digest.
 
 ### Feature 9: PWA
-next-pwa — Service Worker, offline fallback, install prompt. Web Worker para filtering pesado. Manifest.json. Theme color #050505.
+Service worker próprio (`/sw.js`), página offline, aviso de ligação, reenvio de ações repetíveis e botão «Instalar app». Manifest.json. Theme color #050505. Ver `docs/reference/pwa.md`.
 
 ## User Stories
 
@@ -111,7 +111,7 @@ next-pwa — Service Worker, offline fallback, install prompt. Web Worker para f
 - **React 19:** Biblioteca de UI com hooks e server components
 - **Leaflet:** Mapas (OpenStreetMap tiles, sem API key)
 - **Framer Motion:** Animações
-- **next-pwa:** PWA support
+- **Service worker próprio:** PWA sem dependências
 - **Jest 29.7.0 + RTL:** Testing
 - **Vercel:** Deployment recomendado
 

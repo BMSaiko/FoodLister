@@ -10,6 +10,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - navigation bar that stays mounted between pages, with the tapped tab marked before the route changes
+- installable app, with an «Instalar app» button in settings and the user menu, and instructions on iOS
+- offline page in Portuguese and English that returns to the requested address when the network is back
+- notice for lost, slow and restored connection; tapping a page that is not available offline keeps the current screen
+- likes, follows, list items, meal answers and notification changes made offline are sent on recovery
+- a new version waits for the person to tap «Atualizar»; `PWA_DISABLED=1` turns the service worker off
+- own service worker that stores no personal data and removes the old `next-pwa` caches
 - `npm run perf:nav` to measure tap feedback and INP on a throttled phone profile
 - going back or forward to a visited screen shows it at once with the same data, filters and scroll, and refreshes it in the background
 - filters and sorting of restaurants, lists, list detail, meals and map kept in the URL, so they survive a reload and can be shared

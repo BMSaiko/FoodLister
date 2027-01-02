@@ -1,4 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
+import { pagedBackend } from './perf/backend';
+import { FIXTURE_USER, signIn } from './perf/interaction';
 import { ORIGIN, startApp, startLegacyApp, type TestServer } from './pwaServer';
 
 test.describe.configure({ mode: 'serial' });
@@ -43,13 +45,20 @@ for (const path of ['/', '/restaurants', '/lists/abc']) {
   test(`offline visit to ${path} shows the offline page and recovers`, async ({ page, context }) => {
     await serve();
     await controlled(page);
+    await page.addInitScript(() => {
+      const violations: string[] = [];
+      Object.assign(window, { violations });
+      document.addEventListener('securitypolicyviolation', event => violations.push(`${event.violatedDirective} ${event.blockedURI}`));
+    });
     await context.setOffline(true);
     const failed: string[] = [];
     page.on('requestfailed', request => failed.push(request.url()));
     const started = Date.now();
-    await page.goto(path);
+    const response = await page.goto(path);
     await expect(page.getByRole('heading', { name: 'Estás sem ligação' })).toBeVisible();
     expect(Date.now() - started).toBeLessThan(1000);
+    expect(response?.headers()['content-security-policy']).toContain("default-src 'self'");
+    expect(await page.evaluate(() => (window as Window & { violations?: string[] }).violations)).toEqual([]);
     expect(failed.filter(url => url.includes('/offline'))).toEqual([]);
     const back = Date.now();
     await context.setOffline(false);
@@ -157,6 +166,26 @@ test('keeps the screen and warns when a destination is tapped offline', async ({
   expect(await page.evaluate(() => 'marker' in window)).toBe(true);
   await context.setOffline(false);
   await expect(page.getByText('Ligação reposta')).toBeVisible();
+});
+
+test('going back offline shows the data kept in memory', async ({ page, context }) => {
+  await pagedBackend(context, FIXTURE_USER);
+  await signIn(context, FIXTURE_USER);
+  await serve();
+  await page.goto('/restaurants');
+  const card = page.locator('a[href^="/restaurants/restaurant-"]:visible').first();
+  await expect(card).toBeVisible();
+  await page.waitForLoadState('networkidle');
+  const href = await card.getAttribute('href');
+  await card.click();
+  await expect(page).toHaveURL(new RegExp(`${href}$`));
+  await page.waitForLoadState('networkidle');
+  await page.evaluate(() => Object.assign(window, { marker: true }));
+  await context.setOffline(true);
+  await page.goBack();
+  await expect(page).toHaveURL(/\/restaurants$/);
+  await expect(page.locator(`a[href="${href}"]:visible`).first()).toBeVisible();
+  expect(await page.evaluate(() => 'marker' in window)).toBe(true);
 });
 
 test('the production build is installable', async ({ playwright }) => {
