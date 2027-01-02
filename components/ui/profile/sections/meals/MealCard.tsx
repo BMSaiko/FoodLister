@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Icon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts';
 import { localeForLang, type LanguageCode } from '@/libs/languages';
+import PendingMark from '@/components/pwa/PendingMark';
 
 interface MealCardProps {
   meal: {
@@ -258,6 +259,7 @@ export default function MealCard({
                   <span>{meal.participantStatus === 'declined' ? t("Recusado ✓") : t("Recusar")}</span>
                 </button>
               )}
+              <PendingMark type="meal-answer" ids={[meal.id]} />
             </div>
           )}
         </div>

@@ -120,10 +120,17 @@ test.describe('Session isolation', () => {
     await page.evaluate((key) => {
       localStorage.setItem(key, JSON.stringify({ v: 1, data: { text: 'rascunho de alice' } }));
     }, `user_drafts_review@${ALICE.id}`);
+    await page.evaluate((userId) => {
+      sessionStorage.setItem(
+        'foodlister:offline-queue',
+        JSON.stringify([{ type: 'like', ids: ['l1'], desired: true, userId, at: Date.now() }]),
+      );
+    }, ALICE.id);
 
     await signOutFromMenu(page);
     await watchFor(page, ALICE.name);
     expect(await legacyKeys(page)).toEqual([]);
+    expect(await page.evaluate(() => sessionStorage.getItem('foodlister:offline-queue'))).toBeNull();
     await visitWithin(page, '/lists');
 
     await signInFromForm(page, BRUNO);

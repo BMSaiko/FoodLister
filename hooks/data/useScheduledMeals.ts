@@ -279,6 +279,7 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
     event: 'meal',
     scope: [queryKeys.viewer(viewer, 'profile-meals', 'list')],
     action: 'meal-rsvp',
+    queueOffline: ({ mealId, status }) => [{ type: 'meal-answer', ids: [mealId], desired: status }],
     resourceKey: ({ mealId }) => `meal:${mealId}`,
   });
 

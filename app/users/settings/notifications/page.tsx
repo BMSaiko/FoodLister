@@ -8,6 +8,7 @@ import { usePageTitle } from "@/hooks/usePageTitle";
 import { useLanguage } from "@/contexts";
 import NotificationsSkeleton from "@/components/skeletons/NotificationsSkeleton";
 import Icon from '@/components/ui/icons/Icon';
+import PendingMark from '@/components/pwa/PendingMark';
 
 interface PreferenceToggleProps {
   id: string;
@@ -31,6 +32,7 @@ function PreferenceToggle({ id, label, description, icon, checked, onChange, dis
             {label}
           </label>
           <p className="text-xs text-white/40 mt-0.5">{description}</p>
+          <PendingMark type="preference" ids={[id]} />
         </div>
       </div>
       <button

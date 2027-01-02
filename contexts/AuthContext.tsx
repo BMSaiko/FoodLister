@@ -1,5 +1,6 @@
 'use client';
 
+import { connection } from '@/libs/network/connection';
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { getClient } from '@/libs/supabase/client';
 import { toast } from 'react-toastify';
@@ -205,9 +206,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   };
 
+  const signOutNeedsConnection = () => {
+    const error = new Error(t('Precisas de ligação para sair. A tua sessão continua aberta.'));
+    toast.error(error.message, { toastId: 'offline-sign-out' });
+    return { error };
+  };
+
   const signOut = async () => {
+    if (connection.isOffline()) return signOutNeedsConnection();
+    let sessionKept = false;
     try {
       const { error } = await supabase.auth.signOut();
+      sessionKept = error?.name === 'AuthRetryableFetchError';
+      if (sessionKept) return signOutNeedsConnection();
       if (error) throw error;
       try {
         sessionStorage.removeItem('loginToastShown');
@@ -218,7 +229,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       toast.error(errorMessage);
       return { error };
     } finally {
-      clearUserData();
+      if (!sessionKept) clearUserData();
     }
   };
 

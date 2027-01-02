@@ -60,6 +60,7 @@ export function useFollow(profileId: string | undefined, canFollow: boolean) {
     event: 'follow',
     scope: [followKey],
     action: 'follow',
+    queueOffline: ({ profileId: id, following: target }) => [{ type: 'follow', ids: [id], desired: target }],
     resourceKey: ({ profileId: id }) => `user:${id}`,
   });
 

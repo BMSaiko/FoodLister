@@ -13,6 +13,7 @@ import ToviSpinner from '@/components/loading/ToviSpinner';
 import AppIcon from '@/components/ui/icons/Icon';
 import { useLanguage } from '@/contexts';
 import { localeForLang, type LanguageCode } from '@/libs/languages';
+import PendingMark from '@/components/pwa/PendingMark';
 
 function getNotificationIcon(type: string) {
   const iconClass = 'h-4 w-4';
@@ -295,6 +296,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                             <p className="text-[10px] text-white/20 mt-1">
                               {formatTimeAgo(notification.created_at, lang)}
                             </p>
+                            <PendingMark type="notification-read" ids={[notification.id]} />
                           </div>
 
                           {/* Delete */}

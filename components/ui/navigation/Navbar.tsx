@@ -10,6 +10,7 @@ import { getClient } from '@/libs/supabase/client';
 import NotificationsDropdown from './NotificationsDropdown';
 import LanguageCombobox from './LanguageCombobox';
 import NavLink from './NavLink';
+import InstallButton from '@/components/pwa/InstallButton';
 import SectionLink from './SectionLink';
 import { useLanguage } from '@/contexts/LanguageContext';
 import useNotifications from '@/hooks/data/useNotifications';
@@ -145,8 +146,8 @@ export default function Navbar() {
   const handleSignOut = async () => {
     setUserMenuOpen(false);
     clearFiltersFromContext();
-    await signOut();
-    navigate('/');
+    const { error } = await signOut();
+    if (!error) navigate('/');
   };
 
   return (
@@ -302,6 +303,7 @@ export default function Navbar() {
                         >
                           <Icon name="definicoes" className="w-4 h-4" /> {t("Configurações")}
                         </NavLink>
+                        <InstallButton className="w-full !rounded-none !py-2.5" />
                         {userProfile?.is_admin && (
                           <NavLink
                             href="/admin"

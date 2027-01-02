@@ -17,10 +17,12 @@ import MealDetailSkeleton from "@/components/skeletons/MealDetailSkeleton";
 import Icon from '@/components/ui/icons/Icon';
 import type { IconName } from '@/components/ui/icons/names';
 import { useOptimisticAction } from '@/libs/query/optimistic';
+import { usePressPreview } from '@/libs/query/usePressPreview';
 import { HttpError } from '@/libs/query/fetcher';
 import { ANONYMOUS_VIEWER, queryKeys } from '@/libs/query/keys';
 import { useViewerId } from '@/hooks/auth/useViewerId';
 import type { AgendaMeal } from '@/libs/meals/agenda';
+import PendingMark from '@/components/pwa/PendingMark';
 
 export default function MealDetailsPage() {
   const { t, lang } = useLanguage();
@@ -46,7 +48,7 @@ export default function MealDetailsPage() {
   const [editForm, setEditForm] = useState({ mealDate: '', mealTime: '', mealType: '', durationMinutes: 0 });
   const [saving, setSaving] = useState(false);
 
-  const { mutate: answerMeal, isPending: answering } = useOptimisticAction<
+  const { mutate: answerMeal, isPending: answering, preview: previewAnswer, cancelPreview: cancelAnswerPreview } = useOptimisticAction<
     { status: MealAnswer },
     { participantStatus: MealDetail['participantStatus']; participants: MealDetail['participants'] } | undefined
   >({
@@ -82,7 +84,14 @@ export default function MealDetailsPage() {
     event: 'meal',
     scope: [queryKey],
     action: 'meal-rsvp',
+    queueOffline: ({ status }) => [{ type: 'meal-answer', ids: [mealId], desired: status }],
     resourceKey: () => `meal:${mealId}`,
+  });
+
+  const bindAnswer = usePressPreview<{ status: MealAnswer }>({
+    preview: previewAnswer,
+    cancelPreview: cancelAnswerPreview,
+    commit: answerMeal,
   });
 
   const mealsKey = queryKeys.viewer(viewer, 'meals');
@@ -265,7 +274,7 @@ export default function MealDetailsPage() {
   const rsvp = canRespond ? (
     <div className="grid grid-cols-1 gap-2.5">
       <button
-        onClick={() => answerMeal({ status: 'accepted' })}
+        {...bindAnswer({ status: 'accepted' })}
         disabled={answering}
         className={`flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl px-4 py-3 font-semibold text-white transition-colors disabled:opacity-50 ${
           meal.participantStatus === 'accepted'
@@ -277,7 +286,7 @@ export default function MealDetailsPage() {
         <span>{meal.participantStatus === 'accepted' ? t('Aceite ✓') : t('Confirmar Presença')}</span>
       </button>
       <button
-        onClick={() => answerMeal({ status: 'declined' })}
+        {...bindAnswer({ status: 'declined' })}
         disabled={answering}
         className={`flex min-h-[44px] items-center justify-center gap-2 whitespace-nowrap rounded-xl border px-4 py-3 font-semibold transition-colors disabled:opacity-50 ${
           meal.participantStatus === 'declined'
@@ -288,6 +297,7 @@ export default function MealDetailsPage() {
         <Icon name="fechar" className="h-5 w-5 !text-current" />
         <span>{meal.participantStatus === 'declined' ? t('Recusado ✓') : t('Recusar')}</span>
       </button>
+      <PendingMark type="meal-answer" ids={[mealId]} />
     </div>
   ) : null;
 
@@ -461,7 +471,7 @@ export default function MealDetailsPage() {
 
       {/* RSVP fixo no telemóvel */}
       {rsvp && (
-        <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/[0.06] bg-[#050505]/95 px-4 pt-3 backdrop-blur lg:hidden" style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom))' }}>
+        <div className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-h)+env(safe-area-inset-bottom))] z-40 border-t border-white/[0.06] bg-[#050505]/95 px-4 py-3 backdrop-blur md:bottom-0 md:pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
           <div className="mx-auto max-w-5xl [&>div]:grid-cols-2">{rsvp}</div>
         </div>
       )}

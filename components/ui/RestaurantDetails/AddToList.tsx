@@ -7,8 +7,10 @@ import { createClient } from "@/libs/supabase/client";
 import { toast } from "react-toastify";
 import { useLanguage } from '@/contexts/LanguageContext';
 import { useOptimisticAction } from '@/libs/query/optimistic';
+import { usePressPreview } from '@/libs/query/usePressPreview';
 import { HttpError } from '@/libs/query/fetcher';
 import Icon from '@/components/ui/icons/Icon';
+import PendingMark from '@/components/pwa/PendingMark';
 
 interface AddToListProps {
   restaurantId: string;
@@ -121,7 +123,7 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
 
   const alreadyIn = (listId: string) => existingListIds?.includes(listId) || addedIds.has(listId);
 
-  const { mutate: addMutate } = useOptimisticAction<{ listId: string }, string>({
+  const { mutate: addMutate, preview: previewAdd, cancelPreview: cancelAddPreview } = useOptimisticAction<{ listId: string }, string>({
     mutationFn: async ({ listId }, signal) => {
       const res = await fetch(`/api/lists/${listId}/restaurants`, {
         method: "POST",
@@ -144,13 +146,15 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
     event: "list",
     scope: [],
     action: "add-to-list",
+    queueOffline: ({ listId }) => [{ type: "list-item", ids: [listId, restaurantId], desired: true }],
     resourceKey: ({ listId }) => `list:${listId}`,
   });
 
-  const handleAdd = (listId: string) => {
-    if (alreadyIn(listId)) return;
-    addMutate({ listId });
-  };
+  const bindAdd = usePressPreview<{ listId: string }>({
+    preview: previewAdd,
+    cancelPreview: cancelAddPreview,
+    commit: addMutate,
+  });
 
   const menu = open && pos ? (
     <div
@@ -184,13 +188,14 @@ export default function AddToList({ restaurantId, isAdmin, existingListIds }: Ad
           <button
             key={l.id}
             role="menuitem"
-            onClick={() => handleAdd(l.id)}
+            {...bindAdd({ listId: l.id }, alreadyIn(l.id))}
             className="w-full flex items-center gap-2 px-3 py-2.5 rounded-xl hover:bg-white/[0.06] transition-colors text-left"
           >
             <span className="flex-1 text-sm text-white/80 truncate">{l.name}</span>
             {alreadyIn(l.id) && (
               <span className="text-xs text-emerald-400 flex items-center gap-1"><Icon name="visto" className="h-3.5 w-3.5" />{t('Na lista')}</span>
             )}
+            <PendingMark type="list-item" ids={[l.id, restaurantId]} />
           </button>
           ));
           })()}

@@ -29,6 +29,25 @@ Inventário de todas as escritas do browser no FoodLister, mantido pelo SP `food
 | Marcar notas de versão como lidas | `hooks/releases/useUnseenRelease.ts` | `notifications` (update direto) | nenhuma (melhor esforço) | nenhuma; o `localStorage` já regista a visita | `__tests__/hooks/useUnseenRelease.test.ts` |
 | Privacidade do perfil | `app/users/[id]/page.tsx` | `PUT /api/users/me` | `viewer.profile` | volta ao campo anterior | `__tests__/app/users-page.test.tsx`, `__tests__/api/users-me-privacy.test.ts` |
 
+## Reenvio automático sem ligação
+
+Só estas ações ficam numa fila em `sessionStorage` e seguem sozinhas quando a rede volta (`libs/query/offlineQueue.ts`, `components/pwa/OfflineQueueSync.tsx`). A fila guarda o tipo, os ids, o estado desejado, o id do utilizador e a hora.
+
+| Ação | Tipo na fila | Pedido reenviado |
+|---|---|---|
+| Gosto numa lista | `like` | `POST /api/lists/[id]/like` |
+| Seguir utilizador | `follow` | `POST /api/users/[id]/follow` |
+| Adicionar e retirar de lista | `list-item` | `POST /api/lists/[id]/restaurants`, `DELETE /api/lists/[id]/restaurants/[rid]` |
+| Aceitar ou recusar refeição | `meal-answer` | `PATCH /api/meals/participants` |
+| Ler uma notificação | `notification-read` | `PATCH /api/notifications` |
+| Preferências de notificações | `preference` | `PUT /api/notifications/preferences` |
+
+- Estados finais iguais ao confirmado não geram pedido.
+- Ações com mais de 1 hora esperam que a pessoa escolha «Enviar agora» ou «Descartar».
+- 401 pára a fila; 403, 404 e 409 descartam a ação e voltam a ler do servidor; 429 e 5xx repetem no máximo 3 vezes.
+- Sair ou mudar de conta apaga a fila.
+- Tudo o resto continua a exigir um toque.
+
 ## Formulários
 
 | Ação | Onde | Endpoint ou tabela | Chaves afetadas | Reversão | Teste |
@@ -63,6 +82,7 @@ Marcados aqui para o inventário ficar completo; não são cobertos por este SP.
 | Preços | `app/pricing/` |
 | Subscrições | `libs/stripe.ts` |
 | IA | `libs/ai.ts` |
+| Service worker (sem escritas de dados) | `components/pwa/ServiceWorkerManager.tsx` |
 
 ## Lado do servidor (não é escrita do browser)
 
@@ -70,4 +90,4 @@ As rotas em `app/api/` são os endpoints que as escritas do browser atingem; cor
 
 ## Infra-estrutura (não é escrita do utilizador)
 
-`libs/apiClient.ts` (helpers `post`/`put`/`patch`/`del`), `hooks/auth/useApiClient.ts`, `hooks/auth/usePublicApiClient.ts`, `hooks/data/useApiMutation.ts` (SP `poda`), `libs/cache.ts`, `libs/rate-limit.ts`. As chamadas `.delete(key)` de `Map`/`Set` (com argumento) não são escritas de dados e o teste de guarda não as apanha.
+`libs/query/offlineQueue.ts` (reenvio, ver acima), `libs/apiClient.ts` (helpers `post`/`put`/`patch`/`del`), `hooks/auth/useApiClient.ts`, `hooks/auth/usePublicApiClient.ts`, `hooks/data/useApiMutation.ts` (SP `poda`), `libs/cache.ts`, `libs/rate-limit.ts`. As chamadas `.delete(key)` de `Map`/`Set` (com argumento) não são escritas de dados e o teste de guarda não as apanha.

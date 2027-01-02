@@ -222,8 +222,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   │   ├── icon-152x152.png, icon-192x192.png, icon-384x384.png, icon-512x512.png
 │   ├── logo.svg                   # Brand logo (talheres)
 │   ├── manifest.json              # PWA manifest
-│   ├── sw.js                      # Service Worker
-│   ├── workbox-*.js               # Workbox PWA assets
+│   ├── offline.html, .css, .js    # Offline page (service worker: app/sw.js/route.ts)
 │   ├── workers/                   # search-worker.js
 │   ├── placeholder-restaurant.jpg
 │   ├── health.json

@@ -1,5 +1,6 @@
 "use client";
 
+import { blockOfflineNavigation } from '@/libs/network/navigationGuard';
 import React, { useCallback } from "react";
 import { useRouter } from "next/navigation";
 
@@ -27,8 +28,8 @@ export default function MentionText({
       const list: any[] = Array.isArray(json.data) ? json.data : [];
       // prefer exact display_name match, else first
       const hit = list.find(u => u.name?.toLowerCase() === name.toLowerCase()) || list[0];
-      if (hit?.userIdCode) router.push(`/users/${hit.userIdCode}`);
-      else if (hit?.id) router.push(`/users/${hit.id}`);
+      const id = hit?.userIdCode || hit?.id;
+      if (id && !blockOfflineNavigation(`/users/${id}`)) router.push(`/users/${id}`);
     } catch { /* best-effort */ }
   }, [router]);
 

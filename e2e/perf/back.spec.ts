@@ -253,6 +253,9 @@ for (const origin of ORIGINS) {
       await scrollToAnchor(page, backend, origin);
       const before = await openAnchor(page, origin.card);
       await page.waitForLoadState('networkidle');
+      await page.waitForURL((url) => url.pathname === before.href.split('?')[0]);
+      await page.waitForLoadState('networkidle');
+      if (before.href.startsWith('/restaurants/')) await expect(page.locator('h1').first()).toHaveText(/^Restaurant \d+$/);
       const title = await page.locator('h1').first().textContent();
 
       await collectGarbage(page);
@@ -325,7 +328,7 @@ test('back and filter journey stays within the INP budget', async ({ context, pa
     await button.evaluate((element, value) => element.setAttribute('data-probe', value), probe);
     await tapWithFinger(page, await restingPoint(page, `[data-probe="${probe}"]`));
   };
-  await measure('open filters', () => tapButton('Filtros Avancados', 'toggle'));
+  await measure('open filters', () => tapButton('Filtros Avançados', 'toggle'));
   await measure('filter', () => tapButton('4', 'rating'));
   await scrollToCards(page, RESTAURANT_CARD);
   await measure('second detail', openDetail);

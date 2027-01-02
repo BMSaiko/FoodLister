@@ -56,6 +56,7 @@ export function useListLike(listId: string, initialData?: LikeState) {
     event: 'list',
     scope: [queryKey],
     action: 'like',
+    queueOffline: ({ listId: id, liked: target }) => [{ type: 'like', ids: [id], desired: target }],
     resourceKey: ({ listId: id }) => `list:${id}`,
   });
 

@@ -6,6 +6,7 @@ import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { fetchJson, HttpError } from '@/libs/query/fetcher';
 import { queryKeys, ANONYMOUS_VIEWER } from '@/libs/query/keys';
 import { useOptimisticAction } from '@/libs/query/optimistic';
+import { offlineQueue, queueKey } from '@/libs/query/offlineQueue';
 import { DesiredStateQueue } from '@/libs/query/desiredState';
 
 export interface NotificationPreferences {
@@ -103,6 +104,7 @@ export function useNotificationPreferences() {
     event: 'notification',
     scope: [queryKey],
     action: 'preferences',
+    queueOffline: vars => keysOf(vars).map(key => ({ type: 'preference', ids: [key], desired: Boolean(vars[key]) })),
     resourceKey: vars => `preferences:${keysOf(vars).join(',')}`,
   });
 
@@ -113,7 +115,7 @@ export function useNotificationPreferences() {
   const savePreferences = useCallback(async (partial: Partial<NotificationPreferences>): Promise<boolean> => {
     if (!user) return false;
     await saveAsync(partial);
-    return saveOutcome.current;
+    return saveOutcome.current || keysOf(partial).every(key => offlineQueue.has(queueKey('preference', [key])));
   }, [user, saveAsync]);
 
   const togglePreference = useCallback(async (key: PreferenceKey): Promise<void> => {

@@ -208,3 +208,19 @@ Notas:
 `e2e/perf/interaction.ts` exporta `mockBackend` (modos `data`, `empty` e `error`), `signIn` (sessão simulada), `delayRsc`, `throttleCpu`, `tapWithFinger`, `measureFeedback`, `watchInp`, `resetInp`, `collectInp`, `armShift`/`readShift`/`measureShift` (layout-shift) e `percentile`. As interações são guardadas fora da página, por isso as já registadas sobrevivem a um recarregamento. Um passo com INP 0 é uma interação não registada e faz falhar o teste.
 
 `e2e/perf/backend.ts` exporta `pagedBackend`: API paginada simulada, com registo de pedidos, atraso ajustável e troca de utilizador.
+
+## PWA: segunda visita, antes | depois
+
+- **Data:** 2027-01-01
+- **Antes:** ramo `agent/foodlister-fluidez-estados-transicoes`, sem service worker. **Depois:** ramo da PWA, com o worker ativo.
+- **Medida:** First Contentful Paint da segunda visita, p50 de 15 amostras, build de produção, `/api` e Supabase simulados, 390x844.
+- **Orçamento do SP:** piorar no máximo 50 ms.
+
+| Rota e CPU | FCP p50 (ms), antes → depois |
+|---|---|
+| `/` 1x | 60 → 92 (+32, cumpre) |
+| `/restaurants` 1x | 48 → 68 (+20, cumpre) |
+| `/` 4x | 144 → 216 (+72, **não cumpre**) |
+| `/restaurants` 4x | 116 → 196 (+80, **não cumpre**) |
+
+A 4x (as condições das outras secções) o critério não se cumpre. Um worker sem handler `fetch` dá o mesmo (220 e 180 ms): o custo é ter qualquer service worker. Com bypass do worker fica perto do «antes». `addRoutes` foi testado e revertido: melhorou o CSS, não o FCP. O limite não foi alterado.

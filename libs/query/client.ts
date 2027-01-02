@@ -25,8 +25,8 @@ export function createQueryClient() {
       queries: {
         staleTime: STALE_TIME.personal,
         gcTime: typeof window === 'undefined' ? Infinity : GC_TIME,
-        networkMode: 'always',
-        refetchOnReconnect: true,
+        networkMode: 'online',
+        refetchOnReconnect: false,
         refetchOnWindowFocus: true,
         retry: (failures, error) => !isAccessLost(error) && failures < MAX_RETRIES,
       },

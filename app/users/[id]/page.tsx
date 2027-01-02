@@ -31,6 +31,7 @@ import ErrorState from "@/components/ui/ErrorState";
 import EmptyState from "@/components/ui/EmptyState";
 import Icon from '@/components/ui/icons/Icon';
 import { logError } from '@/utils/logger';
+import PendingMark from '@/components/pwa/PendingMark';
 
 const TABS = ["reviews", "lists", "restaurants", "meals", "activity"] as const;
 const viewSchema = { tab: choiceField("tab", TABS, "reviews") };
@@ -198,6 +199,11 @@ const UserProfilePage = () => {
           followCount={followCount}
           onToggleFollow={handleToggleFollow}
         />
+        {profile && (
+          <div className="px-4 flex justify-end">
+            <PendingMark type="follow" ids={[profile.id]} />
+          </div>
+        )}
         {user && !isOwnProfile && (
           <div className="px-4 pb-2 flex justify-end">
             <ReportButton targetType="profile" targetId={profile.id} label="Reportar perfil" />
