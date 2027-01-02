@@ -22,6 +22,7 @@ concurrency:
 
 env:
   GH_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN || secrets.GITHUB_TOKEN }}
+  HAS_BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN != '' }}
   RAMO: release-bump/auto
 
 jobs:
@@ -61,4 +62,6 @@ jobs:
               --body "Bump automático de versão e CHANGELOG ($VERSAO). Merge deste PR para o PR dev→main passar «Release version»."
           fi
           # PRs criados com GITHUB_TOKEN não disparam pull_request: o CI corre por workflow_dispatch no ramo.
-          gh workflow run ci.yml --ref "$RAMO"
+          if [ "$HAS_BOT_TOKEN" != "true" ]; then
+            gh workflow run ci.yml --ref "$RAMO"
+          fi

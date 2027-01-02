@@ -37,6 +37,8 @@ Repetir o workflow é seguro: a Release existente é saltada e só se inserem ve
 
 `SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (publicar notas); `SUPABASE_DB_URL` (obrigatório, verificação de migrations). Nunca em `.env*` versionado.
 
+`RELEASE_BOT_TOKEN` (PAT fine-grained só de FoodLister, Contents e Pull requests em leitura e escrita): com ele, o PR de bump corre o CI por `pull_request` sem «Approve and run». Sem ele, o CI é disparado à mão pelo workflow e o PR precisa de aprovação. O PAT expira: renovar antes da data.
+
 ## Dry-run
 
 Actions → **Release** → *Run workflow* com `dry_run=true` (defeito). Mostra as versões em falta e a que notificaria; não cria tag nem Release nem escreve na BD.

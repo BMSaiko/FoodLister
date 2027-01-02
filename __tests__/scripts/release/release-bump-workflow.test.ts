@@ -1,3 +1,4 @@
+import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
@@ -21,9 +22,21 @@ describe('release-bump.yml', () => {
     expect(bump).not.toMatch(/git push[^\n]*\b(dev|main)\b(?!-)/)
     expect(bump).toContain('release-bump/auto')
   })
-  it('abre o PR para dev e dispara o CI no ramo do bump', () => {
+  it('abre o PR para dev', () => {
     expect(bump).toContain('gh pr create --base dev')
-    expect(bump).toContain('gh workflow run ci.yml --ref "$RAMO"')
+    expect(bump).toContain('secrets.RELEASE_BOT_TOKEN || secrets.GITHUB_TOKEN')
+    expect(bump).toContain("HAS_BOT_TOKEN: ${{ secrets.RELEASE_BOT_TOKEN != '' }}")
+  })
+  it.each([
+    ['false', 'workflow run ci.yml --ref release-bump/auto'],
+    ['true', ''],
+  ])('with HAS_BOT_TOKEN=%s the manual CI dispatch is «%s»', (hasToken, calls) => {
+    const step = /^ +if \[ "\$HAS_BOT_TOKEN"[\s\S]*?^ +fi$/m.exec(bump)?.[0] ?? 'exit 1'
+    const out = execFileSync('bash', ['-euc', `gh() { echo "$@"; }\n${step}`], {
+      env: { ...process.env, HAS_BOT_TOKEN: hasToken, RAMO: 'release-bump/auto' },
+      encoding: 'utf8',
+    })
+    expect(out.trim()).toBe(calls)
   })
   it('sem atribuição a agentes', () => {
     expect(bump).not.toMatch(/Co-Authored-By|Generated with/i)
