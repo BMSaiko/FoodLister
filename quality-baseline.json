@@ -1,0 +1,527 @@
+{
+ "app/admin/lists/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "app/admin/statistics/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/admin/users/[id]/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/admin/lists/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/admin/reports/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/admin/reports/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/admin/restaurants/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/admin/reviews/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/admin/reviews/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/admin/stats/route.ts": {
+  "@typescript-eslint/no-explicit-any": 20
+ },
+ "app/api/admin/users/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/admin/users/deactivate/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/admin/users/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/analytics/events/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/feed/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/home/stats/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/lists/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "app/api/lists/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/marketing/campaigns/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/api/marketing/campaigns/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/marketing/posts/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/marketing/workflows/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/meals/[id]/ics/route.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/api/meals/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 8
+ },
+ "app/api/meals/participants/route.ts": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "app/api/meals/schedule/route.ts": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "app/api/meals/scheduled/route.ts": {
+  "@typescript-eslint/no-explicit-any": 5
+ },
+ "app/api/notifications/preferences/route.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/api/notifications/push/subscribe/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/reports/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/restaurants/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 5
+ },
+ "app/api/restaurants/nearby/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/restaurants/no-coords/route.ts": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "app/api/restaurants/route.ts": {
+  "@typescript-eslint/no-explicit-any": 10,
+  "@typescript-eslint/no-unused-vars": 7
+ },
+ "app/api/reviews/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/reviews/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/stripe/webhook/route.ts": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "app/api/subscriptions/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/api/subscriptions/route.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/api/upload/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1,
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "app/api/users/[id]/access/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/users/[id]/lists/route.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "app/api/users/[id]/restaurants/route.ts": {
+  "@typescript-eslint/no-explicit-any": 10,
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "app/api/users/[id]/reviews/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/users/[id]/route.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/api/users/me/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/users/search/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/api/users/settings/route.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/auth/debug/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 2,
+  "react-hooks/exhaustive-deps": 1
+ },
+ "app/auth/verify/email/page.tsx": {
+  "react-hooks/set-state-in-effect": 1
+ },
+ "app/lists/[id]/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "app/restaurants/[id]/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "app/roulette/page.tsx": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "app/users/[id]/page.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "app/users/settings/page.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/admin/AdminShell.tsx": {
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/admin/RestaurantsTable.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "components/admin/ReviewsTable.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/admin/UsersTable.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/auth/VerificationStatus.tsx": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "components/lists/ListForm.tsx": {
+  "@next/next/no-img-element": 2,
+  "@typescript-eslint/no-explicit-any": 3,
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "components/lists/ListFormPreview.tsx": {
+  "@next/next/no-img-element": 2
+ },
+ "components/restaurant/RestaurantFormCelebration.tsx": {
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/restaurant/RestaurantFormPreview.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/Card.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/Filters/CuisineSelector.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/Filters/DietaryOptionsSelector.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/Filters/DualRangeSlider.tsx": {
+  "react-hooks/exhaustive-deps": 1
+ },
+ "components/ui/Filters/FeaturesSelector.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/Filters/RestaurantFilters.tsx": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "components/ui/Filters/TabbedRestaurantFilters.tsx": {
+  "@typescript-eslint/no-explicit-any": 31,
+  "react-hooks/exhaustive-deps": 1
+ },
+ "components/ui/GlobalSearch.tsx": {
+  "react-hooks/exhaustive-deps": 1
+ },
+ "components/ui/Modal.tsx": {
+  "react-hooks/immutability": 1
+ },
+ "components/ui/RestaurantCard/index.tsx": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "components/ui/RestaurantDetails/AddToList.tsx": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "components/ui/RestaurantDetails/CategoryChips.tsx": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "components/ui/RestaurantDetails/ListsSection.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/RestaurantDetails/MenuGallery.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/RestaurantDetails/RestaurantInfoPanel.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/RestaurantDetails/ReviewForm.tsx": {
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/ui/RestaurantDetails/ReviewsFeed.tsx": {
+  "@typescript-eslint/no-explicit-any": 1,
+  "@typescript-eslint/no-unused-vars": 1,
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/ui/RestaurantDetails/ScheduleMealModal.tsx": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "components/ui/RestaurantDetails/steps/ParticipantsStep.tsx": {
+  "@next/next/no-img-element": 2
+ },
+ "components/ui/RestaurantManagement/ImageUploader.tsx": {
+  "react-hooks/exhaustive-deps": 1
+ },
+ "components/ui/RestaurantManagement/ListCard.tsx": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "components/ui/RestaurantManagement/MapSelectorModal.tsx": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "components/ui/RestaurantManagement/MenuManager.tsx": {
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/ui/RestaurantMap/RestaurantMap.tsx": {
+  "@typescript-eslint/no-explicit-any": 1,
+  "react-hooks/exhaustive-deps": 1
+ },
+ "components/ui/RestaurantRoulette.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "components/ui/common/MentionInput.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/common/MentionText.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/lists/ListActivityFeed.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/lists/ListCollaborators.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/lists/ListComments.tsx": {
+  "@next/next/no-img-element": 1,
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/ui/lists/ListFilters.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/lists/ListRestaurantView.tsx": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "components/ui/lists/ListSidePanel.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/lists/ListStatistics.tsx": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "components/ui/navigation/Navbar.tsx": {
+  "@next/next/no-img-element": 2
+ },
+ "components/ui/navigation/NotificationsDropdown.tsx": {
+  "react-hooks/exhaustive-deps": 1,
+  "react-hooks/set-state-in-effect": 1
+ },
+ "components/ui/profile/UserProfileHeader.tsx": {
+  "@next/next/no-img-element": 1
+ },
+ "components/ui/profile/sections/meals/MealCard.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-unused-vars": 2
+ },
+ "components/ui/profile/sections/meals/MealSearchBar.tsx": {
+  "react-hooks/exhaustive-deps": 1
+ },
+ "components/ui/profile/sections/meals/ScheduledMealsSection.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "components/ui/profile/sections/restaurants/RestaurantCard.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-explicit-any": 5
+ },
+ "components/ui/profile/sections/reviews/ReviewCard.tsx": {
+  "@next/next/no-img-element": 1,
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "components/ui/profile/sections/reviews/ReviewCardActions.tsx": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "components/ui/profile/sections/reviews/UserReviewsSection.tsx": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "contexts/AuthContext.tsx": {
+  "@typescript-eslint/no-explicit-any": 10,
+  "react-hooks/exhaustive-deps": 1
+ },
+ "contexts/LanguageContext.tsx": {
+  "react-hooks/set-state-in-effect": 1
+ },
+ "e2e/base.ts": {
+  "react-hooks/rules-of-hooks": 1
+ },
+ "hooks/admin/useAdminRestaurants.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/admin/useAdminReviews.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/admin/useAdminStats.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "hooks/admin/useAdminUserDetail.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "hooks/admin/useAdminUsers.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "hooks/admin/useMarketingAnalytics.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "hooks/auth/useApiClient.ts": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "hooks/auth/usePublicApiClient.ts": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "hooks/auth/useVerification.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/data/useApiMutation.ts": {
+  "@typescript-eslint/no-explicit-any": 5
+ },
+ "hooks/data/useApiQuery.ts": {
+  "@typescript-eslint/no-explicit-any": 11,
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "hooks/data/useGlobalSearch.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "hooks/data/useNotifications.ts": {
+  "react-hooks/refs": 1
+ },
+ "hooks/data/useRestaurants.ts": {
+  "react-hooks/refs": 4
+ },
+ "hooks/data/useScheduledMeals.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/data/useSettings.ts": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "hooks/data/useUserCache.ts": {
+  "@typescript-eslint/no-explicit-any": 8,
+  "react-hooks/exhaustive-deps": 1,
+  "react-hooks/preserve-manual-memoization": 1
+ },
+ "hooks/forms/useFiltersLogic.ts": {
+  "react-hooks/exhaustive-deps": 1,
+  "react-hooks/set-state-in-render": 1
+ },
+ "hooks/forms/useForm.ts": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "hooks/forms/useImageUpload.ts": {
+  "react-hooks/exhaustive-deps": 1
+ },
+ "hooks/forms/useListForm.ts": {
+  "@typescript-eslint/no-explicit-any": 16,
+  "react-hooks/exhaustive-deps": 3
+ },
+ "hooks/forms/useProfileForm.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/forms/useRestaurantForm.ts": {
+  "@typescript-eslint/no-explicit-any": 33,
+  "@typescript-eslint/no-unused-vars": 1,
+  "react-hooks/exhaustive-deps": 3
+ },
+ "hooks/lists/useListDetail.ts": {
+  "@typescript-eslint/no-explicit-any": 8
+ },
+ "hooks/lists/useListFilterLogic.ts": {
+  "@typescript-eslint/no-explicit-any": 7
+ },
+ "hooks/lists/useListFilters.ts": {
+  "react-hooks/exhaustive-deps": 2
+ },
+ "hooks/marketing/useCampaigns.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "hooks/restaurants/restaurantFilterState.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/restaurants/useDeleteRestaurant.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "hooks/restaurants/useRestaurantDetail.ts": {
+  "@typescript-eslint/no-explicit-any": 5
+ },
+ "hooks/useCommandPalette.ts": {
+  "react-hooks/set-state-in-effect": 2
+ },
+ "hooks/users/useUserProfile.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "hooks/utilities/useDebounce.ts": {
+  "@typescript-eslint/no-explicit-any": 3,
+  "react-hooks/use-memo": 1
+ },
+ "hooks/utilities/useShare.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "libs/__tests__/ai.test.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "libs/activity.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "libs/admin.ts": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "libs/apiClient.ts": {
+  "@typescript-eslint/no-explicit-any": 13,
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "libs/auth.ts": {
+  "@typescript-eslint/no-explicit-any": 6
+ },
+ "libs/cache.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "libs/creatorCodes.ts": {
+  "@typescript-eslint/no-explicit-any": 7
+ },
+ "libs/feed.ts": {
+  "@typescript-eslint/no-explicit-any": 3
+ },
+ "libs/meals/agenda.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "libs/meals/service.ts": {
+  "@typescript-eslint/no-explicit-any": 4
+ },
+ "libs/slug.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "libs/stripe.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "libs/types.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "libs/verification.ts": {
+  "@typescript-eslint/no-explicit-any": 7
+ },
+ "types/database.ts": {
+  "@typescript-eslint/no-explicit-any": 2
+ },
+ "utils/__tests__/apiMonitor.test.ts": {
+  "@typescript-eslint/no-explicit-any": 13
+ },
+ "utils/auth.ts": {
+  "@typescript-eslint/no-explicit-any": 1,
+  "@typescript-eslint/no-unused-vars": 2
+ },
+ "utils/error-messages.ts": {
+  "@typescript-eslint/no-unused-vars": 1
+ },
+ "utils/googleMapsExtractor.ts": {
+  "@typescript-eslint/no-explicit-any": 1
+ },
+ "utils/logger.ts": {
+  "@typescript-eslint/no-explicit-any": 8
+ }
+}

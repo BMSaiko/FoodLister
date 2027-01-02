@@ -1,0 +1,14 @@
+{"ts": "2026-12-27T15:37:58.189+00:00", "pid": 975098, "fase": "fazer", "passo": "da", "evento": "inicio", "idempotente": true}
+{"ts": "2026-12-27T16:00:22.394+00:00", "pid": 1115955, "fase": "fazer", "passo": "da", "evento": "fim", "idempotente": true}
+{"ts": "2026-12-27T16:00:26.979+00:00", "pid": 1117678, "fase": "verificar", "passo": "gates", "evento": "inicio", "idempotente": true}
+{"ts": "2026-12-27T16:00:31.856+00:00", "pid": 1118016, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true}
+{"ts": "2026-12-27T16:04:29.616+00:00", "pid": 1122237, "fase": "verificar", "passo": "gates", "evento": "revertido", "idempotente": true}
+{"ts": "2026-12-27T16:09:20.186+00:00", "pid": 1126846, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 0564ec2893d24a330a4fde5bd961ca9013c214a3"}
+{"ts": "2026-12-27T16:13:08.729+00:00", "pid": 1133759, "fase": "verificar", "passo": "gates", "evento": "revertido", "idempotente": true}
+{"ts": "2026-12-27T16:19:15.719+00:00", "pid": 1138557, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 58b996f16d0bb776b62f44562c1135a0b5a5890d"}
+{"ts": "2026-12-27T16:23:50.490+00:00", "pid": 1144752, "fase": "ship", "passo": "commit", "evento": "inicio", "idempotente": true}
+{"ts": "2026-12-27T16:23:55.118+00:00", "pid": 1144888, "fase": "ship", "passo": "commit", "evento": "fim", "idempotente": true}
+{"ts": "2026-12-27T16:59:48.490+00:00", "pid": 1217950, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 03d0fd3c1c4c3475f5d5b57f4d2b5d41ef814e75"}
+{"ts": "2026-12-27T17:03:14.031+00:00", "pid": 1229295, "fase": "verificar", "passo": "gates", "evento": "fim", "idempotente": true, "motivo": "auto-evidencia: cmd=kf gate --full rc=0 ref=selo 46eb328bde3c8e05dc4fa383a8270975c23d7fd2"}
+{"ts": "2026-12-27T17:08:50.677+00:00", "pid": 1256522, "fase": "gates", "passo": "gates", "evento": "inicio", "idempotente": true}
+{"ts": "2026-12-27T17:11:00.038+00:00", "pid": 1256522, "fase": "gates", "passo": "gates", "evento": "fim", "idempotente": true}

@@ -4,16 +4,17 @@ import React, { useState, useEffect } from "react";
 import { useLanguage } from "@/contexts";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import { useRouter } from "next/navigation";
+import { useSmartBackNavigation } from '@/hooks/navigation/useSmartBackNavigation';
 import { useSettings } from "@/hooks/data/useSettings";
 import { toast } from "react-toastify";
 import Link from "next/link";
-import Navbar from "@/components/ui/navigation/Navbar";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import FormSection from "@/components/ui/common/FormSection";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import ToviLoader from "@/components/loading/ToviLoader";
+import SettingsSkeleton from "@/components/skeletons/SettingsSkeleton";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import InstallButton from '@/components/pwa/InstallButton';
 
 interface FormErrors {
   display_name?: string;
@@ -52,7 +53,10 @@ export default function ProfileSettingsPage() {
   usePageTitle(t("Definições - FoodLister"));
   const { user, loading: authLoading } = useAuthUser();
   const router = useRouter();
-  const { profile, loading: profileLoading, error, saveProfile, uploadImage, refreshProfile } = useSettings();
+  const { profile, loading: profileLoading, error, saveError, saveProfile, uploadImage, refreshProfile } = useSettings();
+  const { navigateBack } = useSmartBackNavigation({
+    fallbackRoute: profile?.userIdCode ? `/users/${profile.userIdCode}` : '/restaurants',
+  });
 
   const [currentStep, setCurrentStep] = useState(1);
   const [formErrors, setFormErrors] = useState<FormErrors>({});
@@ -113,7 +117,7 @@ export default function ProfileSettingsPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!validateForm()) { toast.error(t("Por favor, corrija os erros")); return; }
+    if (!validateForm()) { toast.error(t("Por favor, corrige os erros")); return; }
     setIsSubmitting(true);
     try {
       const p = localProfile;
@@ -123,27 +127,21 @@ export default function ProfileSettingsPage() {
         location: p?.location || "", publicProfile: p?.publicProfile ?? true
    });
       if (success) toast.success(t("Perfil atualizado!"));
-    } catch { toast.error(t("Erro ao salvar perfil")); }
+    } catch { toast.error(t("Erro ao gravar perfil")); }
     finally { setIsSubmitting(false); }
   };
 
   // Loading
   // Só no carregamento inicial: guardar/carregar imagem não pode desmontar o formulário
   if (authLoading || (profileLoading && !profile)) {
-    return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center">
-        <div className="text-center">
-          <ToviLoader size="md" rotateMessages />
-        </div>
-      </div>
-    );
+    return <SettingsSkeleton />;
   }
 
   if (!user) return null;
 
   if (error) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-bold text-white/80 mt-4">{t("Erro ao carregar perfil")}</h1>
@@ -158,7 +156,7 @@ export default function ProfileSettingsPage() {
 
   if (!profile) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
         <div className="text-center max-w-sm">
           <Icon name="alerta-circulo" className="h-12 w-12 text-red-400 mx-auto" />
           <h1 className="text-xl font-bold text-white/80 mt-4">{t("Perfil não encontrado")}</h1>
@@ -171,15 +169,16 @@ export default function ProfileSettingsPage() {
   }
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)] pb-24 md:pb-8">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)] pb-24 md:pb-8">
 
       <div className="container mx-auto px-4 py-6 pb-48 md:pb-28 max-w-4xl">
         {/* Header */}
         <div className="mb-6">
           <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tighter">{t("Definições")}</h1>
-          <p className="text-white/35 mt-1 text-sm">{t("Gere as suas informações pessoais e privacidade")}</p>
+          <p className="text-white/35 mt-1 text-sm">{t("Gera as tuas informações pessoais e privacidade")}</p>
         </div>
+
+        <InstallButton className="mb-4 border border-white/[0.08]" />
 
         <div className="md:grid md:grid-cols-[220px_1fr] md:gap-8 md:items-start">
         {/* Separadores: laterais em desktop, horizontais em mobile */}
@@ -233,7 +232,7 @@ export default function ProfileSettingsPage() {
                     </label>
                   </div>
                   <div>
-                    <p className="text-sm text-white/60">{t("Clique no icone para alterar a foto")}</p>
+                    <p className="text-sm text-white/60">{t("Clica no ícone para alterar a foto")}</p>
                     <p className="text-xs text-white/25 mt-0.5">{t("JPG, PNG ou GIF. Max 5MB.")}</p>
                   </div>
                 </div>
@@ -257,7 +256,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/90 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${
                           formErrors.display_name ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder={t("O seu nome")}
+                        placeholder={t("O teu nome")}
                         required
                       />
                       {formErrors.display_name && <p id="settings-name-error" role="alert" className="text-red-400 text-xs mt-1">{formErrors.display_name}</p>}
@@ -328,7 +327,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/80 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors disabled:opacity-50 ${
                           formErrors.website ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder="https://o-seu-site.com"
+                        placeholder={t('https://o-teu-site.com')}
                       />
                       {formErrors.website && <p id="settings-website-error" role="alert" className="text-red-400 text-xs mt-1">{formErrors.website}</p>}
                     </div>
@@ -348,7 +347,7 @@ export default function ProfileSettingsPage() {
                         className={`w-full px-4 py-3 bg-white/[0.03] border rounded-xl text-white/80 placeholder:text-white/20 focus:outline-none focus:ring-2 focus:ring-amber-500/30 transition-colors resize-none disabled:opacity-50 ${
                           formErrors.bio ? "border-red-500/50" : "border-white/[0.08]"
                         }`}
-                        placeholder={t("Conte um pouco sobre si...")}
+                        placeholder={t("Conta um pouco sobre ti...")}
                         maxLength={500}
                       />
                       <div className="flex justify-between mt-1">
@@ -366,7 +365,7 @@ export default function ProfileSettingsPage() {
           {/* Step 2: Privacy */}
           {currentStep === 2 && (
             <div className="space-y-4">
-              <FormSection title={t("Privacidade do Perfil")} icon={<Icon name="escudo" className="w-5 h-5" />} description={t("Escolha quem pode ver o seu perfil.")}>
+              <FormSection title={t("Privacidade do Perfil")} icon={<Icon name="escudo" className="w-5 h-5" />} description={t("Escolhe quem pode ver o teu perfil.")}>
                 <div className="space-y-3">
             
         {/* Public option */}
@@ -386,7 +385,7 @@ export default function ProfileSettingsPage() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-white/80">{t("Perfil Público")}</p>
-                      <p className="text-xs text-white/35 mt-0.5">{t("Qualquer pessoa pode encontrar e ver o seu perfil")}</p>
+                      <p className="text-xs text-white/35 mt-0.5">{t("Qualquer pessoa pode encontrar e ver o teu perfil")}</p>
                     </div>
                     {localProfile?.publicProfile && <Icon name="ok-circulo" className="h-5 w-5 text-amber-400" />}
            
@@ -409,7 +408,7 @@ export default function ProfileSettingsPage() {
                     </div>
                     <div className="flex-1">
                       <p className="text-sm font-semibold text-white/80">{t("Perfil Privado")}</p>
-                      <p className="text-xs text-white/35 mt-0.5">{t("Apenas você pode ver o seu perfil")}</p>
+                      <p className="text-xs text-white/35 mt-0.5">{t("Apenas tu podes ver o teu perfil")}</p>
                     </div>
                     {!localProfile?.publicProfile && <Icon name="ok-circulo" className="h-5 w-5 text-amber-400" />}
                   </button>
@@ -427,7 +426,7 @@ export default function ProfileSettingsPage() {
                   </div>
                   <div className="flex-1">
                     <p className="text-sm font-medium text-white/70">{t("Ver Perfil Público")}</p>
-                    <p className="text-xs text-white/30">{t("Como outros utilizadores veem o seu perfil")}</p>
+                    <p className="text-xs text-white/30">{t("Como outros utilizadores veem o teu perfil")}</p>
                   </div>
                 </Link>
               )}
@@ -437,7 +436,7 @@ export default function ProfileSettingsPage() {
           {/* Step 3: Stats */}
           {currentStep === 3 && (
             <div className="space-y-4">
-              <FormSection title={t("Estatísticas")} icon={<Icon name="faiscas" className="w-5 h-5" />} description={t("O seu impacto na comunidade FoodLister.")}>
+              <FormSection title={t("Estatísticas")} icon={<Icon name="faiscas" className="w-5 h-5" />} description={t("O teu impacto na comunidade FoodLister.")}>
                 <div className="grid grid-cols-2 gap-3">
 
                   <div className="p-1.5 rounded-2xl bg-white/[0.02] border border-white/[0.06]">
@@ -472,8 +471,8 @@ export default function ProfileSettingsPage() {
             </div>
           )}
 
-          {error && (
-            <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{error}</div>
+          {saveError && (
+            <div className="mt-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400 text-sm">{saveError}</div>
           )}
 
           {/* Ações: pílula flutuante acima da barra inferior em mobile */}
@@ -482,7 +481,7 @@ export default function ProfileSettingsPage() {
               <div role="group" aria-label={t("Ações do formulário")} className="pointer-events-auto inline-flex items-center gap-1.5 p-1.5 rounded-full bg-[#151515]/90 backdrop-blur-xl border border-white/[0.12] shadow-2xl shadow-black/50">
                 <button
                   type="button"
-                  onClick={() => router.back()}
+                  onClick={navigateBack}
                   className="px-4 text-sm font-medium text-white/60 hover:text-white/90 hover:bg-white/[0.06] rounded-full transition-colors min-h-[44px]"
                 >
                   {t("Cancelar")}

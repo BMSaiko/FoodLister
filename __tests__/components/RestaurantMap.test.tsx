@@ -1,7 +1,7 @@
 import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 
-const map = { flyTo: jest.fn(), getCenter: jest.fn(() => ({ lat: 1, lng: 2 })), fitBounds: jest.fn(), invalidateSize: jest.fn(), getZoom: jest.fn(() => 12), on: jest.fn(), off: jest.fn(), closePopup: jest.fn() };
+const map = { flyTo: jest.fn(), getCenter: jest.fn(() => ({ lat: 1, lng: 2 })), fitBounds: jest.fn(), invalidateSize: jest.fn(), getZoom: jest.fn(() => 12), on: jest.fn(), off: jest.fn(), closePopup: jest.fn(), hasLayer: jest.fn(() => false), addLayer: jest.fn() };
 
 jest.mock('react-leaflet', () => ({
   MapContainer: ({ children }: any) => <div>{children}</div>,
@@ -14,6 +14,11 @@ jest.mock('react-leaflet', () => ({
 jest.mock('react-leaflet-cluster', () => ({ __esModule: true, default: ({ children }: any) => <div>{children}</div> }));
 jest.mock('react-leaflet-cluster/dist/assets/MarkerCluster.css', () => ({}), { virtual: true });
 jest.mock('react-leaflet-cluster/dist/assets/MarkerCluster.Default.css', () => ({}), { virtual: true });
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 
 import RestaurantMap from '@/components/ui/RestaurantMap/RestaurantMap';
 
@@ -44,5 +49,51 @@ describe('RestaurantMap controlos', () => {
   it('sem restaurantes válidos não enquadra', () => {
     render(<RestaurantMap restaurants={[r('x', 999, 0)]} />);
     expect(map.fitBounds).not.toHaveBeenCalled();
+  });
+});
+
+describe('RestaurantMap enquadramento da pesquisa', () => {
+  beforeEach(() => jest.clearAllMocks());
+
+  it('reenquadra quando o conjunto de marcadores muda', () => {
+    const { rerender } = render(<RestaurantMap restaurants={[r('a', 41.1, -8.6), r('b', 41.2, -8.5)]} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
+    rerender(<RestaurantMap restaurants={[r('c', 38.7, -9.1)]} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(2);
+  });
+
+  it('limpar a pesquisa volta a enquadrar o conjunto inicial', () => {
+    const all = [r('a', 41.1, -8.6), r('b', 41.2, -8.5)];
+    const { rerender } = render(<RestaurantMap restaurants={all} />);
+    rerender(<RestaurantMap restaurants={[r('c', 38.7, -9.1)]} />);
+    rerender(<RestaurantMap restaurants={all} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(3);
+  });
+
+  it('sem resultados o mapa não se mexe', () => {
+    const { rerender } = render(<RestaurantMap restaurants={[r('a', 41.1, -8.6)]} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
+    rerender(<RestaurantMap restaurants={[r('x', 999, 0)]} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
+  });
+
+  it('não enquadra enquanto há focusCenter (perto de mim)', () => {
+    render(<RestaurantMap restaurants={[r('a', 41.1, -8.6)]} focusCenter={[41.1, -8.6]} />);
+    expect(map.fitBounds).not.toHaveBeenCalled();
+  });
+
+  it('volta a enquadrar quando o focusCenter é libertado', () => {
+    const { rerender } = render(<RestaurantMap restaurants={[r('a', 41.1, -8.6)]} focusCenter={[41.1, -8.6]} />);
+    expect(map.fitBounds).not.toHaveBeenCalled();
+    rerender(<RestaurantMap restaurants={[r('a', 41.1, -8.6)]} focusCenter={null} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
+  });
+
+  it('a seleção não reenquadra o mapa', () => {
+    const restaurants = [r('a', 41.1, -8.6), r('b', 41.2, -8.5)];
+    const { rerender } = render(<RestaurantMap restaurants={restaurants} selectedId={null} />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
+    rerender(<RestaurantMap restaurants={restaurants} selectedId="b" />);
+    expect(map.fitBounds).toHaveBeenCalledTimes(1);
   });
 });

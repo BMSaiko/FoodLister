@@ -3,9 +3,12 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { AdminTableSkeleton } from '@/components/skeletons/AdminListSkeleton';
 
 export default function AdminListsPage() {
   usePageTitle("Admin · Listas - FoodLister");
+  const afterWrite = useAfterWrite();
   const [lists, setLists] = useState<any[]>([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -39,10 +42,21 @@ export default function AdminListsPage() {
   const handleDelete = async (l: any) => {
     if (!confirm(`Eliminar lista "${l.name}"? Esta ação não pode ser revertida.`)) return;
     const res = await fetch(`/api/lists/${l.id}`, { method: 'DELETE', credentials: 'include' });
-    if (res.ok) { fetchLists(page, search); } else { alert('Não foi possível eliminar a lista.'); }
+    if (res.ok) { void afterWrite('list'); fetchLists(page, search); } else { alert('Não foi possível eliminar a lista.'); }
   };
 
   const totalPages = Math.ceil(total / limit);
+
+  if (loading) {
+    return (
+      <AdminTableSkeleton
+        title="Listas"
+        searchPlaceholder="Pesquisar listas..."
+        searchValue={search}
+        columns={["Nome", "Criador", "Visibilidade", "Data", "Ações"]}
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -67,9 +81,7 @@ export default function AdminListsPage() {
             </tr>
           </thead>
           <tbody>
-            {loading ? (
-              <tr><td className="p-6 text-foreground-muted" colSpan={5}>A carregar...</td></tr>
-            ) : lists.length === 0 ? (
+            {lists.length === 0 ? (
               <tr><td className="p-6 text-foreground-muted" colSpan={5}>Nenhuma lista encontrada.</td></tr>
             ) : lists.map((l) => (
               <tr key={l.id} className="border-b border-white/5">

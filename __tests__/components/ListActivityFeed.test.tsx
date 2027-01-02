@@ -1,6 +1,9 @@
 import React from 'react';
 import { render, screen, waitFor } from '@testing-library/react';
 import ListActivityFeed from '@/components/ui/lists/ListActivityFeed';
+import { createTestClient, withClient } from '../helpers/queryWrapper';
+
+jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'anon' }));
 
 // Mock LanguageContext (ponytail: t stub returns key → PT passthrough)
 jest.mock('@/contexts/LanguageContext', () => ({
@@ -39,7 +42,7 @@ describe('ListActivityFeed', () => {
       ok: true,
       json: () => Promise.resolve({ activities: mockActivities, total: 3 }),
     });
-    render(<ListActivityFeed listId="list-1" />);
+    render(<ListActivityFeed listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByText('John')).toBeInTheDocument();
       expect(screen.getByText('Jane')).toBeInTheDocument();
@@ -54,7 +57,7 @@ describe('ListActivityFeed', () => {
       ok: true,
       json: () => Promise.resolve({ activities: [mockActivities[0]], total: 1 }),
     });
-    render(<ListActivityFeed listId="list-1" />);
+    render(<ListActivityFeed listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByText('Pasta Place')).toBeInTheDocument();
     });
@@ -65,7 +68,7 @@ describe('ListActivityFeed', () => {
       ok: true,
       json: () => Promise.resolve({ activities: [], total: 0 }),
     });
-    render(<ListActivityFeed listId="list-1" />);
+    render(<ListActivityFeed listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByText('Sem atividade registada.')).toBeInTheDocument();
     });
@@ -73,7 +76,7 @@ describe('ListActivityFeed', () => {
 
   it('shows error state on fetch failure', async () => {
     mockFetch.mockResolvedValueOnce({ ok: false, status: 500 });
-    render(<ListActivityFeed listId="list-1" />);
+    render(<ListActivityFeed listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByText(/Erro ao carregar atividade/)).toBeInTheDocument();
     });
@@ -84,7 +87,7 @@ describe('ListActivityFeed', () => {
       ok: true,
       json: () => Promise.resolve({ activities: mockActivities, total: 3 }),
     });
-    render(<ListActivityFeed listId="list-1" />);
+    render(<ListActivityFeed listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByText('(3)')).toBeInTheDocument();
     });
@@ -95,7 +98,7 @@ describe('ListActivityFeed', () => {
       ok: true,
       json: () => Promise.resolve({ activities: [mockActivities[2]], total: 1 }),
     });
-    render(<ListActivityFeed listId="list-1" />);
+    render(<ListActivityFeed listId="list-1" />, { wrapper: withClient(createTestClient()) });
     await waitFor(() => {
       expect(screen.getByText('Utilizador')).toBeInTheDocument();
     });

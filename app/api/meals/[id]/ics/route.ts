@@ -4,6 +4,7 @@ import { generateMealIcsContent } from '@/libs/ics-generator';
 import { getErrorMessage } from '@/types/api';
 import type { ApiErrorType } from '@/types/api';
 import { privateNoStore, withCachePolicy } from '@/libs/http-cache';
+import { translateKey, type LanguageCode } from '@/libs/languages';
 
 async function GETHandler(
   request: NextRequest,
@@ -80,6 +81,8 @@ async function GETHandler(
     }
 
     // Generate ICS content
+    const lang = (request.nextUrl.searchParams.get('lang') === 'en' ? 'en' : 'pt') as LanguageCode;
+
     const mealTypeLabels: Record<string, string> = {
       'pequeno-almoco': 'Pequeno Almoço',
       'almoco': 'Almoço',
@@ -89,7 +92,7 @@ async function GETHandler(
       'ceia': 'Ceia'
     };
 
-    const mealLabel = mealTypeLabels[meal.meal_type] || meal.meal_type;
+    const mealLabel = translateKey(mealTypeLabels[meal.meal_type] || meal.meal_type, lang);
 
     const attendees = meal.meal_participants
       ?.filter((p: any) => p.status === 'accepted' && p.profiles)
@@ -107,9 +110,9 @@ async function GETHandler(
       organizerName: meal.organizer?.display_name || 'Organizador',
       organizerEmail: `${meal.organizer_id}@foodlister.local`, // Placeholder email
       location: meal.restaurants?.location || meal.restaurants?.name,
-      description: meal.restaurants?.description || `${mealLabel} no restaurante ${meal.restaurants?.name}`,
+      description: meal.restaurants?.description || translateKey('{meal} no restaurante {restaurant}', lang, { meal: mealLabel, restaurant: meal.restaurants?.name }),
       attendees
-    });
+    }, lang);
 
     // Return ICS file
     return new NextResponse(icsContent, {

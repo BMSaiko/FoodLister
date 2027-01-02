@@ -4,6 +4,8 @@ import React, { useState, useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import Modal from "./Modal";
 import Icon from "@/components/ui/icons/Icon";
+import { useLanguage } from "@/contexts";
+import { hasReviews } from "@/libs/restaurantRating";
 
 interface Restaurant {
   id: string;
@@ -19,6 +21,7 @@ interface Restaurant {
 interface RestaurantRouletteProps {
   restaurants: Restaurant[];
   onClose: () => void;
+  onGetWinner?: () => Promise<Restaurant | null>;
 }
 
 const MAX_SLICES = 8;
@@ -53,23 +56,50 @@ function shortName(name: string): string {
   return name.length > 13 ? `${name.slice(0, 12)}…` : name;
 }
 
-export default function RestaurantRoulette({ restaurants, onClose }: RestaurantRouletteProps) {
+export default function RestaurantRoulette({ restaurants, onClose, onGetWinner }: RestaurantRouletteProps) {
+  const { t } = useLanguage();
   const [isSpinning, setIsSpinning] = useState(false);
   const [selected, setSelected] = useState<Restaurant | null>(null);
+  const [spinError, setSpinError] = useState<string | null>(null);
   const [spinCount, setSpinCount] = useState(0);
   const [rotation, setRotation] = useState(0);
   const [slices, setSlices] = useState<Restaurant[]>(() => sample(restaurants));
   const rotationRef = useRef(0);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => () => { if (timerRef.current) clearTimeout(timerRef.current); }, []);
 
-  const spin = useCallback(() => {
+  useEffect(() => {
+    if (selected && !isSpinning) {
+      const el = resultRef.current;
+      if (el?.scrollIntoView) {
+        el.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "center" });
+      }
+    }
+  }, [selected, isSpinning]);
+
+  const spin = useCallback(async () => {
     if (isSpinning || restaurants.length === 0) return;
     setSelected(null);
+    setSpinError(null);
     setSpinCount((p) => p + 1);
 
-    const winner = restaurants[Math.floor(Math.random() * restaurants.length)];
+    let winner: Restaurant | null = null;
+    if (onGetWinner) {
+      try {
+        winner = await onGetWinner();
+      } catch (error) {
+        console.error("Error getting winner:", error);
+      }
+      if (!winner) {
+        setSpinError(t("O sorteio falhou. Tenta outra vez."));
+        return;
+      }
+    } else {
+      winner = restaurants[Math.floor(Math.random() * restaurants.length)];
+    }
+
     let list = slices.length > 0 ? slices : sample(restaurants);
     let w = list.findIndex((r) => r.id === winner.id);
     if (w === -1) {
@@ -97,7 +127,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
       setIsSpinning(false);
       setSelected(winner);
     }, SPIN_MS);
-  }, [isSpinning, restaurants, slices]);
+  }, [isSpinning, restaurants, slices, onGetWinner, t]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -115,36 +145,36 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
 
   if (restaurants.length === 0) {
     return (
-      <Modal isOpen={true} onClose={onClose} size="sm" ariaLabel="Sem restaurantes">
+      <Modal isOpen={true} onClose={onClose} size="sm" ariaLabel={t("Sem restaurantes")}>
         <div className="p-8 text-center">
           <div className="text-6xl mb-4">🎰</div>
-          <h3 className="text-xl font-bold text-white/80 mb-2">Sem restaurantes</h3>
-          <p className="text-white/40">Não há restaurantes nesta lista para girar.</p>
-          <button onClick={onClose} className="mt-6 px-6 py-2.5 rounded-full bg-white/[0.06] text-white/70 hover:bg-white/[0.1] transition-all duration-200 text-sm font-medium">Fechar</button>
+          <h3 className="text-xl font-bold text-white/80 mb-2">{t("Sem restaurantes")}</h3>
+          <p className="text-white/40">{t("Não há restaurantes nesta lista para girar.")}</p>
+          <button onClick={onClose} className="mt-6 px-6 py-2.5 rounded-full bg-white/[0.06] text-white/70 hover:bg-white/[0.1] transition-all duration-200 text-sm font-medium">{t("Fechar")}</button>
         </div>
       </Modal>
     );
   }
 
   const step = 360 / Math.max(slices.length, 1);
-  const status = isSpinning ? "A girar…" : selected ? "Restaurante selecionado" : "Pronto";
+  const status = isSpinning ? t("A girar…") : selected ? t("Restaurante selecionado") : t("Pronto");
   const imgUrl = selected?.images?.[0] || "";
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#050505]/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label="Roleta de restaurantes">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-[#050505]/95 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label={t("Roleta de restaurantes")}>
       <div className="relative mx-auto w-full max-w-lg px-4 py-8">
         <button
           onClick={onClose}
           disabled={isSpinning}
-          aria-label="Fechar"
+          aria-label={t("Fechar")}
           className="absolute right-4 top-4 w-11 h-11 rounded-full bg-white/[0.06] border border-white/[0.08] text-white/60 hover:bg-white/[0.12] hover:text-white/90 transition-colors flex items-center justify-center disabled:opacity-30"
         >
           <Icon name="fechar" className="h-4 w-4" />
         </button>
 
         <div className="text-center mb-6 pt-2">
-          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-500">Roleta</span>
-          <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mt-1">Onde vamos comer?</h2>
+          <span className="text-xs font-semibold uppercase tracking-[0.12em] text-amber-500">{t("Roleta")}</span>
+          <h2 className="text-3xl md:text-4xl font-bold text-white tracking-tight mt-1">{t("Onde vamos comer?")}</h2>
         </div>
 
         <div className="flex flex-col items-center">
@@ -156,7 +186,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
             <svg
               viewBox="0 0 200 200"
               role="img"
-              aria-label={`Roda com ${slices.length} restaurantes de ${restaurants.length}`}
+              aria-label={t("Roda com {slices} restaurantes de {total}", { slices: slices.length, total: restaurants.length })}
               className="w-full h-full rounded-full border-[6px] border-amber-500 bg-[#0c0c0c]"
               style={{
                 transform: `rotate(${rotation}deg)`,
@@ -205,7 +235,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
             {selected ? selected.name : status}
           </p>
           <p className="text-xs text-white/40" data-testid="roulette-count">
-            {restaurants.length} restaurante{restaurants.length !== 1 ? "s" : ""} na lista
+            {restaurants.length === 1 ? t("1 restaurante na lista") : t("{count} restaurantes na lista", { count: restaurants.length })}
           </p>
 
           <button
@@ -214,13 +244,25 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
             className="mt-4 w-full min-h-[52px] rounded-2xl bg-amber-500 text-black font-bold text-base hover:bg-amber-400 active:scale-[0.98] transition disabled:bg-white/[0.06] disabled:text-white/30 disabled:cursor-not-allowed flex items-center justify-center gap-3"
           >
             <Icon name="baralhar" className="h-5 w-5" />
-            <span>{isSpinning ? "A girar…" : spinCount > 0 ? "Girar novamente" : "Girar roleta"}</span>
+            <span>{isSpinning ? t("A girar…") : spinCount > 0 ? t("Girar novamente") : t("Girar roleta")}</span>
           </button>
-          <p className="mt-3 text-[11px] text-white/30">Espaço para girar · Esc para fechar</p>
+          {spinError && !isSpinning && (
+            <div data-testid="roulette-error" className="mt-4 w-full rounded-2xl border border-red-500/30 bg-red-500/[0.08] p-4 text-center">
+              <p className="text-sm text-red-300/90">{spinError}</p>
+              <button
+                onClick={spin}
+                className="mt-3 min-h-[44px] px-5 rounded-xl bg-white/[0.06] border border-white/[0.08] text-white/80 text-sm font-semibold hover:bg-white/[0.1] transition-colors"
+              >
+                {t("Repetir")}
+              </button>
+            </div>
+          )}
+          <p className="mt-3 text-[11px] text-white/30">{t("Espaço para girar · Esc para fechar")}</p>
         </div>
 
         {selected && !isSpinning && (
           <div
+            ref={resultRef}
             data-testid="roulette-result"
             className="mt-6 rounded-3xl border-2 border-amber-500/70 bg-white/[0.03] p-4 text-center animate-[fadeUp_0.4s_ease-out] motion-reduce:animate-none"
             onTouchStart={(e) => { e.currentTarget.dataset.touchStart = `${e.touches[0].clientX}`; }}
@@ -229,7 +271,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
               if (Math.abs(startX - e.changedTouches[0].clientX) > 50) spin();
             }}
           >
-            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-amber-500">Restaurante selecionado</span>
+            <span className="text-xs font-semibold uppercase tracking-[0.1em] text-amber-500">{t("Restaurante selecionado")}</span>
             <div className="mt-3 aspect-video w-full overflow-hidden rounded-2xl bg-amber-500/10 flex items-center justify-center">
               {imgUrl ? (
                 <img src={imgUrl} alt={selected.name} className="h-full w-full object-cover" />
@@ -239,7 +281,7 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
             </div>
             <h3 className="mt-3 text-2xl font-bold text-white break-words">{selected.name}</h3>
             <div className="mt-1 flex items-center justify-center gap-4 text-sm text-white/60">
-              {selected.rating != null && (
+              {hasReviews(selected.rating) && (
                 <span className="flex items-center gap-1.5">
                   <Icon name="estrela" className="h-4 w-4 text-amber-400 fill-current" />
                   <span className="font-medium">{selected.rating.toFixed(1)}</span>
@@ -268,14 +310,14 @@ export default function RestaurantRoulette({ restaurants, onClose }: RestaurantR
                 className="flex-1 min-h-[52px] rounded-2xl bg-amber-500 text-black text-base font-bold flex items-center justify-center gap-2 hover:bg-amber-400 transition-colors"
               >
                 <Icon name="externo" className="h-4 w-4" />
-                Ver restaurante
+                {t("Ver restaurante")}
               </Link>
               <button
                 onClick={spin}
                 className="min-h-[52px] px-4 rounded-2xl bg-white/[0.06] border border-white/[0.08] text-white/70 text-sm font-semibold hover:bg-white/[0.1] transition-colors flex items-center justify-center gap-2"
               >
                 <Icon name="repor" className="h-4 w-4" />
-                Girar de novo
+                {t("Girar de novo")}
               </button>
             </div>
           </div>

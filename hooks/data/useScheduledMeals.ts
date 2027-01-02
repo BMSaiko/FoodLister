@@ -1,7 +1,14 @@
 'use client';
 
-import { useState, useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
+import { useInfiniteQuery, useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { toast } from 'react-toastify';
+import { fetchJson, HttpError } from '@/libs/query/fetcher';
+import { invalidateAfter } from '@/libs/query/invalidate';
+import { queryKeys } from '@/libs/query/keys';
+import { useOptimisticAction } from '@/libs/query/optimistic';
+import { useProfileViewer } from '@/hooks/users/useProfileViewer';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface ScheduledMeal {
   id: string;
@@ -54,6 +61,14 @@ export interface UserSearchResult {
   createdAt: string;
 }
 
+interface MealsPage {
+  data: ScheduledMeal[];
+  total: number;
+  hasMore: boolean;
+}
+
+const LOAD_ERROR = 'Erro ao carregar refeições agendadas';
+
 interface UseScheduledMealsOptions {
   type?: 'all' | 'organized' | 'participating';
   enabled?: boolean;
@@ -66,8 +81,8 @@ interface UseScheduledMealsOptions {
 }
 
 export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
-  const { 
-    type = 'all', 
+  const {
+    type = 'all',
     enabled = true,
     userId,
     searchQuery = '',
@@ -77,62 +92,69 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
     restaurantName = ''
   } = options;
 
-  const [meals, setMeals] = useState<ScheduledMeal[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(false);
-  const [total, setTotal] = useState(0);
+  const { t, lang } = useLanguage();
 
-  // Fetch scheduled meals
-  const fetchMeals = useCallback(async (pageNum: number = 1) => {
-    if (!enabled) return;
+  const client = useQueryClient();
+  const { viewer, ready, signedOut } = useProfileViewer();
+  const filters = { type, userId, searchQuery, dateFrom, dateTo, mealType, restaurantName };
+  const queryKey = queryKeys.viewer(viewer, 'profile-meals', 'list', filters);
 
-    setLoading(true);
-    setError(null);
-
-    try {
-      // Build query params
-      const params = new URLSearchParams({
-        type,
-        page: pageNum.toString(),
-        limit: '20'
-      });
-      
+  const {
+    data, error, isFetching, isFetchingNextPage, isPlaceholderData, hasNextPage, fetchNextPage,
+  } = useInfiniteQuery({
+    queryKey,
+    enabled: enabled && ready,
+    initialPageParam: 1,
+    queryFn: ({ signal, pageParam }) => {
+      const params = new URLSearchParams({ type, page: String(pageParam), limit: '20' });
       if (userId) params.set('userId', userId);
       if (searchQuery) params.set('search', searchQuery);
       if (dateFrom) params.set('dateFrom', dateFrom);
       if (dateTo) params.set('dateTo', dateTo);
       if (mealType) params.set('mealType', mealType);
       if (restaurantName) params.set('restaurantName', restaurantName);
-      
-      const response = await fetch(
-        `/api/meals/scheduled?${params.toString()}`
-      );
+      return fetchJson<MealsPage>(`/api/meals/scheduled?${params.toString()}`, { signal });
+    },
+    getNextPageParam: (last, _pages, page) => (last.hasMore ? page + 1 : undefined),
+    placeholderData: (previous, previousQuery) => {
+      const key = previousQuery?.queryKey;
+      const before = key?.[4] as Partial<typeof filters> | undefined;
+      const sameOwner = key?.[1] === viewer && before?.userId === userId && before?.type === type;
+      return sameOwner ? previous : undefined;
+    },
+  });
 
-      if (!response.ok) {
-        throw new Error('Failed to fetch meals');
-      }
+  const meals = useMemo(() => {
+    const byId = new Map<string, ScheduledMeal>();
+    data?.pages.forEach(page => page.data.forEach(meal => byId.set(meal.id, meal)));
+    return [...byId.values()];
+  }, [data]);
 
-      const result = await response.json();
-      
-      if (pageNum === 1) {
-        setMeals(result.data);
-      } else {
-        setMeals(prev => [...prev, ...result.data]);
-      }
-      
-      setTotal(result.total);
-      setHasMore(result.hasMore);
-      setPage(pageNum);
-    } catch (err) {
-      console.error('Error fetching scheduled meals:', err);
-      setError('Erro ao carregar refeições agendadas');
-      toast.error('Erro ao carregar refeições agendadas');
-    } finally {
-      setLoading(false);
-    }
-  }, [type, enabled, userId, searchQuery, dateFrom, dateTo, mealType, restaurantName]);
+  const failure = isFetching ? null : error;
+  useEffect(() => {
+    if (!failure) return;
+    console.error('Error fetching scheduled meals:', failure);
+    toast.error(t(LOAD_ERROR));
+  }, [failure, t]);
+
+  const refreshMeals = useCallback(
+    () => invalidateAfter(client, 'meal'),
+    [client],
+  );
+
+  const updateMeal = useCallback((mealId: string, change: (meal: ScheduledMeal) => ScheduledMeal) => {
+    client.setQueriesData<InfiniteData<MealsPage>>(
+      { queryKey: queryKeys.viewer(viewer, 'profile-meals', 'list') },
+      current => current && {
+        ...current,
+        pages: current.pages.map(page => ({
+          ...page,
+          data: page.data.map(meal => (meal.id === mealId ? change(meal) : meal)),
+        })),
+      },
+    );
+    void invalidateAfter(client, 'meal');
+  }, [client, viewer]);
 
   // Schedule a new meal
   const scheduleMeal = useCallback(async (data: {
@@ -156,18 +178,17 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
         throw new Error(result.error || 'Failed to schedule meal');
       }
 
-      toast.success('Refeição agendada com sucesso!');
-      
-      // Refresh meals list
-      fetchMeals(1);
-      
+      toast.success(t('Refeição agendada com sucesso!'));
+
+      void refreshMeals();
+
       return result.data;
     } catch (err: any) {
       console.error('Error scheduling meal:', err);
-      toast.error(err.message || 'Erro ao agendar refeição');
+      toast.error(err.message || t('Erro ao agendar refeição'));
       throw err;
     }
-  }, [fetchMeals]);
+  }, [refreshMeals, t]);
 
   // Add participants to a meal
   const addParticipants = useCallback(async (mealId: string, userIds: string[]) => {
@@ -184,67 +205,87 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
         throw new Error(result.error || 'Failed to add participants');
       }
 
-      toast.success('Participantes adicionados com sucesso!');
-      
-      // Update local state
-      setMeals(prev => prev.map(meal => {
-        if (meal.id === mealId) {
-          return {
-            ...meal,
-            participants: [...meal.participants, ...result.data]
-          };
-        }
-        return meal;
-      }));
-      
+      toast.success(t('Participantes adicionados com sucesso!'));
+
+      updateMeal(mealId, meal => ({ ...meal, participants: [...meal.participants, ...result.data] }));
+
       return result.data;
     } catch (err: any) {
       console.error('Error adding participants:', err);
-      toast.error(err.message || 'Erro ao adicionar participantes');
+      toast.error(err.message || t('Erro ao adicionar participantes'));
       throw err;
     }
-  }, []);
+  }, [updateMeal, t]);
 
-  // Update participant status
-  const updateParticipantStatus = useCallback(async (mealId: string, status: 'accepted' | 'declined') => {
-    try {
+  // Update participant status (optimistic: the tap marks the answer, failure reverts it)
+  const { mutate: answerParticipant } = useOptimisticAction<
+    { mealId: string; status: 'accepted' | 'declined' },
+    { participantStatus: ScheduledMeal['participantStatus']; participants: ScheduledMeal['participants'] } | undefined
+  >({
+    mutationFn: async ({ mealId, status }, signal) => {
       const response = await fetch('/api/meals/participants', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mealId, status })
+        body: JSON.stringify({ mealId, status }),
+        signal,
       });
-
-      const result = await response.json();
-
       if (!response.ok) {
-        throw new Error(result.error || 'Failed to update status');
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
       }
-
-      toast.success(status === 'accepted' ? 'Presença confirmada!' : 'Presença recusada');
-      
-      // Update local state
-      setMeals(prev => prev.map(meal => {
-        if (meal.id === mealId) {
-          return {
-            ...meal,
-            participantStatus: status,
-            participants: meal.participants.map(p => 
-              p.userId === result.data.user_id 
-                ? { ...p, status } 
-                : p
-            )
-          };
+    },
+    apply: (cacheClient, { mealId, status }) => {
+      const key = queryKeys.viewer(viewer, 'profile-meals', 'list');
+      let previous: { participantStatus: ScheduledMeal['participantStatus']; participants: ScheduledMeal['participants'] } | undefined;
+      for (const [, pageData] of cacheClient.getQueriesData<InfiniteData<MealsPage>>({ queryKey: key })) {
+        for (const page of pageData?.pages ?? []) {
+          const meal = page.data.find(entry => entry.id === mealId);
+          if (meal) {
+            previous = { participantStatus: meal.participantStatus, participants: meal.participants };
+            break;
+          }
         }
-        return meal;
-      }));
-      
-      return result.data;
-    } catch (err: any) {
-      console.error('Error updating participant status:', err);
-      toast.error(err.message || 'Erro ao atualizar estado');
-      throw err;
-    }
-  }, []);
+        if (previous) break;
+      }
+      if (!previous) return undefined;
+      cacheClient.setQueriesData<InfiniteData<MealsPage>>({ queryKey: key }, current => current && {
+        ...current,
+        pages: current.pages.map(page => ({
+          ...page,
+          data: page.data.map(meal => meal.id === mealId
+            ? {
+                ...meal,
+                participantStatus: status,
+                participants: meal.participants.map(p => (p.userId === viewer ? { ...p, status } : p)),
+              }
+            : meal),
+        })),
+      });
+      return previous;
+    },
+    revert: (cacheClient, { mealId }, previous) => {
+      if (!previous) return;
+      const key = queryKeys.viewer(viewer, 'profile-meals', 'list');
+      cacheClient.setQueriesData<InfiniteData<MealsPage>>({ queryKey: key }, current => current && {
+        ...current,
+        pages: current.pages.map(page => ({
+          ...page,
+          data: page.data.map(meal => meal.id === mealId
+            ? { ...meal, participantStatus: previous.participantStatus, participants: previous.participants }
+            : meal),
+        })),
+      });
+    },
+    event: 'meal',
+    scope: [queryKeys.viewer(viewer, 'profile-meals', 'list')],
+    action: 'meal-rsvp',
+    queueOffline: ({ mealId, status }) => [{ type: 'meal-answer', ids: [mealId], desired: status }],
+    resourceKey: ({ mealId }) => `meal:${mealId}`,
+  });
+
+  const updateParticipantStatus = useCallback((mealId: string, status: 'accepted' | 'declined') => {
+    answerParticipant({ mealId, status });
+  }, [answerParticipant]);
 
   // Search users for adding participants
   const searchUsers = useCallback(async (query: string): Promise<UserSearchResult[]> => {
@@ -267,36 +308,21 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
 
   // Download ICS file for a meal
   const downloadIcs = useCallback((mealId: string) => {
-    window.open(`/api/meals/${mealId}/ics`, '_blank');
-  }, []);
+    window.open(`/api/meals/${mealId}/ics?lang=${lang}`, '_blank');
+  }, [lang]);
 
-  // Load more meals
-  const loadMore = useCallback(() => {
-    if (!loading && hasMore) {
-      fetchMeals(page + 1);
-    }
-  }, [loading, hasMore, page, fetchMeals]);
-
-  // Reset page when filters change
-  useEffect(() => {
-    setPage(1);
-  }, [searchQuery, dateFrom, dateTo, mealType, restaurantName]);
-
-  // Initial load
-  useEffect(() => {
-    if (enabled) {
-      fetchMeals(1);
-    }
-  }, [enabled, fetchMeals]);
+  const loadMore = () => {
+    if (!hasNextPage) return;
+    const loadingPage = client.getQueryState(queryKey)?.fetchMeta?.fetchMore !== undefined;
+    void fetchNextPage({ cancelRefetch: !loadingPage });
+  };
 
   return {
     meals,
-    loading,
-    error,
-    hasMore,
-    total,
-    page,
-    fetchMeals,
+    loading: enabled && !signedOut && ((!data && (!error || isFetching)) || isFetchingNextPage || isPlaceholderData),
+    error: failure ? t(LOAD_ERROR) : null,
+    hasMore: hasNextPage,
+    total: data?.pages.at(-1)?.total ?? 0,
     scheduleMeal,
     addParticipants,
     updateParticipantStatus,
@@ -305,5 +331,3 @@ export function useScheduledMeals(options: UseScheduledMealsOptions = {}) {
     loadMore
   };
 }
-
-export default useScheduledMeals;

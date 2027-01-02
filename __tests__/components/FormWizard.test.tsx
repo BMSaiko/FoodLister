@@ -2,6 +2,12 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { FormStepper, WizardNav } from '@/components/ui/FormWizard';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 const STEPS = [
   { id: 1, label: 'Básico' },
   { id: 2, label: 'Etiquetas' },

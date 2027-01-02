@@ -2,6 +2,12 @@ import React from 'react';
 import { render, screen, act } from '@testing-library/react';
 import ToviLoader, { TOVI_MESSAGES } from '@/components/loading/ToviLoader';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 describe('ToviLoader', () => {
   it('md: snapshot e estado acessível por defeito', () => {
     const { container } = render(<ToviLoader />);

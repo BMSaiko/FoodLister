@@ -6,6 +6,12 @@ import { renderHook, act } from '@testing-library/react';
 import { useProfileForm } from '@/hooks/forms/useProfileForm';
 import { toast } from 'react-toastify';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 describe('useProfileForm', () => {
   beforeEach(() => { jest.clearAllMocks(); });
 
@@ -117,7 +123,7 @@ describe('useProfileForm', () => {
     let submitResult: any;
     await act(async () => { submitResult = await result.current.handleSubmit(); });
     expect(submitResult).toBe(false);
-    expect(toast.error).toHaveBeenCalledWith('Por favor, corrija os erros no formulário');
+    expect(toast.error).toHaveBeenCalledWith('Por favor, corrige os erros no formulário');
   });
 
   it('handleSubmit calls onSave with valid form', async () => {
@@ -156,7 +162,7 @@ describe('useProfileForm', () => {
       })
     );
     await act(async () => { await result.current.handleSubmit(); });
-    expect(toast.error).toHaveBeenCalledWith('Erro ao salvar perfil');
+    expect(toast.error).toHaveBeenCalledWith('Erro ao gravar perfil');
   });
 
   it('handleSubmit returns false when onSave not provided', async () => {

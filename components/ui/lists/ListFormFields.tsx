@@ -2,16 +2,19 @@
 
 import React from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface VisibilityToggleProps {
   isPublic: boolean;
   onChange: (isPublic: boolean) => void;
 }
 
-export const VisibilityToggle: React.FC<VisibilityToggleProps> = ({ isPublic, onChange }) => (
+export const VisibilityToggle: React.FC<VisibilityToggleProps> = ({ isPublic, onChange }) => {
+  const { t } = useLanguage();
+  return (
   <div className="mb-6">
     <label className="block text-[var(--foreground-secondary)] font-semibold mb-2">
-      Visibilidade
+      {t("Visibilidade")}
     </label>
     <div className="flex gap-3">
       <button
@@ -24,7 +27,7 @@ export const VisibilityToggle: React.FC<VisibilityToggleProps> = ({ isPublic, on
         }`}
       >
         <Icon name="globo" className="h-5 w-5" />
-        <span className="font-medium">Pública</span>
+        <span className="font-medium">{t("Pública")}</span>
       </button>
       <button
         type="button"
@@ -36,15 +39,16 @@ export const VisibilityToggle: React.FC<VisibilityToggleProps> = ({ isPublic, on
         }`}
       >
         <Icon name="privado" className="h-5 w-5" />
-        <span className="font-medium">Privada</span>
+        <span className="font-medium">{t("Privada")}</span>
       </button>
     </div>
     <p className="text-xs text-[var(--foreground-muted)] mt-2 flex items-center gap-1">
       {isPublic ? (
-        <><Icon name="globo" className="h-3 w-3" /> Qualquer pessoa pode ver esta lista</>
+        <><Icon name="globo" className="h-3 w-3" /> {t("Qualquer pessoa pode ver esta lista")}</>
       ) : (
-        <><Icon name="privado" className="h-3 w-3" /> Apenas você pode ver esta lista</>
+        <><Icon name="privado" className="h-3 w-3" /> {t("Apenas tu podes ver esta lista")}</>
       )}
     </p>
   </div>
-);
+  );
+};

@@ -2,22 +2,14 @@
 
 import type { IconName } from '@/components/ui/icons/names';
 import React, { useState, useEffect, useCallback, useRef } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { getClient } from "@/libs/supabase/client";
+import { usePathname } from "next/navigation";
+import useAppNavigation from "@/hooks/navigation/useAppNavigation";
+import { useGlobalSearch, type SearchResult } from "@/hooks/data/useGlobalSearch";
 import { trackEvent, Events } from "@/utils/analytics";
 import Modal from "@/components/ui/Modal";
 import { useLanguage } from '@/contexts/LanguageContext';
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
-
-interface SearchResult {
-  id: string;
-  slug?: string | null;
-  type: "restaurant" | "list" | "user";
-  title: string;
-  subtitle?: string;
-  userIdCode?: string;
-}
 
 let openSearchHandler: (() => void) | null = null;
 
@@ -33,12 +25,11 @@ export default function GlobalSearch() {
   const { t } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const [results, setResults] = useState<SearchResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  const { results, loading } = useGlobalSearch(query);
   const [activeIndex, setActiveIndex] = useState(-1);
   const inputRef = useRef<HTMLInputElement>(null);
   const resultsRef = useRef<HTMLDivElement>(null);
-  const router = useRouter();
+  const { navigate } = useAppNavigation();
   const pathname = usePathname();
 
   // Close modal on route change
@@ -102,59 +93,22 @@ export default function GlobalSearch() {
     setActiveIndex(results.length > 0 ? 0 : -1);
   }, [results]);
 
-  // Debounced search
-  useEffect(() => {
-    const timer = setTimeout(() => {
-      if (!query.trim()) { setResults([]); return; }
-      setLoading(true);
-      search(query.trim());
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [query]);
-
-  const search = async (q: string) => {
-    try {
-      const supabase = getClient();
-      const [restaurants, lists, users] = await Promise.all([
-        supabase.from("restaurants").select("id, slug, name, location").ilike("name", `%${q}%`).limit(5),
-        supabase.from("lists").select("id, slug, name, description").ilike("name", `%${q}%`).eq("is_public", true).limit(5),
-        supabase.from("profiles").select("id, display_name, user_id_code").or(`display_name.ilike.%${q}%,user_id_code.ilike.%${q}%`).limit(3),
-      ]);
-      const combined: SearchResult[] = [
-        ...((restaurants.data || []) as any[]).map((r: any) => ({
-          id: r.id, slug: r.slug || null, type: "restaurant" as const, title: r.name, subtitle: r.location || undefined })),
-        ...((lists.data || []) as any[]).map((l: any) => ({
-          id: l.id, slug: l.slug || null, type: "list" as const, title: l.name, subtitle: l.description || undefined })),
-        ...((users.data || []) as any[]).map((u: any) => ({
-          id: u.id, type: "user" as const, title: u.display_name,
-          subtitle: u.user_id_code ? `#${u.user_id_code}` : undefined,
-          userIdCode: u.user_id_code || undefined })),
-      ];
-      setResults(combined);
-    } catch (err) {
-      console.error("Search error:", err);
-      setResults([]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   const handleSelect = (result: SearchResult) => {
     setIsOpen(false);
     trackEvent(Events.SEARCH_PERFORMED, { query, type: result.type });
     setQuery("");
     setActiveIndex(-1);
-    if (result.type === "restaurant") router.push(`/restaurants/${result.slug || result.id}`);
-    else if (result.type === "list") router.push(`/lists/${result.slug || result.id}`);
-    else if (result.type === "user") router.push(`/users/${result.userIdCode || result.id}`);
+    if (result.type === "restaurant") navigate(`/restaurants/${result.slug || result.id}`);
+    else if (result.type === "list") navigate(`/lists/${result.slug || result.id}`);
+    else if (result.type === "user") navigate(`/users/${result.userIdCode || result.id}`);
   };
 
   if (!isOpen) return null;
 
   const grouped = [
-    { type: "restaurant" as const, label: "Restaurantes", icon: 'restaurantes', items: results.filter(r => r.type === "restaurant") },
-    { type: "list" as const, label: "Listas", icon: 'lista', items: results.filter(r => r.type === "list") },
-    { type: "user" as const, label: "Utilizadores", icon: 'perfil', items: results.filter(r => r.type === "user") },
+    { type: "restaurant" as const, label: t("Restaurantes"), icon: 'restaurantes', items: results.filter(r => r.type === "restaurant") },
+    { type: "list" as const, label: t("Listas"), icon: 'lista', items: results.filter(r => r.type === "list") },
+    { type: "user" as const, label: t("Utilizadores"), icon: 'perfil', items: results.filter(r => r.type === "user") },
   ].filter(g => g.items.length > 0);
 
   let flatIndex = -1;
@@ -165,7 +119,7 @@ export default function GlobalSearch() {
       onClose={() => {
             setIsOpen(false); setQuery(""); setActiveIndex(-1); }}
       size="lg"
-      ariaLabel="Pesquisa global"
+      ariaLabel={t("Pesquisa global")}
     >
       {/* Input */}
       <div className="flex items-center gap-3 px-4 py-3 border-b border-white/[0.08]">
@@ -182,7 +136,7 @@ export default function GlobalSearch() {
           onKeyDown={handleKeyDown}
           placeholder={t('Pesquisar restaurantes, listas, utilizadores...')}
           className="flex-1 bg-transparent text-white/90 placeholder:text-white/30 outline-none text-base"
-          aria-label="Pesquisa global"
+          aria-label={t("Pesquisa global")}
           aria-activedescendant={activeIndex >= 0 ? `result-${activeIndex}` : undefined}
           aria-controls="search-results"
           autoComplete="off"
@@ -190,7 +144,7 @@ export default function GlobalSearch() {
         <button
           onClick={() => { setIsOpen(false); setQuery(""); setActiveIndex(-1); }}
           className="p-1.5 rounded-lg hover:bg-white/[0.06] transition-colors flex-shrink-0"
-          aria-label="Fechar pesquisa"
+          aria-label={t("Fechar pesquisa")}
         >
           <Icon name="fechar" className="h-4 w-4 text-white/40" />
         </button>
@@ -203,23 +157,23 @@ export default function GlobalSearch() {
         className="overflow-y-auto overscroll-contain"
         style={{ maxHeight: "min(60vh, 400px)" }}
         role="listbox"
-        aria-label="Resultados da pesquisa"
+        aria-label={t("Resultados da pesquisa")}
         aria-live="polite"
       >
         {query.trim() && !loading && results.length === 0 && (
           <div className="px-4 py-10 text-center text-sm text-white/40">
-            Sem resultados para &apos;{query}&apos;
+            {t("Sem resultados para '{query}'", { query })}
           </div>
         )}
         {!query.trim() && results.length === 0 && (
           <div className="px-4 py-10 text-center text-sm text-white/40">
-            Escreva para pesquisar restaurantes, listas e utilizadores
+            {t("Escreve para pesquisar restaurantes, listas e utilizadores")}
           </div>
         )}
         {loading && (
           <div className="flex items-center gap-2 px-4 py-6 justify-center text-white/30 text-sm">
             <ToviSpinner className="h-4 w-4" />
-            A pesquisar...
+            {t("A pesquisar...")}
           </div>
         )}
         {grouped.map((group) => (
@@ -263,7 +217,7 @@ export default function GlobalSearch() {
                     )}
                   </div>
                   <span className="text-[10px] text-white/25 capitalize flex-shrink-0">
-                    {result.type === "restaurant" ? "Restaurante" : result.type === "list" ? "Lista" : "Utilizador"}
+                    {result.type === "restaurant" ? t("Restaurante") : result.type === "list" ? t("Lista") : t("Utilizador")}
                   </span>
                 </button>
               );
@@ -276,11 +230,11 @@ export default function GlobalSearch() {
       <div className="px-4 py-2.5 border-t border-white/[0.08] flex items-center justify-between">
         <span className="text-[10px] text-white/30">
           <kbd className="px-1.5 py-0.5 rounded bg-white/[0.06] text-white/40 font-mono text-[9px]">⌘K</kbd>
-          {" "}para pesquisar
+          {" "}{t("para pesquisar")}
         </span>
         {results.length > 0 && (
           <span className="text-[10px] text-white/30">
-            {results.length} resultado{results.length !== 1 ? "s" : ""}
+            {results.length} {results.length !== 1 ? t("resultados") : t("resultado")}
           </span>
         )}
       </div>

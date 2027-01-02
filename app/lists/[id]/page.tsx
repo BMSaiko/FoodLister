@@ -1,15 +1,20 @@
 "use client";
 
-import React, { useEffect, useState, useMemo } from "react";
+import React, { useState, useMemo } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
+import { useViewerId } from "@/hooks/auth/useViewerId";
+import { ANONYMOUS_VIEWER, queryKeys } from "@/libs/query/keys";
+import { useOptimisticAction } from "@/libs/query/optimistic";
+import { HttpError } from "@/libs/query/fetcher";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import Navbar from "@/components/ui/navigation/Navbar";
 import RestaurantRoulette from "@/components/ui/RestaurantRoulette";
 import Link from "next/link";
 import { toast } from "react-toastify";
 import { useShare } from "@/hooks/utilities/useShare";
 import ErrorBoundary from "@/components/ui/ErrorBoundary";
-import Skeleton from "@/components/ui/Skeleton";
+import ErrorState from "@/components/ui/ErrorState";
+import EmptyState from "@/components/ui/EmptyState";
+import ListDetailSkeleton from "@/components/skeletons/ListDetailSkeleton";
 import ListSidePanel from "@/components/ui/lists/ListSidePanel";
 import dynamic from "next/dynamic";
 
@@ -22,153 +27,91 @@ import ListActivityFeed from "@/components/ui/lists/ListActivityFeed";
 import RestaurantFilters from "@/components/ui/Filters/RestaurantFilters";
 import NearbyBar from "@/components/ui/Nearby/NearbyBar";
 import LikeButton from "@/components/ui/lists/LikeButton";
+import { useUrlState } from "@/hooks/navigation/useUrlState";
+import { filterRestaurants, restaurantFilterFields } from "@/hooks/restaurants/restaurantFilterState";
+import { toListRestaurant, useListDetail, type ListRestaurant } from "@/hooks/lists/useListDetail";
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useNearbyWithin } from "@/hooks/restaurants/useNearbyView";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
-interface Restaurant {
+interface ListSummary {
   id: string;
-  name: string;
-  description?: string;
-  price_per_person?: number;
-  rating?: number;
-  location?: string;
-  source_url?: string;
-  creator?: string;
-  menu_url?: string;
-  menu_links?: string[];
-  menu_images?: string[];
-  phone_numbers?: string[];
-  created_at: string;
-  updated_at: string;
-  creator_id?: string;
-  creator_name?: string;
-  cuisine_types: any[];
-  review_count?: number;
-  features: any[];
-  dietary_options: any[];
-  latitude?: number | null;
-  longitude?: number | null;
-  visited: boolean;
+  [field: string]: unknown;
 }
 
-interface List {
-  id: string;
-  name: string;
-  description?: string;
-  creator_id?: string;
-  creator_name?: string;
-  creator_user_code?: string | null;
-  creator_display_name?: string | null;
-  creator?: string;
-  created_at: string;
-  updated_at: string;
-  is_public?: boolean;
-  filters?: any;
-  tags?: string[];
-  userRole?: string;
-  restaurants: Restaurant[];
+interface SavedListsEntry {
+  key: readonly unknown[];
+  list: ListSummary;
+  index: number;
 }
 
 export default function ListDetails() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const searchParams = useSearchParams();
   const highlightCommentId = searchParams?.get('comment') || undefined;
   const router = useRouter();
-  const [list, setList] = useState<List | null>(null);
+  const { t } = useLanguage();
+  const { list, restaurants: listed, userRole, status, dropRestaurant, reload } = useListDetail(id);
 usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
-  const [userRole, setUserRole] = useState<string>('none');
-  const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [applied, setApplied] = useState<{ listId: string; restaurants: ListRestaurant[] } | null>(null);
+  const restaurants = applied?.listId === id ? applied.restaurants : listed;
   const [showRoulette, setShowRoulette] = useState(false);
-  const [filteredRestaurants, setFilteredRestaurants] = useState<Restaurant[]>([]);
-  const [nearbyActive, setNearbyActive] = useState(false);
-  const [nearbyRadius, setNearbyRadius] = useState(10);
-  const [nearbyRestaurants, setNearbyRestaurants] = useState<Restaurant[]>([]);
-  const [nearbyLoading, setNearbyLoading] = useState(false);
-  const [nearbyError, setNearbyError] = useState<string | null>(null);
-  const [locationError, setLocationError] = useState<string | null>(null);
+  const [filters, setFilters] = useUrlState(restaurantFilterFields);
+  const filteredRestaurants = useMemo(() => filterRestaurants(restaurants, filters), [restaurants, filters]);
+  const nearby = useNearbyWithin(restaurants);
   const [applyingFilters, setApplyingFilters] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [duplicating, setDuplicating] = useState(false);
   const { share } = useShare();
-
-  useEffect(() => {
-    async function fetchListDetails() {
-      if (!id) return;
-      setLoading(true);
-      try {
-        const response = await fetch(`/api/lists/${id}`, { credentials: "include", cache: "no-store" });
-        if (!response.ok) {
-          const errorText = await response.text().catch(() => "Unknown error");
-          throw new Error(`Failed: ${response.status} - ${errorText}`);
-        }
-        const responseData = await response.json();
-        if (!responseData || typeof responseData !== "object" || !("list" in responseData)) {
-          throw new Error("Invalid response structure");
-        }
-        const { list: listData } = responseData;
-        const transformedRestaurants = (listData.restaurants || []).map((r: any) => ({
-          ...r,
-          features: r.restaurant_features?.map((rf: any) => rf.features) || [],
-          dietary_options: r.restaurant_dietary_options?.map((rdo: any) => rdo.dietary_options) || [],
-          cuisine_types: r.restaurant_cuisine_types?.map((rct: any) => rct.cuisine_types) || [],
-          visited: r.visited ?? false,
-        }));
-        setList(listData);
-        setRestaurants(transformedRestaurants);
-        setUserRole(listData.userRole || 'none');
-      } catch (error) {
-        console.error("Error fetching list:", error);
-        setList(null);
-        setRestaurants([]);
-      } finally {
-        setLoading(false);
-      }
-    }
-    fetchListDetails();
-  }, [id]);
-
-  useEffect(() => {
-    setFilteredRestaurants(restaurants);
-    setNearbyActive(false); // a fresh load resets the nearby view
-  }, [restaurants]);
+  const afterWrite = useAfterWrite();
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
+  const listsKey = useMemo(() => queryKeys.viewer(viewer, 'lists'), [viewer]);
 
   const handleShareList = async () => {
     if (!list) return;
-    await share({ title: list.name, text: list.description || `Ve a lista "${list.name}" no FoodLister!`, url: `/lists/${id}` });
+    await share({ title: list.name, text: list.description || t('Vê a lista "{name}" no FoodLister!', { name: list.name }), url: `/lists/${id}` });
   };
 
-
-  const handleRemoveRestaurant = async (restaurantId: string) => {
-    if (!confirm('Remover este restaurante da lista?')) return;
-    try {
-      const res = await fetch(`/api/lists/${id}/restaurants/${restaurantId}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      });
-      if (res.ok) {
-        toast.success('Restaurante removido!');
-        // Refresh list data
-        const response = await fetch(`/api/lists/${id}`, { credentials: 'include', cache: 'no-store' });
-        if (response.ok) {
-          const data = await response.json();
-          if (data?.list) {
-            setList(data.list);
-            const transformedRestaurants = (data.list.restaurants || []).map((r: any) => ({
-              ...r,
-              features: r.restaurant_features?.map((rf: any) => rf.features) || [],
-              dietary_options: r.restaurant_dietary_options?.map((rdo: any) => rdo.dietary_options) || [],
-              cuisine_types: r.restaurant_cuisine_types?.map((rct: any) => rct.cuisine_types) || [],
-              visited: r.visited ?? false,
-            }));
-            setRestaurants(transformedRestaurants);
-          }
-        }
-      } else {
-        toast.error('Erro ao remover restaurante');
+  const { mutate: deleteListMutate } = useOptimisticAction<{ listId: string }, SavedListsEntry[] | undefined>({
+    mutationFn: async ({ listId }, signal) => {
+      const res = await fetch(`/api/lists/${listId}`, { method: 'DELETE', credentials: 'include', signal });
+      if (res.ok || res.status === 404) return;
+      const body = await res.json().catch(() => null);
+      throw new HttpError(res.status, typeof body?.error === 'string' ? body.error : undefined);
+    },
+    apply: (cacheClient, { listId }) => {
+      const saved: SavedListsEntry[] = [];
+      for (const [key, data] of cacheClient.getQueriesData<ListSummary[]>({ queryKey: listsKey })) {
+        const index = data?.findIndex(entry => entry.id === listId) ?? -1;
+        if (data && index !== -1) saved.push({ key, list: data[index], index });
       }
-    } catch {
-      toast.error('Erro ao remover restaurante');
-    }
+      if (saved.length === 0) return undefined;
+      cacheClient.setQueriesData<ListSummary[]>({ queryKey: listsKey }, lists => lists?.filter(entry => entry.id !== listId));
+      return saved;
+    },
+    revert: (cacheClient, _vars, saved) => {
+      if (!saved) return;
+      for (const { key, list: removed, index } of saved) {
+        cacheClient.setQueryData<ListSummary[]>(key, cur => {
+          if (!cur || cur.some(entry => entry.id === removed.id)) return cur;
+          const lists = [...cur];
+          lists.splice(Math.min(index, lists.length), 0, removed);
+          return lists;
+        });
+      }
+    },
+    event: 'list',
+    scope: [listsKey],
+    action: 'delete-list',
+    resourceKey: ({ listId }) => `list:${listId}`,
+  });
+
+  const handleRemoveRestaurant = (restaurantId: string) => {
+    if (!confirm(t('Remover este restaurante da lista?'))) return;
+    setApplied(null);
+    dropRestaurant(restaurantId);
   };
 
   const handleDuplicateList = async () => {
@@ -177,22 +120,18 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     try {
       const res = await fetch(`/api/lists/${id}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: `${list.name} (Copia)` }), credentials: "include" });
       const data = await res.json();
-      if (res.ok) { toast.success("Lista duplicada!"); router.push(`/lists/${data.list.id}`); }
-      else toast.error(data.error || "Erro ao duplicar");
-    } catch { toast.error("Erro ao duplicar"); }
+      if (res.ok) { void afterWrite("list", { leavingPage: true }); toast.success(t("Lista duplicada!")); router.push(`/lists/${data.list.id}`); }
+      else toast.error(data.error || t("Erro ao duplicar"));
+    } catch { toast.error(t("Erro ao duplicar")); }
     finally { setDuplicating(false); }
   };
 
-  const handleDeleteList = async () => {
-    if (!confirm(`Tem certeza que deseja eliminar a lista "${list?.name}"?`)) return;
+  const handleDeleteList = () => {
+    if (!list) return;
+    if (!confirm(t('Tens a certeza que desejas eliminar a lista "{name}"?', { name: list.name }))) return;
     setDeleting(true);
-    try {
-      const res = await fetch(`/api/lists/${id}`, { method: "DELETE", credentials: "include" });
-      const data = await res.json().catch(() => ({}));
-      if (res.ok) { toast.success("Lista eliminada!"); router.push("/lists"); }
-      else toast.error(data.error || `Erro ao eliminar (${res.status})`);
-    } catch (e) { console.error("Delete error:", e); toast.error("Erro ao eliminar"); }
-    finally { setDeleting(false); }
+    deleteListMutate({ listId: id });
+    router.push('/lists');
   };
 
   const applyFilters = async () => {
@@ -218,7 +157,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
       if ((filters.cuisineTypes?.length > 0 && (cuisinesRes.data?.length ?? 0) === 0) ||
           (filters.features?.length > 0 && (featuresRes.data?.length ?? 0) === 0) ||
           (filters.dietaryOptions?.length > 0 && (dietaryRes.data?.length ?? 0) === 0)) {
-        setRestaurants([]); setApplyingFilters(false); return;
+        setApplied({ listId: id, restaurants: [] }); return;
       }
 
       let query = supabase.from("restaurants").select("*");
@@ -228,64 +167,10 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
       query = query.gte("price_per_person", filters.priceRange?.[0] ?? 0).lte("price_per_person", filters.priceRange?.[1] ?? 100).gte("rating", filters.minRating ?? 0);
       const { data, error } = await query;
       if (!error && data) {
-        setRestaurants(data.map((r: any) => ({
-          ...r,
-          features: r.restaurant_features?.map((rf: any) => rf.features) || [],
-          dietary_options: r.restaurant_dietary_options?.map((rdo: any) => rdo.dietary_options) || [],
-          cuisine_types: r.restaurant_cuisine_types?.map((rct: any) => rct.cuisine_types) || [],
-          visited: r.visited ?? false,
-        })));
+        setApplied({ listId: id, restaurants: data.map(toListRestaurant) });
       }
     } catch (err) { console.error("Filter error:", err); }
     finally { setApplyingFilters(false); }
-  };
-
-  // --- "Perto de mim" (client-side over the loaded list) ---
-  function haversineKm(aLat: number, aLng: number, bLat: number, bLng: number): number {
-    const R = 6371;
-    const dLat = ((bLat - aLat) * Math.PI) / 180;
-    const dLng = ((bLng - aLng) * Math.PI) / 180;
-    const s = Math.sin(dLat / 2) ** 2 + Math.cos((aLat * Math.PI) / 180) * Math.cos((bLat * Math.PI) / 180) * Math.sin(dLng / 2) ** 2;
-    return R * 2 * Math.atan2(Math.sqrt(s), Math.sqrt(1 - s));
-  }
-
-  const requestNearby = () => {
-    if (typeof navigator === 'undefined' || !navigator.geolocation) {
-      setLocationError('Geolocalização não suportada neste navegador.');
-      return;
-    }
-    setNearbyLoading(true);
-    setNearbyError(null);
-    setLocationError(null);
-    navigator.geolocation.getCurrentPosition(
-      (pos) => {
-        const { latitude, longitude } = pos.coords;
-        setNearbyLoading(false);
-        const withDist = restaurants
-          .filter((r) => r.latitude != null && r.longitude != null)
-          .map((r) => ({ ...r, __dist: haversineKm(latitude, longitude, r.latitude!, r.longitude!) }))
-          .filter((r) => r.__dist <= nearbyRadius)
-          .sort((a, b) => a.__dist - b.__dist)
-          .map(({ __dist, ...r }) => r);
-        setNearbyRestaurants(withDist);
-        setNearbyError(withDist.length === 0 ? `Nenhum restaurante com coordenadas a menos de ${nearbyRadius} km.` : null);
-      },
-      () => {
-        setNearbyLoading(false);
-        setLocationError('Nao foi possível obter a posicao. Verifica as permissoes.');
-      },
-      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
-    );
-  };
-
-  const toggleNearby = () => {
-    if (!nearbyActive) requestNearby();
-    setNearbyActive((v) => !v);
-  };
-
-  const changeNearbyRadius = (r: number) => {
-    setNearbyRadius(r);
-    if (nearbyActive) requestNearby();
   };
 
   // Compute stats for meta bar
@@ -301,34 +186,48 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
     };
   }, [restaurants]);
 
-  if (loading) {
+  if (status === 'loading') {
     return (
       <ErrorBoundary pageName="ListDetails">
-        <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-          <Navbar />
-          <div className="max-w-7xl mx-auto px-4 py-8">
-            <div className="animate-pulse h-[40dvh] rounded-3xl bg-white/[0.04] mb-6" />
-            <div className="animate-pulse h-20 rounded-2xl bg-white/[0.04] mb-6" />
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {[...Array(6)].map((_, i) => <Skeleton key={i} variant="restaurant-card" />)}
-            </div>
-          </div>
+        <ListDetailSkeleton />
+      </ErrorBoundary>
+    );
+  }
+
+  if (status === 'error') {
+    return (
+      <ErrorBoundary pageName="ListDetails">
+        <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
+          <ErrorState
+            title={t('Não conseguimos carregar a lista')}
+            description="Verifica a tua ligação e tenta de novo."
+            onRetry={reload}
+            backHref="/lists"
+            backLabel="Voltar às listas"
+          />
         </div>
       </ErrorBoundary>
     );
   }
 
-  if (!list) {
+  if (status === 'notFound' || !list) {
     return (
       <ErrorBoundary pageName="ListDetails">
-        <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-          <Navbar />
-          <div className="min-h-[60dvh] flex items-center justify-center">
-            <div className="text-center">
-              <h2 className="text-2xl font-bold text-white/60 mb-4">Lista não encontrada</h2>
-              <Link href="/lists" className="text-amber-400 hover:text-amber-300 transition-colors">Voltar as listas</Link>
-            </div>
-          </div>
+        <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
+          <EmptyState
+            mascot="triste"
+            title={t('Lista não encontrada')}
+            description="Esta lista não existe ou foi removida."
+            action={
+              <Link
+                href="/lists"
+                className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-colors"
+              >
+                <Icon name="seta-esq" className="h-4 w-4" />
+                {t('Voltar às listas')}
+              </Link>
+            }
+          />
         </div>
       </ErrorBoundary>
     );
@@ -336,15 +235,14 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
   return (
     <ErrorBoundary pageName="ListDetails">
-      <div className="min-h-[100dvh]" style={{ backgroundColor: "var(--background)" }}>
-        <Navbar />
+      <div className="min-h-page" style={{ backgroundColor: "var(--background)" }}>
 
         <div className="max-w-[1240px] mx-auto px-4 md:px-8 py-5 md:py-6">
           <div className="grid grid-cols-1 lg:grid-cols-[340px_1fr] gap-7 items-start">
             <div className="lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-y-auto lg:pr-1">
               <Link href="/lists" className="inline-flex items-center text-white/50 hover:text-white transition-colors mb-2 text-sm min-h-[44px]">
                 <Icon name="seta-esq" className="h-4 w-4 mr-2" />
-                <span>Listas</span>
+                <span>{t("Listas")}</span>
               </Link>
               <ListSidePanel
                 list={list}
@@ -371,7 +269,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
                 onApplyFilters={applyFilters}
                 likeSlot={
                   <>
-                    <LikeButton listId={id as string} />
+                    <LikeButton listId={id} />
                     <ReportButton targetType="list" targetId={list.id} label="" />
                   </>
                 }
@@ -382,20 +280,21 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
               <RestaurantFilters
                 variant="mock"
                 restaurants={restaurants}
-                onFiltered={(filtered) => setFilteredRestaurants(filtered as Restaurant[])}
+                filters={filters}
+                onFiltersChange={setFilters}
                 rightSlot={
                   <>
                     <NearbyBar
-                      active={nearbyActive}
-                      onToggle={toggleNearby}
-                      radius={nearbyRadius}
-                      onRadius={changeNearbyRadius}
-                      loading={nearbyLoading}
-                      error={nearbyError}
-                      locationError={locationError}
+                      active={nearby.active}
+                      onToggle={nearby.toggle}
+                      radius={nearby.radius}
+                      onRadius={nearby.changeRadius}
+                      loading={nearby.loading}
+                      error={nearby.error}
+                      locationError={nearby.locationError}
                     />
-                    {nearbyActive && nearbyRestaurants.length > 0 && (
-                      <span className="text-xs text-white/40">{nearbyRestaurants.length} a {nearbyRadius} km</span>
+                    {nearby.matches && nearby.matches.length > 0 && (
+                      <span className="text-xs text-white/40">{t("{count} a {radius_km} km", { count: nearby.matches.length, radius_km: nearby.radius })}</span>
                     )}
                   </>
                 }
@@ -403,7 +302,7 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
               <div className="mb-8">
                 <ListRestaurantView
-                  restaurants={nearbyActive ? nearbyRestaurants : filteredRestaurants}
+                  restaurants={nearby.matches ?? filteredRestaurants}
                   totalCount={restaurants.length}
                   canRemove={userRole === 'owner' || userRole === 'editor'}
                   onRemove={handleRemoveRestaurant}
@@ -412,25 +311,25 @@ usePageTitle(list?.name ? `${list.name} - FoodLister` : "FoodLister - Lista");
 
               {restaurants.length > 0 && (
                 <details className="mb-4 rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-4">
-                  <summary className="min-h-[44px] cursor-pointer text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">Mais estatísticas (cozinhas, preços)</summary>
+                  <summary className="min-h-[44px] cursor-pointer text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">{t("Mais estatísticas (cozinhas, preços)")}</summary>
                   <div className="mt-4"><ListStatistics restaurants={restaurants} /></div>
                 </details>
               )}
 
               {userRole === 'owner' && (
                 <div className="mb-4">
-                  <ListCollaborators listId={id as string} isOwner={true} />
+                  <ListCollaborators listId={id} isOwner={true} />
                   </div>
               )}
 
               {list.is_public && (
                 <div id="comentarios" className="mb-4 scroll-mt-20">
-                  <ListComments listId={id as string} isOwner={userRole === 'owner'} highlightCommentId={highlightCommentId} />
+                  <ListComments listId={id} isOwner={userRole === 'owner'} highlightCommentId={highlightCommentId} />
                 </div>
               )}
 
               <div id="atividade" className="mb-8 scroll-mt-20">
-                <ListActivityFeed listId={id as string} />
+                <ListActivityFeed listId={id} />
               </div>
             </main>
           </div>

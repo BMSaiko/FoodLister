@@ -4,6 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Review, ReviewFormData } from '@/libs/types';
 import FormField from '@/components/ui/common/FormField';
 import FormActions from '@/components/ui/common/FormActions';
+import { useSubmitGuard } from '@/hooks/forms/useSubmitGuard';
 import { toast } from 'react-toastify';
 import RestaurantImageManager from '@/components/ui/RestaurantManagement/RestaurantImageManager';
 import MentionInput from '@/components/ui/common/MentionInput';
@@ -33,7 +34,6 @@ export default function ReviewForm({
     images: initialReview?.images || []
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Update form data when initialReview changes (for editing)
   useEffect(() => {
@@ -73,97 +73,80 @@ export default function ReviewForm({
     const newErrors: Record<string, string> = {};
 
     if (!formData.rating || formData.rating < 1 || formData.rating > 5) {
-      newErrors.rating = 'Por favor, selecione uma classificação de 1 a 5 estrelas';
+      newErrors.rating = t('Por favor, seleciona uma classificação de 1 a 5 estrelas');
     }
 
     if (formData.amount_spent !== undefined && formData.amount_spent !== null && (formData.amount_spent <= 0 || isNaN(formData.amount_spent))) {
-      newErrors.amount_spent = 'O valor gasto deve ser maior que 0';
+      newErrors.amount_spent = t('O valor gasto deve ser maior que 0');
     }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
   };
 
+  const guard = useSubmitGuard(async (values: ReviewFormData) => {
+    const endpoint = isEditing && initialReview
+      ? `/api/reviews/${initialReview.id}`
+      : `/api/reviews`;
+
+    const method = isEditing ? 'PUT' : 'POST';
+
+    const requestBody = isEditing
+      ? {
+          rating: values.rating,
+          comment: values.comment || null,
+          amount_spent: values.amount_spent || null,
+          images: values.images || []
+        }
+      : {
+          restaurant_id: restaurantId,
+          rating: values.rating,
+          comment: values.comment || null,
+          amount_spent: values.amount_spent || null,
+          images: values.images || []
+        };
+
+    const response = await fetch(endpoint, {
+      method,
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(requestBody)
+    });
+
+    if (!response.ok) {
+      const errorData = await response.json();
+      const errorMessage = errorData.details
+        ? `${errorData.error}: ${errorData.details}`
+        : (errorData.error || errorData.message || JSON.stringify(errorData) || 'Failed to submit review');
+      throw new Error(errorMessage);
+    }
+
+    const result = await response.json();
+
+    if (!result.review) {
+      throw new Error('Invalid response format');
+    }
+
+    onReviewSubmitted(result.review);
+  });
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
-    setIsSubmitting(true);
-
     try {
-      const endpoint = isEditing && initialReview 
-        ? `/api/reviews/${initialReview.id}`
-        : `/api/reviews`;
-      
-      const method = isEditing ? 'PUT' : 'POST';
-      
-      // For PUT requests (editing), don't send restaurant_id since it's already in the URL
-      const requestBody = isEditing 
-        ? {
-            rating: formData.rating,
-            comment: formData.comment || null,
-            amount_spent: formData.amount_spent || null,
-            images: formData.images || []
-          }
-        : {
-            restaurant_id: restaurantId,
-            rating: formData.rating,
-            comment: formData.comment || null,
-            amount_spent: formData.amount_spent || null,
-            images: formData.images || []
-          };
-      
-      const response = await fetch(endpoint, {
-        method,
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(requestBody)
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        // Handle different error response formats
-        const errorMessage = errorData.details 
-          ? `${errorData.error}: ${errorData.details}` 
-          : (errorData.error || errorData.message || JSON.stringify(errorData) || 'Failed to submit review');
-        throw new Error(errorMessage);
-      }
-
-      const result = await response.json();
-      
-      if (result.review) {
-        onReviewSubmitted(result.review);
-        
-        // Show success message
-        toast.success(
-          isEditing 
-            ? 'Avaliação atualizada com sucesso!' 
-            : 'Avaliação enviada com sucesso!',
-          {
-            position: "top-center",
-            autoClose: 2000,
-            hideProgressBar: false,
-            closeOnClick: true,
-            pauseOnHover: true,
-            draggable: true,
-            theme: "light",
-            className: "text-sm sm:text-base"
-          }
-        );
-      } else {
-        throw new Error('Invalid response format');
-      }
+      await guard.submit(formData, JSON.stringify(formData));
     } catch (error) {
       console.error('Error submitting review:', error);
-      
+
       toast.error(
-        isEditing 
-          ? 'Erro ao atualizar avaliação. Tente novamente.' 
-          : 'Erro ao enviar avaliação. Tente novamente.',
+        isEditing
+          ? 'Erro ao atualizar avaliação. Tenta novamente.'
+          : 'Erro ao enviar avaliação. Tenta novamente.',
         {
           position: "top-center",
           autoClose: 4000,
@@ -175,8 +158,6 @@ export default function ReviewForm({
           className: "text-sm sm:text-base"
         }
       );
-    } finally {
-      setIsSubmitting(false);
     }
   };
 
@@ -205,7 +186,7 @@ export default function ReviewForm({
     <div className="rounded-2xl p-5 border border-amber-500/35 bg-white/[0.03]">
       <div className="flex items-center justify-between mb-4">
         <h3 className="text-lg font-semibold text-[var(--gray-800)]">
-          {isEditing ? 'Editar Avaliação' : 'Avaliar Restaurante'}
+          {isEditing ? t('Editar Avaliação') : t('Avaliar Restaurante')}
         </h3>
         <button
           onClick={handleCancel}
@@ -220,7 +201,7 @@ export default function ReviewForm({
         {/* Rating Field */}
         <div>
           <label className="block text-sm font-medium text-[var(--gray-700)] mb-3">
-            Classificação <span className="text-[var(--red-500)]">*</span>
+            {t("Classificação")} <span className="text-[var(--red-500)]">*</span>
           </label>
           <div className="flex items-center gap-2">
             {Array.
@@ -238,7 +219,7 @@ export default function ReviewForm({
                       ? 'text-[var(--amber-400)] hover:text-[var(--amber-500)]' 
                       : 'text-[var(--gray-300)] hover:text-[var(--amber-300)]'
                   }`}
-                  title={`Classificar ${starValue} estrela${starValue > 1 ? 's' : ''}`}
+                  title={starValue > 1 ? t("Classificar {n} estrelas", { n: starValue }) : t("Classificar {n} estrela", { n: starValue })}
                 >
                   <Icon name="estrela" 
                     className={`h-8 w-8 sm:h-10 w-10 ${
@@ -249,7 +230,7 @@ export default function ReviewForm({
               );
             })}
             <span className="ml-4 text-sm text-[var(--gray-600)] font-medium">
-              {formData.rating > 0 ? `${formData.rating}/5` : 'Selecione uma classificação'}
+              {formData.rating > 0 ? `${formData.rating}/5` : t('Seleciona uma classificação')}
             </span>
           </div>
           {errors.rating && (
@@ -258,16 +239,16 @@ export default function ReviewForm({
         </div>
 
         {/* Comment Field */}
-        <label className="block text-sm font-medium text-[var(--gray-300)] mb-1">Comentário</label>
+        <label className="block text-sm font-medium text-[var(--gray-300)] mb-1">{t("Comentário")}</label>
         <MentionInput
           value={formData.comment || ''}
           onChange={(v: string) => setFormData(prev => ({ ...prev, comment: v }))}
-          placeholder={t('Compartilhe sua experiência (escreve @ para mencionar)')}
+          placeholder={t('Partilha a tua experiência (escreve @ para mencionar)')}
           rows={4}
           maxLength={REVIEW_COMMENT_MAX}
           className="w-full px-3.5 py-2.5 rounded-lg border border-white/[0.1] bg-white/[0.04] text-white/90 placeholder:text-white/30 text-sm focus:outline-none focus:ring-2 focus:ring-[var(--primary)]"
         />
-        <p className="mt-1 text-xs text-white/40">{t('Descreva sua visita e mencione users com @')}</p>
+        <p className="mt-1 text-xs text-white/40">{t('Descreve a tua visita e menciona users com @')}</p>
 
         {/* Amount Spent Field */}
         <FormField
@@ -287,12 +268,13 @@ export default function ReviewForm({
         {/* Images (T42): up to 5 experience photos */}
         <div>
           <label className="block text-sm font-medium text-[var(--gray-700)] mb-3">
-            Fotos da experiancia <span className="text-[var(--gray-500)] font-normal">(ate 5, opcional)</span>
+            {t("Fotos da experiência")} <span className="text-[var(--gray-500)] font-normal">{t("(até 5, opcional)")}</span>
           </label>
           <RestaurantImageManager
             images={formData.images || []}
             max={5}
             label={t('Fotos da experiência')}
+            variant="review"
             displayImageIndex={0}
             onImagesChange={(images) => setFormData(prev => ({ ...prev, images }))}
             onDisplayImageIndexChange={() => {}}
@@ -303,8 +285,9 @@ export default function ReviewForm({
         <FormActions
           onCancel={handleCancel}
           onSubmit={handleSubmit}
-          submitText={isEditing ? "Atualizar Avaliação" : "Enviar Avaliação"}
+          submitText={isEditing ? t('Atualizar Avaliação') : t('Enviar Avaliação')}
           cancelText={t('Cancelar')}
+          loading={guard.isSubmitting}
         />
       </form>
     </div>

@@ -7,6 +7,7 @@ import ErrorBoundary from '@/components/ui/ErrorBoundary';
 import type { Campaign, CampaignStatus } from '@/libs/marketing';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
+import { AdminCampaignsSkeleton } from '@/components/skeletons/AdminMarketingSkeleton';
 
 const STATUSES: CampaignStatus[] = ['draft', 'active', 'paused', 'completed'];
 const STATUS_LABEL: Record<CampaignStatus, string> = {
@@ -63,6 +64,10 @@ export default function AdminCampaignsPage() {
     }
   };
 
+  if (loading && campaigns.length === 0) {
+    return <AdminCampaignsSkeleton />;
+  }
+
   return (
     <ErrorBoundary pageName="Campanhas">
       <div className="space-y-8 max-w-7xl mx-auto" style={{ animation: 'fadeUp 600ms ease forwards' }}>
@@ -87,9 +92,7 @@ export default function AdminCampaignsPage() {
           </div>
         )}
 
-        {loading ? (
-          <p className="text-white/30 text-sm">A carregar...</p>
-        ) : campaigns.length === 0 ? (
+        {campaigns.length === 0 ? (
           <p className="text-white/30 text-sm">Sem campanhas ainda.</p>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

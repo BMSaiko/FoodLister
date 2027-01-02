@@ -5,7 +5,10 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { createClient } from '@/libs/supabase/client';
+import { useAfterWrite } from '@/hooks/data/useAfterWrite';
+import { useStableClientId } from '@/hooks/forms/useStableClientId';
 import { toast } from 'react-toastify';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 export interface ListFormData {
   name: string;
@@ -38,6 +41,7 @@ const DEFAULT_FORM_DATA: ListFormData = {
 
 export function useListForm(options: UseListFormOptions = {}) {
   const { listId, onSuccess, onError } = options;
+  const { t } = useLanguage();
   
   const [formData, setFormData] = useState<ListFormData>(DEFAULT_FORM_DATA);
   const [restaurants, setRestaurants] = useState<Restaurant[]>([]);
@@ -47,6 +51,8 @@ export function useListForm(options: UseListFormOptions = {}) {
   const [error, setError] = useState<string | null>(null);
 
   const supabase = createClient();
+  const afterWrite = useAfterWrite();
+  const { getClientId, clearClientId } = useStableClientId();
 
   // Fetch all restaurants for selection
   useEffect(() => {
@@ -169,6 +175,7 @@ export function useListForm(options: UseListFormOptions = {}) {
 
     setSaving(true);
     setError(null);
+    let written = false;
 
     try {
       if (isEdit && listId) {
@@ -187,16 +194,22 @@ export function useListForm(options: UseListFormOptions = {}) {
           .eq('id', listId as string);
 
         if (updateError) throw updateError;
+        written = true;
 
         // Update restaurant relations
         await updateListRestaurants(listId as string);
 
-        toast.success('Lista atualizada com sucesso!', { position: "top-center", autoClose: 3000 });
+        toast.success(t('Lista atualizada com sucesso!'), { position: "top-center", autoClose: 3000 });
         onSuccess?.(listId);
         return listId;
       } else {
         // Create new list
+        const restaurantIds = selectedRestaurants.map(r => r.id);
+        const contentKey = JSON.stringify({ formData, restaurantIds });
+        const clientId = getClientId(contentKey);
+
         const listDataToInsert = {
+          id: clientId,
           name: formData.name,
           description: formData.description || '',
           creator_id: userId,
@@ -211,7 +224,43 @@ export function useListForm(options: UseListFormOptions = {}) {
           .insert([listDataToInsert])
           .select();
 
-        if (listError) throw listError;
+        if (listError) {
+          if (listError.code === '23505') {
+            const { data: existing } = await (supabase
+              .from('lists') as any)
+              .select('*')
+              .eq('id', clientId)
+              .single();
+
+            if (existing && existing.creator_id === userId) {
+              if (selectedRestaurants.length > 0) {
+                const restaurantRelations = selectedRestaurants.map(restaurant => ({
+                  list_id: existing.id,
+                  restaurant_id: restaurant.id
+                }));
+
+                const { error: relationError } = await (supabase
+                  .from('list_restaurants') as any)
+                  .upsert(restaurantRelations, { onConflict: 'list_id,restaurant_id' });
+
+                if (relationError) throw relationError;
+              }
+
+              clearClientId();
+              written = true;
+
+              toast.success(t('Lista criada com sucesso!'), { position: "top-center", autoClose: 3000 });
+              onSuccess?.(existing.id);
+              return existing.id;
+            }
+
+            clearClientId();
+          }
+          throw listError;
+        }
+
+        clearClientId();
+        written = true;
 
         const newListId = listData[0].id;
 
@@ -224,12 +273,12 @@ export function useListForm(options: UseListFormOptions = {}) {
 
           const { error: relationError } = await (supabase
             .from('list_restaurants') as any)
-            .insert(restaurantRelations);
+            .upsert(restaurantRelations, { onConflict: 'list_id,restaurant_id' });
 
           if (relationError) throw relationError;
         }
 
-        toast.success('Lista criada com sucesso!', { position: "top-center", autoClose: 3000 });
+        toast.success(t('Lista criada com sucesso!'), { position: "top-center", autoClose: 3000 });
         onSuccess?.(newListId);
         return newListId;
       }
@@ -237,11 +286,11 @@ export function useListForm(options: UseListFormOptions = {}) {
       console.error('Error saving list:', err);
       
       if (err.code === '42501' || err.message?.includes('row-level security policy')) {
-        const errorMsg = 'Erro de permissão: O usuário atual não tem permissões para editar listas.';
+        const errorMsg = 'Erro de permissão: não tens permissões para editar listas.';
         setError(errorMsg);
         toast.error(errorMsg, { position: "top-center", autoClose: 5000 });
       } else {
-        const errorMsg = 'Erro ao salvar lista. Por favor, tente novamente.';
+        const errorMsg = 'Erro ao gravar lista. Por favor, tenta novamente.';
         setError(errorMsg);
         toast.error(errorMsg, { position: "top-center", autoClose: 5000 });
       }
@@ -249,9 +298,10 @@ export function useListForm(options: UseListFormOptions = {}) {
       onError?.(err as Error);
       return null;
     } finally {
+      if (written) void afterWrite('list');
       setSaving(false);
     }
-  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError]);
+  }, [formData, selectedRestaurants, listId, validate, onSuccess, onError, afterWrite, getClientId, clearClientId, t]);
 
   // Helper to update list restaurants (delete + insert)
   const updateListRestaurants = async (listId: string) => {
@@ -288,7 +338,7 @@ export function useListForm(options: UseListFormOptions = {}) {
 
       const { error: addError } = await (supabase
         .from('list_restaurants') as any)
-        .insert(newRelations);
+        .upsert(newRelations, { onConflict: 'list_id,restaurant_id' });
 
       if (addError) throw addError;
     }

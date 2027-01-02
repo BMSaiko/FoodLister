@@ -1,6 +1,7 @@
 import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
-import { useLocalStorage } from '../utilities/useLocalStorage';
+import { useQueryClient } from '@tanstack/react-query';
+import { invalidateAfter } from '@/libs/query/invalidate';
 
 interface UserProfile {
   id: string;
@@ -33,6 +34,7 @@ interface UseSettingsResult {
   profile: UserProfile | null;
   loading: boolean;
   error: string | null;
+  saveError: string | null;
   saveProfile: (data: Partial<UserProfile>) => Promise<boolean>;
   uploadImage: (file: File) => Promise<string>;
   refreshProfile: () => Promise<void>;
@@ -55,7 +57,8 @@ export const useSettings = (): UseSettingsResult => {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { removeByPrefix } = useLocalStorage();
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const client = useQueryClient();
 
   const fetchProfile = useCallback(async () => {
     try {
@@ -85,7 +88,7 @@ export const useSettings = (): UseSettingsResult => {
   const saveProfile = useCallback(async (data: Partial<UserProfile>): Promise<boolean> => {
     try {
       setLoading(true);
-      setError(null);
+      setSaveError(null);
 
       // Validate required fields (only if name is being explicitly updated)
       if (data.name !== undefined && data.name.trim() === '') {
@@ -121,23 +124,22 @@ export const useSettings = (): UseSettingsResult => {
       
       // API already returns data in camelCase format, no transformation needed
       setProfile(result.profile);
-      // O perfil público (useUserData) tem cache de 5 min; sem isto mostra a foto antiga
-      removeByPrefix('user_profile_');
+      void invalidateAfter(client, 'profile');
       return true;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error updating profile';
-      setError(errorMessage);
+      setSaveError(errorMessage);
       toast.error(errorMessage);
       return false;
     } finally {
       setLoading(false);
     }
-  }, [removeByPrefix]);
+  }, [client]);
 
   const uploadImage = useCallback(async (file: File): Promise<string> => {
     try {
       setLoading(true);
-      setError(null);
+      setSaveError(null);
 
       // Import the upload function dynamically to avoid SSR issues
       const { uploadToCloudinary } = await import('@/utils/cloudinaryConverter');
@@ -146,7 +148,7 @@ export const useSettings = (): UseSettingsResult => {
       return imageUrl;
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'Error uploading image';
-      setError(errorMessage);
+      setSaveError(errorMessage);
       toast.error(errorMessage);
       throw err;
     } finally {
@@ -162,6 +164,7 @@ export const useSettings = (): UseSettingsResult => {
     profile,
     loading,
     error,
+    saveError,
     saveProfile,
     uploadImage,
     refreshProfile,

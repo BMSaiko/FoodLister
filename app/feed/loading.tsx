@@ -1,9 +1,5 @@
-import Skeleton from "@/components/ui/Skeleton";
+import FeedSkeleton from "@/components/skeletons/FeedSkeleton";
 
 export default function Loading() {
-  return (
-    <div className="max-w-6xl mx-auto px-4 py-8">
-      <Skeleton variant="review" count={6} />
-    </div>
-  );
+  return <FeedSkeleton />;
 }

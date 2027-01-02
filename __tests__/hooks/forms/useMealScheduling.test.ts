@@ -1,12 +1,14 @@
-import { DEFAULT_MEAL_TYPES } from '@/hooks/forms/useMealScheduling';
+import { defaultMealTypes } from '@/hooks/forms/useMealScheduling';
 
-describe('DEFAULT_MEAL_TYPES', () => {
+describe('defaultMealTypes', () => {
+  const types = defaultMealTypes((k) => k);
+
   it('has 6 meal types', () => {
-    expect(DEFAULT_MEAL_TYPES).toHaveLength(6);
+    expect(types).toHaveLength(6);
   });
 
   it('includes jantar', () => {
-    const jantar = DEFAULT_MEAL_TYPES.find(m => m.value === 'jantar');
+    const jantar = types.find(m => m.value === 'jantar');
     expect(jantar).toBeDefined();
     expect(jantar!.label).toBe('Jantar');
     expect(jantar!.defaultTime).toBe('19:00');
@@ -14,18 +16,18 @@ describe('DEFAULT_MEAL_TYPES', () => {
   });
 
   it('includes almoco', () => {
-    const almoco = DEFAULT_MEAL_TYPES.find(m => m.value === 'almoco');
+    const almoco = types.find(m => m.value === 'almoco');
     expect(almoco).toBeDefined();
     expect(almoco!.defaultTime).toBe('12:30');
   });
 
   it('includes pequeno-almoco', () => {
-    const pa = DEFAULT_MEAL_TYPES.find(m => m.value === 'pequeno-almoco');
+    const pa = types.find(m => m.value === 'pequeno-almoco');
     expect(pa).toBeDefined();
   });
 
   it('each type has required fields', () => {
-    DEFAULT_MEAL_TYPES.forEach(type => {
+    types.forEach(type => {
       expect(type.value).toBeTruthy();
       expect(type.label).toBeTruthy();
       expect(type.icon).toBeTruthy();
@@ -34,4 +36,3 @@ describe('DEFAULT_MEAL_TYPES', () => {
     });
   });
 });
-

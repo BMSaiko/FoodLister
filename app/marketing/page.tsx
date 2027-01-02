@@ -3,7 +3,6 @@
 import React from "react";
 import { m as motion } from "motion/react";
 import Link from "next/link";
-import Navbar from "@/components/ui/navigation/Navbar";
 import { Container } from "@/components/ui/Container";
 import { usePageTitle } from "@/hooks/usePageTitle";
 import Icon from '@/components/ui/icons/Icon';
@@ -11,33 +10,33 @@ import Icon from '@/components/ui/icons/Icon';
 const features = [
   {
     icon: <Icon name="chef" className="w-7 h-7" />,
-    title: "Descubra Restaurantes",
-    description: "Explora uma colecao curada de restaurantes. De tapas espanholas a ramen japones, encontra o lugar perfeito para cada ocasiao.",
+    title: "Descobre Restaurantes",
+    description: "Explora uma coleção curada de restaurantes. De tapas espanholas a ramen japonês, encontra o lugar perfeito para cada ocasião.",
   },
   {
     icon: <Icon name="partilhar" className="w-7 h-7" />,
-    title: "Crie Listas Personalizadas",
-    description: "Organiza por tema, ocasiao ou humor. Partilha com os teus amigos e descobre novos lugares juntos.",
+    title: "Cria Listas Personalizadas",
+    description: "Organiza por tema, ocasião ou humor. Partilha com os teus amigos e descobre novos lugares juntos.",
   },
   {
     icon: <Icon name="grafico" className="w-7 h-7" />,
-    title: "Avalie & Review",
+    title: "Avalia e partilha",
     description: "Partilha as tuas experiências. Cada review ajuda a comunidade a descobrir os melhores sítios.",
   },
   {
     icon: <Icon name="escudo" className="w-7 h-7" />,
     title: "Perfil Verificado",
-    description: "O teu perfil mostra o que tens visitado, as tuas listas e as tuas avaliações. Transparente e confianvel.",
+    description: "O teu perfil mostra o que tens visitado, as tuas listas e as tuas avaliações. Transparente e confiável.",
   },
   {
     icon: <Icon name="estrela" className="w-7 h-7" />,
     title: "Roleta de Descoberta",
-    description: "Nao sabes onde comer? Gira a roleta e deixa a sorte decidir. Surpreende-te com restaurantes que nunca experimentaste.",
+    description: "Não sabes onde comer? Gira a roleta e deixa a sorte decidir. Surpreende-te com restaurantes que nunca experimentaste.",
   },
   {
     icon: <Icon name="utilizadores" className="w-7 h-7" />,
     title: "Comunidade Ativa",
-    description: "Milhares de food hunters ja organizam suas experiências. Junta-te a eles e expande o teu paladar.",
+    description: "Milhares de food hunters já organizam as suas experiências. Junta-te a eles e expande o teu paladar.",
   },
 ];
 
@@ -49,11 +48,11 @@ const testimonials = [
   },
   {
     quote: "A roleta de descoberta mudou a forma como escolho onde jantar.",
-    name: "Joao P.",
+    name: "João P.",
     role: "Gourmet",
   },
   {
-    quote: "Nunca mais esqueci aquele restaurante incrivel que me recomendaram.",
+    quote: "Nunca mais esqueci aquele restaurante incrível que me recomendaram.",
     name: "Ana L.",
     role: "Chef",
   },
@@ -62,7 +61,7 @@ const testimonials = [
 export default function MarketingPage() {
   usePageTitle("Marketing - FoodLister");
   return (
-    <div className="min-h-[100dvh] bg-[#050505] relative">
+    <div className="min-h-page bg-[#050505] relative">
       {/* Mesh gradient background */}
       <div className="fixed inset-0 pointer-events-none">
         <div className="absolute top-0 right-0 w-[800px] h-[800px] rounded-full bg-amber-500/[0.03] blur-[150px]" />
@@ -70,7 +69,6 @@ export default function MarketingPage() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[400px] h-[400px] rounded-full bg-blue-500/[0.02] blur-[100px]" />
       </div>
 
-      <Navbar />
 
       {/* Hero */}
       <section className="min-h-[100dvh] flex items-center relative overflow-hidden">
@@ -103,8 +101,8 @@ export default function MarketingPage() {
               transition={{ duration: 0.8, delay: 0.4 }}
               className="text-lg md:text-xl text-[var(--foreground-secondary)] mb-10 max-w-2xl mx-auto leading-relaxed"
             >
-              Descubre restaurantes ocultos, crie listas personalizadas e
-              nunca mais esqueca um lugar incrivel. A tua jornada culinaria comeca aqui.
+              Descobre restaurantes ocultos, cria listas personalizadas e
+              nunca mais esqueças um lugar incrível. A tua jornada culinária começa aqui.
             </motion.p>
 
             <motion.div
@@ -117,7 +115,7 @@ export default function MarketingPage() {
                 href="/auth/signup"
                 className="group inline-flex items-center justify-center gap-2 px-8 py-4 bg-[var(--primary)] text-black font-semibold rounded-full min-h-[52px] hover:bg-[var(--primary-hover)] transition-colors duration-150"
               >
-                Comecar Grátis
+                Começar Grátis
                 <Icon name="seta-dir" className="w-5 h-5 transition-transform group-hover:translate-x-1" />
               </Link>
               <Link
@@ -139,7 +137,7 @@ export default function MarketingPage() {
               Como funciona
             </span>
             <h2 className="text-3xl md:text-5xl font-bold text-[var(--foreground)] tracking-tighter">
-              Tudo que precisas
+              Tudo o que precisas
               <br />
               <span className="text-[var(--primary)]">num só lugar</span>
             </h2>
@@ -158,10 +156,10 @@ export default function MarketingPage() {
               <div className="w-14 h-14 rounded-2xl bg-amber-500/10 flex items-center justify-center mb-6 relative">
                 <Icon name="faiscas" className="w-7 h-7 text-[var(--primary)]" />
               </div>
-              <h3 className="text-xl font-bold text-[var(--foreground)] mb-3">Descubra Restaurantes</h3>
+              <h3 className="text-xl font-bold text-[var(--foreground)] mb-3">Descobre Restaurantes</h3>
               <p className="text-[var(--foreground-secondary)] leading-relaxed">
-                Explora uma colecao curada de restaurantes. De tapas espanholas a ramen japones,
-                encontra o lugar perfeito para cada ocasiao. Filtra por localizacao, tipo de cozinha ou preço.
+                Explora uma coleção curada de restaurantes. De tapas espanholas a ramen japonês,
+                encontra o lugar perfeito para cada ocasião. Filtra por localização, tipo de cozinha ou preço.
               </p>
             </motion.div>
 
@@ -196,7 +194,7 @@ export default function MarketingPage() {
                 <div>
                   <h3 className="text-base font-semibold text-[var(--foreground)] mb-2">Comunidade Ativa</h3>
                   <p className="text-sm text-[var(--foreground-secondary)]">
-                    Milhares de food hunters ja organizam suas experiências. Cada review, cada lista,
+                    Milhares de food hunters já organizam as suas experiências. Cada review, cada lista,
                     cada restaurante adicionado torna a plataforma melhor para todos.
                   </p>
                 </div>
@@ -253,7 +251,7 @@ export default function MarketingPage() {
               transition={{ duration: 0.6 }}
               className="text-3xl md:text-5xl font-bold text-[var(--foreground)] tracking-tighter mb-6"
             >
-              Pronto para comecar a tua
+              Pronto para começar a tua
               <br />
               <span className="text-[var(--primary)]">jornada gastronomica</span>?
             </motion.h2>
@@ -265,8 +263,8 @@ export default function MarketingPage() {
               transition={{ duration: 0.6, delay: 0.1 }}
               className="text-lg text-[var(--foreground-secondary)] mb-10 leading-relaxed"
             >
-              Junte-se a milhares de food hunters que ja organizam suas experiências culinarias conosco.
-              Grátis para sempre. Sem cartao de credito.
+              Junta-te a milhares de food hunters que já organizam as suas experiências culinárias connosco.
+              Grátis para sempre. Sem cartão de crédito.
             </motion.p>
 
             <motion.div
@@ -285,7 +283,7 @@ export default function MarketingPage() {
             </motion.div>
 
             <p className="mt-6 text-sm text-[var(--foreground-muted)]">
-              Grátis para sempre &middot; Sem cartao de credito &middot; Comeca em segundos
+              Grátis para sempre &middot; Sem cartão de crédito &middot; Começa em segundos
             </p>
           </div>
         </Container>

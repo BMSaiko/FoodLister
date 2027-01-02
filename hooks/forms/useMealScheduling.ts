@@ -4,6 +4,7 @@ import { useState, useCallback } from 'react';
 import { toast } from 'react-toastify';
 import { validateEmails } from '@/utils/formatters';
 import { generateGoogleCalendarUrl, openGoogleCalendarEvent } from '@/utils/googleCalendar';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 /**
  * Meal type definition with default time and duration
@@ -19,14 +20,16 @@ export interface MealType {
 /**
  * Default meal types used in the scheduling feature
  */
-export const DEFAULT_MEAL_TYPES: MealType[] = [
-  { value: 'pequeno-almoco', label: 'Pequeno Almoço', icon: '☕', defaultTime: '08:00', defaultDuration: 1 },
-  { value: 'almoco', label: 'Almoço', icon: '🍽️', defaultTime: '12:30', defaultDuration: 1.5 },
-  { value: 'brunch', label: 'Brunch', icon: '🥐', defaultTime: '11:00', defaultDuration: 2 },
-  { value: 'lanche', label: 'Lanche', icon: '🍪', defaultTime: '16:00', defaultDuration: 1 },
-  { value: 'jantar', label: 'Jantar', icon: '🍽️', defaultTime: '19:00', defaultDuration: 2 },
-  { value: 'ceia', label: 'Ceia', icon: '🌙', defaultTime: '22:00', defaultDuration: 1 }
-];
+export function defaultMealTypes(t: (key: string) => string): MealType[] {
+  return [
+    { value: 'pequeno-almoco', label: t("Pequeno Almoço"), icon: '☕', defaultTime: '08:00', defaultDuration: 1 },
+    { value: 'almoco', label: t("Almoço"), icon: '🍽️', defaultTime: '12:30', defaultDuration: 1.5 },
+    { value: 'brunch', label: t("Brunch"), icon: '🥐', defaultTime: '11:00', defaultDuration: 2 },
+    { value: 'lanche', label: t("Lanche"), icon: '🍪', defaultTime: '16:00', defaultDuration: 1 },
+    { value: 'jantar', label: t("Jantar"), icon: '🍽️', defaultTime: '19:00', defaultDuration: 2 },
+    { value: 'ceia', label: t("Ceia"), icon: '🌙', defaultTime: '22:00', defaultDuration: 1 }
+  ];
+}
 
 /**
  * Form state for meal scheduling
@@ -43,7 +46,7 @@ export interface MealScheduleForm {
  * Options for the useMealScheduling hook
  */
 export interface UseMealSchedulingOptions {
-  /** Custom meal types (defaults to DEFAULT_MEAL_TYPES) */
+  /** Custom meal types (defaults to defaultMealTypes(t)) */
   mealTypes?: MealType[];
   /** Default duration in hours */
   defaultDuration?: number;
@@ -62,8 +65,9 @@ export interface UseMealSchedulingOptions {
  * - Email validation for participants
  */
 export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
+  const { t } = useLanguage();
   const {
-    mealTypes = DEFAULT_MEAL_TYPES,
+    mealTypes = defaultMealTypes(t),
     defaultDuration = 2,
     onSuccess
   } = options;
@@ -165,41 +169,41 @@ export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
    */
   const getSelectedMealLabel = useCallback((): string => {
     const selectedMeal = mealTypes.find(meal => meal.value === form.mealType);
-    return selectedMeal ? selectedMeal.label : 'Refeição';
-  }, [mealTypes, form.mealType]);
+    return selectedMeal ? selectedMeal.label : t("Refeição");
+  }, [mealTypes, form.mealType, t]);
 
   /**
    * Validate the form and return errors if any
    */
   const validateForm = useCallback((): string | null => {
     if (!form.date || !form.time) {
-      return 'Por favor, selecione data e hora.';
+      return t("Por favor, seleciona data e hora.");
     }
 
     if (!form.mealType) {
-      return 'Por favor, selecione o tipo de refeição.';
+      return t("Por favor, seleciona o tipo de refeição.");
     }
 
     // Validate date/time is not in the past
     const startDateTime = new Date(`${form.date}T${form.time}`);
     if (isNaN(startDateTime.getTime())) {
-      return 'Data ou hora inválida.';
+      return t("Data ou hora inválida.");
     }
 
     const now = new Date();
     now.setMinutes(0, 0, 0); // Round down to nearest hour for comparison
     if (startDateTime < now) {
-      return 'Não é possível agendar refeições no passado.';
+      return t("Não é possível agendar refeições no passado.");
     }
 
     // Validate end time is after start time
     const endDateTime = new Date(startDateTime.getTime() + form.duration * 60 * 60 * 1000);
     if (endDateTime <= startDateTime) {
-      return 'A hora de fim deve ser após a hora de início.';
+      return t("A hora de fim deve ser após a hora de início.");
     }
 
     return null;
-  }, [form.date, form.time, form.mealType, form.duration]);
+  }, [form.date, form.time, form.mealType, form.duration, t]);
 
   /**
    * Parse and validate participant emails
@@ -242,7 +246,7 @@ export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
     // Validate emails
     const { validEmails, invalidCount } = getValidatedEmails();
     if (invalidCount > 0) {
-      toast.warn(`${invalidCount} email(s) inválido(s) foram ignorados. Apenas emails válidos serão incluídos.`);
+      toast.warn(t("{n} email(s) inválido(s) foram ignorados. Apenas emails válidos serão incluídos.", { n: invalidCount }));
     }
 
     // Get meal label
@@ -251,14 +255,14 @@ export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
     // Prepare description with fallback
     const safeDescription = (restaurantDescription && restaurantDescription.trim())
       ? restaurantDescription.trim()
-      : 'Descrição não disponível';
+      : t("Descrição não disponível");
 
     // Generate Google Calendar URL
     const calendarUrl = generateGoogleCalendarUrl({
-      title: `${mealLabel} em ${restaurantName}`,
+      title: t("{label} em {restaurant}", { label: mealLabel, restaurant: restaurantName }),
       startDate: startDateTime,
       endDate: endDateTime,
-      description: `${mealLabel} reservado no restaurante ${restaurantName}.\n\nDescrição: ${safeDescription}`,
+      description: t("{label} reservado no restaurante {restaurant}.\n\nDescrição: {description}", { label: mealLabel, restaurant: restaurantName, description: safeDescription }),
       location: restaurantLocation,
       attendees: validEmails.length > 0 ? validEmails : undefined
     });
@@ -266,15 +270,15 @@ export function useMealScheduling(options: UseMealSchedulingOptions = {}) {
     // Open Google Calendar
     const newWindow = openGoogleCalendarEvent(calendarUrl);
     if (!newWindow) {
-      toast.error('A janela popup foi bloqueada pelo navegador. Por favor, permita popups para este site e tente novamente.');
+      toast.error(t('A janela popup foi bloqueada pelo navegador. Por favor, permite popups para este site e tenta novamente.'));
       return false;
     }
 
-    toast.success('Evento criado com sucesso no Google Calendar!');
+    toast.success(t('Evento criado com sucesso no Google Calendar!'));
     resetForm();
     onSuccess?.();
     return true;
-  }, [form.date, form.time, form.duration, validateForm, getValidatedEmails, getSelectedMealLabel, resetForm, onSuccess]);
+  }, [form.date, form.time, form.duration, validateForm, getValidatedEmails, getSelectedMealLabel, resetForm, onSuccess, t]);
 
   return {
     // Form state

@@ -6,6 +6,7 @@ import { RestaurantFeature, DietaryOption } from '@/libs/types';
 import DualRangeSlider from './DualRangeSlider';
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface TabbedRestaurantFiltersProps {
   filters: any;
@@ -33,6 +34,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const { user } = useAuthUser();
+  const { t } = useLanguage();
 
   useEffect(() => {
     const loadData = async () => {
@@ -106,11 +108,11 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
     <span className="inline-flex items-center px-3 py-1.5 rounded-full text-sm font-medium bg-[var(--primary-50)] text-[var(--primary-dark)] border border-[var(--primary-light)]/80 shadow-sm hover:shadow-md transition-all duration-200 hover:scale-105 active:scale-95 cursor-pointer group">
       <span className="mr-2 w-2 h-2 bg-[var(--primary)] rounded-full group-hover:bg-[var(--primary-hover)] transition-colors duration-200"></span>
       <span className="font-medium">{label}</span>
-      <TooltipFast content="Remover filtro">
+      <TooltipFast content={t("Remover filtro")}>
 <button
         onClick={onRemove}
         className="ml-2 p-1 rounded-full hover:bg-[var(--primary-light)]/50 transition-colors duration-200"
-        aria-label="Remover filtro"
+        aria-label={t("Remover filtro")}
       >
         <Icon name="fechar" className="h-4 w-4 text-[var(--primary-dark)] group-hover:text-[var(--primary-dark)]" />
       </button>
@@ -207,34 +209,34 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
 
   const getAvailableTabs = useCallback(() => {
     const baseTabs = [
-      { id: 'search', title: 'Busca Inteligente', icon: <Icon name="pesquisa" className="h-6 w-6" /> },
-      { id: 'location', title: 'Localização', icon: <Icon name="pin" className="h-6 w-6" /> },
-      { id: 'price-rating', title: 'Preço & Avaliação', icon: <Icon name="estrela" className="h-6 w-6" /> },
-      { id: 'cuisine', title: 'Culinária', icon: cuisineTypes.length > 0 ? (
+      { id: 'search', title: t('Busca Inteligente'), icon: <Icon name="pesquisa" className="h-6 w-6" /> },
+      { id: 'location', title: t('Localização'), icon: <Icon name="pin" className="h-6 w-6" /> },
+      { id: 'price-rating', title: t('Preço & Avaliação'), icon: <Icon name="estrela" className="h-6 w-6" /> },
+      { id: 'cuisine', title: t('Culinária'), icon: cuisineTypes.length > 0 ? (
         <span className="text-2xl">{cuisineTypes[0].icon || '🍽️'}</span>
       ) : (
         <Icon name="restaurantes" className="h-6 w-6" />
       ) },
-      { id: 'features', title: 'Comodidades', icon: features.length > 0 ? (
+      { id: 'features', title: t('Comodidades'), icon: features.length > 0 ? (
         <span className="text-2xl">{features[0].icon || '✨'}</span>
       ) : (
         <Icon name="faiscas" className="h-6 w-6" />
       ) },
-      { id: 'dietary', title: 'Dietas', icon: dietaryOptions.length > 0 ? (
+      { id: 'dietary', title: t('Dietas'), icon: dietaryOptions.length > 0 ? (
         <span className="text-2xl">{dietaryOptions[0].icon || '🥗'}</span>
       ) : (
         <Icon name="etiqueta" className="h-6 w-6" />
       ) }
     ];
 
-    baseTabs.push({ id: 'open-now', title: 'Aberto Agora', icon: <span className="text-2xl">🕐</span> });
-    baseTabs.push({ id: 'sort', title: 'Ordenar', icon: <span className="text-2xl">📊</span> });
+    baseTabs.push({ id: 'open-now', title: t('Aberto Agora'), icon: <span className="text-2xl">🕐</span> });
+    baseTabs.push({ id: 'sort', title: t('Ordenar'), icon: <span className="text-2xl">📊</span> });
 
     if (user) {
     }
 
     return baseTabs;
-  }, [user, cuisineTypes, features, dietaryOptions]);
+  }, [user, cuisineTypes, features, dietaryOptions, t]);
 
   useEffect(() => {
     const availableTabs = getAvailableTabs();
@@ -287,7 +289,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 </div>
                 <input
                   type="text"
-                  placeholder="Buscar por nome, localização ou descrição..."
+                  placeholder={t("Buscar por nome, localização ou descrição...")}
                   value={searchQuery}
                   onChange={handleSearchChange}
                   className="w-full pl-12 pr-4 py-4 text-lg border border-[var(--card-border)] rounded-[var(--radius-xl)] focus:ring-4 focus:ring-[var(--primary-light)] focus:border-[var(--primary)] transition-all duration-300 hover:border-[var(--primary-light)] shadow-sm touch-auto"
@@ -314,8 +316,8 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 }}
                 className="p-4 text-left bg-[var(--primary-50)] rounded-[var(--radius-xl)] border border-[var(--primary-light)]/60 hover:border-[var(--primary-light)]/80 transition-all duration-200 hover:shadow-md touch-manipulation"
               >
-                <div className="text-[var(--primary)] font-semibold">Italiano</div>
-                <div className="text-sm text-[var(--foreground-secondary)]">Restaurantes italianos</div>
+                <div className="text-[var(--primary)] font-semibold">{t("Italiano")}</div>
+                <div className="text-sm text-[var(--foreground-secondary)]">{t("Restaurantes italianos")}</div>
               </button>
               <button
                 onClick={() => {
@@ -324,8 +326,8 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 }}
                 className="p-4 text-left bg-[var(--primary-50)] rounded-[var(--radius-xl)] border border-[var(--primary-light)]/60 hover:border-[var(--primary-light)]/80 transition-all duration-200 hover:shadow-md touch-manipulation"
               >
-                <div className="text-[var(--primary)] font-semibold">Centro</div>
-                <div className="text-sm text-[var(--foreground-secondary)]">Restaurantes no centro</div>
+                <div className="text-[var(--primary)] font-semibold">{t("Centro")}</div>
+                <div className="text-sm text-[var(--foreground-secondary)]">{t("Restaurantes no centro")}</div>
               </button>
               <button
                 onClick={() => {
@@ -334,8 +336,8 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 }}
                 className="p-4 text-left bg-[var(--primary-50)] rounded-[var(--radius-xl)] border border-[var(--primary-light)]/60 hover:border-[var(--primary-light)]/80 transition-all duration-200 hover:shadow-md touch-manipulation"
               >
-                <div className="text-[var(--primary)] font-semibold">Romântico</div>
-                <div className="text-sm text-[var(--foreground-secondary)]">Ambiente romântico</div>
+                <div className="text-[var(--primary)] font-semibold">{t("Romântico")}</div>
+                <div className="text-sm text-[var(--foreground-secondary)]">{t("Ambiente romântico")}</div>
               </button>
             </div>
           </div>
@@ -352,7 +354,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 </div>
                 <input
                   type="text"
-                  placeholder="Cidade, bairro ou ponto de referência..."
+                  placeholder={t("Cidade, bairro ou ponto de referência...")}
                   value={locationQuery}
                   onChange={handleLocationChange}
                   className="w-full pl-12 pr-4 py-4 text-lg border border-[var(--card-border)] rounded-[var(--radius-xl)] focus:ring-4 focus:ring-[var(--primary-light)] focus:border-[var(--primary)] transition-all duration-300 hover:border-[var(--primary-light)] shadow-sm"
@@ -378,7 +380,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
           <div className="space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
               <div className="space-y-6">
-                <label className="block text-lg font-semibold text-[var(--foreground)]">Faixa de Preço</label>
+                <label className="block text-lg font-semibold text-[var(--foreground)]">{t("Faixa de Preço")}</label>
                 <DualRangeSlider
                   min={0}
                   max={100}
@@ -393,13 +395,13 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                       price_range: value
                     }));
                   }}
-                  label="Preço"
+                  label={t("Preço")}
                   unit="€"
                 />
               </div>
               
               <div className="space-y-6">
-                <label className="block text-lg font-semibold text-[var(--foreground)]">Faixa de Avaliação</label>
+                <label className="block text-lg font-semibold text-[var(--foreground)]">{t("Faixa de Avaliação")}</label>
                 <DualRangeSlider
                   min={0}
                   max={5}
@@ -414,7 +416,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                       rating_range: value
                     }));
                   }}
-                  label="Avaliação"
+                  label={t("Avaliação")}
                   unit="★"
                 />
               </div>
@@ -433,7 +435,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 </div>
                 <input
                   type="text"
-                  placeholder="Buscar tipos de culinária..."
+                  placeholder={t("Buscar tipos de culinária...")}
                   value={searchQuery}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -472,7 +474,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 ))
               ) : cuisineTypes.length === 0 ? (
                 <div className="col-span-full text-center py-8 text-[var(--foreground-muted)]">
-                  Nenhuma opção disponível
+                  {t("Nenhuma opção disponível")}
                 </div>
               ) : (
                 <div className="col-span-full">
@@ -542,7 +544,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 </div>
                 <input
                   type="text"
-                  placeholder="Buscar comodidades..."
+                  placeholder={t("Buscar comodidades...")}
                   value={searchQuery}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -581,7 +583,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 ))
               ) : features.length === 0 ? (
                 <div className="col-span-full text-center py-8 text-[var(--foreground-muted)]">
-                  Nenhuma opção disponível
+                  {t("Nenhuma opção disponível")}
                 </div>
               ) : (
                 <div className="col-span-full">
@@ -651,7 +653,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 </div>
                 <input
                   type="text"
-                  placeholder="Buscar opções dietéticas..."
+                  placeholder={t("Buscar opções dietéticas...")}
                   value={searchQuery}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -690,7 +692,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 ))
               ) : dietaryOptions.length === 0 ? (
                 <div className="col-span-full text-center py-8 text-[var(--foreground-muted)]">
-                  Nenhuma opção disponível
+                  {t("Nenhuma opção disponível")}
                 </div>
               ) : (
                 <div className="col-span-full">
@@ -759,7 +761,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
       case 'open-now':
         return (
           <div className="space-y-6">
-            <label className="block text-lg font-semibold text-[var(--foreground)]">Disponibilidade</label>
+            <label className="block text-lg font-semibold text-[var(--foreground)]">{t("Disponibilidade")}</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <button
                 onClick={() => setFilters((prev: any) => ({ ...prev, open_now: !prev.open_now }))}
@@ -772,7 +774,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 <div className="flex items-center gap-3 mb-2">
                   <span className="text-2xl">🕐</span>
                   <span className={`font-semibold text-lg ${filters.open_now ? 'text-[var(--primary-dark)]' : 'text-[var(--foreground)]'}`}>
-                    Aberto Agora
+                    {t("Aberto Agora")}
                   </span>
                   {filters.open_now && (
                     <div className="ml-auto w-6 h-6 bg-[var(--primary)] rounded-full flex items-center justify-center">
@@ -781,14 +783,14 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                   )}
                 </div>
                 <p className="text-sm text-[var(--foreground-secondary)] text-left">
-                  Mostra apenas restaurantes que estão abertos neste momento
+                  {t("Mostra apenas restaurantes que estão abertos neste momento")}
                 </p>
               </button>
             </div>
             {filters.open_now && (
               <div className="bg-[var(--primary-50)] border border-[var(--primary-light)]/60 rounded-[var(--radius-xl)] p-4">
                 <div className="text-sm text-[var(--primary-dark)]">
-                  <span className="font-semibold">Nota:</span> Baseado no horário de funcionamento registado.
+                  <span className="font-semibold">{t("Nota:")}</span> {t("Baseado no horário de funcionamento registado.")}
                 </div>
               </div>
             )}
@@ -798,13 +800,13 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
       case 'sort':
         return (
           <div className="space-y-6">
-            <label className="block text-lg font-semibold text-[var(--foreground)]">Ordenar Por</label>
+            <label className="block text-lg font-semibold text-[var(--foreground)]">{t("Ordenar Por")}</label>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { id: 'rating', label: 'Avaliação', icon: '⭐' },
-                { id: 'price', label: 'Preço', icon: '💰' },
-                { id: 'name', label: 'Nome', icon: '🔤' },
-                { id: 'review_count', label: 'Popularidade', icon: '🔥' },
+                { id: 'rating', label: t('Avaliação'), icon: '⭐' },
+                { id: 'price', label: t('Preço'), icon: '💰' },
+                { id: 'name', label: t('Nome'), icon: '🔤' },
+                { id: 'review_count', label: t('Popularidade'), icon: '🔥' },
               ].map((option) => {
                 const isSelected = filters.sort_by === option.id;
                 return (
@@ -829,7 +831,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                     </span>
                     {isSelected && (
                       <span className="ml-auto text-xs font-medium text-[var(--primary)]">
-                        {filters.sort_direction === 'asc' ? '↑ Crescente' : '↓ Decrescente'}
+                        {filters.sort_direction === 'asc' ? t('↑ Crescente') : t('↓ Decrescente')}
                       </span>
                     )}
                   </button>
@@ -842,7 +844,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
       default:
         return null;
     }
-  }, [activeTab, filters, loading, cuisineTypes, features, dietaryOptions, searchQuery, locationQuery, handleSearchChange, handleLocationChange, handleRangeChange, handleMultiSelect, setFilters]);
+  }, [activeTab, filters, loading, cuisineTypes, features, dietaryOptions, searchQuery, locationQuery, handleSearchChange, handleLocationChange, handleRangeChange, handleMultiSelect, setFilters, t]);
 
   const clearSpecificFilter = useCallback((field: string) => {
     if (field === 'search') {
@@ -888,15 +890,15 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
               </div>
               
               <div className="text-left">
-                <span className="block text-2xl font-bold text-[var(--foreground)] group-hover:text-[var(--foreground)] transition-colors duration-300">Filtros Avançados</span>
+                <span className="block text-2xl font-bold text-[var(--foreground)] group-hover:text-[var(--foreground)] transition-colors duration-300">{t("Filtros Avançados")}</span>
                 {activeFiltersCount > 0 && (
                   <div className="flex items-center space-x-3 mt-2">
                     <span className="inline-flex items-center px-4 py-2 bg-white/80 backdrop-blur-sm rounded-full border border-white/60 shadow-sm">
                       <span className="w-3 h-3 bg-[var(--primary)] rounded-full mr-2 animate-pulse"></span>
-                      <span className="text-sm font-semibold text-[var(--foreground)]">{activeFiltersCount} filtros ativos</span>
+                      <span className="text-sm font-semibold text-[var(--foreground)]">{activeFiltersCount} {t("filtros ativos")}</span>
                     </span>
                     <span className="text-sm text-[var(--foreground-secondary)]">•</span>
-                    <span className="text-sm text-[var(--foreground-secondary)] font-medium">Performance otimizada</span>
+                    <span className="text-sm text-[var(--foreground-secondary)] font-medium">{t("Performance otimizada")}</span>
                   </div>
                 )}
               </div>
@@ -905,55 +907,55 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
             <div className="flex flex-wrap gap-3 max-w-2xl">
               {filters.search?.trim() && (
                 <FilterChip 
-                  label={`Busca: ${filters.search}`} 
+                  label={t("Busca: {query}", { query: filters.search })}
                   onRemove={() => clearSpecificFilter('search')} 
                 />
               )}
               {filters.location?.city?.trim() && (
                 <FilterChip 
-                  label={`Local: ${filters.location.city}`} 
+                  label={t("Local: {query}", { query: filters.location.city })}
                   onRemove={() => clearSpecificFilter('location')} 
                 />
               )}
               {(filters.price_range?.min !== 0 || filters.price_range?.max !== 100) && (
                 <FilterChip 
-                  label={`Preço: €${filters.price_range?.min ?? 0} - €${filters.price_range?.max ?? 100}`} 
+                  label={t("Preço: €{min} - €{max}", { min: filters.price_range?.min ?? 0, max: filters.price_range?.max ?? 100 })}
                   onRemove={() => clearSpecificFilter('price')} 
                 />
               )}
               {(filters.rating_range?.min !== 0 || filters.rating_range?.max !== 5) && (
                 <FilterChip 
-                  label={`Avaliação: ${filters.rating_range?.min ?? 0}★ - ${filters.rating_range?.max ?? 5}★`} 
+                  label={t("Avaliação: {min}★ - {max}★", { min: filters.rating_range?.min ?? 0, max: filters.rating_range?.max ?? 5 })}
                   onRemove={() => clearSpecificFilter('rating')} 
                 />
               )}
               {filters.cuisine_types && filters.cuisine_types.length > 0 && (
                 <FilterChip 
-                  label={`Culinária: ${filters.cuisine_types.length}`} 
+                  label={t("Culinária: {count}", { count: filters.cuisine_types.length })}
                   onRemove={() => clearSpecificFilter('cuisine')} 
                 />
               )}
               {filters.features && filters.features.length > 0 && (
                 <FilterChip 
-                  label={`Comodidades: ${filters.features.length}`} 
+                  label={t("Comodidades: {count}", { count: filters.features.length })}
                   onRemove={() => clearSpecificFilter('features')} 
                 />
               )}
               {filters.dietary_options && filters.dietary_options.length > 0 && (
                 <FilterChip 
-                  label={`Dietas: ${filters.dietary_options.length}`} 
+                  label={t("Dietas: {count}", { count: filters.dietary_options.length })}
                   onRemove={() => clearSpecificFilter('dietary')} 
                 />
               )}
               {filters.open_now && (
                 <FilterChip 
-                  label="Aberto Agora" 
+                  label={t("Aberto Agora")}
                   onRemove={() => clearSpecificFilter('open_now')} 
                 />
               )}
               {filters.sort_by && (
                 <FilterChip 
-                  label={`Ordenar: ${filters.sort_by}`} 
+                  label={t("Ordenar: {sort}", { sort: filters.sort_by })}
                   onRemove={() => clearSpecificFilter('sort')} 
                 />
               )}
@@ -967,14 +969,14 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 className="group inline-flex items-center px-6 py-3 border-2 border-[var(--primary-light)]/60 text-lg font-semibold rounded-[var(--radius-xl)] text-[var(--primary-dark)] bg-[var(--primary-50)] hover:shadow-lg hover:border-[var(--primary-light)]/80 transform hover:-translate-y-1"
               >
                 <Icon name="fechar" className="h-5 w-5 mr-3 text-[var(--primary)] group-hover:text-[var(--primary-dark)]" />
-                <span>Limpar tudo</span>
+                <span>{t("Limpar tudo")}</span>
               </button>
             )}
             
             <button
               onClick={() => setIsOpen(!isOpen)}
               className="group p-4 text-[var(--foreground-secondary)] hover:text-[var(--foreground)] hover:bg-[var(--background-secondary)] rounded-[var(--radius-xl)] transition-all duration-300 transform hover:scale-105"
-              aria-label={isOpen ? "Fechar filtros" : "Abrir filtros"}
+              aria-label={isOpen ? t("Fechar filtros") : t("Abrir filtros")}
             >
               <div className="flex items-center justify-center w-8 h-8">
                 {isOpen ? (
@@ -1015,7 +1017,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                   <div className="w-3 h-3 bg-[var(--orange-500)] rounded-full animate-pulse animation-delay-100"></div>
                   <div className="w-3 h-3 bg-[var(--primary)] rounded-full animate-pulse animation-delay-200"></div>
                 </div>
-                <span className="text-sm font-medium text-[var(--primary-dark)]">Filtros aplicados automaticamente</span>
+                <span className="text-sm font-medium text-[var(--primary-dark)]">{t("Filtros aplicados automaticamente")}</span>
               </div>
             )}
             
@@ -1025,7 +1027,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                 className="group inline-flex items-center px-8 py-4 border-2 border-[var(--primary-light)]/60 text-lg font-semibold rounded-[var(--radius-xl)] text-[var(--primary-dark)] bg-[var(--primary-50)] hover:shadow-lg hover:border-[var(--primary-light)]/80 transform hover:-translate-y-1"
               >
                 <Icon name="fechar" className="h-5 w-5 mr-3 text-[var(--primary)] group-hover:text-[var(--primary-dark)]" />
-                <span>Limpar filtros</span>
+                <span>{t("Limpar filtros")}</span>
               </button>
               
               {!autoApply && (
@@ -1033,7 +1035,7 @@ const TabbedRestaurantFilters: React.FC<TabbedRestaurantFiltersProps> = ({
                   onClick={() => setIsOpen(false)}
                   className="group inline-flex items-center px-8 py-4 bg-[var(--primary)] text-white text-lg font-semibold rounded-[var(--radius-xl)] hover:shadow-xl transform hover:-translate-y-1 active:translate-y-0"
                 >
-                  <span className="font-semibold">Aplicar filtros</span>
+                  <span className="font-semibold">{t("Aplicar filtros")}</span>
                 </button>
               )}
             </div>

@@ -3,6 +3,8 @@
 import { TooltipFast } from "@/components/ui/Tooltip";
 import React from "react";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
 
 interface ConfirmStepProps {
   restaurantName: string;
@@ -15,10 +17,10 @@ interface ConfirmStepProps {
   onToggleCalendar: () => void;
 }
 
-function formatDate(dateStr: string): string {
+function formatDate(dateStr: string, lang: LanguageCode): string {
   if (!dateStr) return "Data não definida";
   const d = new Date(dateStr + "T00:00:00");
-  return d.toLocaleDateString("pt-PT", { day: "numeric", month: "long", year: "numeric" });
+  return d.toLocaleDateString(localeForLang(lang), { day: "numeric", month: "long", year: "numeric" });
 }
 
 function formatDuration(mins: number): string {
@@ -40,10 +42,11 @@ export default function ConfirmStep({
   googleCalendar,
   onToggleCalendar,
 }: ConfirmStepProps) {
+  const { lang, t } = useLanguage();
   return (
     <div className="space-y-5">
       <div>
-        <h3 className="text-sm font-medium text-white/80 mb-4">Confirmar detalhes</h3>
+        <h3 className="text-sm font-medium text-white/80 mb-4">{t("Confirmar detalhes")}</h3>
 
         <div className="space-y-3 bg-white/0.02 rounded-xl p-4 border border-white/0.06">
           <div className="flex items-center gap-3">
@@ -53,7 +56,7 @@ export default function ConfirmStep({
 
           <div className="flex items-center gap-3">
             <Icon name="calendario" className="h-4 w-4 text-white/30 flex-shrink-0" />
-            <span className="text-sm text-white/70">{formatDate(date)}</span>
+            <span className="text-sm text-white/70">{formatDate(date, lang)}</span>
           </div>
 
           <div className="flex items-center gap-3">
@@ -63,12 +66,12 @@ export default function ConfirmStep({
 
           <div className="flex items-center gap-3">
             <Icon name="utilizadores" className="h-4 w-4 text-white/30 flex-shrink-0" />
-            <span className="text-sm text-white/70">{participantCount} participante{participantCount !== 1 ? "s" : ""}</span>
+            <span className="text-sm text-white/70">{participantCount} {participantCount !== 1 ? t("participantes") : t("participante")}</span>
           </div>
 
           {mealType && (
             <div className="flex items-center gap-3">
-              <span className="text-xs text-white/40">Tipo:</span>
+              <span className="text-xs text-white/40">{t("Tipo:")}</span>
               <span className="text-xs text-white/60 bg-white/0.04 px-2 py-0.5 rounded-full">{mealType}</span>
             </div>
           )}
@@ -77,15 +80,15 @@ export default function ConfirmStep({
 
       <div className="flex items-center justify-between bg-white/0.02 rounded-xl p-4 border border-white/0.06">
         <div>
-          <p className="text-sm text-white/70">Adicionar ao Google Calendar</p>
-          <p className="text-xs text-white/30">Criar evento automaticamente</p>
+          <p className="text-sm text-white/70">{t("Adicionar ao Google Calendar")}</p>
+          <p className="text-xs text-white/30">{t("Criar evento automaticamente")}</p>
         </div>
-        <TooltipFast content="Toggle Google Calendar">
+        <TooltipFast content={t("Toggle Google Calendar")}>
 <button
           onClick={onToggleCalendar}
           className={"relative w-11 h-6 rounded-full transition-colors duration-200 " +
             (googleCalendar ? "bg-amber-500" : "bg-white/10")}
-          aria-label="Toggle Google Calendar"
+          aria-label={t("Toggle Google Calendar")}
         >
           <span
             className={"absolute top-0.5 w-5 h-5 rounded-full bg-white shadow transition-transform duration-200 " +

@@ -4,25 +4,26 @@
 | Feature | Status | Code | Tests | API | Data | Events | SP |
 |---|---|---|---|---|---|---|---|
 | .storybook | wip | `.storybook/` | `.gitattributes` | - | - | - | - |
-| __tests__ | wip | `__tests__/` | `__tests__/MOC.md` | - | - | - | - |
-| app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
+| __tests__ | wip | `__tests__/` | `__tests__/MOC.md`, `__tests__/libs/search.test.ts`, `__tests__/app/roulettePage.test.tsx`, `__tests__/i18n/check-i18n.test.ts` | - | - | - | foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
+| app | wip | `app/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/app/roulettePage.test.tsx`, `__tests__/api/restaurants-filters.test.ts` | - | - | - | foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
+| components | wip | `components/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/components/navigation/navbarPendingRender.test.tsx`, `__tests__/components/common/actionToast.test.tsx`, `__tests__/components/RestaurantRoulette.test.tsx`, `e2e/perf/navigation.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22, foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
+| contexts | wip | `contexts/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
 | docs | wip | `docs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| e2e | wip | `e2e/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | foodlister-polimento-2026-12-26 |
 | eslint.config | wip | `eslint.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
+| hooks | wip | `hooks/` | `__tests__/security/sessionDataLeak.test.tsx`, `__tests__/hooks/forms/useSubmitGuard.test.tsx`, `__tests__/hooks/forms/useFormDraft.test.tsx`, `__tests__/hooks/forms/useStableClientId.test.tsx`, `__tests__/hooks/data/useGlobalSearch.test.tsx` | - | - | - | foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
 | jest.config | wip | `jest.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | jest.setup | wip | `jest.setup.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| libs | wip | `libs/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| libs | wip | `libs/` | `__tests__/libs/query/query.test.ts`, `__tests__/libs/query/optimistic.test.tsx`, `__tests__/libs/query/desiredState.test.ts`, `__tests__/libs/search.test.ts` | - | - | - | foodlister-fluidez-acoes-imediatas-2026-12-22, foodlister-roleta-pesquisa-2026-12-26, foodlister-ingles-2026-12-26, foodlister-polimento-2026-12-26 |
 | middleware | wip | `middleware.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | next.config | wip | `next.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | playwright.config | wip | `playwright.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| playwright.perf.config | wip | `playwright.perf.config.ts` | `e2e/perf/navigation.spec.ts`, `e2e/perf/press.spec.ts`, `e2e/perf/session.spec.ts` | - | - | - | foodlister-fluidez-navegacao-2026-12-22 |
 | postcss.config | wip | `postcss.config.mjs` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | public | wip | `public/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| scripts | wip | `scripts/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
+| scripts | wip | `scripts/` | `__tests__/api/collaborators-notifications.test.ts`, `__tests__/i18n/check-i18n.test.ts` | - | - | - | foodlister-ingles-2026-12-26 |
 | tailwind.config | wip | `tailwind.config.js` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | types | wip | `types/` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
-| utils | wip | `utils/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | - |
+| utils | wip | `utils/` | `__tests__/security/sessionDataLeak.test.tsx` | - | - | - | foodlister-ingles-2026-12-26 |
 | vitest.config | wip | `vitest.config.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |
 | vitest.shims.d | wip | `vitest.shims.d.ts` | `__tests__/api/collaborators-notifications.test.ts` | - | - | - | - |

@@ -7,6 +7,46 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.6.0] - 2027-01-02
+
+### Added
+
+- navigation bar that stays mounted between pages, with the tapped tab marked before the route changes
+- installable app, with an «Instalar app» button in settings and the user menu, and instructions on iOS
+- offline page in Portuguese and English that returns to the requested address when the network is back
+- notice for lost, slow and restored connection; tapping a page that is not available offline keeps the current screen
+- likes, follows, list items, meal answers and notification changes made offline are sent on recovery
+- a new version waits for the person to tap «Atualizar»; `PWA_DISABLED=1` turns the service worker off
+- own service worker that stores no personal data and removes the old `next-pwa` caches
+- `npm run perf:nav` to measure tap feedback and INP on a throttled phone profile
+- going back or forward to a visited screen shows it at once with the same data, filters and scroll, and refreshes it in the background
+- filters and sorting of restaurants, lists, list detail, meals and map kept in the URL, so they survive a reload and can be shared
+- likes, follows, notifications, list items, meal RSVP, reviews and restaurants respond on tap: the shared cache changes at once and the write goes out in the background
+- a failed write reverts the screen and shows a toast with retry, and rapid taps on the same item coalesce into a single write
+- submit guard on forms with a stable submission id, so a double tap cannot send the same form twice
+- per-viewer form drafts kept across session expiry, with restore and discard
+- safe repetition of writes with a client id: creating a list, scheduling a meal, commenting or creating a restaurant no longer duplicates on retry
+- failed comments in a list show retry and discard instead of disappearing
+- every screen has a loading skeleton shaped like its content, announced once to screen readers
+- failed loads show an error with retry, apart from "not found" and from empty results
+- the content of a new page fades in while the navigation bar stays still
+- with reduced motion requested, nothing moves or loops
+
+### Fixed
+
+- the lists header no longer pushes the grid down while the session loads
+- internal navigation no longer reloads the document, and lint rejects new page reloads
+- header no longer overflows phones from 360 px wide when signed in
+- list detail no longer renders in a loop that blocked opening a restaurant from it
+- every screen shows the new state after creating, editing or deleting a restaurant, list, meal or review
+- a slow, older search response no longer replaces the current results
+- an expired session clears the personal data kept in memory
+- back buttons return to the previous screen of the app, or to the parent screen when the page was opened by link
+- removing a meal leads to the meals page instead of a broken profile tab
+- the submit button keeps a stable width while saving, so the layout no longer jumps
+- settings tells apart profile load errors from save errors
+- an optimistic preview re-renders synchronously on pointerdown, so fast taps no longer wait for a frame
+
 ## [0.5.0] - 2026-12-22
 
 ### Fixed

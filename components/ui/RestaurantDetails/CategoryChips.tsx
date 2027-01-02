@@ -19,8 +19,8 @@ export default function CategoryChips({ cuisineTypes = [], dietaryOptions = [], 
   useEffect(() => {
     const el = scrollRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([entry]) => {
-        if (entry.isIntersecting) setIsVisible(true); }, { threshold: 0.1 });
+    const obs = new IntersectionObserver((entries) => {
+        if (entries.some(({ isIntersecting }) => isIntersecting)) setIsVisible(true); }, { threshold: 0.1 });
     obs.observe(el);
     return () => obs.disconnect();
   }, [hasAny]);
@@ -32,7 +32,7 @@ export default function CategoryChips({ cuisineTypes = [], dietaryOptions = [], 
       <div className={`transition-all duration-500 ${isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-4"}`}>
         {cuisineTypes.length > 0 && (
           <div className="mb-4">
-            <span className="text-[10px] font-bold text-amber-400/70 uppercase tracking-[0.15em] mb-2 block">Culinaria</span>
+            <span className="text-[10px] font-bold text-amber-400/70 uppercase tracking-[0.15em] mb-2 block">{t("Culinaria")}</span>
             <div className="flex gap-2 overflow-x-auto snap-x snap-mandatory scrollbar-hide pb-1">
               {cuisineTypes.map((type, i) => (
                 <span
@@ -66,7 +66,7 @@ export default function CategoryChips({ cuisineTypes = [], dietaryOptions = [], 
 
         {features.length > 0 && (
           <div>
-            <span className="text-[10px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2 block">Caracteristicas</span>
+            <span className="text-[10px] font-bold text-white/35 uppercase tracking-[0.15em] mb-2 block">{t("Características")}</span>
             <div className="flex flex-wrap gap-2">
               {features.map((feat, i) => (
                 <span

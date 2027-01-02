@@ -71,3 +71,59 @@ export interface NearbySearchParams {
   sortBy?: RestaurantSortBy;
   sortDirection?: SortDirection;
 }
+
+export function parseSearchTerms(query: string): string[] {
+  if (!query || !query.trim()) return [];
+
+  const terms = query
+    .trim()
+    .split(/\s+/)
+    .filter(t => t.length > 0);
+
+  const unique = Array.from(new Set(terms));
+
+  return unique.slice(0, 6);
+}
+
+export function escapePostgrestPattern(term: string): string {
+  return term.replace(/[\\%_]/g, '\\$&');
+}
+
+export function quotePostgrestValue(value: string): string {
+  return /[",()]/.test(value) ? `"${value.replace(/"/g, '\\"')}"` : value;
+}
+
+export function normalizeAccents(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+export function buildAccentInsensitivePatterns(term: string): string[] {
+  const normalized = normalizeAccents(term);
+  const escaped = escapePostgrestPattern(term);
+  const escapedNormalized = escapePostgrestPattern(normalized);
+
+  const patterns = [`%${escaped}%`];
+
+  if (normalized !== term) {
+    patterns.push(`%${escapedNormalized}%`);
+  }
+
+  return patterns;
+}
+
+export function buildTermConditions(term: string, columns: string[] = ['name', 'location']): string[] {
+  return buildAccentInsensitivePatterns(term).flatMap((pattern) => {
+    const value = quotePostgrestValue(pattern);
+    return columns.map((col) => `${col}.ilike.${value}`);
+  });
+}
+
+export function applySearchFilter<Q>(query: Q, terms: string[], columns?: string[]): Q {
+  if (terms.length === 0) return query;
+  return terms.reduce(
+    (q, term) => (q as unknown as { or: (filter: string) => Q }).or(buildTermConditions(term, columns).join(',')),
+    query
+  );
+}

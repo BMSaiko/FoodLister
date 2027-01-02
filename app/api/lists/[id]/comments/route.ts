@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerClient } from '@/libs/supabase/server';
 import { getErrorMessage } from '@/types/api';
-import { resolveListId } from '@/libs/slug';
+import { isUuid, resolveListId } from '@/libs/slug';
 import type { ApiErrorType } from '@/types/api';
 import { createNotification } from '@/libs/notifications/service';
 import { notifyMentionedUsers } from '@/libs/mentions';
@@ -80,7 +80,7 @@ async function POSTHandler(
     }
 
     const body = await request.json();
-    const { comment } = body;
+    const { comment, id: clientId } = body;
 
     if (!comment || comment.trim().length === 0) {
       const errorType = 'VALIDATION_ERROR' as ApiErrorType;
@@ -91,6 +91,13 @@ async function POSTHandler(
       return textTooLongResponse(LIST_COMMENT_MAX);
     }
 
+    if (clientId !== undefined && clientId !== null) {
+      if (typeof clientId !== 'string' || !isUuid(clientId)) {
+        const errorType = 'VALIDATION_ERROR' as ApiErrorType;
+        return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 400 });
+      }
+    }
+
     // Get user's display name
     const { data: profile } = await supabase
       .from('profiles')
@@ -98,17 +105,42 @@ async function POSTHandler(
       .eq('user_id', user.id)
       .single();
 
+    const insertPayload: Record<string, unknown> = {
+      list_id: (await resolveListId(supabase, id)) ?? id,
+      user_id: user.id,
+      comment: comment.trim(),
+    };
+    if (clientId) insertPayload.id = clientId;
+
     const { data: newComment, error: createError } = await supabase
       .from('list_comments')
-      .insert({
-        list_id: (await resolveListId(supabase, id)) ?? id,
-        user_id: user.id,
-        comment: comment.trim(),
-      })
+      .insert(insertPayload)
       .select()
       .single();
 
     if (createError) {
+      if (createError.code === '23505' && clientId) {
+        const { data: existing } = await supabase
+          .from('list_comments')
+          .select(`
+            *,
+            profiles (
+              display_name,
+              avatar_url,
+              user_id_code
+            )
+          `)
+          .eq('id', clientId)
+          .single();
+
+        if (existing?.user_id === user.id) {
+          return NextResponse.json({ comment: existing });
+        }
+        if (existing) {
+          const errorType = 'VALIDATION_ERROR' as ApiErrorType;
+          return NextResponse.json({ error: 'Este comentário já foi enviado.', code: errorType }, { status: 409 });
+        }
+      }
       console.error('Error creating comment:', createError);
       const errorType = 'DATABASE_ERROR' as ApiErrorType;
       return NextResponse.json({ error: getErrorMessage(errorType), code: errorType }, { status: 500 });

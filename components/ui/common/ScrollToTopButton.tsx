@@ -1,6 +1,7 @@
 import { TooltipFast } from "@/components/ui/Tooltip";
 import React, { useState, useEffect } from 'react';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
 
 interface ScrollToTopButtonProps {
   className?: string;
@@ -13,6 +14,7 @@ export default function ScrollToTopButton({
   scrollThreshold = 100,
   smooth = true
 }: ScrollToTopButtonProps) {
+  const { t } = useLanguage();
   const [isVisible, setIsVisible] = useState(false);
 
   const [isMobile, setIsMobile] = useState(false);
@@ -87,11 +89,11 @@ export default function ScrollToTopButton({
   }
 
   return (
-    <TooltipFast content="Voltar ao topo">
+    <TooltipFast content={t('Voltar ao topo')}>
 <button
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      aria-label="Voltar ao topo"
+      aria-label={t('Voltar ao topo')}
       
       className={`
         fixed

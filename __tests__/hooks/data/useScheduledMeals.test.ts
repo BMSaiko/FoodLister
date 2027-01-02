@@ -1,5 +1,26 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
+import { toast } from 'react-toastify';
 import { useScheduledMeals } from '@/hooks/data/useScheduledMeals';
+import { ACTION_TIMEOUT_MS } from '@/libs/query/optimistic';
+import { createTestClient, withClient } from '../../helpers/queryWrapper';
+
+jest.mock('@/hooks/auth/useViewerId', () => ({ useViewerId: () => 'user-123' }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+jest.mock('react-toastify', () => ({
+  toast: Object.assign(jest.fn(), {
+    success: jest.fn(),
+    error: jest.fn(),
+    isActive: jest.fn(() => false),
+    update: jest.fn(),
+    dismiss: jest.fn(),
+  }),
+}));
+
+const toastMock = toast as unknown as jest.Mock;
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
@@ -36,13 +57,21 @@ const mockMeals = [
 
 console.error = jest.fn();
 
+async function settle() {
+  await act(async () => {
+    for (let i = 0; i < 50; i++) await Promise.resolve();
+  });
+}
+
 describe('useScheduledMeals', () => {
   beforeEach(() => {
     jest.clearAllMocks();
+    global.fetch = mockFetch;
+    toastMock.isActive.mockReturnValue(false);
   });
 
   it('starts with loading false and empty meals', () => {
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
     expect(result.current.meals).toEqual([]);
     expect(result.current.loading).toBe(false);
   });
@@ -59,7 +88,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -74,7 +103,7 @@ describe('useScheduledMeals', () => {
   it('handles fetch error', async () => {
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -84,7 +113,7 @@ describe('useScheduledMeals', () => {
   });
 
   it('does not fetch when disabled', () => {
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
     expect(mockFetch).not.toHaveBeenCalled();
   });
 
@@ -100,16 +129,15 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() =>
-      useScheduledMeals({ enabled: true, type: 'organized' })
-    );
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true, type: 'organized' }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
     });
 
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('type=organized')
+      expect.stringContaining('type=organized'),
+      expect.anything()
     );
   });
 
@@ -125,16 +153,15 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() =>
-      useScheduledMeals({ enabled: true, type: 'participating' })
-    );
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true, type: 'participating' }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
     });
 
     expect(mockFetch).toHaveBeenCalledWith(
-      expect.stringContaining('type=participating')
+      expect.stringContaining('type=participating'),
+      expect.anything()
     );
   });
 
@@ -150,7 +177,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -190,7 +217,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -221,7 +248,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -271,7 +298,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(createTestClient()) });
 
     await waitFor(() => {
       expect(result.current.loading).toBe(false);
@@ -288,43 +315,125 @@ describe('useScheduledMeals', () => {
       await result.current.addParticipants('meal-1', ['user-456']);
     });
 
-    expect(result.current.meals[0].participants).toHaveLength(1);
+    await waitFor(() => expect(result.current.meals[0].participants).toHaveLength(1));
   });
 
-  it('updateParticipantStatus patches and updates state', async () => {
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({
-        data: [{
-          ...mockMeals[0],
-          participants: [{ id: 'part-1', userId: 'user-123', status: 'pending', profile: null }],
-          participantStatus: 'pending',
-        }],
-        total: 1,
-        page: 1,
-        limit: 20,
-        hasMore: false,
-      }),
+  const rsvpMeal = () => ({
+    ...mockMeals[0],
+    participants: [
+      { id: 'part-1', userId: 'user-123', status: 'pending', profile: null },
+      { id: 'part-2', userId: 'user-456', status: 'pending', profile: null },
+    ],
+    participantStatus: 'pending',
+  });
+
+  function setupRsvp(patch: (body: { mealId: string; status: string }, commit: () => void) => any) {
+    let serverMeals = [rsvpMeal()];
+    const fetchMock = jest.fn((url: string, opts: any = {}) => {
+      const method = opts?.method ?? 'GET';
+      if (method === 'GET') return Promise.resolve(page(serverMeals));
+      if (method === 'PATCH') {
+        const body = JSON.parse(opts.body ?? '{}');
+        return Promise.resolve(patch(body, () => {
+          serverMeals = serverMeals.map(meal => meal.id === body.mealId
+            ? {
+                ...meal,
+                participantStatus: body.status,
+                participants: meal.participants.map(p => (p.userId === 'user-123' ? { ...p, status: body.status } : p)),
+              }
+            : meal);
+        }));
+      }
+      return Promise.resolve(page([]));
     });
+    (global as any).fetch = fetchMock;
+    const client = createTestClient();
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper: withClient(client) });
+    return { client, result, fetchMock };
+  }
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: true }));
+  const okPatch = () => ({ ok: true, status: 200, json: async () => ({ data: { user_id: 'user-123' } }) });
 
-    await waitFor(() => {
-      expect(result.current.loading).toBe(false);
+  it('marca a presença no instante do toque e envia o PATCH', async () => {
+    let resolvePatch!: () => void;
+    const gate = new Promise<void>(resolve => { resolvePatch = resolve; });
+    const { result, fetchMock } = setupRsvp((_body, commit) => {
+      commit();
+      return gate.then(okPatch);
     });
-
-    mockFetch.mockResolvedValueOnce({
-      ok: true,
-      json: () => Promise.resolve({
-        data: { user_id: 'user-123' },
-      }),
+    await waitFor(() => expect(result.current.meals).toHaveLength(1));
+    act(() => {
+      result.current.updateParticipantStatus('meal-1', 'accepted');
     });
-
-    await act(async () => {
-      await result.current.updateParticipantStatus('meal-1', 'accepted');
-    });
-
+    await settle();
     expect(result.current.meals[0].participantStatus).toBe('accepted');
+    expect(result.current.meals[0].participants.map(p => p.status)).toEqual(['accepted', 'pending']);
+    const patch = fetchMock.mock.calls.find(([, opts]: any) => opts?.method === 'PATCH');
+    expect(JSON.parse(patch![1].body)).toEqual({ mealId: 'meal-1', status: 'accepted' });
+    act(() => { resolvePatch(); });
+    await settle();
+    expect(result.current.meals[0].participantStatus).toBe('accepted');
+  });
+
+  it('500 ao aceitar repõe o estado anterior e avisa uma vez', async () => {
+    const { result } = setupRsvp(() => ({ ok: false, status: 500, json: async () => ({ error: 'no' }) }));
+    await waitFor(() => expect(result.current.meals).toHaveLength(1));
+    act(() => {
+      result.current.updateParticipantStatus('meal-1', 'accepted');
+    });
+    await settle();
+    expect(result.current.meals[0].participantStatus).toBe('pending');
+    expect(result.current.meals[0].participants.map(p => p.status)).toEqual(['pending', 'pending']);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+    const [content, options] = toastMock.mock.calls[0];
+    expect(options.toastId).toBe('action:meal-rsvp:meal:meal-1');
+    expect(options.autoClose).toBe(false);
+    expect(typeof content.props.onRetry).toBe('function');
+  });
+
+  it('sem rede ao recusar repõe o estado e avisa', async () => {
+    const { result } = setupRsvp(() => Promise.reject(new TypeError('Failed to fetch')));
+    await waitFor(() => expect(result.current.meals).toHaveLength(1));
+    act(() => {
+      result.current.updateParticipantStatus('meal-1', 'declined');
+    });
+    await settle();
+    expect(result.current.meals[0].participantStatus).toBe('pending');
+    expect(result.current.meals[0].participants.map(p => p.status)).toEqual(['pending', 'pending']);
+    expect(toastMock).toHaveBeenCalledTimes(1);
+    expect(toastMock.mock.calls[0][1].toastId).toBe('action:meal-rsvp:meal:meal-1');
+  });
+
+  it('a resposta que nunca chega reverte e a repetição funciona', async () => {
+    jest.useFakeTimers();
+    try {
+      let patches = 0;
+      const { result } = setupRsvp((_body, commit) => {
+        patches += 1;
+        if (patches === 1) return new Promise(() => {});
+        commit();
+        return okPatch();
+      });
+      await settle();
+      act(() => {
+        result.current.updateParticipantStatus('meal-1', 'accepted');
+      });
+      await settle();
+      await act(async () => {
+        await jest.advanceTimersByTimeAsync(ACTION_TIMEOUT_MS);
+      });
+      expect(result.current.meals[0].participantStatus).toBe('pending');
+      expect(toastMock).toHaveBeenCalledTimes(1);
+      const content = toastMock.mock.calls[0][0];
+      act(() => {
+        content.props.onRetry();
+      });
+      await settle();
+      expect(result.current.meals[0].participantStatus).toBe('accepted');
+      expect(toastMock.dismiss).toHaveBeenCalledWith('action:meal-rsvp:meal:meal-1');
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('searchUsers fetches users', async () => {
@@ -335,7 +444,7 @@ describe('useScheduledMeals', () => {
       }),
     });
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
 
     let searchResult: any;
     await act(async () => {
@@ -347,7 +456,7 @@ describe('useScheduledMeals', () => {
   });
 
   it('searchUsers returns empty for empty query', async () => {
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
 
     let searchResult: any;
     await act(async () => {
@@ -362,13 +471,44 @@ describe('useScheduledMeals', () => {
     const mockOpen = jest.fn();
     global.open = mockOpen;
 
-    const { result } = renderHook(() => useScheduledMeals({ enabled: false }));
+    const { result } = renderHook(() => useScheduledMeals({ enabled: false }), { wrapper: withClient(createTestClient()) });
 
     act(() => {
       result.current.downloadIcs('meal-1');
     });
 
-    expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics', '_blank');
+    expect(mockOpen).toHaveBeenCalledWith('/api/meals/meal-1/ics?lang=pt', '_blank');
+  });
+
+  const page = (data: unknown[], extra = {}) => ({
+    ok: true, status: 200, json: async () => ({ data, total: data.length, hasMore: false, ...extra }),
+  });
+
+  it('comes back from the cache without a loading state or a request', async () => {
+    mockFetch.mockResolvedValueOnce(page(mockMeals));
+    const wrapper = withClient(createTestClient());
+    const first = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper });
+    await waitFor(() => expect(first.result.current.meals).toHaveLength(1));
+    first.unmount();
+    const { result } = renderHook(() => useScheduledMeals({ enabled: true }), { wrapper });
+    expect(result.current.meals).toHaveLength(1);
+    expect(result.current.loading).toBe(false);
+    expect(mockFetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the meals on screen while a new filter loads, but not for another user', async () => {
+    mockFetch.mockResolvedValueOnce(page(mockMeals)).mockReturnValue(new Promise(() => {}));
+    const { result, rerender } = renderHook(
+      (options: { searchQuery?: string; userId?: string }) => useScheduledMeals(options),
+      { wrapper: withClient(createTestClient()), initialProps: {} },
+    );
+    await waitFor(() => expect(result.current.meals).toHaveLength(1));
+    rerender({ searchQuery: 'tasca' });
+    expect(result.current.meals).toHaveLength(1);
+    expect(result.current.loading).toBe(true);
+    rerender({ userId: 'someone-else' });
+    expect(result.current.meals).toEqual([]);
+    expect(result.current.loading).toBe(true);
+    mockFetch.mockReset();
   });
 });
-

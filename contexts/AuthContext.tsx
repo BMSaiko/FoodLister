@@ -1,12 +1,14 @@
 'use client';
 
+import { connection } from '@/libs/network/connection';
 import React, { createContext, useContext, useState, useEffect, useRef, useCallback, ReactNode } from 'react';
 import { getClient } from '@/libs/supabase/client';
 import { toast } from 'react-toastify';
 import { AuthUser, VerificationStatus } from '@/libs/types';
 import { authLogger } from '@/utils/auth';
-import { clearUserData, purgeForeignUserData } from '@/utils/userDataStorage';
+import { clearUserData, onSessionExpired, purgeForeignUserData } from '@/utils/userDataStorage';
 import { checkVerificationStatus, sendVerificationEmail } from '@/libs/verification';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface AuthContextValue {
   user: AuthUser | null;
@@ -26,6 +28,7 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | null>(null);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
+  const { t } = useLanguage();
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
   const [isValidating, setIsValidating] = useState(false);
@@ -42,6 +45,11 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setVerificationStatus(null);
     }
   }, [user?.id]);
+
+  useEffect(() => onSessionExpired(() => {
+    previousUserRef.current = null;
+    setUser(null);
+  }), []);
 
   useEffect(() => {
     let subscription: any = null;
@@ -109,7 +117,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
           });
 
           if (event === 'PASSWORD_RECOVERY') {
-            toast.info('Verifique seu email para redefinir a senha');
+            toast.info(t('Verifica o teu email para redefinir a password'));
           }
         }
       );
@@ -169,12 +177,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
 
       if (data.user && !data.session) {
-        toast.success('Verifique seu email para confirmar a conta!');
+        toast.success(t('Verifica o teu email para confirmares a conta!'));
       }
 
       return { data, error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { data: null, error };
     }
@@ -192,26 +200,36 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
       return { data, session: data.session, user: data.user, error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { data: null, session: null, user: null, error };
     }
   };
 
+  const signOutNeedsConnection = () => {
+    const error = new Error(t('Precisas de ligação para sair. A tua sessão continua aberta.'));
+    toast.error(error.message, { toastId: 'offline-sign-out' });
+    return { error };
+  };
+
   const signOut = async () => {
+    if (connection.isOffline()) return signOutNeedsConnection();
+    let sessionKept = false;
     try {
       const { error } = await supabase.auth.signOut();
+      sessionKept = error?.name === 'AuthRetryableFetchError';
+      if (sessionKept) return signOutNeedsConnection();
       if (error) throw error;
       try {
         sessionStorage.removeItem('loginToastShown');
       } catch {}
       return { error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { error };
     } finally {
-      clearUserData();
+      if (!sessionKept) clearUserData();
     }
   };
 
@@ -223,10 +241,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error;
 
-      toast.success('Email de redefinição enviado!');
+      toast.success(t('Email de redefinição enviado!'));
       return { error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { error };
     }
@@ -240,10 +258,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
       if (error) throw error;
 
-      toast.success('Senha atualizada com sucesso!');
+      toast.success(t('Password atualizada com sucesso!'));
       return { error: null };
     } catch (error) {
-      const errorMessage = error instanceof Error ? error.message : 'Erro desconhecido';
+      const errorMessage = error instanceof Error ? error.message : t('Erro desconhecido');
       toast.error(errorMessage);
       return { error };
     }

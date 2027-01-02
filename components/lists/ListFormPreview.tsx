@@ -2,6 +2,8 @@
 
 import React from "react";
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
+import { hasReviews } from '@/libs/restaurantRating';
 
 interface Restaurant {
   id: string;
@@ -22,19 +24,20 @@ interface ListFormPreviewProps {
 }
 
 export default function ListFormPreview({ name, description, isPublic, coverImageUrl, tags, selectedRestaurants }: ListFormPreviewProps) {
-  const displayName = name || "Nome da Lista";
+  const { t } = useLanguage();
+  const displayName = name || t("Nome da Lista");
   const hasRestaurants = selectedRestaurants.length > 0;
 
   return (
     <div className="sticky top-24">
       <div className="p-1.5 rounded-3xl bg-white/[0.02] border border-white/[0.06]">
         <div className="p-2 rounded-2xl bg-white/[0.03]">
-          <p className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-3 px-2">Preview</p>
+          <p className="text-[10px] text-white/30 uppercase tracking-[0.15em] font-medium mb-3 px-2">{t("Preview")}</p>
 
           {/* Cover */}
           <div className="relative w-full h-40 rounded-xl overflow-hidden mb-3 bg-white/[0.03]">
             {coverImageUrl ? (
-              <img src={coverImageUrl} alt="Capa" className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
+              <img src={coverImageUrl} alt={t("Capa")} className="w-full h-full object-cover" onError={e => { (e.target as HTMLImageElement).style.display = "none"; }} />
             ) : (
               <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-amber-500/10 to-orange-500/10">
                 <Icon name="imagem" className="h-10 w-10 text-white/10" />
@@ -44,7 +47,7 @@ export default function ListFormPreview({ name, description, isPublic, coverImag
             <div className={`absolute top-2 right-2 flex items-center gap-1 px-2 py-1 rounded-full text-[10px] font-semibold backdrop-blur-xl border ${
               isPublic ? "bg-emerald-500/10 border-emerald-500/20 text-emerald-400" : "bg-red-500/10 border-red-500/20 text-red-400"
             }`}>
-              {isPublic ? <><Icon name="globo" className="w-3 h-3" />Publica</> : <><Icon name="privado" className="w-3 h-3" />Privada</>}
+              {isPublic ? <><Icon name="globo" className="w-3 h-3" />{t("Publica")}</> : <><Icon name="privado" className="w-3 h-3" />{t("Privada")}</>}
             </div>
           </div>
 
@@ -66,7 +69,7 @@ export default function ListFormPreview({ name, description, isPublic, coverImag
 
             {/* Stats */}
             <div className="flex items-center gap-3 text-xs text-white/30 mb-3">
-              <span className="flex items-center gap-1"><Icon name="lista" className="w-3 h-3" />{selectedRestaurants.length} restaurantes</span>
+              <span className="flex items-center gap-1"><Icon name="lista" className="w-3 h-3" />{selectedRestaurants.length} {t("restaurantes")}</span>
             </div>
 
             {/* Restaurant preview */}
@@ -85,7 +88,7 @@ export default function ListFormPreview({ name, description, isPublic, coverImag
                       <p className="text-xs font-medium text-white/70 truncate">{r.name}</p>
                       {r.location && <p className="text-[10px] text-white/25 truncate">{r.location}</p>}
                     </div>
-                    {r.rating != null && (
+                    {hasReviews(r.rating) && (
                       <span className="flex items-center gap-0.5 text-[10px] text-amber-400/60 flex-shrink-0">
                         <Icon name="estrela" className="w-2.5 h-2.5 fill-current" />{r.rating.toFixed(1)}
                       </span>
@@ -93,7 +96,7 @@ export default function ListFormPreview({ name, description, isPublic, coverImag
                   </div>
                 ))}
                 {selectedRestaurants.length > 4 && (
-                  <p className="text-[10px] text-white/20 text-center py-1">+{selectedRestaurants.length - 4} mais</p>
+                  <p className="text-[10px] text-white/20 text-center py-1">+{selectedRestaurants.length - 4} {t("mais")}</p>
                 )}
               </div>
             )}

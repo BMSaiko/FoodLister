@@ -18,7 +18,7 @@ describe('VerificationStatus', () => {
   it('should show loading state', () => {
     mockUseVerification.mockReturnValue({ status: null, loading: true });
     render(<LanguageProvider><VerificationStatus /></LanguageProvider>);
-    expect(screen.getByText('Carregando status de verificação...')).toBeDefined();
+    expect(screen.getByText('A carregar status de verificação...')).toBeDefined();
   });
 
   it('should show unavailable when no status', () => {
@@ -43,7 +43,7 @@ describe('VerificationStatus', () => {
     });
     render(<LanguageProvider><VerificationStatus /></LanguageProvider>);
     expect(screen.getByText('Email Não Verificado')).toBeDefined();
-    expect(screen.getByText('Por favor, verifique seu email para ativar todas as funcionalidades.')).toBeDefined();
+    expect(screen.getByText('Por favor, verifica o teu email para ativares todas as funcionalidades.')).toBeDefined();
   });
 
   it('should use prop status over hook status', () => {
@@ -63,6 +63,6 @@ describe('VerificationStatus', () => {
     });
     render(<LanguageProvider><VerificationStatus showResendButton={false} /></LanguageProvider>);
     expect(screen.getByText('Email Não Verificado')).toBeDefined();
-    expect(screen.queryByText('Por favor, verifique seu email para ativar todas as funcionalidades.')).toBeNull();
+    expect(screen.queryByText('Por favor, verifica o teu email para ativares todas as funcionalidades.')).toBeNull();
   });
 });

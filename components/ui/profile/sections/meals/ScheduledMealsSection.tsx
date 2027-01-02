@@ -9,6 +9,7 @@ import MealSearchBar, { MealFilters } from './MealSearchBar';
 import ToviLoader from "@/components/loading/ToviLoader";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface ScheduledMealsSectionProps {
   userId?: string;
@@ -19,6 +20,7 @@ export default function ScheduledMealsSection({
   userId,
   type = 'all'
 }: ScheduledMealsSectionProps) {
+  const { t } = useLanguage();
   const { user } = useAuthUser();
   const isCurrentUser = !userId || userId === user?.id;
 
@@ -74,12 +76,12 @@ export default function ScheduledMealsSection({
     });
   };
 
-  const handleAccept = async (mealId: string) => {
-    await updateParticipantStatus(mealId, 'accepted');
+  const handleAccept = (mealId: string) => {
+    updateParticipantStatus(mealId, 'accepted');
   };
 
-  const handleDecline = async (mealId: string) => {
-    await updateParticipantStatus(mealId, 'declined');
+  const handleDecline = (mealId: string) => {
+    updateParticipantStatus(mealId, 'declined');
   };
 
   const handleDownloadIcs = (mealId: string) => {
@@ -104,7 +106,7 @@ export default function ScheduledMealsSection({
         
         <div className="flex flex-col items-center justify-center py-12">
           <ToviLoader size="sm" />
-          <p className="text-[var(--gray-500)] text-sm">A carregar refeições agendadas...</p>
+          <p className="text-[var(--gray-500)] text-sm">{t("A carregar refeições agendadas...")}</p>
         </div>
       </div>
     );
@@ -127,10 +129,10 @@ export default function ScheduledMealsSection({
                 <Icon name="sem-resultados" className="h-8 w-8 text-[var(--gray-400)]" />
               </div>
               <h3 className="text-lg font-semibold text-[var(--gray-900)] mb-2">
-                Nenhuma refeição encontrada
+                {t("Nenhuma refeição encontrada")}
               </h3>
               <p className="text-[var(--gray-500)] text-sm max-w-sm">
-                Não foram encontradas refeições com os filtros selecionados. Tenta ajustar a tua pesquisa.
+                {t("Não foram encontradas refeições com os filtros selecionados. Tenta ajustar a tua pesquisa.")}
               </p>
             </>
           ) : (
@@ -139,12 +141,12 @@ export default function ScheduledMealsSection({
                 <Icon name="calendario" className="h-8 w-8 text-[var(--amber-500)]" />
               </div>
               <h3 className="text-lg font-semibold text-[var(--gray-900)] mb-2">
-                Sem refeições agendadas
+                {t("Sem refeições agendadas")}
               </h3>
               <p className="text-[var(--gray-500)] text-sm max-w-sm">
                 {isCurrentUser
-                  ? 'Ainda não tens refeições agendadas. Agenda a tua próxima refeição num restaurante!'
-                  : 'Este utilizador ainda não tem refeições agendadas.'}
+                  ? t("Ainda não tens refeições agendadas. Agenda a tua próxima refeição num restaurante!")
+                  : t("Este utilizador ainda não tem refeições agendadas.")}
               </p>
               {isCurrentUser && (
                 <Link
@@ -152,7 +154,7 @@ export default function ScheduledMealsSection({
                   className="mt-4 inline-flex items-center gap-2 px-4 py-2 bg-[var(--amber-500)] text-black rounded-lg hover:bg-[var(--amber-600)] transition-colors text-sm font-medium"
                 >
                   <Icon name="mais" className="h-4 w-4" />
-                  Agendar refeição
+                  {t("Agendar refeição")}
                 </Link>
               )}
             </>
@@ -176,10 +178,10 @@ export default function ScheduledMealsSection({
         <div className="flex items-center space-x-2">
           <Icon name="restaurantes" className="h-5 w-5 text-[var(--amber-500)]" />
           <h2 className="text-lg font-semibold text-[var(--gray-900)]">
-            Refeições Agendadas
+            {t("Refeições Agendadas")}
           </h2>
         </div>
-        <span className="text-sm text-[var(--gray-500)]">{total} refeição{total !== 1 ? 'ões' : ''}</span>
+        <span className="text-sm text-[var(--gray-500)]">{total} {total !== 1 ? t("refeições") : t("refeição")}</span>
       </div>
 
       {/* Meals List */}
@@ -219,10 +221,10 @@ export default function ScheduledMealsSection({
             {loading ? (
               <span className="flex items-center space-x-2">
                 <ToviSpinner className="h-4 w-4" />
-                <span>A carregar...</span>
+                <span>{t("A carregar...")}</span>
               </span>
             ) : (
-              'Carregar mais'
+              t("Carregar mais")
             )}
           </button>
         </div>

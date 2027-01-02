@@ -27,7 +27,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
 
 ### Prerequisites
 
-- Node.js 18.x or later
+- Node.js 22 (the version used in CI)
 - npm or yarn
 - Git
 - A Supabase account (for backend services)
@@ -52,11 +52,7 @@ By participating in this project, you agree to maintain a respectful and inclusi
    ```
 
 4. **Set up environment variables**
-   ```bash
-   cp .env.local.example .env.local
-   ```
-   
-   Edit `.env.local` and fill in your Supabase credentials:
+   Create a `.env.local` file in the project root with your Supabase credentials:
    - `NEXT_PUBLIC_SUPABASE_URL`: Your Supabase project URL
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`: Your Supabase anon key
    - `SUPABASE_SERVICE_ROLE_KEY`: Your Supabase service role key (for admin operations)

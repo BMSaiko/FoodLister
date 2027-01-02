@@ -1,19 +1,20 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthUser } from 'hooks/auth/useAuthUser';
 import { useListForm } from "hooks/forms/useListForm";
-import Navbar from "components/ui/navigation/Navbar";
 import ListForm from "components/lists/ListForm";
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { toast } from "react-toastify";
 import ToviLoader from "@/components/loading/ToviLoader";
+import { useLanguage } from "@/contexts/LanguageContext";
 
 export default function EditList({ listId }) {
   const router = useRouter();
+  const { t } = useLanguage();
+  const { navigate } = useAppNavigation();
   const { user, loading: authLoading } = useAuthUser();
-  
-  const [showCelebration, setShowCelebration] = useState(false);
 
   const {
     formData,
@@ -28,28 +29,23 @@ export default function EditList({ listId }) {
     getAvailableRestaurants
   } = useListForm({
     listId,
-    onSuccess: () => {
-      setShowCelebration(true);
-      setTimeout(() => {
-        router.push(`/lists/${listId}`);
-      }, 2500);
-    }
+    onSuccess: () => navigate(`/lists/${listId}`, { replace: true })
   });
 
   useEffect(() => {
     if (!authLoading && !user) {
-      toast.error("Precisa de estar autenticado para editar listas.", {
+      toast.error(t("Precisas de estar autenticado para editares listas."), {
         position: "top-center",
         autoClose: 3000,
         theme: "dark"
       });
       router.push("/auth/signin");
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, t]);
 
   const handleSubmit = async () => {
     if (!user) {
-      toast.error("Precisa de estar autenticado para editar uma lista.", {
+      toast.error(t("Precisas de estar autenticado para editares uma lista."), {
         position: "top-center",
         autoClose: 4000,
         theme: "dark"
@@ -63,7 +59,7 @@ export default function EditList({ listId }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[var(--background)] flex items-center justify-center">
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center">
         <ToviLoader size="sm" />
       </div>
     );
@@ -71,7 +67,6 @@ export default function EditList({ listId }) {
 
   return (
     <>
-      <Navbar />
       <ListForm
         mode="edit"
         formData={formData}

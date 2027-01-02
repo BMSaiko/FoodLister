@@ -3,6 +3,7 @@
 import { m as motion } from 'motion/react';
 import ListCardCover from '@/components/ui/lists/ListCardCover';
 import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface RestaurantFormPreviewProps {
   formData: {
@@ -17,6 +18,7 @@ interface RestaurantFormPreviewProps {
 }
 
 export default function RestaurantFormPreview({ formData }: RestaurantFormPreviewProps) {
+  const { t } = useLanguage();
   const hasImage = formData.images && formData.images.length > 0;
   const imageUrl = hasImage ? formData.images[0] : '';
 
@@ -27,7 +29,7 @@ export default function RestaurantFormPreview({ formData }: RestaurantFormPrevie
       className="sticky top-24"
     >
       <div className="rounded-2xl bg-white/[0.03] border border-white/[0.06] p-4">
-        <h3 className="text-sm font-medium text-[var(--foreground-muted)] mb-3">Preview ao vivo</h3>
+        <h3 className="text-sm font-medium text-[var(--foreground-muted)] mb-3">{t("Preview ao vivo")}</h3>
 
         {/* Card preview */}
         <div className="rounded-xl overflow-hidden bg-white/[0.03] border border-white/[0.06]">
@@ -57,7 +59,7 @@ export default function RestaurantFormPreview({ formData }: RestaurantFormPrevie
           {/* Info */}
           <div className="p-3">
             <h4 className="font-bold text-[var(--foreground)] line-clamp-1 text-sm">
-              {formData.name || 'Nome do restaurante'}
+              {formData.name || t('Nome do restaurante')}
             </h4>
 
             {formData.location && (
@@ -88,7 +90,7 @@ export default function RestaurantFormPreview({ formData }: RestaurantFormPrevie
         {/* Tips */}
         <div className="mt-3 p-2 rounded-lg bg-amber-500/5 border border-amber-500/10">
           <p className="text-[10px] text-amber-400/80">
-            💡 Dica: Quanto mais informações adicionares, mais atrativo será o teu restaurante!
+            {t("💡 Dica: Quanto mais informações adicionares, mais atrativo será o teu restaurante!")}
           </p>
         </div>
       </div>

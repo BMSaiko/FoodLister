@@ -57,14 +57,14 @@ export default function ImageUploader({
     // Handle rejected files
     if (rejectedFiles.length > 0) {
       const rejection = rejectedFiles[0];
-      let errorMessage = 'Arquivo rejeitado';
+      let errorMessage = 'Ficheiro rejeitado';
 
       if (rejection.errors.some(error => error.code === 'file-too-large')) {
         errorMessage = 'A imagem deve ter no máximo 10MB';
       } else if (rejection.errors.some(error => error.code === 'file-invalid-type')) {
-        errorMessage = 'Tipo de arquivo não suportado. Use JPG, PNG, GIF, WebP, HEIC, etc.';
+        errorMessage = 'Tipo de ficheiro não suportado. Usa JPG, PNG, GIF, WebP, HEIC, etc.';
       } else {
-        errorMessage = rejection.errors[0]?.message || 'Arquivo rejeitado';
+        errorMessage = rejection.errors[0]?.message || 'Ficheiro rejeitado';
       }
 
       setUploadState({
@@ -177,11 +177,11 @@ export default function ImageUploader({
       <div className="flex items-center justify-between mb-3">
         <label className="flex items-center text-[var(--gray-700)] font-medium">
           <Icon name="carregar" className="h-4 w-4 mr-2 text-[var(--primary)]" />
-          Upload de Imagem
+          {t("Upload de Imagem")}
         </label>
         {!uploadState.isUploading && (
           <span className="text-[11px] font-semibold uppercase tracking-wide text-[var(--gray-400)] bg-[var(--gray-100)] px-2 py-1 rounded-full">
-            Max {maxFiles}
+            {t("Max")} {maxFiles}
           </span>
         )}
       </div>
@@ -211,23 +211,23 @@ export default function ImageUploader({
 
           <div className="space-y-2">
             {uploadState.isUploading ? (
-              <p className="text-lg font-medium text-[var(--primary)]">{t('Fazendo upload...')}</p>
+              <p className="text-lg font-medium text-[var(--primary)]">{t('A enviar...')}</p>
             ) : (
               <>
                 <p className="text-base font-semibold text-[var(--gray-700)]">
-                  {isDragActive ? 'Solte a imagem aqui' : isMobile === true ? 'Tirar Foto ou Selecionar' : 'Arraste imagens ou clique para enviar'}
+                  {isDragActive ? t('Solta a imagem aqui') : isMobile === true ? t('Tirar Foto ou Selecionar') : t('Arrasta imagens ou clica para enviar')}
                 </p>
                 <p className="text-sm text-[var(--gray-500)]">
-                  JPG, PNG, GIF, WebP, HEIC · até 10MB · máx. {maxFiles}
+                  {t("JPG, PNG, GIF, WebP, HEIC · até 10MB · máx.")} {maxFiles}
                 </p>
                 {isMobile === true && (
                   <p className="text-xs text-[var(--primary)] font-medium mt-2">
-                    📱 Câmera integrada
+                    {t("📱 Câmera integrada")}
                   </p>
                 )}
                 {isMobile === false && (
                   <p className="text-xs text-[var(--gray-400)] mt-2">
-                    arraste para cá ou clique para selecionar
+                    {t("arrasta para cá ou clica para selecionar")}
                   </p>
                 )}
               </>
@@ -239,28 +239,28 @@ export default function ImageUploader({
       {uploadState.isUploading && uploadState.multipleProgress && (
         <div className="mt-3 flex items-center justify-center text-[var(--blue-600)] text-sm">
           <ToviSpinner className="h-4 w-4 mr-2" />
-          Enviando {uploadState.multipleProgress.current} de {uploadState.multipleProgress.total} imagens...
+          {t("A enviar {current} de {total} imagens...", { current: uploadState.multipleProgress.current, total: uploadState.multipleProgress.total })}
         </div>
       )}
 
       {uploadState.isUploading && !uploadState.multipleProgress && (
         <div className="mt-3 flex items-center justify-center text-[var(--blue-600)] text-sm">
           <ToviSpinner className="h-4 w-4 mr-2" />
-          Fazendo upload da imagem...
+          {t("A enviar a imagem...")}
         </div>
       )}
 
       {uploadState.success && uploadState.multipleProgress && (
         <div className="mt-3 flex items-center justify-center text-[var(--green-600)] text-sm">
           <Icon name="ok-circulo" className="h-4 w-4 mr-2" />
-          {uploadState.multipleProgress.total} imagens carregadas com sucesso! Os previews aparecerão abaixo.
+          {uploadState.multipleProgress.total} {t("imagens carregadas com sucesso! Os previews aparecerão abaixo.")}
         </div>
       )}
 
       {uploadState.success && uploadState.uploadedUrl && !uploadState.multipleProgress && (
         <div className="mt-3 flex items-center justify-center text-[var(--green-600)] text-sm">
           <Icon name="ok-circulo" className="h-4 w-4 mr-2" />
-          Imagem carregada com sucesso! O preview aparecerá abaixo.
+          {t("Imagem carregada com sucesso! O preview aparecerá abaixo.")}
         </div>
       )}
 
@@ -290,12 +290,6 @@ export default function ImageUploader({
           </div>
         </div>
       )}
-
-      <div className="mt-3 text-xs text-[var(--gray-500)] text-center space-y-1">
-        <p>• Upload direto para Cloudinary via API</p>
-        <p>• Suporte completo para desktop e mobile</p>
-        <p>• Imagens otimizadas automaticamente</p>
-      </div>
     </div>
   );
 }

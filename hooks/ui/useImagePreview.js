@@ -10,7 +10,7 @@ export function useImagePreview(file, maxSize = 5 * 1024 * 1024) {
   const timeoutRef = useRef(null);
 
   const handleImageError = useCallback(() => {
-    setError('Erro ao carregar a imagem. Por favor, tente novamente.');
+    setError('Erro ao carregar a imagem. Por favor, tenta novamente.');
     setPreview(null);
     setProgress(0);
   }, []);
@@ -36,12 +36,12 @@ export function useImagePreview(file, maxSize = 5 * 1024 * 1024) {
     }
 
     if (file.size > maxSize) {
-      setError(`O arquivo é muito grande. Tamanho máximo: ${maxSize / (1024 * 1024)}MB`);
+      setError(`O ficheiro é muito grande. Tamanho máximo: ${maxSize / (1024 * 1024)}MB`);
       return;
     }
 
     if (!file.type.startsWith('image/')) {
-      setError('Por favor, selecione um arquivo de imagem válido.');
+      setError('Por favor, seleciona um ficheiro de imagem válido.');
       return;
     }
 

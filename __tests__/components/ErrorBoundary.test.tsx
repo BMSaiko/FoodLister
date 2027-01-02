@@ -2,6 +2,12 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import ErrorBoundary from '@/components/ui/ErrorBoundary';
 
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
+
 // Component that throws an error for testing
 function ThrowError({ shouldThrow = true }: { shouldThrow?: boolean }) {
   if (shouldThrow) {
@@ -37,7 +43,7 @@ describe('ErrorBoundary', () => {
       </ErrorBoundary>
     );
     expect(screen.getByText('Algo correu mal')).toBeInTheDocument();
-    expect(screen.getByText('Ocorreu um erro inesperado. Por favor, tente recarregar a página.')).toBeInTheDocument();
+    expect(screen.getByText('Ocorreu um erro inesperado. Tenta de novo.')).toBeInTheDocument();
   });
 
   it('renders custom fallback when provided', () => {
@@ -50,7 +56,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('Custom error')).toBeInTheDocument();
   });
 
-  it('resets error state when "Tentar novamente" is clicked', () => {
+  it('resets error state when "Tentar de novo" is clicked', () => {
     // Use a controllable component
     let shouldThrow = true;
     function ControllableThrow() {
@@ -68,7 +74,7 @@ describe('ErrorBoundary', () => {
     expect(screen.getByText('Algo correu mal')).toBeInTheDocument();
 
     // Click reset button — this clears the error state
-    fireEvent.click(screen.getByText('Tentar novamente'));
+    fireEvent.click(screen.getByText('Tentar de novo'));
 
     // Now the boundary re-renders its children, but ControllableThrow
     // still throws because shouldThrow is still true. We need to flip it
@@ -101,7 +107,7 @@ describe('ErrorBoundary', () => {
         <ThrowError />
       </ErrorBoundary>
     );
-    expect(screen.getByText('Tentar novamente')).toBeInTheDocument();
+    expect(screen.getByText('Tentar de novo')).toBeInTheDocument();
   });
 
   it('uses pageName in error logging', () => {

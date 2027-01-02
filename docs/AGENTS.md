@@ -166,7 +166,7 @@ git log --oneline -10
   ```
 - **Verificar todos os exports:** Ao mockar um módulo, incluir TODOS os exports que a route importa
 - **Test coverage:** 52 test files, 404/404 passing (target 80%)
-- **Ícones:** usar `<Icon name="…"/>` (sprite próprio); `lucide-react` foi removido e um teste falha se voltar
+- **Ícones:** usar `<Icon name="…"/>` (SVG próprio em linha); `lucide-react` foi removido e um teste falha se voltar
 
 ### Build & Deploy
 ```bash
@@ -258,7 +258,6 @@ git push origin main
 ### Component Architecture Notes
 
 - **Decomposition > Monolith:** RestaurantCard (6 sub-components), RestaurantDetails (20 sub-components)
-- **FeatureGate:** `<FeatureGate feature="key">` com hierarquia free < premium < pro
 - **Context Provider Hierarchy:** AuthContext → FiltersContext → LanguageContext → ModalContext → {children} (`contexts/index.tsx`)
 - **Error Boundary:** `components/ui/ErrorBoundary.tsx` wrap global em `layout.js`
 - **Barrel exports:** `components/index.ts` para imports limpos
@@ -282,22 +281,20 @@ git push origin main
 | Email notifications | Requer Resend/SendGrid integração | External service |
 | Push notifications | Requer VAPID key generation | Not configured by default |
 | `prefers-reduced-motion` | Só respeitado em loaders | Gap de a11y |
-| Landing page `app/page.js` | É `.js` (NÃO `.tsx`) — manter assim | Do NOT rename |
+| Landing page `app/(home)/page.js` | É `.js` (NÃO `.tsx`) — manter assim; grupo de rotas `(home)` isola o `loading.tsx` da Home | Do NOT rename |
 | Next.js 15 depreca `next lint` | Usar `eslint .` diretamente | Configurado em next.config.mjs |
 | `next lint` crash no Next 16 | `eslint.ignoreDuringBuilds: true` | Já fixado |
 
 ## Useful References
 
-- [Project MOC](knowledge/projects/foodlister/MOC.md) — Índice central do projeto
-- [Memory Bank](knowledge/projects/foodlister/memory-bank/) — Contexto ativo, padrões, progresso
-- [Docs](knowledge/projects/foodlister/code/docs/) — Documentação técnica detalhada
-- [Tasks Roadmap](knowledge/projects/foodlister/TASKS_ROADMAP.md) — Roadmap oficial
-- [Implementation Plans](knowledge/projects/foodlister/code/plans/) — DR+DP por feature
-- [Skill: foodlister](C:\Users\bruno\Documents\Second-Brain\.agents\skills\active\foodlister\SKILL.md) — Convenções e pitfalls detalhados
-- [Project Description](knowledge/projects/foodlister/project-description.md) — Visão completa
-- [Active Context](knowledge/projects/foodlister/activeContext.md) — Estado atual da sessão
-- [GitHub Secrets](knowledge/projects/foodlister/code/docs/setup/github-secrets-setup.md) — Configuração CI/CD
-- [Tech Doc](knowledge/projects/foodlister/code/docs/TECHDOC.md) — Documentação técnica indexada
+- [Documentation index](INDEX.md) — Índice da documentação
+- [Memory Bank](agent/memory-bank/) — Contexto ativo, padrões, progresso
+- [Architecture](ARCHITECTURE.md) — Arquitetura canónica
+- [Tasks Roadmap](tasks/TASKS_ROADMAP.md) — Roadmap oficial
+- [Implementation Plans](agent/plans/) — Planos por feature
+- [PRD](PRD.md) — Visão completa
+- [Active Context](agent/memory-bank/activeContext.md) — Estado atual da sessão
+- [GitHub Secrets](setup/github-secrets-setup.md) — Configuração CI/CD
 - [ADR](adr/001-architecture-overview.md) — Architecture Decision Records
 
 ## Git Workflow (Detailed)
@@ -408,7 +405,6 @@ jest.mock('@/libs/supabase/server', () => ({
 ## AI/LLM Integration Notes
 
 - **OpenAI:** GPT-4o-mini via `libs/ai.ts`
-- **Feature gate:** `<FeatureGate feature="marketing_ai">` (Pro tier only)
 - **Usage:** Content generation for 6 platforms (Twitter, Instagram, Facebook, LinkedIn, TikTok, YouTube)
 - **Dashboard:** `/marketing` page (Pro gated)
 - **Token tracking:** `ai_generation_logs` table (migration 047)

@@ -1,4 +1,7 @@
-export function formatDate(dateString: string): string {
+import type { LanguageCode } from '@/libs/languages';
+import { localeForLang } from '@/libs/languages';
+
+export function formatDate(dateString: string, lang: LanguageCode = 'pt'): string {
   if (!dateString || typeof dateString !== 'string' || dateString.trim() === '') {
     return 'Data inválida';
   }
@@ -11,11 +14,19 @@ export function formatDate(dateString: string): string {
     return 'Data inválida';
   }
 
-  return date.toLocaleDateString('pt-PT', {
+  return date.toLocaleDateString(localeForLang(lang), {
     year: 'numeric',
     month: 'long',
     day: 'numeric'
   });
+}
+
+export function formatNumericDate(dateString: string): string {
+  const date = new Date(dateString);
+  if (Number.isNaN(date.getTime())) return 'Invalid Date';
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  return `${day}/${month}/${date.getFullYear()}`;
 }
 
 export function categorizePriceLevel(price: number) {
@@ -223,8 +234,8 @@ export function validateAndNormalizePhoneNumbers(phones: string[]): string[] {
     .filter((phone): phone is string => phone !== null);
 }
 
-/** Tempo relativo curto ("há 5min", "há 2h", "há 3d"); a partir de 7 dias, data pt-PT. */
-export function formatTimeAgo(dateString: string): string {
+/** Tempo relativo curto ("há 5min", "há 2h", "há 3d"); a partir de 7 dias, data no idioma. */
+export function formatTimeAgo(dateString: string, lang: LanguageCode = 'pt'): string {
   const date = new Date(dateString);
   const diffMins = Math.floor((Date.now() - date.getTime()) / 60000);
   if (diffMins < 1) return "Agora mesmo";
@@ -233,5 +244,5 @@ export function formatTimeAgo(dateString: string): string {
   if (diffHours < 24) return `há ${diffHours}h`;
   const diffDays = Math.floor(diffHours / 24);
   if (diffDays < 7) return `há ${diffDays}d`;
-  return date.toLocaleDateString("pt-PT");
+  return date.toLocaleDateString(localeForLang(lang));
 }

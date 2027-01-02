@@ -2,7 +2,8 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
+import { usePathname } from 'next/navigation';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import { TooltipFast } from "@/components/ui/Tooltip";
 import Ico from '@/components/ui/icons/Ico';
 import useNotifications from '@/hooks/data/useNotifications';
@@ -10,6 +11,9 @@ import type { Notification } from '@/types/notification';
 import { NOTIFICATION_TYPE_CONFIG } from '@/types/notification';
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import AppIcon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import { localeForLang, type LanguageCode } from '@/libs/languages';
+import PendingMark from '@/components/pwa/PendingMark';
 
 function getNotificationIcon(type: string) {
   const iconClass = 'h-4 w-4';
@@ -25,7 +29,7 @@ function getNotificationIcon(type: string) {
   }
 }
 
-function formatTimeAgo(dateString: string): string {
+function formatTimeAgo(dateString: string, lang: LanguageCode): string {
   const date = new Date(dateString);
   const now = new Date();
   const diffMs = now.getTime() - date.getTime();
@@ -37,10 +41,10 @@ function formatTimeAgo(dateString: string): string {
   if (diffMins < 60) return `${diffMins}min`;
   if (diffHours < 24) return `${diffHours}h`;
   if (diffDays < 7) return `${diffDays}d`;
-  return date.toLocaleDateString('pt-PT', { day: '2-digit', month: '2-digit' });
+  return date.toLocaleDateString(localeForLang(lang), { day: '2-digit', month: '2-digit' });
 }
 
-function groupByDate(notifications: Notification[]): { label: string; items: Notification[] }[] {
+function groupByDate(notifications: Notification[], lang: LanguageCode): { label: string; items: Notification[] }[] {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
   const yesterday = new Date(today.getTime() - 86400000);
@@ -54,7 +58,7 @@ function groupByDate(notifications: Notification[]): { label: string; items: Not
 
     if (dayStart.getTime() === today.getTime()) label = 'Hoje';
     else if (dayStart.getTime() === yesterday.getTime()) label = 'Ontem';
-    else label = d.toLocaleDateString('pt-PT', { day: '2-digit', month: 'short' });
+    else label = d.toLocaleDateString(localeForLang(lang), { day: '2-digit', month: 'short' });
 
     if (!groups[label]) groups[label] = [];
     groups[label].push(n);
@@ -68,7 +72,8 @@ interface NotificationsDropdownProps {
 }
 
 export default function NotificationsDropdown({ mobile = false }: NotificationsDropdownProps) {
-  const router = useRouter();
+  const { lang, t } = useLanguage();
+  const { navigate } = useAppNavigation();
   const pathname = usePathname();
   const { notifications, unreadCount, loading, fetchNotifications, markAsRead, markAllAsRead, deleteNotification, hasMore, loadMore } = useNotifications({ polling: false });
   const [isOpen, setIsOpen] = useState(false);
@@ -120,7 +125,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
     }
     if (notification.link) {
       setIsOpen(false);
-      router.push(notification.link);
+      navigate(notification.link);
     }
   };
 
@@ -148,7 +153,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
 
     const observer = new IntersectionObserver(
       (entries) => {
-        if (entries[0].isIntersecting) {
+        if (entries[entries.length - 1].isIntersecting) {
           loadMore();
         }
       },
@@ -158,7 +163,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
     return () => observer.disconnect();
   }, [isOpen, hasMore, loading]);
 
-  const grouped = groupByDate(notifications);
+  const grouped = groupByDate(notifications, lang);
 
   // Mobile: simple bell icon that links to notifications page
   if (mobile) {
@@ -166,7 +171,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
       <Link
         href="/notifications"
         className="relative flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[10px] text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors"
-        aria-label={`Notificações${unreadCount > 0 ? `, ${unreadCount} não lidas` : ''}`}
+        aria-label={`${t("Notificações")}${unreadCount > 0 ? `, ${unreadCount} ${t("não lidas")}` : ''}`}
       >
         <Ico name="bell" />
         {unreadCount > 0 && (
@@ -185,7 +190,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
         ref={bellButtonRef}
         onClick={toggleDropdown}
         className="relative flex items-center justify-center min-h-[44px] min-w-[44px] rounded-[10px] text-white/55 hover:text-[var(--foreground)] hover:bg-white/5 transition-colors"
-        aria-label={`Notificações${unreadCount > 0 ? `, ${unreadCount} não lidas` : ''}`}
+        aria-label={`${t("Notificações")}${unreadCount > 0 ? `, ${unreadCount} ${t("não lidas")}` : ''}`}
         aria-expanded={isOpen}
         aria-haspopup="menu"
       >
@@ -202,12 +207,12 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
         <div
           ref={menuRef}
           role="menu"
-          aria-label="Notificações"
+          aria-label={t("Notificações")}
           className="absolute right-0 top-full mt-2 w-[340px] sm:w-[380px] rounded-2xl bg-[#0a0a0a] border border-white/[0.08] shadow-2xl overflow-hidden z-50 animate-[dropdown-in_0.2s_ease-out]"
         >
             {/* Header */}
             <div className="flex items-center justify-between px-4 py-3 border-b border-white/[0.06]">
-              <h3 className="text-sm font-semibold text-[var(--foreground)]">Notificações</h3>
+              <h3 className="text-sm font-semibold text-[var(--foreground)]">{t("Notificações")}</h3>
               {unreadCount > 0 && (
                 <button
                   onClick={handleMarkAllRead}
@@ -215,7 +220,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                   role="menuitem"
                 >
                   <AppIcon name="visto" className="h-3 w-3" />
-                  Marcar todas
+                  {t("Marcar todas")}
                 </button>
               )}
             </div>
@@ -231,7 +236,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                   <div className="w-10 h-10 rounded-xl bg-white/[0.03] flex items-center justify-center mb-3">
                     <AppIcon name="sino" className="h-5 w-5 text-white/20" />
                   </div>
-                  <p className="text-sm text-white/30">Sem notificações</p>
+                  <p className="text-sm text-white/30">{t("Sem notificações")}</p>
                 </div>
               ) : (
                 grouped.map((group) => (
@@ -289,16 +294,17 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                               {notification.message}
                             </p>
                             <p className="text-[10px] text-white/20 mt-1">
-                              {formatTimeAgo(notification.created_at)}
+                              {formatTimeAgo(notification.created_at, lang)}
                             </p>
+                            <PendingMark type="notification-read" ids={[notification.id]} />
                           </div>
 
                           {/* Delete */}
-                          <TooltipFast content="Apagar notificação">
+                          <TooltipFast content={t("Apagar notificação")}>
 <button
                             onClick={(e) => handleDelete(e, notification.id)}
                             className="flex-shrink-0 p-1.5 rounded-lg text-white/15 hover:text-[var(--error)] hover:bg-white/[0.04] transition-all opacity-0 group-hover/item:opacity-100"
-                            aria-label="Apagar notificação"
+                            aria-label={t("Apagar notificação")}
                           >
                             <AppIcon name="apagar" className="h-3.5 w-3.5" />
                           </button>
@@ -321,7 +327,7 @@ export default function NotificationsDropdown({ mobile = false }: NotificationsD
                 onClick={() => setIsOpen(false)}
                 className="flex items-center justify-center text-xs text-[var(--primary)] hover:text-[var(--primary-hover)] font-medium transition-colors"
               >
-                Ver todas as notificações
+                {t("Ver todas as notificações")}
               </Link>
             </div>
         </div>

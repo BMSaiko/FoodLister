@@ -3,8 +3,7 @@ export const dynamic = 'force-dynamic';
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import ClientLayout from "@/components/layouts/ClientLayout";
-import ErrorBoundary from "@/components/ui/ErrorBoundary";
-import LoadingProvider from "@/components/loading/LoadingProvider";
+import { isPwaDisabled } from "@/libs/pwa/config";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -17,9 +16,10 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata = {
-  title: "FoodLister - Organize seus restaurantes favoritos",
-  description: "Aplicativo para organizar e descobrir restaurantes",
+  title: "FoodLister - Organiza os teus restaurantes favoritos",
+  description: "Aplicação para organizar e descobrir restaurantes",
   manifest: '/manifest.json',
+  appleWebApp: { capable: true, title: 'FoodLister', statusBarStyle: 'black' },
   icons: {
     icon: [
       { url: '/favicon.svg', type: 'image/svg+xml' },
@@ -42,11 +42,7 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt" data-theme="dark" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body className="antialiased mesh-gradient-bg">
-        <ErrorBoundary>
-          <LoadingProvider>
-            <ClientLayout>{children}</ClientLayout>
-          </LoadingProvider>
-        </ErrorBoundary>
+        <ClientLayout pwaDisabled={isPwaDisabled()}>{children}</ClientLayout>
       </body>
     </html>
   );

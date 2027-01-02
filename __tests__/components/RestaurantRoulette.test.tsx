@@ -9,6 +9,11 @@ jest.mock('next/link', () => {
 });
 jest.mock('@/components/ui/Modal', () => ({ children }: any) => <div data-testid="modal">{children}</div>);
 jest.mock('@/components/ui/icons/Icon', () => () => <span data-testid="icon" />);
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 
 const restaurants = [
   { id: '1', name: 'Restaurante Um', slug: 'um', rating: 4.5, price_per_person: 20, location: 'Porto', cuisine_types: [{ cuisine_type: { name: 'Italiana' } }] },
@@ -97,5 +102,42 @@ describe('RestaurantRoulette', () => {
     fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
     expect(screen.getByRole('heading', { name: 'Restaurante Um' })).toBeInTheDocument();
     expect(screen.getByText('Italiana')).toBeInTheDocument();
+  });
+
+  it('onGetWinner devolve o vencedor e mostra o resultado', async () => {
+    setReducedMotion(true);
+    const onGetWinner = jest.fn().mockResolvedValue(restaurants[1]);
+    render(<RestaurantRoulette restaurants={restaurants} onClose={jest.fn()} onGetWinner={onGetWinner} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
+    });
+    expect(onGetWinner).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('heading', { name: 'Restaurante Dois' })).toBeInTheDocument();
+    expect(screen.queryByTestId('roulette-error')).toBeNull();
+  });
+
+  it('onGetWinner que falha mostra o erro e o botão Repetir', async () => {
+    jest.spyOn(console, 'error').mockImplementation(() => undefined);
+    setReducedMotion(true);
+    const onGetWinner = jest.fn().mockRejectedValue(new Error('boom'));
+    render(<RestaurantRoulette restaurants={restaurants} onClose={jest.fn()} onGetWinner={onGetWinner} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
+    });
+    expect(screen.getByTestId('roulette-error')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Repetir/i })).toBeInTheDocument();
+    expect(screen.queryByTestId('roulette-result')).toBeNull();
+    (console.error as jest.Mock).mockRestore();
+  });
+
+  it('onGetWinner a devolver null conta como falha', async () => {
+    setReducedMotion(true);
+    const onGetWinner = jest.fn().mockResolvedValue(null);
+    render(<RestaurantRoulette restaurants={restaurants} onClose={jest.fn()} onGetWinner={onGetWinner} />);
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: /Girar roleta/i }));
+    });
+    expect(screen.getByTestId('roulette-error')).toBeInTheDocument();
+    expect(screen.queryByTestId('roulette-result')).toBeNull();
   });
 });

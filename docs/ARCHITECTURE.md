@@ -90,7 +90,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   ├── pages/                     # Page-specific components
 │   ├── profile/                   # Profile components (in ui/profile/)
 │   ├── restaurant/                # Restaurant components (Card, Details, Grid)
-│   ├── subscription/              # FeatureGate, PricingCard
+│   ├── subscription/              # PricingCard
 │   ├── ui/                        # Atomic UI components
 │   │   ├── BaseForm.tsx           # Form wrapper with sticky submit
 │   │   ├── Card.tsx               # default/elevated/outlined
@@ -104,7 +104,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   │   ├── Skeleton.tsx           # Loading skeleton
 │   │   ├── Tooltip.tsx            # Radix UI tooltip
 │   │   ├── common/                # 15+ helpers (FAQSection, EmptyState,
-│   │   │                            # PerformanceDashboard, PriceLevelDisplay,
+│   │   │                            # PriceLevelDisplay,
 │   │   │                            # ReportButton, ScrollToTopButton,
 │   │   │                            # TruncateText, MentionInput/Text,
 │   │   │                            # MultiplePhoneInput, CreatorLink,
@@ -172,7 +172,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   ├── search.ts                  # Search utilities
 │   ├── slug.ts                    # URL slug utilities
 │   ├── stripe.ts                  # Stripe SDK + utilities
-│   ├── subscription.ts            # FeatureGate config + tier hierarchy (free<premium<pro)
+│   ├── subscription.ts            # formatPrice + tier types (free<premium<pro)
 │   ├── supabase/                  # Supabase clients (client/server/admin)
 │   ├── types.ts                   # Domain types (Restaurant, List, Review, etc.)
 │   ├── utils/                     # Utility helpers
@@ -222,8 +222,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   │   ├── icon-152x152.png, icon-192x192.png, icon-384x384.png, icon-512x512.png
 │   ├── logo.svg                   # Brand logo (talheres)
 │   ├── manifest.json              # PWA manifest
-│   ├── sw.js                      # Service Worker
-│   ├── workbox-*.js               # Workbox PWA assets
+│   ├── offline.html, .css, .js    # Offline page (service worker: app/sw.js/route.ts)
 │   ├── workers/                   # search-worker.js
 │   ├── placeholder-restaurant.jpg
 │   ├── health.json
@@ -235,7 +234,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 │   └── functions/                 # Edge functions
 ├── docs/                          # Documentation (29+ markdown files)
 │   ├── api/                       # API documentation, endpoints reference
-│   ├── architecture/              # Architecture overview, ADRs (001, 002)
+│   ├── architecture/              # Architecture overview, ADRs (001, 002, 003)
 │   ├── database/                  # Database schema docs
 │   ├── features/                  # Feature roadmaps, create pipeline
 │   ├── guides/                    # Development, deployment, error handling,
@@ -256,7 +255,7 @@ code/                              # Repositório principal (BMSaiko/FoodLister)
 ├── tasks/                         # Task files (T1-T16+)
 ├── plans/                         # DR+DP planning docs
 ├── research/                      # Research briefs
-├── decisions/                     # Decision records (2 ADRs)
+├── decisions/                     # Decision records (3 ADRs)
 ├── sessions/                      # Session notes (33+)
 ├── scripts/                       # Python scripts, scrapers, test generators
 │   ├── scrap-city-links.mjs       # Google Maps city scraping
@@ -315,8 +314,10 @@ Supabase Realtime (postgres_changes channel)
 
 ### Form Submission Flow
 ```
-Form Component → handleSubmit → API Route → Supabase Insert/Update
-  → Revalidation (revalidatePath) → Redirect/Update UI
+Form Component → useSubmitGuard (synchronous guard, stable submission id)
+  → useFormDraft (per-viewer restore/discard) → API Route → Supabase Insert/Update
+  → optimistic apply on shared cache → invalidateAfter
+  → failure: revert + classifyActionError + ActionToast (retry/discard)
 ```
 
 ### API Route Pattern
@@ -398,14 +399,6 @@ Next.js API Route (app/api/[resource]/route.ts)
 - **Server Components by default** — Better performance, SEO, reduced bundle
 - **Client Components** — Only when interactivity, hooks, or browser APIs needed
 - **Clear marking** — `'use client'` directive at top of file
-
-### Feature Gating
-```typescript
-// Tier hierarchy: free < premium < pro
-<FeatureGate feature="marketing_dashboard" currentTier={tier}>
-  <MarketingDashboard />
-</FeatureGate>
-```
 
 ### Subscription State
 - Stripe webhooks drive subscription status
@@ -495,7 +488,6 @@ NODE_ENV
 
 ## Monitoring & Observability
 
-- **Performance Dashboard:** `components/ui/common/PerformanceDashboard.tsx` (dev-only) — FPS, memory, filter time
 - **Auth Logger:** Last 100 auth events
 - **API Monitor:** Request/response logging (`utils/apiMonitor.ts`)
 - **DB Monitor:** Query performance (`utils/dbMonitor.ts`)

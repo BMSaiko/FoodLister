@@ -1,3 +1,4 @@
+import { trackedFetch } from '@/libs/network/connection';
 import { useCallback } from 'react';
 
 interface PublicApiCallOptions extends RequestInit {
@@ -25,7 +26,7 @@ export const usePublicApiClient = () => {
       const controller = new AbortController();
       const timeoutId = setTimeout(() => controller.abort(), timeout);
 
-      const response = await fetch(endpoint, {
+      const response = await trackedFetch(endpoint, {
         ...fetchOptions,
         headers: requestHeaders,
         signal: controller.signal

@@ -2,7 +2,11 @@ import React from 'react';
 import { render, screen, fireEvent } from '@testing-library/react';
 import RestaurantLocation from '@/components/ui/RestaurantDetails/RestaurantLocation';
 
-jest.mock('next/dynamic', () => () => function MapStub() { return <div data-testid="map" />; });
+jest.mock('@/contexts/LanguageContext', () => ({
+  useLanguage: () => ({ t: (key: string) => key, lang: 'pt', setLang: jest.fn() }),
+}));
+
+jest.mock('next/dynamic',() => () => function MapStub() { return <div data-testid="map" />; });
 jest.mock('@/components/ui/RestaurantDetails/DirectionsModal', () => ({
   __esModule: true,
   default: ({ isOpen }: { isOpen: boolean }) => (isOpen ? <div data-testid="directions" /> : null),

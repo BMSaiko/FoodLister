@@ -1,5 +1,7 @@
 import { renderHook, act, waitFor } from '@testing-library/react';
 import { useSettings } from '@/hooks/data/useSettings';
+import { createTestClient, withClient } from '../../helpers/queryWrapper';
+import { queryKeys } from '@/libs/query/keys';
 
 const mockFetch = jest.fn();
 global.fetch = mockFetch;
@@ -35,7 +37,7 @@ describe('useSettings', () => {
   });
 
   it('starts with null profile and not loading', () => {
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
     expect(result.current.profile).toBeNull();
     expect(result.current.loading).toBe(false);
   });
@@ -46,7 +48,7 @@ describe('useSettings', () => {
       json: () => Promise.resolve(mockProfile),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     await act(async () => {
       await result.current.refreshProfile();
@@ -63,7 +65,7 @@ describe('useSettings', () => {
       json: () => Promise.resolve({ error: 'Not found' }),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     await act(async () => {
       await result.current.refreshProfile();
@@ -76,7 +78,7 @@ describe('useSettings', () => {
   it('handles refresh profile network error', async () => {
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     await act(async () => {
       await result.current.refreshProfile();
@@ -94,7 +96,7 @@ describe('useSettings', () => {
       json: () => Promise.resolve({ profile: updatedProfile }),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     let saveResult: any;
     await act(async () => {
@@ -106,25 +108,27 @@ describe('useSettings', () => {
   });
 
   it('saveProfile invalidates the cached public profile', async () => {
-    localStorage.setItem('user_profile_abc', '{"profileImage":"old.png"}');
-    localStorage.setItem('user_reviews_abc_page1', '[]');
+    const client = createTestClient();
+    const profileKey = queryKeys.viewer('user-1', 'profile', 'user-1');
+    const followKey = queryKeys.viewer('user-1', 'follow', 'user-2');
+    client.setQueryData(profileKey, { profileImage: 'old.png' });
+    client.setQueryData(followKey, { following: true });
     mockFetch.mockResolvedValueOnce({
       ok: true,
       json: () => Promise.resolve({ profile: { ...mockProfile, profileImage: 'new.png' } }),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(client) });
     await act(async () => {
       await result.current.saveProfile({ profileImage: 'new.png' });
     });
 
-    expect(localStorage.getItem('user_profile_abc')).toBeNull();
-    expect(localStorage.getItem('user_reviews_abc_page1')).not.toBeNull();
-    localStorage.clear();
+    expect(client.getQueryState(profileKey)?.isInvalidated).toBe(true);
+    expect(client.getQueryState(followKey)?.isInvalidated).toBe(false);
   });
 
   it('saveProfile rejects empty name', async () => {
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     let saveResult: any;
     await act(async () => {
@@ -132,11 +136,12 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Display name is required');
+    expect(result.current.saveError).toBe('Display name is required');
+    expect(result.current.error).toBeNull();
   });
 
   it('saveProfile rejects invalid website URL', async () => {
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     let saveResult: any;
     await act(async () => {
@@ -144,7 +149,8 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Invalid website URL format');
+    expect(result.current.saveError).toBe('Invalid website URL format');
+    expect(result.current.error).toBeNull();
   });
 
   it('saveProfile accepts valid website URL', async () => {
@@ -153,7 +159,7 @@ describe('useSettings', () => {
       json: () => Promise.resolve({ profile: mockProfile }),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     let saveResult: any;
     await act(async () => {
@@ -169,7 +175,7 @@ describe('useSettings', () => {
       json: () => Promise.resolve({ error: 'Server error' }),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     let saveResult: any;
     await act(async () => {
@@ -177,13 +183,14 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Server error');
+    expect(result.current.saveError).toBe('Server error');
+    expect(result.current.error).toBeNull();
   });
 
   it('saveProfile handles network error', async () => {
     mockFetch.mockRejectedValueOnce(new Error('Network error'));
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     let saveResult: any;
     await act(async () => {
@@ -191,7 +198,8 @@ describe('useSettings', () => {
     });
 
     expect(saveResult).toBe(false);
-    expect(result.current.error).toBe('Network error');
+    expect(result.current.saveError).toBe('Network error');
+    expect(result.current.error).toBeNull();
   });
 
   it('refreshProfile calls fetchProfile internally', async () => {
@@ -200,7 +208,7 @@ describe('useSettings', () => {
       json: () => Promise.resolve(mockProfile),
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     await act(async () => {
       await result.current.refreshProfile();
@@ -219,7 +227,7 @@ describe('useSettings', () => {
       });
     });
 
-    const { result } = renderHook(() => useSettings());
+    const { result } = renderHook(() => useSettings(), { wrapper: withClient(createTestClient()) });
 
     await act(async () => {
       await result.current.saveProfile({

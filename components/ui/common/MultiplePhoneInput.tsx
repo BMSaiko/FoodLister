@@ -1,4 +1,6 @@
 
+import { useLanguage } from '@/contexts';
+
 interface MultiplePhoneInputProps {
   values: string[];
   onChange: (values: string[]) => void;
@@ -26,6 +28,8 @@ export default function MultiplePhoneInput({
   labelClassName = "",
   maxPhones = 5
 }: MultiplePhoneInputProps) {
+  const { t } = useLanguage();
+
   const addPhone = () => {
     if (values.length < maxPhones) {
       onChange([...values, '']);
@@ -67,7 +71,7 @@ export default function MultiplePhoneInput({
                 onClick={() => removePhone(index)}
                 disabled={disabled}
                 className="px-3 py-2 text-[var(--error)] hover:text-[var(--red-800)] disabled:opacity-50 disabled:cursor-not-allowed"
-                title="Remover número"
+                title={t('Remover número')}
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -87,7 +91,7 @@ export default function MultiplePhoneInput({
             <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
             </svg>
-            Adicionar número
+            {t('Adicionar número')}
           </button>
         )}
       </div>

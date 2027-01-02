@@ -1,13 +1,22 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import Link from "next/link";
 import { useAuthUser } from '@/hooks/auth/useAuthUser';
-import { useRouter, useParams, useSearchParams } from "next/navigation";
+import { useViewerId } from '@/hooks/auth/useViewerId';
+import { useParams } from "next/navigation";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import { useUserData } from "@/hooks/data/useUserData";
+import { choiceField, useUrlState } from "@/hooks/navigation/useUrlState";
+import { useFollow } from "@/hooks/users/useFollow";
+import { useMealsCount } from "@/hooks/users/useMealsCount";
+import { useProfileRestaurants } from "@/hooks/users/useProfileRestaurants";
+import { useUserProfile, type UserProfile } from "@/hooks/users/useUserProfile";
+import { useOptimisticAction } from "@/libs/query/optimistic";
+import { HttpError } from "@/libs/query/fetcher";
+import { ANONYMOUS_VIEWER, queryKeys } from "@/libs/query/keys";
 import { toast } from "react-toastify";
 import { useLanguage } from "@/contexts";
-import Navbar from "@/components/ui/navigation/Navbar";
+import { localeForLang } from "@/libs/languages";
 import ScrollToTopButton from "@/components/ui/common/ScrollToTopButton";
 import UserProfileHeader from "@/components/ui/profile/UserProfileHeader";
 import ReportButton from "@/components/ui/common/ReportButton";
@@ -17,81 +26,72 @@ import UserReviewsSection from "@/components/ui/profile/sections/reviews/UserRev
 import UserListsSection from "@/components/ui/profile/sections/lists/UserListsSection";
 import UserRestaurantsSection from "@/components/ui/profile/sections/restaurants/UserRestaurantsSection";
 import ScheduledMealsSection from "@/components/ui/profile/sections/meals/ScheduledMealsSection";
-import UserLoadingPage from "./loading";
+import ProfileSkeleton from "@/components/skeletons/ProfileSkeleton";
+import ErrorState from "@/components/ui/ErrorState";
+import EmptyState from "@/components/ui/EmptyState";
 import Icon from '@/components/ui/icons/Icon';
+import { logError } from '@/utils/logger';
+import PendingMark from '@/components/pwa/PendingMark';
+
+const TABS = ["reviews", "lists", "restaurants", "meals", "activity"] as const;
+const viewSchema = { tab: choiceField("tab", TABS, "reviews") };
 
 const UserProfilePage = () => {
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { user, loading: authLoading } = useAuthUser();
-  const router = useRouter();
   const params = useParams();
   const userId = params.id as string;
 
-  const [activeTab, setActiveTab] = useState<"reviews" | "lists" | "restaurants" | "meals" | "activity">("reviews");
+  const [{ tab: activeTab }, setView] = useUrlState(viewSchema);
   const [copySuccess, setCopySuccess] = useState(false);
-  const [isUpdatingPrivacy, setIsUpdatingPrivacy] = useState(false);
-  const [totalMeals, setTotalMeals] = useState(0);
-  const [isFollowing, setIsFollowing] = useState(false);
-  const [followCount, setFollowCount] = useState(0);
-  const [isTogglingFollow, setIsTogglingFollow] = useState(false);
+  const totalMeals = useMealsCount();
 
-  const searchParams = useSearchParams();
+  const { profile, loading, error, notFound, refetch } = useUserProfile(userId);
+  useProfileRestaurants(userId);
 
-  const {
-    profile, restaurants, loading, loadingStates, error,
-    fetchUserRestaurants, refreshProfile
-  } = useUserData({
-    userId, enableReviews: true, enableLists: true, enableRestaurants: true,
-    autoFetch: true, cacheTTL: 5 * 60 * 1000,
+  useEffect(() => {
+    if (error) logError('Profile load failed', error);
+  }, [error]);
+
+  const viewerId = useViewerId();
+  const viewer = viewerId ?? ANONYMOUS_VIEWER;
+  const profileKey = queryKeys.viewer(viewer, 'profile', userId);
+
+  const { mutate: togglePrivacy, isPending: isUpdatingPrivacy } = useOptimisticAction<
+    { publicProfile: boolean },
+    boolean | undefined
+  >({
+    mutationFn: async ({ publicProfile }, signal) => {
+      const response = await fetch("/api/users/me", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ public_profile: publicProfile }),
+        signal,
+      });
+      if (!response.ok) {
+        const body = await response.json().catch(() => null);
+        throw new HttpError(response.status, typeof body?.error === 'string' ? body.error : undefined);
+      }
+    },
+    apply: (cacheClient) => {
+      const current = cacheClient.getQueryData<UserProfile>(profileKey);
+      if (!current) return undefined;
+      cacheClient.setQueryData<UserProfile>(profileKey, cur => cur && { ...cur, publicProfile: !cur.publicProfile });
+      return current.publicProfile;
+    },
+    revert: (cacheClient, _vars, previous) => {
+      if (previous === undefined) return;
+      cacheClient.setQueryData<UserProfile>(profileKey, cur => cur && { ...cur, publicProfile: previous });
+    },
+    event: 'profile',
+    scope: [profileKey],
+    action: 'privacy-toggle',
+    resourceKey: () => 'profile',
   });
 
   usePageTitle(profile?.name ? `${profile.name} - FoodLister` : t("FoodLister - Perfil"));
 
-  useEffect(() => {
-    const tabParam = searchParams.get("tab");
-    if (tabParam && ["reviews", "lists", "restaurants", "meals", "activity"].includes(tabParam)) {
-      setActiveTab(tabParam as any);
-    }
-  }, [searchParams]);
-
-  useEffect(() => {
-    if (activeTab === "restaurants" && profile && restaurants.length === 0 && !loading) {
-      fetchUserRestaurants();
-    }
-  }, [activeTab, profile, restaurants.length, loading, fetchUserRestaurants]);
-
-  useEffect(() => {
-    const fetchMealsCount = async () => {
-      if (!userId) return;
-      try {
-        const [orgRes, partRes] = await Promise.all([
-          fetch(`/api/meals/scheduled?type=organized&page=1&limit=1`),
-          fetch(`/api/meals/scheduled?type=participating&page=1&limit=1`),
-        ]);
-        const orgTotal = orgRes.ok ? ((await orgRes.json()).total || 0) : 0;
-        const partTotal = partRes.ok ? ((await partRes.json()).total || 0) : 0;
-        setTotalMeals(orgTotal + partTotal);
-      } catch { /* silent */ }
-    };
-    fetchMealsCount();
-  }, [userId]);
-
-  const searchParamsForTab = useSearchParams();
-  useEffect(() => {
-    const tabParam = searchParamsForTab?.get("tab");
-    if (tabParam === "restaurants" && profile && restaurants.length === 0 && !loading) {
-      fetchUserRestaurants();
-    }
-  }, [profile, restaurants.length, loading, fetchUserRestaurants, searchParamsForTab]);
-
-  const handleTabChange = (tabKey: string) => {
-    setActiveTab(tabKey as any);
-    const currentPath = window.location.pathname;
-    const currentUrl = new URL(window.location.href);
-    if (tabKey === "reviews") currentUrl.searchParams.delete("tab");
-    else currentUrl.searchParams.set("tab", tabKey);
-    window.history.replaceState({}, "", `${currentPath}${currentUrl.search}`);
-  };
+  const handleTabChange = (tab: string) => setView({ tab: tab as (typeof TABS)[number] });
 
   const handleCopyProfileLink = () => {
     const url = `${window.location.origin}/users/${profile?.userIdCode || userId}`;
@@ -105,88 +105,63 @@ const UserProfilePage = () => {
   const handleShareProfile = async () => {
     const url = `${window.location.origin}/users/${profile?.userIdCode || userId}`;
     if (navigator.share) {
-      try { await navigator.share({ title: `${profile?.name} - FoodLister`, text: t("Ve o perfil de {name}", { name: profile?.name || "" }), url }); } catch { /* cancelled */ }
+      try { await navigator.share({ title: t('{name} - FoodLister', { name: profile?.name || '' }), text: t("Ve o perfil de {name}", { name: profile?.name || "" }), url }); } catch { /* cancelled */ }
     } else {
       handleCopyProfileLink();
     }
   };
 
-  const handlePrivacyToggle = async () => {
+  const handlePrivacyToggle = () => {
     if (!profile) return;
-    setIsUpdatingPrivacy(true);
-    try {
-      const res = await fetch("/api/users/me", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          display_name: profile.name, bio: profile.bio, avatar_url: profile.profileImage,
-          phone_number: profile.phoneNumber, website: profile.website,
-          location: profile.location, public_profile: !profile.publicProfile,
-        }),
-      });
-      const data = await res.json();
-      if (res.ok) {
-        toast.success(!profile.publicProfile ? t("Perfil agora é público!") : t("Perfil agora é privado!"));
-        await refreshProfile();
-      } else { throw new Error(data.error || "Erro"); }
-    } catch { toast.error(t("Erro ao atualizar privacidade")); }
-    finally { setIsUpdatingPrivacy(false); }
+    togglePrivacy({ publicProfile: !profile.publicProfile });
   };
 
   const isOwnProfile = !!(user && (userId === user.id || (profile && profile.id === user.id)));
 
   const canFollow = !!user && !isOwnProfile && !!profile?.id;
 
-  useEffect(() => {
-    if (!canFollow || !profile?.id) return;
-    let cancelled = false;
-    (async () => {
-      try {
-        const res = await fetch(`/api/users/${profile.id}/follow`);
-        if (!res.ok) return;
-        const data = await res.json();
-        if (!cancelled) { setIsFollowing(data.following); setFollowCount(data.followers || 0); }
-      } catch { /* silent */ }
-    })();
-    return () => { cancelled = true; };
-  }, [canFollow, profile?.id]);
+  const { following: isFollowing, followers: followCount, toggle } = useFollow(profile?.id, canFollow);
 
-  const handleToggleFollow = async () => {
-    if (!profile?.id || isTogglingFollow) return;
-    setIsTogglingFollow(true);
-    // optimistic
-    setIsFollowing(prev => !prev);
-    setFollowCount(prev => prev + (isFollowing ? -1 : 1));
-    try {
-      const res = await fetch(`/api/users/${profile.id}/follow`, { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) { throw new Error(data.error || "Erro"); }
-      setIsFollowing(data.following);
-      setFollowCount(data.followers || 0);
-      toast.success(data.following ? t("A seguir {name} agora!", { name: profile.name }) : t("Deixaste de seguir."));
-    } catch {
-      setIsFollowing(prev => !prev);
-      setFollowCount(prev => prev + (isFollowing ? 1 : -1));
-      toast.error(t("Erro ao alterar seguimento"));
-    } finally {
-      setIsTogglingFollow(false);
-    }
+  const handleToggleFollow = () => {
+    if (!profile?.id) return;
+    toggle(!isFollowing);
   };
 
   // Loading
-  if (authLoading || (loading && !profile)) return <UserLoadingPage />;
+  if (authLoading || (loading && !profile)) return <ProfileSkeleton />;
 
   // Error
-  if (error || !profile) {
+  if (error && !notFound) {
     return (
-      <div className="min-h-[100dvh] bg-[var(--background)] flex items-center justify-center p-4">
-        <div className="text-center max-w-sm">
-          <Icon name="alerta-circulo" className="h-12 w-12 text-red-400/60 mx-auto" />
-          <h1 className="text-xl font-bold text-white/70 mt-4">{error || t("Perfil não encontrado")}</h1>
-          <button onClick={() => router.push("/restaurants")} className="mt-4 px-5 py-2.5 bg-purple-500/15 text-purple-400 rounded-xl hover:bg-purple-500/25 transition-colors text-sm font-medium">
-            {t("Explorar Restaurantes")}
-          </button>
-        </div>
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
+        <ErrorState
+          title={t("Não conseguimos carregar o perfil")}
+          description={t("Verifica a ligação e tenta de novo.")}
+          onRetry={refetch}
+          backHref="/restaurants"
+          backLabel={t("Explorar Restaurantes")}
+        />
+      </div>
+    );
+  }
+
+  // Not found
+  if (notFound || !profile) {
+    return (
+      <div className="min-h-page bg-[var(--background)] flex items-center justify-center p-4">
+        <EmptyState
+          mascot="triste"
+          title={t("Perfil não encontrado")}
+          description={t("Este perfil não existe ou está privado.")}
+          action={
+            <Link
+              href="/restaurants"
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-5 min-h-[44px] text-sm font-medium bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition-colors"
+            >
+              {t("Explorar Restaurantes")}
+            </Link>
+          }
+        />
       </div>
     );
   }
@@ -200,8 +175,7 @@ const UserProfilePage = () => {
   };
 
   return (
-    <div className="min-h-[100dvh] bg-[var(--background)]">
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]">
 
       <div className="max-w-5xl mx-auto px-4 py-6">
         {/* Header */}
@@ -224,8 +198,12 @@ const UserProfilePage = () => {
           isFollowing={isFollowing}
           followCount={followCount}
           onToggleFollow={handleToggleFollow}
-          isTogglingFollow={isTogglingFollow}
         />
+        {profile && (
+          <div className="px-4 flex justify-end">
+            <PendingMark type="follow" ids={[profile.id]} />
+          </div>
+        )}
         {user && !isOwnProfile && (
           <div className="px-4 pb-2 flex justify-end">
             <ReportButton targetType="profile" targetId={profile.id} label="Reportar perfil" />
@@ -255,7 +233,7 @@ const UserProfilePage = () => {
                 <UserListsSection userId={userId} initialLists={profile.recentLists || []} initialTotal={profile.stats?.totalLists ?? 0} isOwnProfile={isOwnProfile} />
               )}
               {activeTab === "restaurants" && (
-                <UserRestaurantsSection userId={userId} initialRestaurants={restaurants} initialTotal={profile.stats?.totalRestaurantsAdded ?? 0} isOwnProfile={isOwnProfile} isLoading={loading} loadingStates={loadingStates} error={error} />
+                <UserRestaurantsSection userId={userId} initialTotal={profile.stats?.totalRestaurantsAdded ?? 0} isOwnProfile={isOwnProfile} />
               )}
               {activeTab === "meals" && (
                 <ScheduledMealsSection userId={profile.id} type={isOwnProfile ? "all" : "organized"} />
@@ -265,7 +243,7 @@ const UserProfilePage = () => {
                   {/* Recent Reviews */}
                   <div>
                     <h3 className="text-lg font-semibold text-white/80 mb-4 flex items-center gap-2">
-                      <Icon name="estrela" className="h-5 w-5 text-amber-400" />{t("Ultimas Reviews")}
+                      <Icon name="estrela" className="h-5 w-5 text-amber-400" />{t("Últimas Reviews")}
                     </h3>
                     {(profile.recentReviews || []).length > 0 ? (
                       <div className="space-y-3">
@@ -276,7 +254,7 @@ const UserProfilePage = () => {
                                 <p className="font-medium text-white/80 text-sm">{review.restaurant?.name || t("Restaurante")}</p>
                                 <div className="flex items-center gap-2 mt-1">
                                   <span className="text-amber-400 text-sm font-semibold">{review.rating}/5</span>
-                                  <span className="text-white/25 text-xs">{new Date(review.createdAt).toLocaleDateString("pt-PT")}</span>
+                                  <span className="text-white/25 text-xs">{new Date(review.createdAt).toLocaleDateString(localeForLang(lang))}</span>
                                 </div>
                               </div>
                               {review.restaurant?.imageUrl && (

@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import React, { useEffect, useRef, useState, type ReactNode } from 'react';
 import { StarIcon, CalendarIcon, ShareIcon, MoreIcon, EditIcon, TrashIcon } from '@/components/icons';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface RestaurantActionsProps {
   onReview: () => void;
@@ -39,6 +40,7 @@ export default function RestaurantActions({
   hideReview,
   reviewHref,
 }: RestaurantActionsProps) {
+  const { t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
@@ -46,7 +48,8 @@ export default function RestaurantActions({
   useEffect(() => {
     if (!menuOpen) return;
     const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setMenuOpen(false);
+      const target = e.target as Element;
+      if (wrapRef.current && !wrapRef.current.contains(target) && !target.closest?.('[role="menu"]')) setMenuOpen(false);
     };
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
     document.addEventListener('mousedown', onDown);
@@ -67,7 +70,7 @@ export default function RestaurantActions({
           className="flex flex-1 items-center justify-center gap-2 min-h-[44px] rounded-full bg-amber-500 px-5 text-sm font-semibold text-black hover:bg-amber-400 transition-colors"
         >
           <StarIcon size={18} />
-          Avaliar
+          {t("Avaliar")}
         </Link>
       )}
       {!hideReview && (
@@ -78,19 +81,19 @@ export default function RestaurantActions({
           className="flex flex-1 items-center justify-center gap-2 min-h-[44px] rounded-full bg-amber-500 px-5 text-sm font-semibold text-black hover:bg-amber-400 transition-colors"
         >
           <StarIcon size={18} />
-          Avaliar
+          {t("Avaliar")}
         </button>
       )}
       <button type="button" onClick={onSchedule} className={`${secondary} flex-1 px-4`}>
         <CalendarIcon size={18} />
-        Agendar
+        {t("Agendar")}
       </button>
-      <button type="button" onClick={onShare} aria-label="Partilhar" className={`${secondary} w-11 flex-none`}>
+      <button type="button" onClick={onShare} aria-label={t("Partilhar")} className={`${secondary} w-11 flex-none`}>
         <ShareIcon size={18} />
       </button>
       <button
         type="button"
-        aria-label="Mais ações"
+        aria-label={t("Mais ações")}
         aria-haspopup="menu"
         aria-expanded={menuOpen}
         onClick={() => setMenuOpen((o) => !o)}
@@ -102,7 +105,7 @@ export default function RestaurantActions({
       {menuOpen && (
         <div
           role="menu"
-          aria-label="Mais ações"
+          aria-label={t("Mais ações")}
           className="absolute bottom-full right-0 z-30 mb-2 w-60 rounded-2xl border border-white/[0.1] bg-[var(--card-bg,#151516)] p-1.5 shadow-2xl"
         >
           {onEdit && (
@@ -116,7 +119,7 @@ export default function RestaurantActions({
               className="flex w-full items-center gap-3 min-h-[44px] rounded-xl px-3 text-sm text-white/85 hover:bg-white/[0.06]"
             >
               <EditIcon size={18} />
-              Editar
+              {t("Editar")}
             </button>
           )}
           {menuExtra && <div className="px-1 py-0.5 [&>*]:w-full">{menuExtra}</div>}
@@ -131,7 +134,7 @@ export default function RestaurantActions({
               className="flex w-full items-center gap-3 min-h-[44px] rounded-xl px-3 text-sm text-red-400 hover:bg-red-500/10"
             >
               <TrashIcon size={18} />
-              Eliminar
+              {t("Eliminar")}
             </button>
           )}
         </div>
@@ -146,12 +149,12 @@ export default function RestaurantActions({
             className="w-full max-w-sm rounded-2xl border border-white/[0.1] bg-[var(--card-bg,#151516)] p-5 shadow-2xl"
           >
             <h2 id="del-title" className="text-base font-semibold text-white">
-              Eliminar este restaurante?
+              {t("Eliminar este restaurante?")}
             </h2>
-            <p className="mt-1 text-sm text-white/60">Esta ação não pode ser desfeita.</p>
+            <p className="mt-1 text-sm text-white/60">{t("Esta ação não pode ser desfeita.")}</p>
             <div className="mt-4 flex gap-2">
               <button type="button" onClick={() => setConfirming(false)} className={`${secondary} flex-1 px-4`}>
-                Cancelar
+                {t("Cancelar")}
               </button>
               <button
                 type="button"
@@ -161,7 +164,7 @@ export default function RestaurantActions({
                 }}
                 className="flex flex-1 items-center justify-center min-h-[44px] rounded-full bg-red-500 px-4 text-sm font-semibold text-white hover:bg-red-400"
               >
-                Eliminar restaurante
+                {t("Eliminar restaurante")}
               </button>
             </div>
           </div>

@@ -1,5 +1,26 @@
 {
+  "review": false,
+  "privacy": {
+    "exclude": [
+      "__tests__",
+      "docs",
+      "e2e",
+      "proofs",
+      "package-lock.json",
+      "supabase/migrations_legacy",
+      "supabase/tests",
+      "supabase/config.toml",
+      "libs/languages.ts",
+      "app/auth/signin/page.js",
+      "app/auth/signup/page.js",
+      "components/auth/EmailVerification.tsx",
+      "scripts/perf-auth-claims.mjs",
+      "playwright.perf.config.ts"
+    ]
+  },
   "docs": { "nivel": "padrao" },
   "test": { "cmd": "npm test" },
+  "migrationBackup": { "path": "~/Documents/code/_backups/foodlister", "command": "node scripts/db-backup.mjs pre-migration" },
+  "desenvolvimento": { "ramo_principal": "dev", "metodo": "worktree-pr" },
   "gate": { "docs": true, "full": ["npm run check", "npm run build"] }
 }

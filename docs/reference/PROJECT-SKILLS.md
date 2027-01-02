@@ -1,12 +1,12 @@
-# FoodLister - Required Skills & Competencies#
+# FoodLister - Required Skills & Competencies
 
 This document outlines all technical skills and competencies required for developing and maintaining the FoodLister project.
 
 ---
 
-## 1. Core Frontend Skills#
+## 1. Core Frontend Skills
 
-### 1.1 Next.js (v13+)#
+### 1.1 Next.js (v13+)
 - **App Router**: Understanding of file-based routing with `app/` directory#
 - **Server Components vs Client Components**: Knowing when to use each#
 - **Server Actions**: Handling form submissions and mutations server-side#
@@ -16,7 +16,7 @@ This document outlines all technical skills and competencies required for develo
 - **Image Optimization**: Using `next/image` for performance#
 - **Streaming & Suspense**: Progressive loading patterns#
 
-### 1.2 React (v18)#
+### 1.2 React (v18)
 - **Hooks**: `useState`, `useEffect`, `useContext`, `useMemo`, `useCallback`, `useRef`#
 - **Custom Hooks**: Creating reusable logic hooks#
 - **Context API**: Global state management#
@@ -25,14 +25,14 @@ This document outlines all technical skills and competencies required for develo
 - **React Server Components**: Understanding server-side rendering patterns#
 - **Concurrent Features**: `useTransition`, `useDeferredValue`#
 
-### 1.3 TypeScript#
+### 1.3 TypeScript
 - **Type Definitions**: Interfaces, types, generics#
 - **Type Narrowing**: Type guards and assertions#
 - **Utility Types**: `Partial`, `Pick`, `Omit`, `Record`#
 - **Module Augmentation**: Extending third-party types#
 - **Strict Mode**: Working with `strictNullChecks`, `noImplicitAny`#
 
-### 1.4 Tailwind CSS (v3)#
+### 1.4 Tailwind CSS (v3)
 - **Utility Classes**: Responsive design with utility-first approach#
 - **Custom Configuration**: Extending theme, plugins, variants#
 - **Responsive Design**: Mobile-first breakpoints#
@@ -40,7 +40,7 @@ This document outlines all technical skills and competencies required for develo
 - **Component Variants**: Using `cva` or similar patterns#
 - **PostCSS Integration**: Configuring with PostCSS#
 
-### 1.5 JavaScript (ES2020+)#
+### 1.5 JavaScript (ES2020+)
 - **Async/Await**: Promise handling and error catching#
 - **Destructuring**: Object and array destructuring#
 - **Modules**: ES modules and CommonJS interoperability#
@@ -49,9 +49,9 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 2. Backend & Database Skills#
+## 2. Backend & Database Skills
 
-### 2.1 Supabase#
+### 2.1 Supabase
 - **Client Setup**: Configuring Supabase client for browser and server#
 - **SSR Integration**: Using `@supabase/ssr` for server-side rendering#
 - **Authentication**: Email/password, OAuth, magic links#
@@ -60,7 +60,7 @@ This document outlines all technical skills and competencies required for develo
 - **Edge Functions**: Serverless function deployment#
 - **Storage**: File upload and management#
 
-### 2.2 PostgreSQL#
+### 2.2 PostgreSQL
 - **SQL Queries**: SELECT, INSERT, UPDATE, DELETE, JOINs#
 - **Database Schema Design**: Tables, relationships, constraints#
 - **Indexes**: Creating and optimizing indexes for performance#
@@ -71,7 +71,7 @@ This document outlines all technical skills and competencies required for develo
 - **Full-Text Search**: Implementing search functionality#
 - **Views & Materialized Views**: Query optimization#
 
-### 2.3 Database Migrations#
+### 2.3 Database Migrations
 - **Migration Scripts**: Writing and applying migrations#
 - **Seed Data**: Populating database with initial data#
 - **Rollback Strategies**: Reverting failed migrations#
@@ -79,19 +79,19 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 3. State Management Skills#
+## 3. State Management Skills
 
-### 3.1 React State Patterns#
+### 3.1 React State Patterns
 - **Local State**: `useState` for component-level state#
 - **Lifting State Up**: Sharing state between components#
 - **State Colocation**: Keeping state close to where it's used#
 
-### 3.2 Context API#
+### 3.2 Context API
 - **Provider Pattern**: Creating and consuming contexts#
 - **Performance Optimization**: Avoiding unnecessary re-renders#
 - **Multiple Contexts**: Managing multiple global states#
 
-### 3.3 Form State Management#
+### 3.3 Form State Management
 - **React Hook Form**: Form validation, submission, error handling#
 - **Controlled vs Uncontrolled**: When to use each approach#
 - **Form Validation**: Client-side validation with custom rules#
@@ -99,48 +99,48 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 4. UI/UX Development Skills#
+## 4. UI/UX Development Skills
 
-### 4.1 Component Development#
+### 4.1 Component Development
 - **Atomic Design**: Building components from atoms to organisms#
 - **Props Interface**: Defining clear TypeScript interfaces#
 - **Component Variants**: Creating flexible, reusable components#
 - **Accessibility (a11y)**: ARIA attributes, keyboard navigation, screen reader support#
 - **Responsive Components**: Components that adapt to screen sizes#
 
-### 4.2 Animation & Transitions#
+### 4.2 Animation & Transitions
 - **CSS Transitions**: Smooth state changes#
 - **Page Transitions**: Route change animations#
 - **Loading States**: Skeleton loaders and spinners#
 - **Micro-interactions**: Button hover effects, feedback animations#
 
-### 4.3 Icon Systems#
+### 4.3 Icon Systems
 - **Lucide React**: Using and customizing icons#
 - **React Icons**: Accessing multiple icon libraries#
 - **SVG Optimization**: Working with vector graphics#
 
-### 4.4 Touch & Mobile UX#
+### 4.4 Touch & Mobile UX
 - **Touch Targets**: Minimum 44px touch targets#
 - **Swipe Gestures**: Touch-based interactions#
 - **Mobile-First Design**: Responsive layouts for mobile#
 
 ---
 
-## 5. API Development Skills#
+## 5. API Development Skills
 
-### 5.1 RESTful API Design#
+### 5.1 RESTful API Design
 - **Route Handlers**: Next.js API routes (`route.ts`)#
 - **HTTP Methods**: GET, POST, PUT, PATCH, DELETE#
 - **Request/Response**: Parsing and formatting data#
 - **Error Handling**: Proper HTTP status codes and error messages#
 - **Input Validation**: Validating request bodies and parameters#
 
-### 5.2 Rate Limiting#
+### 5.2 Rate Limiting
 - **Middleware Implementation**: Creating rate limiting middleware#
 - **Token Bucket Algorithm**: Implementing rate limiting logic#
 - **IP-based Limiting**: Limiting by client IP address#
 
-### 5.3 External API Integration#
+### 5.3 External API Integration
 - **Cloudinary API**: Image upload, transformation, management#
 - **Google Maps API**: URL parsing and location extraction#
 - **Fetch API**: Making HTTP requests#
@@ -148,21 +148,21 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 6. Authentication & Security Skills#
+## 6. Authentication & Security Skills
 
-### 6.1 Authentication#
+### 6.1 Authentication
 - **Supabase Auth**: Email/password, OAuth providers#
 - **Session Management**: Handling user sessions#
 - **Protected Routes**: Route guards and middleware#
 - **Token Management**: JWT handling and refresh tokens#
 - **Password Validation**: Strength requirements and hashing#
 
-### 6.2 Authorization#
+### 6.2 Authorization
 - **Row Level Security**: Database-level access control#
 - **Role-based Access**: Different permissions for different roles#
 - **Ownership Verification**: Users can only modify their own data#
 
-### 6.3 Security Best Practices#
+### 6.3 Security Best Practices
 - **XSS Prevention**: Sanitizing user input#
 - **CSRF Protection**: Cross-site request forgery prevention#
 - **CORS Configuration**: Proper cross-origin resource sharing#
@@ -171,61 +171,61 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 7. Testing Skills#
+## 7. Testing Skills
 
-### 7.1 Unit Testing#
+### 7.1 Unit Testing
 - **Jest**: Test framework configuration and execution#
 - **React Testing Library**: Component testing#
 - **Mocking**: Functions, modules, and API calls#
 - **Test Coverage**: Measuring and improving coverage#
 
-### 7.2 Integration Testing#
+### 7.2 Integration Testing
 - **API Testing**: Testing API endpoints#
 - **Database Testing**: Testing database operations#
 - **Hook Testing**: Testing custom hooks#
 
-### 7.3 Test Organization#
+### 7.3 Test Organization
 - **Test Structure**: Arrange-Act-Assert pattern#
 - **Test Data**: Creating and managing test fixtures#
 - **Snapshot Testing**: Component snapshot testing#
 
 ---
 
-## 8. Performance Optimization Skills#
+## 8. Performance Optimization Skills
 
-### 8.1 Frontend Performance#
+### 8.1 Frontend Performance
 - **Code Splitting**: Dynamic imports and lazy loading#
 - **Bundle Analysis**: Analyzing and reducing bundle size#
 - **Image Optimization**: Next.js image optimization#
 - **Memoization**: `React.memo`, `useMemo`, `useCallback`#
 - **Virtual Scrolling**: Rendering large lists efficiently#
 
-### 8.2 Database Performance#
+### 8.2 Database Performance
 - **Query Optimization**: Writing efficient queries#
 - **Indexing Strategies**: Creating appropriate indexes#
 - **Connection Pooling**: Managing database connections#
 - **Caching**: Query result caching#
 
-### 8.3 Network Performance#
+### 8.3 Network Performance
 - **CDN Usage**: Content delivery network optimization#
 - **Caching Headers**: HTTP caching strategies#
 - **Compression**: Gzip/Brotli compression#
 
 ---
 
-## 9. DevOps & Deployment Skills#
+## 9. DevOps & Deployment Skills
 
-### 9.1 Version Control#
+### 9.1 Version Control
 - **Git**: Branching, merging, rebasing#
 - **GitHub**: Pull requests, code reviews, actions#
 - **Git Flow**: Feature branch workflow#
 
-### 9.2 CI/CD#
+### 9.2 CI/CD
 - **GitHub Actions**: Automated testing and deployment#
 - **Vercel Deployment**: Next.js deployment platform#
 - **Environment Management**: Development, staging, production#
 
-### 9.3 Monitoring & Logging#
+### 9.3 Monitoring & Logging
 - **Error Tracking**: Client and server error monitoring#
 - **Performance Monitoring**: Core Web Vitals tracking#
 - **Database Monitoring**: Query performance tracking#
@@ -233,60 +233,60 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 10. Utility & Helper Skills#
+## 10. Utility & Helper Skills
 
-### 10.1 Data Formatting#
+### 10.1 Data Formatting
 - **Date Formatting**: Localized date display#
 - **Number Formatting**: Currency, percentages#
 - **String Manipulation**: Truncation, sanitization#
 - **URL Handling**: URL validation and parsing#
 
-### 10.2 Search & Filtering#
+### 10.2 Search & Filtering
 - **Full-Text Search**: Database search implementation#
 - **Client-side Filtering**: Array filtering and sorting#
 - **Advanced Filters**: Multi-criteria filtering#
 - **Debouncing**: Search input optimization#
 
-### 10.3 File Handling#
+### 10.3 File Handling
 - **Image Upload**: Drag-and-drop, file selection#
 - **File Validation**: Type, size, dimension validation#
 - **Cloudinary Integration**: Cloud image management#
 
-### 10.4 Phone Number Handling#
+### 10.4 Phone Number Handling
 - **libphonenumber-js**: Phone number validation and formatting#
 - **React Phone Number Input**: Phone input component#
 
 ---
 
-## 11. Charting & Analytics Skills#
+## 11. Charting & Analytics Skills
 
-### 11.1 Data Visualization#
+### 11.1 Data Visualization
 - **Recharts**: Creating charts and graphs#
 - **Data Transformation**: Preparing data for visualization#
 - **Responsive Charts**: Charts that adapt to container size#
 
-### 11.2 Analytics#
+### 11.2 Analytics
 - **User Tracking**: Page views, events, conversions#
 - **Performance Metrics**: Loading times, interaction metrics#
 - **Custom Dashboards**: Building analytics dashboards#
 
 ---
 
-## 12. Code Quality & Best Practices#
+## 12. Code Quality & Best Practices
 
-### 12.1 Linting & Formatting#
+### 12.1 Linting & Formatting
 - **ESLint**: Configuring and fixing linting errors#
 - **TypeScript Rules**: Strict type checking#
 - **React Rules**: React-specific linting rules#
 - **Code Formatting**: Consistent code style#
 
-### 12.2 Code Organization#
+### 12.2 Code Organization
 - **Folder Structure**: Logical file organization#
 - **Import Organization**: Grouping and sorting imports#
 - **Barrel Exports**: Using `index.ts` for clean exports#
 - **Naming Conventions**: Consistent naming patterns#
 
-### 12.3 Documentation#
+### 12.3 Documentation
 - **Code Comments**: Meaningful inline comments#
 - **README Files**: Project documentation#
 - **API Documentation**: Endpoint documentation#
@@ -294,26 +294,26 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## 13. Soft Skills#
+## 13. Soft Skills
 
-### 13.1 Problem Solving#
+### 13.1 Problem Solving
 - **Debugging**: Systematic issue investigation#
 - **Root Cause Analysis**: Finding underlying problems#
 - **Solution Design**: Evaluating multiple approaches#
 
-### 13.2 Communication#
+### 13.2 Communication
 - **Code Reviews**: Providing constructive feedback#
 - **Documentation Writing**: Clear technical documentation#
 - **Issue Reporting**: Detailed bug reports#
 
-### 13.3 Time Management#
+### 13.3 Time Management
 - **Task Estimation**: Accurate time estimates#
 - **Prioritization**: Focusing on high-impact work#
 - **Progress Tracking**: Monitoring task completion#
 
 ---
 
-## Skill Level Requirements#
+## Skill Level Requirements
 
 | Skill Category | Junior | Mid-Level | Senior |
 |---------------|--------|-----------|--------|
@@ -328,9 +328,9 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## Learning Resources#
+## Learning Resources
 
-### Official Documentation#
+### Official Documentation
 - [Next.js Docs](https://nextjs.org/docs)#
 - [React Docs](https://react.dev)#
 - [TypeScript Handbook](https://www.typescriptlang.org/docs)#
@@ -338,7 +338,7 @@ This document outlines all technical skills and competencies required for develo
 - [Supabase Docs](https://supabase.com/docs)#
 - [PostgreSQL Docs](https://www.postgresql.org/docs)#
 
-### Recommended Courses#
+### Recommended Courses
 - Next.js App Router course#
 - React patterns and best practices#
 - TypeScript advanced types#
@@ -347,27 +347,27 @@ This document outlines all technical skills and competencies required for develo
 
 ---
 
-## FoodLister-Specific Patterns#
+## FoodLister-Specific Patterns
 
-### Component Patterns#
+### Component Patterns
 - **Server Components by default**: Use Server Components unless interactivity needed#
 - **'use client' directive**: Only add when using hooks, browser APIs, or interactivity#
 - **Custom Hooks**: Extract complex logic into reusable hooks#
 - **Barrel Exports**: Use `index.ts` for clean imports#
 
-### Database Patterns#
+### Database Patterns
 - **RLS Policies**: Always enable Row Level Security#
 - **Junction Tables**: Use for many-to-many relationships#
 - **Array Types**: Leverage PostgreSQL arrays for multi-value fields#
 - **Triggers**: Use for maintaining derived data (e.g., user_stats)#
 
-### API Patterns#
+### API Patterns
 - **Centralized Client**: Use `libs/apiClient.ts` for API calls#
 - **Error Handling**: Always handle errors with user-friendly messages#
 - **Rate Limiting**: Protect endpoints with middleware#
 - **Caching**: Implement client-side caching with TTL#
 
-### Styling Patterns#
+### Styling Patterns
 - **Tailwind Utility Classes**: Primary styling method#
 - **CSS Variables**: Use for design system values#
 - **Responsive Design**: Mobile-first with breakpoints#

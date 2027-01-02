@@ -10,10 +10,15 @@ import Link from 'next/link';
 import { usePageTitle } from "@/hooks/usePageTitle";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
+import AdminDashboardSkeleton from '@/components/skeletons/AdminDashboardSkeleton';
 
 export default function AdminDashboardPage() {
   usePageTitle("Admin - FoodLister");
   const { stats, loading, error, refresh } = useAdminStats();
+
+  if (loading && !stats) {
+    return <AdminDashboardSkeleton />;
+  }
 
   return (
     <ErrorBoundary pageName="Admin">

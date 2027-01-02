@@ -3,6 +3,11 @@ import { render, screen, fireEvent, act } from '@testing-library/react';
 import RoletaDeck from '@/components/landing/RoletaDeck';
 
 jest.mock('@/components/ui/icons/Ico', () => ({ __esModule: true, default: () => null }));
+jest.mock('@/contexts/LanguageContext', () => {
+  const t = (key: string, params?: Record<string, string | number>) =>
+    params ? key.replace(/\{(\w+)\}/g, (_match: string, k: string) => String(params[k])) : key;
+  return { useLanguage: () => ({ t, lang: 'pt', setLang: jest.fn() }) };
+});
 
 const restaurants = [1, 2, 3, 4, 5].map((n) => ({ id: `r${n}`, name: `Tasca ${n}`, images: [`/${n}.jpg`] }));
 

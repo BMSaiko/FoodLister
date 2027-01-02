@@ -2,7 +2,7 @@
 
 ## Overview
 
-**FoodLister** (package `foodlist` v0.1.0) é uma aplicação web Next.js 15 para descobrir, organizar e partilhar listas de restaurantes. Mobile-first, multi-utilizador, com colaboração em tempo real, reviews, agendamento de refeições, pagamentos Stripe, marketing AI (OpenAI), notificações in-app/email/push e PWA. Backend em Supabase (PostgreSQL + Auth + Realtime), imagens no Cloudinary. **~95% completo, 81+ migrações (até #211), 52 test files passing (404/404), ~210+ ficheiros.**
+**FoodLister** (package `foodlist` v0.1.0) é uma aplicação web Next.js 15 para descobrir, organizar e partilhar listas de restaurantes. Mobile-first, multi-utilizador, com colaboração em tempo real, reviews, agendamento de refeições, pagamentos Stripe, marketing AI (OpenAI), notificações in-app/email/push e PWA. Backend em Supabase (PostgreSQL + Auth + Realtime), imagens no Cloudinary. **~95% completo, 81+ migrações (até #211); 123 suites Jest com 940 testes a passar (dezembro de 2026) e testes E2E em Playwright.**
 
 ## Target Users
 
@@ -56,7 +56,7 @@ Dashboard em /marketing com geração de conteúdo para 6 plataformas (Twitter, 
 In-app (NotificationsDropdown + /notifications page). Email (API endpoint). Push (Service Worker + VAPID keys). Preferências por utilizador. Tipos: meal invitations, collaborator updates, list activity, system updates, weekly digest.
 
 ### Feature 9: PWA
-next-pwa — Service Worker, offline fallback, install prompt. Web Worker para filtering pesado. Manifest.json. Theme color #050505.
+Service worker próprio (`/sw.js`), página offline, aviso de ligação, reenvio de ações repetíveis e botão «Instalar app». Manifest.json. Theme color #050505. Ver `docs/reference/pwa.md`.
 
 ## User Stories
 
@@ -71,7 +71,6 @@ next-pwa — Service Worker, offline fallback, install prompt. Web Worker para f
 
 ## Out of Scope
 
-- E2E testing com Playwright/Cypress (recomendado, não implementado).
 - Integração Google Calendar / OpenTable / Yelp import.
 - AI recommendations (pendente como feature futura).
 - Group voting para decisões de restaurante.
@@ -112,7 +111,7 @@ next-pwa — Service Worker, offline fallback, install prompt. Web Worker para f
 - **React 19:** Biblioteca de UI com hooks e server components
 - **Leaflet:** Mapas (OpenStreetMap tiles, sem API key)
 - **Framer Motion:** Animações
-- **next-pwa:** PWA support
+- **Service worker próprio:** PWA sem dependências
 - **Jest 29.7.0 + RTL:** Testing
 - **Vercel:** Deployment recomendado
 
@@ -120,7 +119,7 @@ next-pwa — Service Worker, offline fallback, install prompt. Web Worker para f
 - **Vercel CI/CD**
 - **GitHub Actions**
 - **Storybook**
-- **Playwright** (E2E, recomendado)
+- **Playwright** (E2E, `npm run e2e`)
 
 ### Environment
 - **Node.js 18+**, npm, TypeScript 5.8.2 strict

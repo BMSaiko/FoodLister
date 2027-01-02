@@ -66,12 +66,12 @@ export default function MenuManager({
   const handleAddLink = () => {
     const trimmedLink = linkInput.trim();
     if (!trimmedLink) {
-      setLinkError('Por favor, insira um link válido');
+      setLinkError('Por favor, insere um link válido');
       return;
     }
 
     if (!validateUrl(trimmedLink)) {
-      setLinkError('Por favor, insira um URL válido (começando com http:// ou https://)');
+      setLinkError('Por favor, insere um URL válido (que comece por http:// ou https://)');
       return;
     }
 
@@ -141,7 +141,7 @@ export default function MenuManager({
           }`}
         >
           <Icon name="globo" className="h-4 w-4 mr-2" />
-          Links Externos
+          {t("Links Externos")}
           <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
             activeTab === 'links' ? 'bg-[var(--amber-100)] text-[var(--amber-700)]' : 'bg-[var(--gray-100)] text-[var(--gray-600)]'
           }`}>
@@ -158,7 +158,7 @@ export default function MenuManager({
           }`}
         >
           <Icon name="imagem" className="h-4 w-4 mr-2" />
-          Imagens do Menu
+          {t("Imagens do Menu")}
           <span className={`ml-2 px-2 py-0.5 rounded-full text-xs ${
             activeTab === 'images' ? 'bg-[var(--amber-100)] text-[var(--amber-700)]' : 'bg-[var(--gray-100)] text-[var(--gray-600)]'
           }`}>
@@ -182,7 +182,7 @@ export default function MenuManager({
                     if (linkError) setLinkError('');
                   }}
                   onKeyPress={handleLinkKeyPress}
-                  placeholder="https://exemplo.com/menu"
+                  placeholder={t("https://exemplo.com/menu")}
                   className="w-full px-4 py-3 border border-[var(--gray-300)] rounded-lg focus:outline-none focus:ring-2 focus:ring-[var(--amber-500)] focus:border-[var(--amber-500)] transition-all"
                   disabled={disabled || safeMenuLinks.length >= 5}
                 />
@@ -200,7 +200,7 @@ export default function MenuManager({
                 className="flex items-center justify-center px-6 py-3 bg-[var(--amber-500)] text-[var(--primary-foreground)] rounded-lg hover:bg-[var(--amber-600)] disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200 font-medium shadow-sm hover:shadow-md"
               >
                 <Icon name="mais" className="h-4 w-4 mr-2" />
-                Adicionar Link
+                {t("Adicionar Link")}
               </button>
             </div>
 
@@ -233,7 +233,7 @@ export default function MenuManager({
               <div className="text-center py-8 px-6 bg-[rgba(var(--amber-50),0.5)] rounded-xl border-2 border-dashed border-[var(--amber-200)]">
                 <Icon name="globo" className="h-8 w-8 mx-auto text-[var(--amber-400)] mb-3" />
                 <h3 className="text-lg font-semibold text-[var(--amber-800)] mb-2">{t('Nenhum link adicionado')}</h3>
-                <p className="text-sm text-[var(--amber-600)]">{t('Adicione links externos para menus do restaurante')}</p>
+                <p className="text-sm text-[var(--amber-600)]">{t('Adiciona links externos para menus do restaurante')}</p>
               </div>
             )}
           </div>
@@ -258,7 +258,7 @@ export default function MenuManager({
                     <div className="aspect-square relative rounded-xl overflow-hidden border border-[var(--gray-200)] shadow-sm hover:shadow-md transition-all duration-200">
                       <Image
                         src={imageUrl}
-                        alt={`Menu ${index + 1}`}
+                        alt={t("Menu {n}", { n: index + 1 })}
                         fill
                         className="object-cover"
                         sizes="(max-width: 640px) 50vw, (max-width: 768px) 33vw, 25vw"
@@ -279,7 +279,7 @@ export default function MenuManager({
               <div className="text-center py-8 px-6 bg-[rgba(var(--amber-50),0.5)] rounded-xl border-2 border-dashed border-[var(--amber-200)]">
                 <Icon name="imagem" className="h-8 w-8 mx-auto text-[var(--amber-400)] mb-3" />
                 <h3 className="text-lg font-semibold text-[var(--amber-800)] mb-2">{t('Nenhuma imagem adicionada')}</h3>
-                <p className="text-sm text-[var(--amber-600)]">{t('Faça upload de imagens dos menus do restaurante')}</p>
+                <p className="text-sm text-[var(--amber-600)]">{t('Faz upload de imagens dos menus do restaurante')}</p>
               </div>
             )}
           </div>
@@ -288,9 +288,9 @@ export default function MenuManager({
 
       {/* Summary */}
       <div className="text-xs text-[var(--gray-500)] text-center space-y-1 bg-[var(--gray-50)] p-3 rounded-lg">
-        <p>• Links externos: {safeMenuLinks.length}/5 máximo</p>
-        <p>• Imagens do menu: {localImages.length}/10 máximo</p>
-        <p>• Menus são opcionais - você pode adicionar links, imagens ou ambos</p>
+        <p>{t("• Links externos: {count}/5 máximo", { count: safeMenuLinks.length })}</p>
+        <p>{t("• Imagens do menu: {count}/10 máximo", { count: localImages.length })}</p>
+        <p>{t("• Menus são opcionais - podes adicionar links, imagens ou ambos")}</p>
       </div>
     </div>
   );

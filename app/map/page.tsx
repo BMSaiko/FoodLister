@@ -3,27 +3,26 @@
 import "leaflet/dist/leaflet.css";
 
 
-import React, { useState, useMemo, useRef, useEffect } from "react";
+import React, { Suspense, useState, useMemo, useRef, useEffect } from "react";
 import dynamic from "next/dynamic";
-import Navbar from "@/components/ui/navigation/Navbar";
 import { useAllRestaurants } from "@/hooks/data/useAllRestaurants";
 import type { RestaurantWithDetails } from "@/libs/types";
 import Ico from "@/components/ui/icons/Ico";
 import NearbyBar from "@/components/ui/Nearby/NearbyBar";
-import { useNearbyRestaurants } from "@/hooks/restaurants/useNearbyRestaurants";
+import DraftInput from "@/components/ui/Filters/DraftInput";
+import { textField, useUrlState } from "@/hooks/navigation/useUrlState";
+import { useNearbyView } from "@/hooks/restaurants/useNearbyView";
 import Link from "next/link";
 import { usePageTitle } from "@/hooks/usePageTitle";
-import ToviLoader from "@/components/loading/ToviLoader";
+import { hasReviews } from "@/libs/restaurantRating";
+import { useLanguage } from "@/contexts";
 import { thumbFor, toviFor } from "@/utils/restaurantThumb";
+import ErrorState from "@/components/ui/ErrorState";
+import { logError } from "@/utils/logger";
 
 const RestaurantMap = dynamic(() => import("@/components/ui/RestaurantMap/RestaurantMap"), {
   ssr: false,
-  loading: () => (
-    <div className="h-full bg-[var(--background)] flex flex-col items-center justify-center">
-      <ToviLoader size="sm" />
-      <p className="text-[11px] text-white/50 mt-3">A carregar mapa...</p>
-    </div>
-  ),
+  loading: () => <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />,
 });
 
 const focusRing = "focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-300";
@@ -31,22 +30,28 @@ const retryBtn = `min-h-[44px] px-4 rounded-full bg-amber-500/15 border border-a
 
 type Sheet = 0 | 1 | 2; // fechada / meia / cheia
 
-export default function MapPage() {
+const searchSchema = { search: textField("search") };
+
+function MapContent() {
+  const { t } = useLanguage();
   usePageTitle("Mapa - FoodLister");
-  const { restaurants, loading, error, refetch } = useAllRestaurants(null);
+  const { restaurants, loading, error, refetch } = useAllRestaurants();
+
+  useEffect(() => {
+    if (error) logError('Map load failed', error);
+  }, [error]);
   const [sheet, setSheet] = useState<Sheet>(1);
-  const [searchQuery, setSearchQuery] = useState("");
+  const [{ search: searchQuery }, setSearch] = useUrlState(searchSchema);
+  const [searchVersion, setSearchVersion] = useState(0);
   const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [nearbyActive, setNearbyActive] = useState(false);
-  const [nearbyRadius, setNearbyRadius] = useState(10);
-  const nearby = useNearbyRestaurants();
+  const nearby = useNearbyView();
   const searchRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   // ponytail: map recentres when nearby lookup returns a user location
   const nearbyCenter: [number, number] | null =
-    nearbyActive && nearby.userLocation ? [nearby.userLocation.lat, nearby.userLocation.lng] : null;
+    nearby.active && nearby.userLocation ? [nearby.userLocation.lat, nearby.userLocation.lng] : null;
   // ponytail: zoom scales with radius so all pins fit (2km->15, 5->14, 10->13, 25->12)
-  const nearbyZoom = nearbyActive ? Math.max(11, 16 - Math.log2(nearbyRadius)) : 10;
+  const nearbyZoom = nearby.active ? Math.max(11, 16 - Math.log2(nearby.radius)) : 10;
 
   const restaurantsWithCoords = useMemo(
     () => restaurants.filter((r) => r.latitude != null && r.longitude != null),
@@ -70,7 +75,7 @@ export default function MapPage() {
   }, [restaurantsWithCoords, searchLower]);
 
   // ponytail: when nearby is active, map shows only results within radius
-  const mapRestaurants = nearbyActive && nearby.restaurants?.length
+  const mapRestaurants = nearby.active && nearby.restaurants?.length
     ? nearby.restaurants
     : filteredRestaurants;
 
@@ -103,22 +108,22 @@ export default function MapPage() {
   };
 
   const sheetHeight = ["h-14", "h-[42%]", "h-[78%]"][sheet];
-  const nearbyStatus = nearbyActive && (nearby.loading || nearby.error);
+  const nearbyStatus = nearby.active && (nearby.loading || nearby.error);
 
   return (
-    <main className="min-h-screen bg-[var(--background)]">
-      <Navbar />
+    <main className="min-h-page bg-[var(--background)]">
       <div className="relative h-[calc(100dvh-148px)] md:h-[calc(100dvh-60px)] min-h-0">
         {/* Mapa a toda a largura */}
         <div className="absolute inset-0">
           {loading ? (
-            <div className="h-full bg-[var(--background-secondary)] flex items-center justify-center">
-              <ToviLoader size="sm" />
-            </div>
+            <div className="h-full bg-[var(--background-secondary)] animate-pulse" aria-hidden="true" />
           ) : error ? (
-            <div className="h-full flex flex-col items-center justify-center gap-3" role="alert">
-              <p className="text-red-400 text-sm">Erro ao carregar mapa: {error}</p>
-              <button onClick={refetch} className={retryBtn}>Tentar novamente</button>
+            <div className="h-full flex items-center justify-center">
+              <ErrorState
+                title={t('Não conseguimos carregar o mapa')}
+                description="Verifica a tua ligação e tenta de novo."
+                onRetry={refetch}
+              />
             </div>
           ) : (
             <RestaurantMap
@@ -135,20 +140,21 @@ export default function MapPage() {
         {/* Pesquisa, Perto de mim e «sem localização» flutuantes */}
         <div className="absolute top-2 left-2 right-14 lg:left-[26rem] lg:right-16 z-[1001] flex flex-col gap-2 pointer-events-none [&>*]:pointer-events-auto">
           <div className="relative max-w-md">
-            <input
+            <DraftInput
+              key={searchVersion}
               ref={searchRef}
               type="text"
-              aria-label="Pesquisar restaurante"
-              placeholder="Pesquisar restaurante... ( / )"
+              aria-label={t("Pesquisar restaurante")}
+              placeholder={t("Pesquisar restaurante... ( / )")}
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onCommit={(search) => setSearch({ search })}
               className={`w-full min-h-[44px] pl-10 pr-10 rounded-full bg-[#0d0d0d]/95 backdrop-blur border border-white/[0.08] text-sm text-white/90 placeholder:text-white/40 ${focusRing}`}
             />
             <Ico name="search" className="absolute pointer-events-none left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-white/50" />
             {searchQuery && (
               <button
-                onClick={() => setSearchQuery("")}
-                aria-label="Limpar pesquisa"
+                onClick={() => { setSearchVersion((version) => version + 1); setSearch({ search: "" }); }}
+                aria-label={t("Limpar pesquisa")}
                 className="absolute right-1.5 top-1/2 -translate-y-1/2 h-9 w-9 flex items-center justify-center text-white/50 hover:text-white/90"
               >
                 <Ico name="x" className="h-4 w-4" />
@@ -156,10 +162,10 @@ export default function MapPage() {
             )}
           </div>
           <NearbyBar
-            active={nearbyActive}
-            onToggle={() => { if (!nearbyActive) nearby.requestLocation(); setNearbyActive(v => !v); }}
-            radius={nearbyRadius}
-            onRadius={(r) => { setNearbyRadius(r); nearby.searchNearby({ radius: r }); }}
+            active={nearby.active}
+            onToggle={nearby.toggle}
+            radius={nearby.radius}
+            onRadius={nearby.changeRadius}
             loading={nearby.loading}
             error={nearby.error}
             locationError={nearby.locationError}
@@ -170,24 +176,24 @@ export default function MapPage() {
               className={`self-start inline-flex items-center gap-1.5 min-h-[40px] px-3.5 rounded-full text-[13px] bg-[#0d0d0d]/95 backdrop-blur border border-amber-500/30 text-amber-300 ${focusRing}`}
             >
               <Ico name="pin" className="h-4 w-4" />
-              {restaurantsWithoutCoords.length} sem localização
+              {restaurantsWithoutCoords.length} {t("sem localização")}
             </button>
           )}
         </div>
 
         {/* Folha com 3 alturas (mobile) / cartão à esquerda (desktop) */}
         <section
-          aria-label="Restaurantes no mapa"
+          aria-label={t("Restaurantes no mapa")}
           className={`absolute z-[1000] inset-x-0 bottom-0 ${sheetHeight} lg:inset-x-auto lg:left-4 lg:top-4 lg:bottom-4 lg:w-96 ${
             sheet === 0 ? "lg:h-14 lg:bottom-auto" : "lg:h-auto"
           } flex flex-col rounded-t-2xl lg:rounded-2xl bg-[#0d0d0d]/95 backdrop-blur border border-white/[0.08] shadow-2xl transition-[height] duration-200 motion-reduce:transition-none`}
         >
           <button
             onClick={() => setSheet((s) => ((s + 1) % 3) as Sheet)}
-            aria-label="Alterar altura da lista"
+            aria-label={t("Alterar altura da lista")}
             className={`flex items-center justify-between gap-3 px-4 min-h-[56px] flex-shrink-0 text-left rounded-t-2xl ${focusRing}`}
           >
-            <span className="text-sm font-bold text-white/90">Restaurantes no Mapa</span>
+            <span className="text-sm font-bold text-white/90">{t("Restaurantes no Mapa")}</span>
             <span className="flex items-center gap-2">
               <span aria-live="polite" className="text-xs text-white/60 bg-white/[0.06] px-2.5 py-1 rounded-full">
                 {mapRestaurants.length}
@@ -204,14 +210,14 @@ export default function MapPage() {
                 ))
               ) : error ? (
                 <div className="p-2" role="alert">
-                  <p className="text-sm text-red-400 mb-2">Erro: {error}</p>
-                  <button onClick={refetch} className={retryBtn}>Tentar novamente</button>
+                  <p className="text-sm text-white/60 mb-2">{t('Não foi possível carregar os restaurantes.')}</p>
+                  <button onClick={refetch} className={retryBtn}>{t('Tentar de novo')}</button>
                 </div>
               ) : nearbyStatus ? (
-                <p className="text-sm text-white/60 p-2">{nearby.loading ? "A localizar..." : nearby.error}</p>
+                <p className="text-sm text-white/60 p-2">{nearby.loading ? t("A localizar...") : nearby.error}</p>
               ) : mapRestaurants.length === 0 ? (
                 <p className="text-sm text-white/60 p-2">
-                  {searchQuery ? "Nenhum resultado." : "Ainda não há restaurantes com localização."}
+                  {searchQuery ? t("Nenhum resultado.") : t("Ainda não há restaurantes com localização.")}
                 </p>
               ) : (
                 mapRestaurants.map((r) => (
@@ -234,9 +240,9 @@ export default function MapPage() {
                     />
                     <div className="min-w-0 flex-1">
                       <p className="text-sm font-medium text-white/90 truncate group-hover:text-amber-400 transition-colors">{r.name}</p>
-                      <p className="text-xs text-white/50 truncate">{r.location || "Sem localização"}</p>
+                      <p className="text-xs text-white/50 truncate">{r.location || t("Sem localização")}</p>
                     </div>
-                    {r.rating != null && (
+                    {hasReviews(r.rating) && (
                       <span className="text-xs text-amber-400/80 ml-auto flex-shrink-0">★ {r.rating.toFixed(1)}</span>
                     )}
                   </button>
@@ -244,9 +250,9 @@ export default function MapPage() {
               )}
               {restaurantsWithoutCoords.length > 0 && (
                 <p className="text-xs text-amber-400/80 pt-2 px-1">
-                  {restaurantsWithoutCoords.length} restaurante(s) sem coordenadas —{" "}
+                  {restaurantsWithoutCoords.length} {t("restaurante(s) sem coordenadas —")}{" "}
                   <Link href="/restaurants/no-coords" className="underline font-medium text-amber-400">
-                    ver lista completa
+                    {t("ver lista completa")}
                   </Link>
                 </p>
               )}
@@ -255,5 +261,13 @@ export default function MapPage() {
         </section>
       </div>
     </main>
+  );
+}
+
+export default function MapPage() {
+  return (
+    <Suspense fallback={<div className="min-h-page bg-[var(--background)]" />}>
+      <MapContent />
+    </Suspense>
   );
 }

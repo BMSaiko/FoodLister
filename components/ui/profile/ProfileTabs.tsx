@@ -3,14 +3,7 @@
 import Icon from '@/components/ui/icons/Icon';
 import React from "react";
 import { m as motion } from "motion/react";
-
-const TAB_CONFIG = [
-  { key: "reviews", label: "Reviews", icon: 'estrela' },
-  { key: "lists", label: "Listas", icon: 'lista' },
-  { key: "restaurants", label: "Restaurantes", icon: 'refeicoes' },
-  { key: "meals", label: "Refeições", icon: 'calendario' },
-  { key: "activity", label: "Atividade", icon: 'horario' },
-] as const;
+import { useLanguage } from '@/contexts';
 
 interface ProfileTabsProps {
   activeTab: string;
@@ -19,10 +12,18 @@ interface ProfileTabsProps {
 }
 
 export default function ProfileTabs({ activeTab, onTabChange, counts }: ProfileTabsProps) {
+  const { t } = useLanguage();
+  const tabConfig = [
+    { key: "reviews", label: t('Reviews'), icon: 'estrela' },
+    { key: "lists", label: t('Listas'), icon: 'lista' },
+    { key: "restaurants", label: t('Restaurantes'), icon: 'refeicoes' },
+    { key: "meals", label: t('Refeições'), icon: 'calendario' },
+    { key: "activity", label: t('Atividade'), icon: 'horario' },
+  ] as const;
   return (
     <div className="border-b border-white/[0.06] mb-0">
       <div className="flex overflow-x-auto scrollbar-hide">
-        {TAB_CONFIG.map(tab => {
+        {tabConfig.map(tab => {
           const isActive = activeTab === tab.key;
           const iconName = tab.icon;
           return (

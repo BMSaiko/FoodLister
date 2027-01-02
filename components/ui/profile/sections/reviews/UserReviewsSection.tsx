@@ -1,11 +1,16 @@
-import React, { useState } from "react";
+'use client';
 
-import { useApiClient } from "@/hooks/auth/useApiClient";
+import React from "react";
 
-import {  EmptyState, TouchButton } from "../shared";
+import { useProfilePages } from "@/hooks/users/useProfilePages";
+
+import { TouchButton } from "../shared";
+import EmptyState from "@/components/ui/EmptyState";
 import { toast } from "react-toastify";
 import ReviewCard from "./ReviewCard";
 import Icon from '@/components/ui/icons/Icon';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
+import { useLanguage } from '@/contexts/LanguageContext';
 
 interface UserReviewsSectionProps {
   userId: string;
@@ -33,39 +38,9 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   initialTotal,
   isOwnProfile
 }) => {
-  const [reviews, setReviews] = useState(initialReviews);
-  const [total, setTotal] = useState(initialTotal);
-  const [page, setPage] = useState(1);
-  const [hasMore, setHasMore] = useState(initialReviews.length < initialTotal);
-  const [isLoadingMore, setIsLoadingMore] = useState(false);
-
-  const { get } = useApiClient();
-
-  const loadMoreReviews = async () => {
-    if (isLoadingMore || !hasMore) return;
-
-    setIsLoadingMore(true);
-    try {
-      const response = await get(`/api/users/${userId}/reviews?page=${page + 1}&limit=12`);
-      const data = await response.json();
-
-      if (response.ok) {
-        // Filter out any duplicate reviews by ID to prevent React key conflicts
-        const newReviews = data.data.filter((newReview: any) => 
-          !reviews.some(existingReview => existingReview.id === newReview.id)
-        );
-        
-        setReviews(prev => [...prev, ...newReviews]);
-        setTotal(data.total);
-        setPage(data.page);
-        setHasMore(data.hasMore);
-      }
-    } catch (error) {
-      console.error("Error loading more reviews:", error);
-    } finally {
-      setIsLoadingMore(false);
-    }
-  };
+  const { navigate } = useAppNavigation();
+  const { t } = useLanguage();
+  const { items: reviews, total, hasMore, loadingMore: isLoadingMore, loadMore } = useProfilePages("reviews", userId, initialReviews, initialTotal);
 
   const handleShareReview = (review: any) => {
     const restaurant = review.restaurant || {};
@@ -73,18 +48,18 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
     
     if (navigator.share && !navigator.userAgent.includes("Firefox")) {
       navigator.share({
-        title: `Avaliação de ${restaurant.name || "Restaurante"} - FoodList`,
-        text: `Confira minha avaliação deste restaurante no FoodList!`,
+        title: t("Avaliação de {name} - FoodList", { name: restaurant.name || t("Restaurante") }),
+        text: t("Confira minha avaliação deste restaurante no FoodList!"),
         url: reviewUrl,
       }).catch(() => {
         // Fallback to clipboard if share fails
         navigator.clipboard.writeText(reviewUrl).then(() => {
-          toast.success("Link da avaliação copiado!");
+          toast.success(t("Link da avaliação copiado!"));
         });
       });
     } else {
       navigator.clipboard.writeText(reviewUrl).then(() => {
-        toast.success("Link da avaliação copiado!");
+        toast.success(t("Link da avaliação copiado!"));
       });
     }
   };
@@ -92,17 +67,16 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
   if (reviews.length === 0) {
     return (
       <EmptyState
-        icon={<Icon name="estrela" className="h-8 w-8 text-gray-400" />}
-        title="Nenhuma avaliação encontrada"
-        description={isOwnProfile 
-          ? "Você ainda não avaliou nenhum restaurante. Comece a explorar e compartilhar suas experiências!"
-          : "Este usuário ainda não avaliou nenhum restaurante."
+        title={isOwnProfile ? t('Ainda não escreveste nenhuma avaliação') : t('Este utilizador ainda não escreveu nenhuma avaliação')}
+        description={isOwnProfile
+          ? "Começa a explorar e partilha as tuas experiências."
+          : "As avaliações escritas por este utilizador aparecem aqui."}
+        action={
+          <button type="button" onClick={() => navigate("/restaurants")} className="inline-flex items-center gap-2 px-5 py-2.5 bg-[var(--primary)] text-black font-semibold rounded-full hover:bg-[var(--primary-hover)] transition-colors">
+            <Icon name="restaurantes" className="h-4 w-4" />
+            {t('Explorar restaurantes')}
+          </button>
         }
-        action={isOwnProfile ? {
-          label: "Explorar restaurantes",
-          onClick: () => window.location.href = "/restaurants",
-          icon: <Icon name="restaurantes" className="h-4 w-4" />
-        } : undefined}
       />
     );
   }
@@ -124,7 +98,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
       {hasMore && (
         <div className="flex justify-center pt-6">
           <TouchButton
-            onClick={loadMoreReviews}
+            onClick={loadMore}
             loading={isLoadingMore}
             variant="primary"
             size="md"
@@ -132,7 +106,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
             icon={isLoadingMore ? undefined : <Icon name="estrela" className="h-4 w-4" />}
             fullWidth={false}
           >
-            {isLoadingMore ? "Carregando..." : "Carregar mais avaliações"}
+            {isLoadingMore ? t("A carregar...") : t("Carregar mais avaliações")}
           </TouchButton>
         </div>
       )}
@@ -140,7 +114,7 @@ const UserReviewsSection: React.FC<UserReviewsSectionProps> = ({
       {/* Total Count */}
       {total > reviews.length && (
         <div className="text-center text-gray-500 text-sm ios-safe-padding-top">
-          Mostrando {reviews.length} de {total} avaliações
+          {t("Mostrando {count} de {total} avaliações", { count: reviews.length, total })}
         </div>
       )}
     </div>

@@ -179,7 +179,10 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 - **Props:** `restaurants[]`, `selectedId`
 
 ### `<Skeleton>`
-- **Description:** Esqueleto de loading com pulse shimmer.
+- **Description:** Peça base de carregamento. Cada ecrã tem o seu skeleton em `components/skeletons/`, usado pelo `loading.tsx` e pela página, anunciado uma vez por `SkeletonStatus`. Estados por rota: `docs/reference/ui-states.md`.
+
+### `<EmptyState>` / `<ErrorState>`
+- **Description:** `EmptyState` é o único estado vazio (título, explicação, ação). `ErrorState` assenta nele, com `role="alert"` e «Tentar de novo»; um 404 mostra «não encontrado» sem repetir.
 
 ### `<Tooltip>`
 - **Description:** Tooltip component (radix-ui).
@@ -201,7 +204,7 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 - **A11y:** `aria-hidden="true"` + `inert` no `<main>` quando aberto, focus trap nativo
 
 ### `<common/>
-- **Description:** 15+ helpers — FAQSection, EmptyState, PerformanceDashboard, PriceLevelDisplay, ReportButton, ScrollToTopButton, TruncateText, MentionInput/Text, MultiplePhoneInput, CreatorLink, FormActions, FormSection, ErrorBoundary
+- **Description:** 15+ helpers — FAQSection, EmptyState, PriceLevelDisplay, ReportButton, ScrollToTopButton, TruncateText, MentionInput/Text, MultiplePhoneInput, CreatorLink, FormActions, FormSection, ErrorBoundary
 
 ### `<Button>`
 - **Description:** Botão primário/secondary com `min-height: 44px`, magnetic-hover (translateY -1px), glass variants.
@@ -211,11 +214,6 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 ### `<Input>`
 - **Description:** Input field com label, validation states, CSS variable borders.
 - **Props:** `label`, `error`, `disabled`, `placeholder`
-
-### `<FeatureGate>`
-- **Description:** Componente de gating de features baseado em tier (free < premium < pro).
-- **Props:** `feature` (string key), `children`, `fallback`
-- **Usage:** `<FeatureGate feature="ai_marketing"><MarketingDashboard /></FeatureGate>`
 
 ### `<RestaurantCard>`
 - **Description:** Card de restaurante decomposto em 6 sub-componentes (Header, Footer, Categories, Actions, ImagePlaceholder). Composition > monolith.
@@ -261,7 +259,9 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 | `particle-burst` | celebration after submit | CSS var `--tx/--ty` per particle |
 | `loader-spin/spin-reverse/pulse` | loaders | com `prefers-reduced-motion` |
 
-**Prefers-reduced-motion:** Desliga loaders. Resto não tem override explícito (gap conhecido — potential a11y improvement).
+**Entrada de página:** `page-enter` (só opacidade, 200 ms) no conteúdo; a Navbar não se mexe.
+
+**Prefers-reduced-motion:** um bloco no fim de `app/globals.css` encurta animações e transições e impede repetições; `MotionConfig reducedMotion="user"` faz o mesmo no `motion`. Prova: `e2e/perf/reduced-motion.spec.ts`.
 
 ## Glass System (efeito distintivo)
 
@@ -289,18 +289,18 @@ Mapping: `borderRadius` no `tailwind.config.js` mapeia vars 1:1 (ponte Tailwind 
 
 ## PWA Design
 - `manifest.json` em `/public`
-- `next-pwa` service worker (auto-generated)
+- Service worker próprio, ver `docs/reference/pwa.md`
 - Theme color: `#050505` (status bar match dark)
 - `viewportFit: 'cover'` para safe areas
 - `min-h-[100dvh]` em vez de `100vh`
-- Install prompt no NavbarActions/NotificationsDropdown
+- «Instalar app» nas Definições e no menu do utilizador, só por toque
+- `ConnectionBanner` por baixo da Navbar; `UpdateNotice` acima da barra de separadores
 
 ## Component Conventions
 - **Default Server Component** — `'use client'` só quando necessário
 - **Naming:** PascalCase components (.tsx), camelCase hooks/libs, kebab-case tipos
 - **Composition > monolith** — RestaurantCard/RestaurantDetails decompostos
 - **Re-exports via index** — `components/index.ts` barrel
-- **Feature gates** — `<FeatureGate feature="key">` com tier hierarchy
 - **Types** — `libs/types.ts` (domínio), `types/database.ts` (Supabase gerados)
 
 ## Claude Design (design system para mockups)

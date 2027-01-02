@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useAdminReviews } from '@/hooks/admin/useAdminReviews';
 import ReviewsTable from '@/components/admin/ReviewsTable';
 import { usePageTitle } from "@/hooks/usePageTitle";
+import { AdminRowsSkeleton } from '@/components/skeletons/AdminListSkeleton';
 
 export default function AdminReviewsPage() {
   usePageTitle("Admin · Reviews - FoodLister");
@@ -11,6 +12,18 @@ export default function AdminReviewsPage() {
   const [search, setSearch] = useState('');
   const { reviews, total, loading, error, deleteReview } = useAdminReviews(page, 20, search);
   const totalPages = Math.ceil(total / 20);
+
+  if (loading) {
+    return (
+      <AdminRowsSkeleton
+        title="Moderação de Reviews"
+        searchPlaceholder="Pesquisar reviews..."
+        searchValue={search}
+        statusText="A carregar reviews..."
+        withImage
+      />
+    );
+  }
 
   return (
     <div className="space-y-6">
@@ -24,7 +37,7 @@ export default function AdminReviewsPage() {
         className="w-full max-w-sm px-4 py-2 rounded-lg border text-sm mb-4 bg-[var(--card-bg)] border-white/10 text-foreground placeholder:text-foreground-muted"
       />
       <div className="rounded-xl border border-white/10 bg-card">
-        {loading ? <p className="p-6 text-foreground-muted">A carregar...</p> : <ReviewsTable reviews={reviews} onDelete={deleteReview} />}
+        <ReviewsTable reviews={reviews} onDelete={deleteReview} />
       </div>
       {totalPages > 1 && (
         <div className="flex justify-center gap-2">

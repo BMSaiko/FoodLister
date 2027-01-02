@@ -15,3 +15,8 @@
 ## Commands
 - `npm run check`: lint, typecheck and test.
 - Tests: `npm test` (jest).
+
+## Adding UI text
+- Wrap user-visible strings in `t()` from `useLanguage()` and add the PT key to `EN` in `libs/languages.ts` (PT is the source of truth; missing key falls back to PT).
+- `npm run check:i18n` (inside `npm run check`) fails on visible text without `t()` or on `t()` keys missing from `EN`. Exceptions (brands, glyphs, units) go in `scripts/i18n/exceptions.ts`, each with a reason.
+- Dates follow the chosen language via `localeForLang` (`pt-PT`/`en-GB`); never hardcode a locale in UI code.

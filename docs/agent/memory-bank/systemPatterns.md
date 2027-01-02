@@ -104,8 +104,7 @@ components/
 │   ├── Button.tsx
 │   ├── Input.tsx
 │   ├── Modal.tsx
-│   ├── Badge.tsx
-│   └── SkeletonLoader.tsx
+│   └── Badge.tsx
 ├── layouts/                 # Layout components
 │   ├── ClientLayout.jsx
 │   ├── Navbar.tsx
@@ -240,10 +239,6 @@ const debouncedSearch = useDebounce(searchQuery, 300);
 **Web Worker for Search** (`public/workers/search-worker.js`):
 - Offloads filtering to background thread
 - Tracks performance metrics (search count, duration)
-
-**Performance Dashboard** (`components/ui/common/PerformanceDashboard.tsx`):
-- Real-time metrics: FPS, memory usage, filter time
-- Development tool for optimization
 
 ### 9. Error Handling Pattern
 

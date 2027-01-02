@@ -1,8 +1,8 @@
 'use client';
 
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import Link from 'next/link';
-import Icon from '@/components/ui/icons/Icon';
+import { useLanguage } from '@/contexts';
+import ErrorState from './ErrorState';
 
 interface Props {
   children: ReactNode;
@@ -14,6 +14,19 @@ interface State {
   hasError: boolean;
   error: Error | null;
 }
+
+const ErrorFallback = ({ onRetry }: { onRetry: () => void }) => {
+  const { t } = useLanguage();
+  return (
+    <ErrorState
+      title={t('Algo correu mal')}
+      description={t('Ocorreu um erro inesperado. Tenta de novo.')}
+      onRetry={onRetry}
+      backHref="/"
+      backLabel={t('Página inicial')}
+    />
+  );
+};
 
 class ErrorBoundary extends Component<Props, State> {
   public state: State = {
@@ -39,37 +52,7 @@ class ErrorBoundary extends Component<Props, State> {
         return this.props.fallback;
       }
 
-      return (
-        <div className="min-h-[400px] flex items-center justify-center p-6">
-          <div className="max-w-md w-full text-center">
-            <div className="mx-auto w-16 h-16 rounded-full bg-[var(--error-light)] flex items-center justify-center mb-6">
-              <Icon name="alerta" className="h-8 w-8 text-[var(--error)]" />
-            </div>
-            <h2 className="text-xl font-bold text-[var(--foreground)] mb-2">
-              Algo correu mal
-            </h2>
-            <p className="text-sm text-[var(--foreground-secondary)] mb-6">
-              Ocorreu um erro inesperado. Por favor, tente recarregar a página.
-            </p>
-            <div className="flex items-center justify-center gap-3">
-              <button
-                onClick={this.handleReset}
-                className="flex items-center gap-2 px-4 py-2 rounded-xl bg-[var(--primary)] text-white hover:bg-[var(--primary-hover)] transition-colors min-h-[44px]"
-              >
-                <Icon name="atualizar" className="h-4 w-4" />
-                Tentar novamente
-              </button>
-              <Link
-                href="/"
-                className="flex items-center gap-2 px-4 py-2 rounded-xl border border-[var(--gray-200)] text-[var(--foreground)] hover:bg-[var(--background-secondary)] transition-colors min-h-[44px]"
-              >
-                <Icon name="inicio" className="h-4 w-4" />
-                Página inicial
-              </Link>
-            </div>
-          </div>
-        </div>
-      );
+      return <ErrorFallback onRetry={this.handleReset} />;
     }
 
     return this.props.children;

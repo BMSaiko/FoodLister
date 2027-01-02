@@ -7,6 +7,7 @@ import ToviLoader from "@/components/loading/ToviLoader";
 import ToviSpinner from '@/components/loading/ToviSpinner';
 import Icon from '@/components/ui/icons/Icon';
 import { formatTimeAgo } from "@/utils/formatters";
+import { useLanguage } from "@/contexts";
 
 interface ListActivityFeedProps {
   listId: string;
@@ -21,12 +22,13 @@ const ACTION_LABELS: Record<ListActivityAction, string> = {
   list_duplicated: "duplicou a lista" };
 
 export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
+  const { lang, t } = useLanguage();
   const { activities, total, isLoading, error, hasMore, loadMore } = useListActivities(listId);
 
   const panel = "rounded-[14px] border border-white/[0.08] bg-[#0c0c0c] p-5";
   const heading = (
     <h3 className="mb-3 text-[13px] font-medium uppercase tracking-[0.08em] text-white/50">
-      Atividade {total > 0 && <span className="normal-case tracking-normal">({total})</span>}
+      {t("Atividade")} {total > 0 && <span className="normal-case tracking-normal">({total})</span>}
     </h3>
   );
 
@@ -34,7 +36,7 @@ export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
     return (
       <section className={panel}>
         {heading}
-        <p className="text-sm text-red-400">Erro ao carregar atividade: {error}</p>
+        <p className="text-sm text-red-400">{t("Erro ao carregar atividade:")} {error}</p>
       </section>
     );
   }
@@ -48,7 +50,7 @@ export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
           <ToviLoader size="sm" />
         </div>
       ) : activities.length === 0 ? (
-        <p className="py-4 text-center text-sm text-white/50">Sem atividade registada.</p>
+        <p className="py-4 text-center text-sm text-white/50">{t("Sem atividade registada.")}</p>
       ) : (
         <div>
           {activities.map((activity, i) => (
@@ -69,13 +71,13 @@ export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
               </div>
               <div className="min-w-0 flex-1 text-sm">
                 <div>
-                  <b className="font-semibold">{activity.profiles?.display_name || "Utilizador"}</b>{" "}
-                  {ACTION_LABELS[activity.action]}
+                  <b className="font-semibold">{activity.profiles?.display_name || t("Utilizador")}</b>{" "}
+                  {t(ACTION_LABELS[activity.action])}
                   {activity.details?.restaurant_name && (
                     <> <b className="font-semibold">{activity.details.restaurant_name}</b></>
                   )}
                 </div>
-                <div className="text-xs text-white/50">{formatTimeAgo(activity.created_at)}</div>
+                <div className="text-xs text-white/50">{formatTimeAgo(activity.created_at, lang)}</div>
               </div>
             </div>
           ))}
@@ -91,7 +93,7 @@ export default function ListActivityFeed({ listId }: ListActivityFeedProps) {
               ) : (
                 <>
                   <Icon name="chevron-baixo" className="h-4 w-4" />
-                  Carregar mais
+                  {t("Carregar mais")}
                 </>
               )}
             </button>

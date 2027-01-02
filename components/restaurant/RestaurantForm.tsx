@@ -1,8 +1,7 @@
 'use client';
 
 import React, { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
-import Navbar from '@/components/ui/navigation/Navbar';
+import useAppNavigation from '@/hooks/navigation/useAppNavigation';
 import GoogleMapsModal from '@/components/ui/RestaurantDetails/GoogleMapsModal';
 import GoogleMapsBatchImport from '@/components/restaurant/GoogleMapsBatchImport';
 import CuisineSelector from '@/components/ui/Filters/CuisineSelector';
@@ -14,6 +13,7 @@ import FormSection from '@/components/ui/common/FormSection';
 import FormField from '@/components/ui/common/FormField';
 import MultiplePhoneInput from '@/components/ui/common/MultiplePhoneInput';
 import { useRestaurantForm } from '@/hooks/forms/useRestaurantForm';
+import { useAuthUser } from '@/hooks/auth/useAuthUser';
 import Link from 'next/link';
 import { FormStepper, WizardNav, type WizardStep } from '@/components/ui/FormWizard';
 import RestaurantFormPreview from './RestaurantFormPreview';
@@ -30,15 +30,6 @@ export interface RestaurantFormProps {
   onSuccess?: (restaurant: { id: string; name: string } | { count: number }) => void;
 }
 
-const STEPS: WizardStep[] = [
-  { id: 1, label: 'Básico', icon: 'info' },
-  { id: 2, label: 'Categorias', icon: 'etiqueta' },
-  { id: 3, label: 'Dietética', icon: 'restaurantes' },
-  { id: 4, label: 'Características', icon: 'pin' },
-  { id: 5, label: 'Imagens', icon: 'imagem' },
-  { id: 6, label: 'Detalhes', icon: 'visto' },
-];
-
 const SECTION_ICONS = {
   basic: 'info',
   categories: 'etiqueta',
@@ -50,7 +41,15 @@ const SECTION_ICONS = {
 
 export default function RestaurantForm({ restaurantId, backUrl, backLabel, enableBatchImport, onSuccess }: RestaurantFormProps) {
   const { t } = useLanguage();
-  const router = useRouter();
+  const steps: WizardStep[] = [
+    { id: 1, label: t('Básico'), icon: 'info' },
+    { id: 2, label: t('Categorias'), icon: 'etiqueta' },
+    { id: 3, label: t('Dietética'), icon: 'restaurantes' },
+    { id: 4, label: t('Características'), icon: 'pin' },
+    { id: 5, label: t('Imagens'), icon: 'imagem' },
+    { id: 6, label: t('Detalhes'), icon: 'visto' },
+  ];
+  const { navigate } = useAppNavigation();
   const [googleMapsModalOpen, setGoogleMapsModalOpen] = useState(false);
   const [batchImportOpen, setBatchImportOpen] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
@@ -76,15 +75,17 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
     saveRestaurant
   } = useRestaurantForm({ restaurantId, onSuccess });
 
+  const { user } = useAuthUser();
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const result = await saveRestaurant(isEdit);
+    const result = await saveRestaurant(isEdit, user?.id);
 
     if (result) {
       if (onSuccess) {
         onSuccess(result);
       } else if (isEdit) {
-        router.push(backUrl);
+        navigate(backUrl);
       } else {
         setCreatedRestaurant({ id: result.id, name: result.name });
         setShowCelebration(true);
@@ -99,8 +100,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
 
   if (loading || loadingOptions) {
     return (
-      <div className="min-h-screen bg-[var(--background)]">
-        <Navbar />
+      <div className="min-h-page bg-[var(--background)]">
         <div className="container mx-auto px-4 py-8">
           <div className="bg-white/[0.03] border border-white/[0.06] rounded-2xl p-6 max-w-2xl mx-auto">
             <div className="animate-pulse space-y-4">
@@ -115,8 +115,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
   }
 
   return (
-    <div className="min-h-screen bg-[var(--background)]" ref={formRef}>
-      <Navbar />
+    <div className="min-h-page bg-[var(--background)]" ref={formRef}>
 
       <GoogleMapsModal
         isOpen={googleMapsModalOpen}
@@ -129,7 +128,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
         onClose={() => setBatchImportOpen(false)}
         onImportComplete={(_count) => {
           setBatchImportOpen(false);
-          router.push('/restaurants');
+          navigate('/restaurants');
         }}
       />
 
@@ -139,7 +138,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
         restaurantName={createdRestaurant?.name || ''}
         onClose={() => {
           setShowCelebration(false);
-          router.push(`/restaurants/${createdRestaurant?.id}`);
+          navigate(`/restaurants/${createdRestaurant?.id}`);
         }}
       />
 
@@ -154,16 +153,16 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
         <div className="mb-8">
           <div>
             <h1 className="text-3xl md:text-4xl font-bold text-[var(--foreground)] tracking-tighter">
-              {isEdit ? 'Editar Restaurante' : 'Novo Restaurante'}
+              {isEdit ? t('Editar Restaurante') : t('Novo Restaurante')}
             </h1>
             <p className="text-[var(--foreground-secondary)] mt-2">
-              {isEdit ? 'Atualiza as informações do restaurante.' : 'Conta a história do teu restaurante.'}
+              {isEdit ? t('Atualiza as informações do restaurante.') : t('Conta a história do teu restaurante.')}
             </p>
           </div>
         </div>
 
         {/* Progress */}
-        <FormStepper steps={STEPS} currentStep={currentStep} onStepClick={goToStep} />
+        <FormStepper steps={steps} currentStep={currentStep} onStepClick={goToStep} />
 
         {/* Main content: Form + Preview */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -182,7 +181,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                           className="px-4 py-2 bg-white/[0.04] border border-white/[0.08] rounded-full text-sm text-white/60 hover:text-white/90 hover:bg-white/[0.08] transition-colors flex items-center gap-2"
                         >
                           <Icon name="pin" className="h-4 w-4" />
-                          Importar lista do Google Maps
+                          {t("Importar lista do Google Maps")}
                         </button>
                       )}
 
@@ -215,6 +214,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                         onChange={handleChange}
                         icon="pin"
                         helperText="Endereço ou coordenadas GPS"
+                        required
                       />
                     </div>
                   </FormSection>
@@ -290,7 +290,7 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
                         value={formData.source_url}
                         onChange={handleChange}
                         icon="globo"
-                        placeholder="https://..."
+                        placeholder={t("https://...")}
                         helperText="Link para o website do restaurante"
                       />
 
@@ -319,12 +319,12 @@ export default function RestaurantForm({ restaurantId, backUrl, backLabel, enabl
 
               <WizardNav
                 currentStep={currentStep}
-                totalSteps={STEPS.length}
+                totalSteps={steps.length}
                 onPrevious={() => goToStep(currentStep - 1)}
                 onNext={() => goToStep(currentStep + 1)}
-                onCancel={() => router.push(backUrl)}
+                onCancel={() => navigate(backUrl)}
                 saving={saving}
-                submitLabel={isEdit ? 'Guardar' : 'Criar Restaurante'}
+                submitLabel={isEdit ? t('Guardar') : t('Criar Restaurante')}
               />
             </form>
           </div>

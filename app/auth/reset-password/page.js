@@ -29,28 +29,28 @@ function ResetPasswordForm() {
 
   const handleRequestReset = async (e) => {
     e.preventDefault();
-    if (!email.trim()) { toast.error(t("Digite o seu email")); return; }
+    if (!email.trim()) { toast.error(t("Escreve o teu email")); return; }
     setIsLoading(true);
     try {
       const supabase = getClient();
       const { error } = await supabase.auth.signInWithOtp({ email: email.trim(), options: { shouldCreateUser: false } });
-      if (error) { toast.error(t("Erro ao enviar código. Verifique se o email está correto.")); return; }
+      if (error) { toast.error(t("Erro ao enviar código. Verifica se o email está correto.")); return; }
       setIsOtpMode(true);
-      toast.success(t("Código de 6 dígitos enviado para o seu email!"));
-    } catch { toast.error(t("Erro inesperado. Tente novamente.")); }
+      toast.success(t("Código de 6 dígitos enviado para o teu email!"));
+    } catch { toast.error(t("Erro inesperado. Tenta novamente.")); }
     finally { setIsLoading(false); }
   };
 
   const handleVerifyOtp = async (e) => {
     e.preventDefault();
-    if (!otpCode.trim() || otpCode.length !== 6) { toast.error(t("Digite o código de 6 dígitos")); return; }
+    if (!otpCode.trim() || otpCode.length !== 6) { toast.error(t("Escreve o código de 6 dígitos")); return; }
     setIsLoading(true);
     try {
       const supabase = getClient();
       const { error } = await supabase.auth.verifyOtp({ email: email.trim(), token: otpCode.trim(), type: "recovery" });
       if (error) { toast.error(t("Código inválido ou expirado.")); return; }
       setIsResetMode(true);
-      toast.success(t("Código verificado! Defina a sua nova password."));
+      toast.success(t("Código verificado! Define a tua nova password."));
     } catch { toast.error(t("Erro ao verificar código.")); }
     finally { setIsLoading(false); }
   };
@@ -67,7 +67,7 @@ function ResetPasswordForm() {
       if (error) { toast.error(t("Erro ao atualizar password.")); return; }
       setIsSuccess(true);
       setTimeout(() => router.push("/auth/signin"), 2500);
-    } catch { toast.error(t("Erro inesperado. Tente novamente.")); }
+    } catch { toast.error(t("Erro inesperado. Tenta novamente.")); }
     finally { setIsLoading(false); }
   };
 
@@ -87,7 +87,7 @@ function ResetPasswordForm() {
               <Icon name="ok-circulo" className="h-8 w-8 text-emerald-400" />
             </div>
             <h2 className="text-2xl font-bold text-white mb-2">{t("Password Atualizada!")}</h2>
-            <p className="text-white/40 text-sm">{t("A sua password foi alterada com sucesso. A redirecionar...")}</p>
+            <p className="text-white/40 text-sm">{t("A tua password foi alterada com sucesso. A redirecionar...")}</p>
           </div>
         )}
 
@@ -99,7 +99,7 @@ function ResetPasswordForm() {
                 <Icon name="mail" className="h-7 w-7 text-[var(--primary)]" />
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-2">{t("Recuperar Password")}</h1>
-              <p className="text-white/40 text-sm">{t("Introduza o seu email para receber um código de verificação")}</p>
+              <p className="text-white/40 text-sm">{t("Introduz o teu email para receberes um código de verificação")}</p>
             </div>
             <div className="p-1.5 rounded-3xl bg-white/[0.02] border border-white/[0.06]">
               <div className="p-6 md:p-8 rounded-2xl bg-white/[0.03]">
@@ -137,7 +137,7 @@ function ResetPasswordForm() {
                 <Icon name="chave" className="h-7 w-7 text-[var(--primary)]" />
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-2">{t("Verificar Código")}</h1>
-              <p className="text-white/40 text-sm">{t("Introduza o código de 6 dígitos enviado para ")}<span className="text-[var(--primary)]">{email}</span></p>
+              <p className="text-white/40 text-sm">{t("Introduz o código de 6 dígitos enviado para ")}<span className="text-[var(--primary)]">{email}</span></p>
             </div>
             <div className="p-1.5 rounded-3xl bg-white/[0.02] border border-white/[0.06]">
               <div className="p-6 md:p-8 rounded-2xl bg-white/[0.03]">
@@ -170,7 +170,7 @@ function ResetPasswordForm() {
                 <Icon name="privado" className="h-7 w-7 text-[var(--primary)]" />
               </div>
               <h1 className="text-3xl md:text-4xl font-bold text-white tracking-tight mb-2">{t("Nova Password")}</h1>
-              <p className="text-white/40 text-sm">{t("Defina a sua nova password")}</p>
+              <p className="text-white/40 text-sm">{t("Define a tua nova password")}</p>
             </div>
             <div className="p-1.5 rounded-3xl bg-white/[0.02] border border-white/[0.06]">
               <div className="p-6 md:p-8 rounded-2xl bg-white/[0.03]">
