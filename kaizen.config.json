@@ -22,5 +22,12 @@
   "test": { "cmd": "npm test" },
   "migrationBackup": { "path": "~/Documents/code/_backups/foodlister", "command": "kf release-gate backup", "dump": "node scripts/db-backup.mjs pre-migration" },
   "desenvolvimento": { "ramo_principal": "dev", "metodo": "worktree-pr" },
+  "rules": {
+    "dir": ".kaizen/rules",
+    "lint": "npx --no-install eslint --format json {files}",
+    "test": "npx --no-install jest {test}",
+    "config": ["eslint.config.mjs", "sgconfig.yml", "tsconfig.json"],
+    "link": ["node_modules"]
+  },
   "gate": { "docs": true, "full": ["npm run check", "npm run build"] }
 }
