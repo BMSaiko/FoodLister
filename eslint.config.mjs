@@ -25,7 +25,6 @@ export default [// Ignore build output and other generated files
     "__tests__/**",
     "agents/**",
     "instructions/**",
-    "**/[id]/**",
   ],
 }, {
   plugins: {

@@ -6,7 +6,7 @@
     "dev": "next dev --turbopack",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint .",
+    "lint": "eslint . --max-warnings 569",
     "lint:rules": "ast-grep scan",
     "lint:fix": "eslint . --fix",
     "test": "jest",
