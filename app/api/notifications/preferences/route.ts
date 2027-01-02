@@ -65,7 +65,7 @@ async function PUTHandler(request: NextRequest) {
         list_activity: body.list_activity,
         system_updates: body.system_updates,
         weekly_digest: body.weekly_digest,
-      })
+      }, { onConflict: 'user_id' })
       .select()
       .single() as { data: any; error: any };
 

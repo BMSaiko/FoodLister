@@ -17,7 +17,7 @@ async function GETHandler(request: NextRequest) {
     const search = searchParams.get('search') || '';
     let query = admin.from('reviews').select('id, restaurant_id, user_id, rating, comment, user_name, created_at, restaurants(name, images, display_image_index)', { count: 'exact'});
     if (search) {
-      query = query.or('user_name.ilike.%${search}%,comment.ilike.%${search}%');
+      query = query.or(`user_name.ilike.%${search}%,comment.ilike.%${search}%`);
     }
     const { data: reviews, count, error } = await query.order('created_at', { ascending: false }).range(from, to);
     if (error) { return serverError('Admin reviews - query error:', error); }
