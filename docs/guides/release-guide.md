@@ -12,14 +12,13 @@ Como o FoodLister versiona, publica e reverte uma release.
    ```
    `[Unreleased]` passa a `[X.Y.Z] - AAAA-MM-DD`. Sem commits relevantes ou sem itens em `[Unreleased]` não há bump.
 3. **PR** do ramo para `dev`, depois PR `dev` → `main` (checks obrigatórios; sem push direto). O job **Release version** do CI falha se `package.json` não subiu face a `main` ou se o CHANGELOG não tem a secção (com itens) dessa versão. Local: `node scripts/release/check-version.mjs --base origin/main`.
-4. **Migrations novas** (`supabase/migrations`), antes ou logo após o merge, por decisão do BMS e sempre com backup:
+4. **Migrations novas** (`supabase/migrations`): aplicar antes do merge para `main`, por decisão do BMS:
    ```bash
-   supabase link --project-ref <ref>                            # uma vez por worktree
-   kf release-gate backup                                       # link + backup fora do repo, não vazio
-   supabase migration list --db-url "$SUPABASE_DB_URL"         # só leitura: o que falta
-   supabase db push --db-url "$SUPABASE_DB_URL"                # aplica (destino explícito, sem link)
+   supabase link --project-ref <ref>   # uma vez por worktree
+   npm run db:promote                  # backup, dry-run e push só depois de escrever PUSH
    ```
-   Nunca `supabase db push` sem `--db-url`/`--linked` explícito (sem flag aponta ao stack local).
+   O backup corre sempre antes do push e, se falhar ou sair vazio, nada é aplicado.
+   O workflow `Deploy` (PR para `main` e deploy de produção) falha enquanto houver migrations por aplicar ou faltar o segredo `SUPABASE_DB_URL`.
 5. **Em `main`**: o workflow `Deploy` corre; se terminar com sucesso, `Release` (`.github/workflows/release.yml`):
    - lê a versão do `package.json` e a secção do `CHANGELOG.md`;
    - cria a tag `vX.Y.Z` e a GitHub Release, se ainda não existirem;
@@ -36,7 +35,7 @@ Repetir o workflow é seguro: a Release existente é saltada e só se inserem ve
 
 ## Segredos (GitHub Actions)
 
-`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (publicar notas); `SUPABASE_DB_URL` (opcional, verificação de migrations). Nunca em `.env*` versionado.
+`SUPABASE_URL` e `SUPABASE_SERVICE_ROLE_KEY` (publicar notas); `SUPABASE_DB_URL` (obrigatório, verificação de migrations). Nunca em `.env*` versionado.
 
 ## Dry-run
 

@@ -1,6 +1,6 @@
 // Backup do Supabase cloud (schema + dados) para fora do repo, com rotação das últimas 8.
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
 
@@ -20,6 +20,12 @@ const dump = (file, extra) =>
 
 dump('schema.sql', []);
 dump('data.sql', ['--data-only', '--use-copy']);
+
+const empty = ['schema.sql', 'data.sql'].filter((f) => !existsSync(join(dir, f)) || statSync(join(dir, f)).size === 0);
+if (empty.length) {
+  console.error(`Backup inválido (${empty.join(', ')} em falta ou vazio): ${dir}`);
+  process.exit(1);
+}
 
 for (const f of readdirSync(dir)) {
   console.log(`${f}: ${(statSync(join(dir, f)).size / 1024).toFixed(0)} KB`);

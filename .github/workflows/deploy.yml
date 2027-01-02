@@ -24,6 +24,16 @@ jobs:
           node-version: 22
           cache: 'npm'
 
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Block while production migrations are pending
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/release/check-migrations.mjs --exigir
+
       - name: Install Vercel CLI
         run: npm install -g vercel
 
@@ -55,6 +65,16 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Block while production migrations are pending
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: node scripts/release/check-migrations.mjs --exigir
 
       - name: Install Vercel CLI
         run: npm install -g vercel
