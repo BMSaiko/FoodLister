@@ -29,5 +29,5 @@
     "config": ["eslint.config.mjs", "sgconfig.yml", "tsconfig.json"],
     "link": ["node_modules"]
   },
-  "gate": { "docs": true, "full": ["npm run check", "npm run build"] }
+  "gate": { "docs": true, "full": ["npm run check", "npm run build", "kf quality --base origin/dev"] }
 }

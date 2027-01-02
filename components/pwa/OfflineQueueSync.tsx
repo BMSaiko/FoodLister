@@ -25,7 +25,7 @@ export default function OfflineQueueSync() {
   const tRef = useRef(t);
   tRef.current = t;
 
-  const flush = useCallback(async (includeStale = false) => {
+  const flush = useCallback(async function flushQueue(includeStale = false) {
     if (!readyRef.current || connection.isOffline() || offlineQueue.pending().length === 0) return;
     const report = await offlineQueue.flush({ includeStale });
     const events = new Set([...report.sent, ...report.failed.map(failure => failure.action)].map(action => QUEUED_EVENTS[action.type]));
@@ -47,7 +47,7 @@ export default function OfflineQueueSync() {
       message: tRef.current('Há ações por enviar há mais de 1 hora.'),
       retryable: true,
       retryLabel: tRef.current('Enviar agora'),
-      onRetry: () => void flush(true),
+      onRetry: () => void flushQueue(true),
       onDiscard: () => {
         offlineQueue.clear();
         dismissActionToast(STALE_TOAST_ID);
