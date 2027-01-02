@@ -10,4 +10,5 @@ Node 22 and `npm ci`; Next.js 15 (App Router) with TypeScript in strict mode (do
 
 ## Gates
 - `npm test`
+- `npm run e2e:ci`: resets the local Supabase (`supabase start` first), loads `supabase/e2e/seed.sql`, builds and runs the Chromium specs; the CI job `E2E` runs the same and fails on any failed spec.
 - `npm run lint`: fails above the warning limit in `package.json`; a PR that fixes warnings lowers the limit, never raises it.
