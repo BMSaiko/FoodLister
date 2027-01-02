@@ -9,7 +9,7 @@ test.describe('Lists', () => {
 
   test('should display list of lists or empty state', async ({ page }) => {
     await page.goto('/lists');
-    await expect(page.getByText('Lista E2E').first()).toBeVisible();
+    await expect(page.getByText('Lista que nao existe').first()).toBeVisible();
   });
 
   test('should have create list button', async ({ page }) => {
