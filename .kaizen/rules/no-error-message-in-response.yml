@@ -1,0 +1,12 @@
+id: no-error-message-in-response
+language: TypeScript
+severity: error
+message: Do not return an error message to the client, use serverError
+rule:
+  pattern: $E.message
+  inside:
+    stopBy: end
+    pattern: NextResponse.json($$$)
+constraints:
+  E:
+    regex: ^(error|err|e)$

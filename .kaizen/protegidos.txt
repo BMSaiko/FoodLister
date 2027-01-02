@@ -2,3 +2,9 @@
 MEMORY.md
 AGENTS.md
 CLAUDE.md
+.kaizen/rules/*
+.kaizen/protegidos.txt
+sgconfig.yml
+eslint.config.mjs
+tsconfig.json
+kaizen.config.json

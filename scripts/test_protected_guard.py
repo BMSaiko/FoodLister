@@ -2,6 +2,8 @@ import importlib.util
 import subprocess
 from pathlib import Path
 
+import pytest
+
 _spec = importlib.util.spec_from_file_location("pg", Path(__file__).with_name("protected-guard.py"))
 pg = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(pg)
@@ -62,3 +64,39 @@ def test_criacao_de_protegido_passa_modificacao_e_remocao_falham(tmp_path, monke
     _git(repo, "add", ".")
     _git(repo, "commit", "-qm", "remove")
     assert pg.alterados("HEAD~1", "HEAD") == ["AGENTS.md"]
+
+
+def _protected_repo(repo: Path) -> None:
+    _git(repo, "init", "-q", "-b", "main")
+    _git(repo, "config", "user.email", "t@t")
+    _git(repo, "config", "user.name", "t")
+    (repo / ".kaizen" / "rules").mkdir(parents=True)
+    (repo / ".kaizen" / "rules" / "a.yml").write_text("id: a\n", encoding="utf-8")
+    (repo / ".kaizen" / "protegidos.txt").write_text(
+        ".kaizen/rules/*\n.kaizen/protegidos.txt\n", encoding="utf-8")
+    _git(repo, "add", ".")
+    _git(repo, "commit", "-qm", "base")
+
+
+def _commit_all(repo: Path, message: str) -> None:
+    _git(repo, "add", "-A")
+    _git(repo, "commit", "-qm", message)
+
+
+@pytest.mark.parametrize("change", ["edit", "delete", "move", "unlist"])
+def test_rule_changes_need_the_trailer(tmp_path, monkeypatch, change):
+    monkeypatch.chdir(tmp_path)
+    _protected_repo(tmp_path)
+    rule = tmp_path / ".kaizen" / "rules" / "a.yml"
+    if change == "edit":
+        rule.write_text("id: b\n", encoding="utf-8")
+    elif change == "delete":
+        rule.unlink()
+    elif change == "move":
+        rule.rename(tmp_path / "a.yml")
+    else:
+        (tmp_path / ".kaizen" / "protegidos.txt").write_text("", encoding="utf-8")
+    _commit_all(tmp_path, "change")
+    assert pg.main(["pg", "HEAD~1", "HEAD"]) == 1
+    _git(tmp_path, "commit", "--allow-empty", "-qm", "ok\n\nProtected-Files: ok")
+    assert pg.main(["pg", "HEAD~2", "HEAD"]) == 0

@@ -49,6 +49,7 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npm run lint
+      - run: npx --no-install ast-grep scan
 
   typecheck:
     name: Type Check

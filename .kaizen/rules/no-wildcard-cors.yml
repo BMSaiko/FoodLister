@@ -1,0 +1,6 @@
+id: no-wildcard-cors
+language: TypeScript
+severity: error
+message: Do not allow every origin, restrict CORS to the app origin
+rule:
+  pattern: $H.set('Access-Control-Allow-Origin', '*')

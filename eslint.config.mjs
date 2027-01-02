@@ -4,6 +4,7 @@ import reactHooks from "eslint-plugin-react-hooks";
 import nextPlugin from "@next/eslint-plugin-next";
 
 import js from "@eslint/js";
+import globals from "globals";
 import typescriptEslint from "@typescript-eslint/eslint-plugin";
 import typescriptParser from "@typescript-eslint/parser";
 
@@ -49,8 +50,11 @@ export default [// Ignore build output and other generated files
         jsx: true,
       },
     },
+    globals: { ...globals.browser, ...globals.node },
   },
   rules: {
+    "no-undef": "error",
+
     // React rules - off for Next.js 13+ (automatic JSX transform)
     "react/react-in-jsx-scope": "off",
     "react/prop-types": "off",
@@ -134,6 +138,11 @@ export default [// Ignore build output and other generated files
         message: navigationMessage,
       },
     ],
+  },
+}, {
+  files: ["docs/mockups/refeicoes/**/*.js"],
+  languageOptions: {
+    globals: { DT: "readonly", MK: "readonly" },
   },
 }, ...storybook.configs["flat/recommended"],
 {
