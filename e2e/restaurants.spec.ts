@@ -15,7 +15,7 @@ test.describe('Restaurants', () => {
   test('should have working search bar', async ({ page }) => {
     await page.goto('/restaurants');
     await page.getByRole('button', { name: 'Pesquisar' }).click();
-    await page.keyboard.type('Tasca');
+    await page.getByRole('textbox', { name: 'Pesquisa global' }).fill('Tasca');
     await expect(page.getByRole('dialog').getByText('Tasca E2E').first()).toBeVisible();
   });
 
