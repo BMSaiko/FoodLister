@@ -10,3 +10,4 @@ Node 22 and `npm ci`; Next.js 15 (App Router) with TypeScript in strict mode (do
 
 ## Gates
 - `npm test`
+- `npm run lint`: fails above the warning limit in `package.json`; a PR that fixes warnings lowers the limit, never raises it.
